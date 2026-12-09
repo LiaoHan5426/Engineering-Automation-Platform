@@ -1,0 +1,96 @@
+{
+  "extends": "../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
+  },
+  "include": [
+    "src/client",
+    "src/branch-name.ts",
+    "src/commit-range.ts",
+    "src/css-modules.d.ts",
+    "src/lens-version.ts",
+    "src/types.ts"
+  ],
+  "references": [
+    {
+      "path": "../../../vendor/cordis"
+    },
+    {
+      "path": "../../api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "../../api/session-controller/tsconfig.client.json"
+    },
+    {
+      "path": "../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../client/store"
+    },
+    {
+      "path": "../../vue-ui/plugins/ui-context-menu"
+    },
+    {
+      "path": "../../vue-ui/chat/ui-conversation/tsconfig.client.json"
+    },
+    {
+      "path": "../../vue-ui/layout"
+    },
+    {
+      "path": "../../vue-ui/plugins/ui-plugin-manager/tsconfig.client.json"
+    },
+    {
+      "path": "../../vue-ui/primitives"
+    },
+    {
+      "path": "../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../vue-ui/chat/ui-session"
+    },
+    {
+      "path": "../../vue-ui/chat/ui-session-panel"
+    },
+    {
+      "path": "../../vue-ui/settings/ui-settings/tsconfig.client.json"
+    },
+    {
+      "path": "../../vue-ui/workspace/ui-sidebar-right"
+    },
+    {
+      "path": "../../client/ui-slots"
+    },
+    {
+      "path": "../../vue-ui/workspace/ui-workspace/tsconfig.client.json"
+    },
+    {
+      "path": "../../core/session"
+    },
+    {
+      "path": "../../session/session-projection"
+    },
+    {
+      "path": "../../typert/protocol"
+    },
+    {
+      "path": "../../util/brand"
+    },
+    {
+      "path": "../../util/values"
+    },
+    {
+      "path": "../../util/workspace-path"
+    },
+    {
+      "path": "../forge"
+    },
+    {
+      "path": "../forge-session"
+    },
+    {
+      "path": "../worktree"
+    }
+  ]
+}
