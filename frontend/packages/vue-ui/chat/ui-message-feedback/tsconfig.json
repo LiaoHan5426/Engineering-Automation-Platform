@@ -1,0 +1,57 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "../../../feedback/message-feedback"
+    },
+    {
+      "path": "../../../core/session"
+    },
+    {
+      "path": "../../../typert/protocol"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../ui-chat/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../ui-session"
+    },
+    {
+      "path": "../ui-conversation/tsconfig.client.json"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../../feedback/command-feedback"
+    },
+    {
+      "path": "../../plugins/ui-commands"
+    },
+    {
+      "path": "../../../client/store"
+    }
+  ]
+}

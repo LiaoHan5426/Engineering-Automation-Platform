@@ -1,0 +1,69 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../client/store"
+    },
+    {
+      "path": "../../../api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../chat/ui-conversation/tsconfig.client.json"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../chat/ui-session"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../../plan/plan-mode"
+    },
+    {
+      "path": "../../../api/session-controller/tsconfig.client.json"
+    },
+    {
+      "path": "../../chat/ui-chat/tsconfig.client.json"
+    },
+    {
+      "path": "../../workspace/ui-sidebar-right"
+    },
+    {
+      "path": "../ui-user-questions"
+    },
+    {
+      "path": "../../../client/resources"
+    },
+    {
+      "path": "../../../typert/protocol"
+    },
+    {
+      "path": "../../../llm/llm"
+    },
+    {
+      "path": "../../../util/crypto"
+    },
+    {
+      "path": "../../../core/tool-executor-ptc"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/store"
+    },
+    {
+      "path": "../ui-settings/tsconfig.client.json"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../theme/tsconfig.client.json"
+    },
+    {
+      "path": "../../../account/deepseek-account"
+    },
+    {
+      "path": "../ui-settings-models"
+    },
+    {
+      "path": "../../../host/webserver"
+    },
+    {
+      "path": "../../../../vendor/schemastery"
+    },
+    {
+      "path": "../../chat/ui-chat/tsconfig.client.json"
+    },
+    {
+      "path": "../../layout"
+    },
+    {
+      "path": "../../../settings/settings"
+    },
+    {
+      "path": "../../../client/product-analytics/tsconfig.client.json"
+    }
+  ]
+}

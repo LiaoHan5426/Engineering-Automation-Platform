@@ -1,0 +1,31 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
+  },
+  "include": [
+    "src/client",
+    "src/types.ts",
+    "src/css-modules.d.ts"
+  ],
+  "references": [
+    { "path": "../../../../vendor/cordis" },
+    { "path": "../../../../vendor/schemastery" },
+    { "path": "../../../client/ui-slots" },
+    { "path": "../../primitives" },
+    { "path": "../../../client/ui-renderer-vue" },
+    { "path": "../../chat/ui-session" },
+    { "path": "../../../client/store" },
+    { "path": "../ui-settings/tsconfig.client.json" },
+    { "path": "../../../client/locale/tsconfig.client.json" },
+    { "path": "../../../client/connection/tsconfig.client.json" },
+    { "path": "../../../api/remotes/tsconfig.client.json" },
+    { "path": "../../workspace/ui-sidebar" },
+    { "path": "../../../client/shortcuts/tsconfig.client.json" },
+    { "path": "../../../client/modules" },
+    { "path": "../../../client/product-analytics/tsconfig.client.json" },
+    { "path": "../../layout" }
+  ]
+}

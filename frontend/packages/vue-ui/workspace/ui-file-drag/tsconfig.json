@@ -1,0 +1,39 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../client/store"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../layout"
+    },
+    {
+      "path": "../../../util/file-drag"
+    },
+    {
+      "path": "../../../util/crypto"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    }
+  ]
+}

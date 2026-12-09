@@ -1,0 +1,42 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../api/job-controller/tsconfig.client.json"
+    },
+    {
+      "path": "../../../api/session-controller/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/store"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../chat/ui-session"
+    },
+    {
+      "path": "../../chat/ui-session-panel"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    }
+  ]
+}

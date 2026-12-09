@@ -1,0 +1,11 @@
+<div class="_markdown_5317f3">
+  <div class="_tableScroll_5317f3 _tableFill_5317f3">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            #text "a"
+          <th>
+            #text "b"
+  <p>
+    #text "after"

@@ -1,0 +1,42 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../../vendor/schemastery"
+    },
+    {
+      "path": "../../../api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../settings/ui-settings-account"
+    },
+    {
+      "path": "../../../account/deepseek-account"
+    },
+    {
+      "path": "../../../host/webserver"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
+  },
+  "include": [
+    "src/client",
+    "src/config.ts",
+    "src/css-modules.d.ts"
+  ],
+  "references": [
+    {
+      "path": "../../../api/gateway/tsconfig.client.json"
+    },
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "../../../core/session"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/resources"
+    },
+    {
+      "path": "../../../client/store"
+    },
+    {
+      "path": "../ui-dockkit"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../chat/ui-session"
+    },
+    {
+      "path": "../ui-sidebar-files"
+    },
+    {
+      "path": "../ui-sidebar-right"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../../api/workspace-files/tsconfig.client.json"
+    },
+    {
+      "path": "../../../util/workspace-path"
+    },
+    {
+      "path": "../../../client/connection/tsconfig.client.json"
+    },
+    {
+      "path": "../../../../vendor/schemastery"
+    },
+    {
+      "path": "../../../document/office-kit"
+    },
+    {
+      "path": "../../settings/ui-settings/tsconfig.client.json"
+    },
+    {
+      "path": "../ui-file-drag"
+    },
+    {
+      "path": "../../plugins/ui-context-menu"
+    }
+  ]
+}

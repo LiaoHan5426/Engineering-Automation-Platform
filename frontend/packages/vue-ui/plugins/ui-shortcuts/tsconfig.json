@@ -1,0 +1,45 @@
+{
+  "extends": "../../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../../util/text-search"
+    },
+    {
+      "path": "../../../../vendor/cordis"
+    },
+    {
+      "path": "../../../util/brand"
+    },
+    {
+      "path": "../../../client/shortcuts/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "../../../client/store"
+    },
+    {
+      "path": "../../../client/ui-slots"
+    },
+    {
+      "path": "../../primitives"
+    },
+    {
+      "path": "../../../client/ui-renderer-vue"
+    },
+    {
+      "path": "../../layout"
+    },
+    {
+      "path": "../../settings/ui-settings/tsconfig.client.json"
+    }
+  ]
+}
