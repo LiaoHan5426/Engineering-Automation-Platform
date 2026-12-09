@@ -27,7 +27,20 @@ main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、
 
 单元测试存在 jsdom 未实现 Canvas 的诊断；Vite+ 有 tsconfig-paths 迁移提示，跨平台包有不适用于 Windows 的安装警告。断言通过不表示日志完全无诊断。
 
+### 目录迁移遗漏修复复验
+
+- 修正 theme/primitives 共享样式、Office XLS fixture、Electron workspace manifest 和动态 preload 的迁移后相对路径；没有修改生产 Runtime 或 golden。
+- 发布许可回归测试改用既有 `pnpmCommand()` 定位工作区 pnpm，兼容直接 `vp test` 启动；GNU tar 使用归档所在目录和本地文件名，避免将 Windows 盘符误判为远端主机。Client 聚合显式包含复用的 Node 工程 helper。
+- 原 ReviewTab 复合用例拆分为缺失摘要、加载/重试、状态/元数据、完整行数上限四个验收用例；保留全部原断言与 `MAX_RENDERED_LINES + 1` 输入。诊断显示失败来自 jsdom 载体：孤立渲染约 3.1–3.6s（语法高亮约 0.16s），并发争用下可达 6–8s，撞默认 5s；功能截断与 DOM 行数正确，不属于 Vue 语义缺口。对该单测显式使用 15s 载体预算，未改生产 FileDiff、行数上限或断言。
+- **passed**：`vp test run --config vitest.config.ts --maxWorkers=2` 覆盖上述 9 文件，9/9 文件、218/218 项通过；`vp test run --config vitest.expected.config.ts apps/cli/tests/dsh-badge.expected.e2e.ts` 1/1 通过；`python tools/compatibility-check/verify.py` 19943 文件通过。
+
 ## failed / unverified / skipped
+
+### Badge 快照的平台差异修复
+
+`apps/cli/tests/dsh-badge.expected.e2e.ts` 在 Windows 下复现两个独立问题：官方 sandbox 会注册额外的 ACL 诊断 skill，导致“禁用 badge = 全 catalog 为空”的 POSIX 假设不成立；Windows 资源路径在 JSON 中转义，原始字符串替换未命中。现先完整断言 Windows 的平台目录，再校验启用目录中该精确条目只出现一次，最后仅归一化已验证的平台条目并执行原有两个 badge 快照。资源路径按 JSON 转义格式归一化；没有更新快照正文、禁用生产 skill 或吞掉未知 catalog 差异。
+
+实际复验：`vp -C frontend test run --config vitest.expected.config.ts apps/cli/tests/dsh-badge.expected.e2e.ts`，1 文件/1 项通过（badge 禁用与启用两个快照均匹配）；随后 `vp -C frontend run build:check`，Host/Client 2/2 通过。VS Code Vitest 扩展的弃用警告属于扩展 API 提示，与本次快照不匹配无关，未修改编辑器扩展或设置。
 
 
 - **failed / 平台限制保留**：历史 `session-replay-reload.e2e.ts` 使用固定 Bash 录制；Windows 官方组成未启用该 Bash 工具，出现 UNKNOWN_TOOL，且实际技能目录包含 Windows 专用技能，完整持久化/aria golden 不一致。本次重新执行 Chromium 场景复现。原测试、录制和 golden 未修改，也未增加 skip。新增本机跨平台测试独立验证恢复行为，不宣称消除了 POSIX 基准差异。

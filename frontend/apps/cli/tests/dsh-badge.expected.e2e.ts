@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import process from 'node:process'
 import { describe, expect, it } from 'vitest'
 import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
 const binScript = fileURLToPath(new URL('./fixtures/dsh-badge/snapshot.ts', import.meta.url))
@@ -6,6 +7,23 @@ const configPath = fileURLToPath(new URL('./fixtures/dsh-badge/cordis.yml', impo
 const defaultConfigPath = fileURLToPath(new URL('./fixtures/dsh-badge/default.cordis.yml', import.meta.url))
 const tsconfigPath = fileURLToPath(new URL('../../../tsconfig.json', import.meta.url))
 const badgeAssetsPath = fileURLToPath(new URL('../../../packages/experimental/skill-badge/assets/', import.meta.url))
+
+// The shipped Windows sandbox contributes this skill independently of the opt-in badge.
+const windowsAclEntry = '- `diagnose-windows-sandbox-acl`: Use on Windows for unexpected DSH sandbox access denials: workspace writes or listing fail, or an ordinarily readable path cannot be read. One bundled command inspects the path and every ancestor and repairs the ACL problems it proves in that same run. Expected confinement denials need no ACL repair.'
+function windowsOnlyCatalog(): { type: string; text: string }[] {
+  return [{ type: 'text', text: [
+    '<system-reminder>',
+    'A skill is a reusable set of task-specific instructions. The following skills are available in this session:',
+    '',
+    '<available_skills>',
+    windowsAclEntry,
+    '</available_skills>',
+    '',
+    "If the user names a skill, or the task clearly matches a skill's description, call the `skill` tool with the exact skill name before taking task actions. Load all applicable skills, then follow their full instructions. This catalog contains summaries only; do not infer or follow a skill's instructions until it has been loaded.",
+    'A user may also invoke a skill directly; its <skill_content> block then appears in this conversation. Follow it, and do not call the `skill` tool again for that skill.',
+    '</system-reminder>',
+  ].join('\n') }]
+}
 
 describe('dsh badge assembled snapshot', () => {
   it('advertises and loads the opt-in bundled skill through the shipped app', async () => {
@@ -25,13 +43,26 @@ describe('dsh badge assembled snapshot', () => {
       configPath,
       tsconfigPath,
     })
-    const disabledSnapshot: unknown = JSON.parse(disabled.stdout)
-    const enabledSnapshot: unknown = JSON.parse(
-      enabled.stdout.replaceAll(badgeAssetsPath, '{{badgeAssetsPath}}'),
-    )
+    type CatalogSnapshot = { catalog: { type: string; text: string }[] | null }
+    const disabledSnapshot = JSON.parse(disabled.stdout) as CatalogSnapshot
+    const enabledSnapshot = JSON.parse(
+      enabled.stdout.replaceAll(JSON.stringify(badgeAssetsPath).slice(1, -1), '{{badgeAssetsPath}}'),
+    ) as CatalogSnapshot
 
     expect(disabled.stderr).toBe('')
     expect(enabled.stderr).toBe('')
+    if (process.platform === 'win32') {
+      // Validate the entire platform-only catalog before normalizing it for the portable badge snapshots.
+      expect(disabledSnapshot.catalog).toEqual(windowsOnlyCatalog())
+      expect(enabledSnapshot.catalog).toHaveLength(1)
+      const enabledBlock = enabledSnapshot.catalog?.[0]
+      if (enabledBlock === undefined) throw new Error('Enabled badge catalog is absent')
+      expect(enabledBlock.type).toBe('text')
+      const enabledCatalog = enabledBlock.text
+      expect(enabledCatalog.split(`${windowsAclEntry}\n`)).toHaveLength(2)
+      disabledSnapshot.catalog = null
+      enabledBlock.text = enabledCatalog.replace(`${windowsAclEntry}\n`, '')
+    }
     expect(disabledSnapshot).toMatchInlineSnapshot(`
       {
         "catalog": null,

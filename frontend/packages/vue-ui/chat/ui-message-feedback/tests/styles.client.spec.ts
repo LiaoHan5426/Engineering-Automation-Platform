@@ -33,11 +33,11 @@ const sheets = Object.fromEntries(
 // stay on the source plane rather than needing a build. Every theme sheet, not
 // just the platform tokens: font and scrollbar variables are declared in
 // siblings, and a gate reading one file would call their names undeclared.
-const tokens = readdirSync(fileURLToPath(new URL("../../ui-theme/src/styles/", import.meta.url)))
+const tokens = readdirSync(fileURLToPath(new URL("../../../theme/src/styles/", import.meta.url)))
   .filter((name) => name.endsWith(".css"))
   .map((name) =>
     readFileSync(
-      fileURLToPath(new URL(`../../ui-theme/src/styles/${name}`, import.meta.url)),
+      fileURLToPath(new URL(`../../../theme/src/styles/${name}`, import.meta.url)),
       "utf8",
     ),
   )

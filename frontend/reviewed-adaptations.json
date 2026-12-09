@@ -3,6 +3,11 @@
   "baseline": "source-ownership.json",
   "files": [
     {
+      "path": "apps/cli/tests/dsh-badge.expected.e2e.ts",
+      "reason": "Assert the complete Windows ACL-only catalog before explicitly normalizing its single expected entry for unchanged portable badge snapshots; normalize Windows asset paths at the JSON-escaped boundary. No production skill behavior or snapshot body changed.",
+      "output_sha256": "997e33b640f5c619452c7f878c678e494aabd14f293d4e6ccb9e9eb2b59a5ab1"
+    },
+    {
       "path": "AGENTS.md",
       "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
       "import_sha256": null,
@@ -25390,9 +25395,9 @@
     },
     {
       "path": "packages/vue-ui/chat/ui-message-feedback/tests/styles.client.spec.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Correct shared theme/primitives style or real Office fixture relative path after Vue UI package relocation; all existing test assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "f39745f45d5d7bbaa0dfe900cec24743881797e65bdbef911392284bfe331076"
+      "output_sha256": "7c36e93e3d9abfa3b40e2c850ad07ba83e793e2634bfd338d5317de87346859e"
     },
     {
       "path": "packages/vue-ui/chat/ui-message-feedback/tsconfig.json",
@@ -28516,9 +28521,9 @@
     },
     {
       "path": "packages/vue-ui/plugins/ui-deliverables/tests/review-tab.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Separate summary, retry, comparison-state and full-line-cap cases; keep exact MAX_RENDERED_LINES+1 assertions; give the full-cap case a 15s jsdom carrier budget after measuring ~3s isolated / ~6-8s contested DOM materialization (highlight ~0.16s), not a production semantic change.",
       "import_sha256": null,
-      "output_sha256": "b899b9d81a0430f385d304b2f4382f6580fe98d0357f4cdf608ec039a8af00a4"
+      "output_sha256": "6726af635cd8d4865ebae6dea181b6e6d16a85117b296538bdb5dc07fd04af8e"
     },
     {
       "path": "packages/vue-ui/plugins/ui-deliverables/tests/turn-tail-spacing.client.spec.ts",
@@ -30796,9 +30801,9 @@
     },
     {
       "path": "packages/vue-ui/plugins/ui-schedule/tests/task-manager-page.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Correct shared theme/primitives style or real Office fixture relative path after Vue UI package relocation; all existing test assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "210e40761985cba93d576d493b1d17e5cccf241001095142122a4210ccf1ae36"
+      "output_sha256": "dcf2d3477a90f7ab25e06d779e0d7521a6819a417d76f969e6608b8adab94f11"
     },
     {
       "path": "packages/vue-ui/plugins/ui-schedule/tests/task-menu.client.spec.tsx",
@@ -36034,9 +36039,9 @@
     },
     {
       "path": "packages/vue-ui/settings/ui-settings-models/tests/styles.client.spec.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Correct shared theme/primitives style or real Office fixture relative path after Vue UI package relocation; all existing test assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "e98883b15aea5e8a741a30128767007a1b20dbc8bf3f84026b8be099415b1003"
+      "output_sha256": "5e9d0ef3d044b6733dab7db8c28c035bd662a146b377666912d3aabd053926dd"
     },
     {
       "path": "packages/vue-ui/settings/ui-settings-models/tests/welcome-notice.client.spec.tsx",
@@ -36658,9 +36663,9 @@
     },
     {
       "path": "packages/vue-ui/settings/ui-settings-web-search/tests/styles.client.spec.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Correct shared theme/primitives style or real Office fixture relative path after Vue UI package relocation; all existing test assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "e3616195a3e47482c2b852ecf84907d1c938faec47f07e4c534652e58f558b0c"
+      "output_sha256": "b05f8f5e85ed4e2978f101c81cbd80d119e3ce7934499c5264695c77eef39a38"
     },
     {
       "path": "packages/vue-ui/settings/ui-settings-web-search/tsconfig.json",
@@ -37540,9 +37545,9 @@
     },
     {
       "path": "packages/vue-ui/workspace/ui-directory-picker-native/tests/client-flow.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Rebase both Electron manifest lookup and dynamic Desktop preload import after physical Vue UI relocation; actual preload assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "9155b90a5fee361385ee3041a78c0420b3b828852a19da2665620077db936cf9"
+      "output_sha256": "a04d26666b434cd1b9f25c4a4c645a347ba1710f722d2e3d01c23a4f8c2a644b"
     },
     {
       "path": "packages/vue-ui/workspace/ui-directory-picker-native/tests/desktop-picker.client.spec.tsx",
@@ -39358,9 +39363,9 @@
     },
     {
       "path": "packages/vue-ui/workspace/ui-sidebar-documentpreview/tests/code-body.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Correct shared theme/primitives style or real Office fixture relative path after Vue UI package relocation; all existing test assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "6591cad395c6d99843b338e7ffde8c6b7d8a28c0940c29223502f78fdd6d2af6"
+      "output_sha256": "41bf2a2a5c64f56ae69eba84779c63efa5b363f8589e29f2744cc8b9a6f9a17c"
     },
     {
       "path": "packages/vue-ui/workspace/ui-sidebar-documentpreview/tests/code-registration.client.spec.tsx",
@@ -39382,9 +39387,9 @@
     },
     {
       "path": "packages/vue-ui/workspace/ui-sidebar-documentpreview/tests/document-preview-license-bundle.client.spec.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Use existing shell-free workspace pnpm resolver for direct vp invocation; extract tar archives by local basename to avoid GNU tar treating Windows drive as remote; all packed-license assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "2cec2497750443ad46dc9c038edd27c737033802d3e873adaa127a1354834132"
+      "output_sha256": "164eeba1804022b9a24c5db1693ce41a48103b3a7c3ddf2ef37c149fdce40c7b"
     },
     {
       "path": "packages/vue-ui/workspace/ui-sidebar-documentpreview/tests/document-registry.client.spec.ts",
@@ -39442,9 +39447,9 @@
     },
     {
       "path": "packages/vue-ui/workspace/ui-sidebar-documentpreview/tests/excel-formats.client.spec.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "reason": "Correct shared theme/primitives style or real Office fixture relative path after Vue UI package relocation; all existing test assertions preserved.",
       "import_sha256": null,
-      "output_sha256": "d2a7658e1a02a56eba64e7ee67702858fc89033d0845c2e7b84b146e02595128"
+      "output_sha256": "57058b2b47a57be3089ca652e3f98b1383cc1fac6b07949af5a7fa40d90c4288"
     },
     {
       "path": "packages/vue-ui/workspace/ui-sidebar-documentpreview/tests/excel-opc-fixture.ts",
@@ -43834,9 +43839,9 @@
     },
     {
       "path": "tsconfig.client.json",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "reason": "Declare the shared pnpm process helper consumed by the client packaging regression test in the composite aggregate.",
       "import_sha256": "56e3e084d10078c831811ec7f3f64b9a345bc9590a85933e72cc61eb63ceb7f6",
-      "output_sha256": "1ad2ed329515a727eedc0c973152c8485dce757e8513af5e81fde89f0e69f447"
+      "output_sha256": "128776d4aa5224b876ff407b4606c62f3db93cc8bd946b07d2f2d9c972c52740"
     },
     {
       "path": "tsconfig.host.json",

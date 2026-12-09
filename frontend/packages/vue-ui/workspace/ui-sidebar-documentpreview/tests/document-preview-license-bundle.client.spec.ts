@@ -2,10 +2,11 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vite-plus/test";
+import { pnpmCommand } from "../../../../../scripts/release/process.ts";
 
 const packageRoot = resolve(import.meta.dirname, "..");
 const bundlePath = join(packageRoot, "lib/client.js");
@@ -25,6 +26,12 @@ const licenseNames = [
 ] as const;
 
 function run(command: string, args: string[], cwd: string, timeout: number): string {
+  // GNU tar interprets a Windows drive colon as a remote host; use a local filename.
+  if (command === "tar" && args[0] === "-xOf") {
+    const archive = resolve(cwd, args[1]!);
+    cwd = dirname(archive);
+    args = [args[0], basename(archive), ...args.slice(2)];
+  }
   const result = spawnSync(command, args, {
     cwd,
     encoding: "utf8",
@@ -38,15 +45,8 @@ function run(command: string, args: string[], cwd: string, timeout: number): str
 }
 
 function runPnpm(args: string[], cwd: string, timeout: number): string {
-  const entrypoint = process.env.npm_execpath;
-  if (entrypoint === undefined || entrypoint === "") {
-    if (process.platform === "win32")
-      throw new Error("npm_execpath is required to run pnpm on Windows");
-    return run("pnpm", args, cwd, timeout);
-  }
-  return /\.[cm]?js$/iu.test(entrypoint)
-    ? run(process.execPath, [entrypoint, ...args], cwd, timeout)
-    : run(entrypoint, args, cwd, timeout);
+  const [command, ...prefix] = pnpmCommand();
+  return run(command, [...prefix, ...args], cwd, timeout);
 }
 
 describe("published document preview licenses", () => {

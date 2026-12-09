@@ -59,7 +59,7 @@ it.each([false, true])(
 
 it("reads an independently generated Office XLS fixture", async () => {
   const bytes = readFileSync(
-    new URL("../../../../apps/web/tests/fixtures/office/preview.xls", import.meta.url),
+    new URL("../../../../../apps/web/tests/fixtures/office/preview.xls", import.meta.url),
   );
   const result = await convertExcel(new Uint8Array(bytes), "xls", limits);
   expect(

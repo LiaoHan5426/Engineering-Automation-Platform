@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 const page = read("../src/client/WebSearchCard.module.css");
 /** The global sheets that define `--dsw-*` tokens: the design palette and the base scale. */
 const theme = ["design-platform.css", "base.css"]
-  .map((name) => read(`../../ui-theme/src/styles/${name}`))
+  .map((name) => read(`../../../theme/src/styles/${name}`))
   .join("\n");
 
 describe("WebSearchCard stylesheet", () => {

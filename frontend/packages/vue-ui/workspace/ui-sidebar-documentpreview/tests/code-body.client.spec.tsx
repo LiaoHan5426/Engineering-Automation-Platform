@@ -69,7 +69,7 @@ function installStyles(): void {
     .replaceAll(".renderer", `.${css.renderer}`)
     .replaceAll(".code", `.${css.code}`);
   const shared = readFileSync(
-    resolve(directory, "../../ui-primitives/src/markdown/CodeBlock.module.css"),
+    resolve(directory, "../../../primitives/src/markdown/CodeBlock.module.css"),
     "utf8",
   )
     .replaceAll(".block", `.${primitiveCss.block}`)

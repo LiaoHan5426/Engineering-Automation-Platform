@@ -588,13 +588,15 @@ describe("ReviewTab", () => {
     expect(view.queryByRole("button", { name: "Native file action" })).toBeNull();
     expect(view.getByText(en["changes.oversized"])).toBeTruthy();
   });
-  it("states the summary and comparison that stand in for hunks, and retries a failed read", async () => {
+  it("states a missing summary and titles the review in the selected locale", () => {
     const summaries = new ChangesSummaryStore();
     summaries.state.set({ [SUMMARY_URL]: "missing" });
-    const missing = mount({ summaries, locale: zh });
-    expect(missing.view.getByText(zh["diff.missing"])).toBeTruthy();
-    expect(missing.view.getByText("第 2 轮改动")).toBeTruthy();
-    missing.view.unmount();
+    const { view } = mount({ summaries, locale: zh });
+    expect(view.getByText(zh["diff.missing"])).toBeTruthy();
+    expect(view.getByText("第 2 轮改动")).toBeTruthy();
+  });
+  it("states a loading comparison and retries a failed read", async () => {
+    const summaries = new ChangesSummaryStore();
     summaries.state.set({ [SUMMARY_URL]: summary });
     const diffs = new ChangesDiffStore();
     const { view, injected } = mount({ summaries, diffs, locale: zh });
@@ -608,6 +610,13 @@ describe("ReviewTab", () => {
       await nextTick();
     }
     expect(injected.loadChangesDiff).toHaveBeenCalledTimes(2);
+  });
+  it("states the comparison statuses and metadata that stand in for hunks", async () => {
+    const summaries = new ChangesSummaryStore();
+    summaries.state.set({ [SUMMARY_URL]: summary });
+    const diffs = new ChangesDiffStore();
+    const { view } = mount({ summaries, diffs, locale: zh });
+    const url = changesDiffUrl(SESSION, 5, 0);
     await act(() => {
       diffs.state.set({ [url]: "missing" });
     });
@@ -633,23 +642,37 @@ describe("ReviewTab", () => {
       diffs.state.set({ [url]: { ...text, hunks: [] } });
     });
     expect(view.getByText(zh["diff.unchanged"])).toBeTruthy();
-    const long = Array.from({ length: MAX_RENDERED_LINES + 1 }, (_, at) => `+line ${at}`);
-    await act(() => {
-      diffs.state.set({
-        [url]: {
-          ...text,
-          hunks: [{ oldStart: 1, oldLines: 0, newStart: 1, newLines: long.length, lines: long }],
-        },
-      });
-    });
-    expect(
-      view.container.querySelector("[data-review-view]")?.getAttribute("data-review-view"),
-    ).toBe("unified");
-    expect(view.container.querySelectorAll("[data-diff-line]")).toHaveLength(MAX_RENDERED_LINES);
-    expect(view.container.querySelector("[data-diff-truncated]")?.textContent).toBe(
-      `只显示前 ${MAX_RENDERED_LINES} 行`,
-    );
   });
+  // jsdom pays ~3s+ to materialize MAX_RENDERED_LINES row nodes (~25k elements);
+  // contested workers push past the default 5s while the product assertions stay intact.
+  const FULL_LINE_CAP_TEST_TIMEOUT_MS = 15_000;
+  it(
+    "renders a one-sided comparison at the full line cap with a localized truncation notice",
+    async () => {
+      const summaries = new ChangesSummaryStore();
+      summaries.state.set({ [SUMMARY_URL]: summary });
+      const diffs = new ChangesDiffStore();
+      const { view } = mount({ summaries, diffs, locale: zh });
+      const url = changesDiffUrl(SESSION, 5, 0);
+      const long = Array.from({ length: MAX_RENDERED_LINES + 1 }, (_, at) => `+line ${at}`);
+      await act(() => {
+        diffs.state.set({
+          [url]: {
+            ...text,
+            hunks: [{ oldStart: 1, oldLines: 0, newStart: 1, newLines: long.length, lines: long }],
+          },
+        });
+      });
+      expect(
+        view.container.querySelector("[data-review-view]")?.getAttribute("data-review-view"),
+      ).toBe("unified");
+      expect(view.container.querySelectorAll("[data-diff-line]")).toHaveLength(MAX_RENDERED_LINES);
+      expect(view.container.querySelector("[data-diff-truncated]")?.textContent).toBe(
+        `只显示前 ${MAX_RENDERED_LINES} 行`,
+      );
+    },
+    FULL_LINE_CAP_TEST_TIMEOUT_MS,
+  );
   it("falls back to the first file for an index the summary does not list, and forgets its state with the tab", async () => {
     const summaries = new ChangesSummaryStore();
     summaries.state.set({ [SUMMARY_URL]: summary });

@@ -44,7 +44,7 @@ function installStyles(selectors: Record<string, string | undefined>): void {
         if (hashed !== undefined)
             mapped = mapped.replaceAll(`.${name}`, `.${hashed}`);
     }
-    const layer = readFileSync(resolve(import.meta.dirname, "../../ui-primitives/src/Modal.module.css"), "utf8").replaceAll(".root", `.${modalCss.root}`);
+    const layer = readFileSync(resolve(import.meta.dirname, "../../../primitives/src/Modal.module.css"), "utf8").replaceAll(".root", `.${modalCss.root}`);
     installedStyles = document.createElement("style");
     installedStyles.textContent = `${mapped}\n${layer}`;
     document.head.append(installedStyles);

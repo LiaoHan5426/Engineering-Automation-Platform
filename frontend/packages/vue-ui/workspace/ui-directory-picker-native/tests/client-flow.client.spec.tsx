@@ -16,7 +16,7 @@ const desktopIpc = await vi.hoisted(async () => {
   const path = await import("node:path");
   // Electron belongs to the Desktop app; resolve its mock from that workspace.
   const electron = createRequire(
-    path.resolve(import.meta.dirname, "../../../../apps/desktop/package.json"),
+    path.resolve(import.meta.dirname, "../../../../../apps/desktop/package.json"),
   ).resolve("electron");
   return { invoke: vi.fn(), on: vi.fn(), electron };
 });
@@ -247,7 +247,7 @@ describe("directory-picker-native client half", () => {
       vi.resetModules();
       vi.stubGlobal("location", new URL("dsh-app://app/"));
       // Desktop's preload is typechecked by its own compiler program.
-      const preload = "../../../../apps/desktop/src/preload-app.ts";
+      const preload = "../../../../../apps/desktop/src/preload-app.ts";
       await import(/* @vite-ignore */ preload);
       desktopIpc.invoke.mockResolvedValue("/desktop/workspace");
       const b = await bench();
