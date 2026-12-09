@@ -1,0 +1,23 @@
+{
+  "status": "completed",
+  "baseline": "ca33fd6843b205e279c7ccb6cb73a472c78f5760",
+  "layout": {
+    "adapter": [
+      "packages/client/ui-slots",
+      "packages/client/ui-renderer-vue"
+    ],
+    "vueUi": [
+      "packages/vue-ui/primitives",
+      "packages/vue-ui/theme",
+      "packages/vue-ui/layout",
+      "packages/vue-ui/chat/*",
+      "packages/vue-ui/workspace/*",
+      "packages/vue-ui/settings/*",
+      "packages/vue-ui/plugins/*"
+    ]
+  },
+  "verified": {
+    "build": "vp -C frontend run build (11/11 passed)",
+    "compatibilityCheck": "python frontend/tools/compatibility-check/verify.py (19943 files passed)"
+  }
+}

@@ -1,0 +1,46 @@
+# 验收与已知边界
+
+## 当前交付
+
+main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、原生 Vue Slot Renderer 和单一 Custom UI。`backend/`、`py-backend/` 已移出仓库，用户已完成手工产品验收。
+
+官方输入固定为 `ca33fd6843b205e279c7ccb6cb73a472c78f5760`。保留官方包名与路径、Store 实现、RPC、Cordis 和启动协议；Vue/构建适配的来源见 frontend 的 `source-ownership.json`、`reviewed-adaptations.json` 和 `migration-manifest.json`。
+
+## 本轮实际执行
+
+| 状态 | 验证 | 结果 |
+| --- | --- | --- |
+| passed | main 冻结锁离线安装 | 413 workspace，安装完成；无 reference 依赖/产物链接 |
+| passed | `vp -C frontend run build` | 11/11，包括 native、Typert、Host/Client 编译与聚合检查、Host/Desktop/Client Pack、Web；记录 401 个客户端产物 |
+| passed | 最终定向单元/契约/构建纯度测试 | 104 文件、1620 项；覆盖 Store、Vue renderer、scope、授权、Factory、布局、聊天、连接账号、Session panel 及客户端 bundle purity |
+| passed | main 真实 Host 浏览器回归，按文件取最新结果 | 6 文件、33 项，分批完成；设置、工作区、插件 HMR、排队/停止、草稿切换、Vue Factory/样式/组件释放 |
+| passed | 实际独立 Web 产品 | 从 main 的 `frontend/` 启动官方 Host，手工打开主页和设置；无页面未捕获异常；非 fixture 页面 |
+| passed | 真实历史增量升级，定向范围 | Connection 修复 `1bd26370...` → `1e04fcff...`；旧源码在目标测试下 9 通过/1 失败，应用真实 Git 差异后 10/10；反向应用和重新应用均核对 Git blob |
+| passed | 同步分类 | `39163dd...` → `ca33fd6...` 的 3149 路径已分类；只证明变更分析，不宣称全范围升级兼容 |
+| passed | 来源指纹 | `python frontend/tools/compatibility-check/verify.py`；检查原样导入及显式复核适配的指纹、删除状态 |
+| passed | VCS 与备份 | main 未切分支；备份分支与原始 tip 一致；dsh-personal 的 Git diff 为空；`git diff --check` 通过 |
+| passed | 第三方声明生成与检查 | 经用户再次明确授权，选择性移植 Vue 依赖元数据适配；生成和 `--check` 通过，对应 40 项测试全部通过；随后 Host/Client 聚合类型检查 2/2 通过 |
+| passed | 本机跨平台 Session Replay 恢复 | 新增 `session-replay-portable.e2e.ts`，Chromium / WebKit 两项通过；复用官方 read 工具录制，真实读取 3 个文件，覆盖流中刷新、完成后刷新、切换重开、完整持久化事件及 UI 一致性；最后聚合类型检查 2/2 通过 |
+| passed | 06 仓库组织与布局改造复验 | 按 `packages/vue-ui/*` 与 `packages/client/ui-renderer-vue` 完成 61 个 UI/Adapter 包迁移与全量引用重写；`vp -C frontend install`（413 workspace）、`vp -C frontend run build`（11/11）、`vp -C frontend run typecheck`（5/5）、`verify-package-paths.ts`（6291 文件）、`verify-client-ui-i18n.ts`（1390 文件）、`verify-package-meta.ts`、`compatibility-check/verify.py`（19943 文件）、`packages/vue-ui`+Adapter 单元测试（150 文件、2701 项）及真实 Host Playwright E2E（`plugin-config.e2e.ts`、`home-whale.e2e.ts`、`session-replay-portable.e2e.ts`，3 文件 19 项）全部通过 |
+
+浏览器合并运行最初为 32 通过/1 失败：过期 blank-cache 场景在 HTML load 后、Host 创建响应前就检查派生选中状态。增加真实响应等待及成功断言、保留原状态与 golden 断言后，工作区整套 17/17 通过。上表按各文件最新结果归并，不冒称一次 33/33 的完整运行。
+
+单元测试存在 jsdom 未实现 Canvas 的诊断；Vite+ 有 tsconfig-paths 迁移提示，跨平台包有不适用于 Windows 的安装警告。断言通过不表示日志完全无诊断。
+
+## failed / unverified / skipped
+
+
+- **failed / 平台限制保留**：历史 `session-replay-reload.e2e.ts` 使用固定 Bash 录制；Windows 官方组成未启用该 Bash 工具，出现 UNKNOWN_TOOL，且实际技能目录包含 Windows 专用技能，完整持久化/aria golden 不一致。本次重新执行 Chromium 场景复现。原测试、录制和 golden 未修改，也未增加 skip。新增本机跨平台测试独立验证恢复行为，不宣称消除了 POSIX 基准差异。
+- **unverified**：新数据目录没有配置模型，本轮未调用真实模型供应商。排队/停止等使用显式 keyless Replay；不能将其称为真实模型验收。
+- **unverified**：全场景逐像素视觉一致、完整性能/内存基准、其他 OS、Desktop 安装包、全量上游测试矩阵与整版本升级兼容。
+- **skipped（设计决定）**：React 专用第三方 UI 插件原样运行；必须另行移植为 Vue，不提供 React Bridge。
+
+## 证据和恢复
+
+当前主界面证据位于 `docs/evidence/frontend-main-home.png`。原 main tip 为 `264b57ceb57a1a5d2b22866aff834647d9459b16`，备份分支 `backup/main-before-dsh-vue-20261208`。原工作区 22 个修改/未跟踪路径的 ZIP 与 binary patch 保存在 `H:/developerTools/ai/Hermes/data/backups/eap-before-dsh-vue-20261208/`，ZIP 完整性检查通过。
+
+旧 frontend、backend、py-backend、docs 及各自本地数据完整保存在 `J:/Code/EAP-before-dsh-vue-20261208/`；没有清库。分支只保护已提交内容，未提交修改应从上述文件备份恢复，不能仅切换分支。
+
+本轮原始执行日志另存于 `docs/evidence/verification.zip`；升级范围与结果在 `frontend/tools/upstream-sync/upgrade-drill.json`。历史 dsh-personal 的记录不是本轮通过证据。
+
+本机 Replay 的复现日志、通过日志及聚合检查日志保存在 `docs/evidence/portable-replay-verification.zip`。新测试不将 POSIX 持久化 golden 强加给 Windows；它保留 replay 完整消费校验，并对本机运行产生的完整事件在持久化读取、刷新及重开前后逐字比较。没有真实模型请求，没有模拟文件工具结果，没有改动生产 Runtime。

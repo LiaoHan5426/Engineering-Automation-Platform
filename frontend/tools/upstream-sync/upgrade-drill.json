@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/deepseek-ai/deepseek-harness.git",
+  "from": "1bd26370ccb21a95b6ea818fa5e83dc54dbdf927",
+  "to": "1e04fcff354bb69efe52bab238d49f2511fdbdd4",
+  "scope": "Focused real historical non-UI Connection recovery-validation upgrade; not a whole-release upgrade certification.",
+  "file": "packages/client/connection/src/recovery-config.ts",
+  "strategy": "passthrough",
+  "beforeBlob": "e4b5cfd2b844b81a3885e4181cc94fbcb121e234",
+  "afterBlob": "80f4b1d8cca2ecf396bbf1360f63fbb1779348f0",
+  "before": {"passed": 9, "failed": 1, "total": 10, "failure": "Target upstream regression test exposes missing finite retry-factor validation."},
+  "after": {"passed": 10, "failed": 0, "total": 10},
+  "integration": "Applied the exact nonempty historical Git diff with git apply --check then git apply -p4 in an isolated scratch package.",
+  "rollback": "Reverse-applied the same patch, checked original Git blob, reapplied and checked target Git blob.",
+  "uiCodeChanged": false,
+  "productionSourceChangedByDrill": false,
+  "evidenceDirectory": "../../../docs/evidence/upgrade-drill",
+  "limitations": ["Only the selected non-UI source delta was integrated; the other paths of that historical commit were not replayed.", "The independent test used this product's installed Vite+ and built Schemastery dependency; it did not reuse dsh-personal artifacts."]
+}
