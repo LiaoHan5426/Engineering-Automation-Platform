@@ -19,4 +19,5 @@
     "**/dist/**": true,
     "**/yarn.lock": true
   },
+  "git.ignoreLimitWarning": true,
 }
