@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "sourceOwnership": "source-ownership.json",
+  "policy": "One native Vue UI; preserve official runtime implementations. Exact file import records override module summaries.",
+  "features": {
+    "application.boot": {
+      "upstream": "packages/client/web/src/boot.ts",
+      "local": "packages/client/web/src/boot.ts",
+      "syncStrategy": "contract"
+    },
+    "renderer.slots-and-factories": {
+      "upstream": "packages/client/ui-renderer/src/client/scoped-slots.tsx",
+      "local": "packages/client/ui-renderer-vue/src/client/vue/slots.ts",
+      "syncStrategy": "contract"
+    },
+    "renderer.observable": {
+      "upstream": "packages/client/ui-renderer/src/client/bind.ts",
+      "local": "packages/client/ui-vue/src/vue-observable.ts",
+      "syncStrategy": "contract"
+    },
+    "chat": {
+      "upstream": "packages/client/ui-chat/src/client/",
+      "local": "packages/vue-ui/chat/ui-chat/src/client/",
+      "syncStrategy": "behavior-only"
+    },
+    "workspace": {
+      "upstream": "packages/client/ui-workspace/src/client/",
+      "local": "packages/vue-ui/workspace/ui-workspace/src/client/",
+      "syncStrategy": "behavior-only"
+    },
+    "settings": {
+      "upstream": "packages/client/ui-settings/src/client/",
+      "local": "packages/vue-ui/settings/ui-settings/src/client/",
+      "syncStrategy": "behavior-only"
+    },
+    "layout": {
+      "upstream": "packages/client/ui-layout/src/client/AppFrame.tsx",
+      "local": "packages/vue-ui/layout/src/client/AppFrame.tsx",
+      "syncStrategy": "behavior-only"
+    },
+    "store.engine": {
+      "upstream": "packages/client/store/src/index.ts",
+      "local": "packages/client/store/src/index.ts",
+      "syncStrategy": "passthrough"
+    },
+    "store.selector-types": {
+      "upstream": "packages/client/store/src/contract.ts",
+      "local": "packages/client/store/src/contract.ts",
+      "syncStrategy": "contract"
+    },
+    "build.vite-plus": {
+      "upstream": "tsdown.config.ts",
+      "local": "vite.config.ts",
+      "syncStrategy": "independent"
+    }
+  },
+  "excluded": [
+    {"path": "../backend", "reason": "Old EAP Java backend is outside this architecture."},
+    {"path": "../py-backend", "reason": "Old EAP Python host is replaced by the official Node DSH Host."},
+    {"path": "../dsh-personal", "reason": "Reference input only, never resolved by the product."},
+    {"path": "React Bridge", "reason": "React UI plugins must be ported to Vue explicitly."}
+  ],
+  "upgradeDispositions": []
+}
