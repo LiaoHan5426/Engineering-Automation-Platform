@@ -24,7 +24,7 @@
     "build": "vp run -r stub && vp run --filter @deepseek-ai/dsh-web-frontend build",
     "build:web": "vp run --filter @deepseek-ai/dsh-web-frontend build",
     "postinstall": "vp run -r stub",
-    "typecheck": "vue-tsc -b tsconfig.json --noEmit",
+    "typecheck": "vue-tsc -b tsconfig.json",
     "test:unit": "vp test run --config vitest.config.ts",
     "test": "vp run test:unit",
     "format": "vp fmt",

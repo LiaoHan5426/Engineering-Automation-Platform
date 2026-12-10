@@ -34,6 +34,7 @@ const RUNTIME_ALIGNMENT_PACKAGES = [
   "@deepseek-ai/dsh-api-remotes",
   "@deepseek-ai/dsh-client-modules",
   "@deepseek-ai/dsh-client-store",
+  "@deepseek-ai/dsh-package-manifest",
 ];
 
 const VENDOR_TARBALLS = {};

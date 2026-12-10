@@ -48,7 +48,7 @@ export class ControlPlaneTransport {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(rpc),
-        signal,
+        ...(signal !== undefined ? { signal } : {}),
       });
       if (!response.ok) {
         return {

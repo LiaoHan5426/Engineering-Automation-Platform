@@ -17,8 +17,7 @@
   },
   "include": [
     "src",
-    "scripts",
-    "tests"
+    "scripts"
   ],
   "exclude": [
     "tests/session-replay-portable.e2e.ts",

@@ -96,6 +96,7 @@ overrides:
   "@deepseek-ai/dsh-experimental-liveshare": "file:build-overrides/tarballs/deepseek-ai-dsh-experimental-liveshare-0.2.2-rc.4.tgz"
   "@deepseek-ai/dsh-experimental-session-inspector": "file:build-overrides/tarballs/deepseek-ai-dsh-experimental-session-inspector-0.2.2-rc.4.tgz"
   "@deepseek-ai/dsh-message-quotes": "file:build-overrides/tarballs/deepseek-ai-dsh-message-quotes-0.2.2-rc.4.tgz"
+  "@deepseek-ai/dsh-package-manifest": "file:build-overrides/tarballs/deepseek-ai-dsh-package-manifest-0.2.2-rc.4.tgz"
   "@deepseek-ai/dsh-session-log-export": "file:build-overrides/tarballs/deepseek-ai-dsh-session-log-export-0.2.2-rc.4.tgz"
   "@deepseek-ai/dsh-timeline": "file:build-overrides/tarballs/deepseek-ai-dsh-timeline-0.2.2-rc.4.tgz"
   "@deepseek-ai/dsh-typert-registry": "file:build-overrides/tarballs/deepseek-ai-dsh-typert-registry-0.2.2-rc.4.tgz"
