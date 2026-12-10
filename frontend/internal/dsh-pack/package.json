@@ -1,0 +1,15 @@
+{
+  "name": "@eap/dsh-pack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./pack.client": "./pack.client.ts",
+    "./client-build-environment": "./client-build-environment.ts",
+    "./web-product-bundle-isolation": "./web-product-bundle-isolation.ts",
+    "./bundle-input-isolation": "./bundle-input-isolation.ts",
+    "./experimental-package-policy": "./experimental-package-policy.ts",
+    "./test-dom-environment": "./test-dom-environment.ts",
+    "./dev-web": "./dev-web.ts"
+  }
+}

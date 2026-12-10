@@ -1,0 +1,5 @@
+# EAP ordered runtime patch (Stage 2)
+# Keeps official core unmodified; declares profile-level defaults.
+version: 1
+notes:
+  - "Reserve explicit DSH_HOME enforcement at engine_host."

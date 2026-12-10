@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EAP Control Plane Contracts",
+  "version": "0.1.0",
+  "enums": {
+    "EngineState": [
+      "STOPPED",
+      "STARTING",
+      "READY",
+      "BUSY",
+      "DRAINING",
+      "START_FAILED",
+      "CRASHED",
+      "RECOVERING"
+    ],
+    "ExecutionEnvironment": [
+      "server_local",
+      "device_local",
+      "ssh_remote",
+      "sandbox"
+    ],
+    "HandoffState": [
+      "DRAFT",
+      "REFINING",
+      "APPROVED",
+      "FROZEN",
+      "DISPATCH_PENDING",
+      "SESSION_CREATED",
+      "IMPLEMENTING",
+      "VERIFYING",
+      "COMPLETED",
+      "FAILED",
+      "CANCELLED",
+      "RETRY_PENDING"
+    ],
+    "DevicePermissionTier": [
+      "read_only",
+      "workspace_write",
+      "restricted_tools",
+      "shell_execution",
+      "full_device_access"
+    ],
+    "CancelKind": [
+      "request_cancel",
+      "turn_cancel",
+      "tool_cancel",
+      "process_kill",
+      "stream_unsubscribe"
+    ],
+    "EventCategory": [
+      "session_persisted",
+      "token_delta",
+      "approval",
+      "terminal_output",
+      "file_watch"
+    ]
+  },
+  "models": {
+    "RpcRequest": {
+      "properties": {
+        "requestId": { "type": "string" },
+        "method": { "type": "string" },
+        "params": { "type": "object", "nullable": true },
+        "deadline": { "type": "integer", "nullable": true },
+        "idempotencyKey": { "type": "string", "nullable": true }
+      },
+      "required": ["requestId", "method"]
+    },
+    "RpcCancelRequest": {
+      "properties": {
+        "requestId": { "type": "string" },
+        "kind": { "enumRef": "CancelKind" },
+        "reason": { "type": "string", "nullable": true }
+      },
+      "required": ["requestId", "kind"]
+    },
+    "RpcError": {
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "details": { "type": "object", "nullable": true }
+      },
+      "required": ["code", "message"]
+    },
+    "EngineStatus": {
+      "properties": {
+        "engineId": { "type": "string" },
+        "state": { "enumRef": "EngineState" },
+        "dshHome": { "type": "string" },
+        "channel": { "type": "string" },
+        "pid": { "type": "integer", "nullable": true },
+        "activeSessions": { "type": "integer" }
+      },
+      "required": ["engineId", "state", "dshHome", "channel", "activeSessions"]
+    },
+    "WorkspaceBinding": {
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "environment": { "enumRef": "ExecutionEnvironment" },
+        "deviceId": { "type": "string", "nullable": true },
+        "rootPath": { "type": "string" }
+      },
+      "required": ["workspaceId", "tenantId", "environment", "rootPath"]
+    },
+    "HandoffRecord": {
+      "properties": {
+        "handoffId": { "type": "string" },
+        "revision": { "type": "integer" },
+        "state": { "enumRef": "HandoffState" },
+        "workspaceId": { "type": "string" },
+        "sessionId": { "type": "string", "nullable": true },
+        "idempotencyKey": { "type": "string" },
+        "artifact": { "type": "object" }
+      },
+      "required": ["handoffId", "revision", "state", "workspaceId", "idempotencyKey", "artifact"]
+    },
+    "EventEnvelope": {
+      "properties": {
+        "eventId": { "type": "string" },
+        "sequence": { "type": "integer" },
+        "category": { "enumRef": "EventCategory" },
+        "sessionId": { "type": "string" },
+        "payload": { "type": "object" }
+      },
+      "required": ["eventId", "sequence", "category", "sessionId", "payload"]
+    }
+  }
+}

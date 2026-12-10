@@ -1,9 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { request as httpRequest } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
-import { clientBuildEnvironmentDefines } from "../../scripts/client-build-environment.ts";
+import { clientBuildEnvironmentDefines } from "@eap/dsh-pack/client-build-environment";
 import { productWebBundleIsolation } from "./product-isolation.ts";
 import { katexWoff2Fonts } from "./katex-fonts.ts";
 
@@ -38,13 +39,14 @@ function brandFontLicense(): Plugin {
       this.emitFile({
         type: "asset",
         fileName: "assets/fonts/Montserrat-OFL.txt",
-        source: await readFile(src("../../packages/vue-ui/theme/src/styles/Montserrat-OFL.txt")),
+        source: await readFile(src("./src/assets/Montserrat-OFL.txt")),
       });
     },
   };
 }
 
 const DEV_HOST_ORIGIN = process.env.DSH_WEB_DEV_HOST?.trim();
+const DEV_HOST_TOKEN = process.env.DSH_WEB_DEV_TOKEN?.trim();
 
 /** Fail before a Vite dev or preview server can expose the boot-manifest-free shell. */
 function rejectStandaloneServe(): Plugin {
@@ -86,6 +88,18 @@ function dshDevHostBridge(hostOrigin: string): Plugin {
     name: "dsh-dev-host-bridge",
     apply: "serve",
     configureServer(server) {
+      if (DEV_HOST_TOKEN !== undefined && DEV_HOST_TOKEN !== "") {
+        const origPrintUrls = server.printUrls.bind(server);
+        server.printUrls = () => {
+          if (server.resolvedUrls !== null) {
+            const withToken = (url: string) =>
+              url.includes("?") ? url : `${url}?token=${DEV_HOST_TOKEN}`;
+            server.resolvedUrls.local = server.resolvedUrls.local.map(withToken);
+            server.resolvedUrls.network = server.resolvedUrls.network.map(withToken);
+          }
+          origPrintUrls();
+        };
+      }
       server.middlewares.use(async (req, res, next) => {
         const method = req.method ?? "GET";
         if (method !== "GET" && method !== "HEAD") {
@@ -94,27 +108,52 @@ function dshDevHostBridge(hostOrigin: string): Plugin {
         }
         const url = new URL(req.url ?? "/", "http://dsh.invalid");
         const forwardHeaders: Record<string, string> = {};
+        if (typeof req.headers.host === "string") forwardHeaders.host = req.headers.host;
         if (typeof req.headers.cookie === "string") forwardHeaders.cookie = req.headers.cookie;
         if (typeof req.headers.authorization === "string") {
           forwardHeaders.authorization = req.headers.authorization;
         }
 
+        const proxyHostGet = (pathAndQuery: string) =>
+          new Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }>(
+            (resolveProxy, rejectProxy) => {
+              const targetUrl = new URL(pathAndQuery, hostOrigin);
+              const proxyReq = httpRequest(
+                targetUrl,
+                { method: "GET", headers: forwardHeaders },
+                (proxyRes) => {
+                  const chunks: Buffer[] = [];
+                  proxyRes.on("data", (chunk: Buffer) => chunks.push(chunk));
+                  proxyRes.on("end", () => {
+                    resolveProxy({
+                      status: proxyRes.statusCode ?? 500,
+                      headers: proxyRes.headers,
+                      body: Buffer.concat(chunks),
+                    });
+                  });
+                },
+              );
+              proxyReq.on("error", rejectProxy);
+              proxyReq.end();
+            },
+          );
+
+        const copyUpstreamHeaders = (upstreamHeaders: Record<string, string | string[] | undefined>) => {
+          for (const [key, value] of Object.entries(upstreamHeaders)) {
+            const lower = key.toLowerCase();
+            if (lower === "set-cookie" || lower === "content-length" || value === undefined) continue;
+            res.setHeader(key, value);
+          }
+          const setCookies = upstreamHeaders["set-cookie"];
+          if (setCookies !== undefined) res.setHeader("set-cookie", setCookies);
+        };
+
         if (url.pathname === "/" && url.searchParams.has("token")) {
           try {
-            const upstream = await fetch(`${hostOrigin}${url.pathname}${url.search}`, {
-              method,
-              headers: forwardHeaders,
-              redirect: "manual",
-            });
-            const setCookies = upstream.headers.getSetCookie?.() ?? [];
-            for (const [key, value] of upstream.headers.entries()) {
-              if (key.toLowerCase() === "set-cookie") continue;
-              res.setHeader(key, value);
-            }
-            if (setCookies.length > 0) res.setHeader("set-cookie", setCookies);
+            const upstream = await proxyHostGet(`${url.pathname}${url.search}`);
+            copyUpstreamHeaders(upstream.headers);
             res.statusCode = upstream.status;
-            const body = method === "HEAD" ? Buffer.alloc(0) : Buffer.from(await upstream.arrayBuffer());
-            res.end(body);
+            res.end(method === "HEAD" ? Buffer.alloc(0) : upstream.body);
           } catch (error) {
             next(error);
           }
@@ -127,25 +166,15 @@ function dshDevHostBridge(hostOrigin: string): Plugin {
         }
 
         try {
-          const upstream = await fetch(`${hostOrigin}/__dsh_dev_index__`, {
-            method: "GET",
-            headers: forwardHeaders,
-            redirect: "manual",
-          });
+          const upstream = await proxyHostGet("/__dsh_dev_index__");
           if (upstream.status !== 200) {
-            const setCookies = upstream.headers.getSetCookie?.() ?? [];
-            for (const [key, value] of upstream.headers.entries()) {
-              if (key.toLowerCase() === "set-cookie") continue;
-              res.setHeader(key, value);
-            }
-            if (setCookies.length > 0) res.setHeader("set-cookie", setCookies);
+            copyUpstreamHeaders(upstream.headers);
             res.statusCode = upstream.status;
-            const body = method === "HEAD" ? Buffer.alloc(0) : Buffer.from(await upstream.arrayBuffer());
-            res.end(body);
+            res.end(method === "HEAD" ? Buffer.alloc(0) : upstream.body);
             return;
           }
 
-          const hostHtml = await upstream.text();
+          const hostHtml = upstream.body.toString("utf8");
           const injections = extractHostInjections(hostHtml);
           const rawHtml = await readFile(src("./index.html"), "utf8");
           const viteHtml = await server.transformIndexHtml(req.url ?? "/", rawHtml, req.originalUrl);
@@ -307,10 +336,10 @@ export default defineConfig({
     ? {
         server: {
           proxy: {
-            "/api": { target: DEV_HOST_ORIGIN, changeOrigin: true, ws: true },
-            "/plugins": { target: DEV_HOST_ORIGIN, changeOrigin: true },
-            "/connect": { target: DEV_HOST_ORIGIN, changeOrigin: true },
-            "/open-in-app": { target: DEV_HOST_ORIGIN, changeOrigin: true },
+            "/api": { target: DEV_HOST_ORIGIN, changeOrigin: false, ws: true },
+            "/plugins": { target: DEV_HOST_ORIGIN, changeOrigin: false },
+            "/connect": { target: DEV_HOST_ORIGIN, changeOrigin: false },
+            "/open-in-app": { target: DEV_HOST_ORIGIN, changeOrigin: false },
           },
         },
       }
@@ -395,19 +424,15 @@ export default defineConfig({
         ? [
             {
               find: /^@deepseek-ai\/dsh-client-web\/injections$/,
-              replacement: src("../../packages/client/web/src/apply-injections.ts"),
+              replacement: src("../../dsh-packages/client/web/src/apply-injections.ts"),
             },
             {
               find: /^@deepseek-ai\/dsh-client-web$/,
-              replacement: src("../../packages/client/web/src/index.ts"),
+              replacement: src("../../dsh-packages/client/web/src/index.ts"),
             },
             {
               find: /^@deepseek-ai\/dsh-client-ui-vue$/,
-              replacement: src("../../packages/client/ui-vue/src/index.ts"),
-            },
-            {
-              find: /^@deepseek-ai\/dsh-client-ui-theme\/brand-font\.css$/,
-              replacement: src("../../packages/vue-ui/theme/src/styles/brand-font.css"),
+              replacement: src("../../dsh-packages/client/ui-vue/src/index.ts"),
             },
           ]
         : []),

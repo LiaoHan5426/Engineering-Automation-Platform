@@ -1,4 +1,0 @@
-# Source overlay for `pnpm run dev:web` (`dsh web` backend in Vite dev mode).
-- insert:
-    - id: dev-web-host-index
-      name: './dev-web-host-plugin.ts'

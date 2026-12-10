@@ -5,48 +5,58 @@
   "features": {
     "application.boot": {
       "upstream": "packages/client/web/src/boot.ts",
-      "local": "packages/client/web/src/boot.ts",
+      "local": "dsh-packages/client/web/src/boot.ts",
       "syncStrategy": "contract"
     },
     "renderer.slots-and-factories": {
       "upstream": "packages/client/ui-renderer/src/client/scoped-slots.tsx",
-      "local": "packages/client/ui-renderer-vue/src/client/vue/slots.ts",
+      "local": "dsh-packages/client/ui-renderer-vue/src/client/vue/slots.ts",
       "syncStrategy": "contract"
     },
     "renderer.observable": {
       "upstream": "packages/client/ui-renderer/src/client/bind.ts",
-      "local": "packages/client/ui-vue/src/vue-observable.ts",
+      "local": "dsh-packages/client/ui-vue/src/vue-observable.ts",
       "syncStrategy": "contract"
+    },
+    "primitives": {
+      "upstream": "packages/client/ui-primitives/src/index.ts",
+      "local": "dsh-packages/vue-ui/primitives/src/index.ts",
+      "syncStrategy": "behavior-only"
     },
     "chat": {
       "upstream": "packages/client/ui-chat/src/client/",
-      "local": "packages/vue-ui/chat/ui-chat/src/client/",
-      "syncStrategy": "behavior-only"
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-chat-0.2.2-rc.4.tgz",
+      "syncStrategy": "s2-hybrid-override"
     },
     "workspace": {
       "upstream": "packages/client/ui-workspace/src/client/",
-      "local": "packages/vue-ui/workspace/ui-workspace/src/client/",
-      "syncStrategy": "behavior-only"
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-workspace-0.2.2-rc.4.tgz",
+      "syncStrategy": "s2-hybrid-override"
     },
     "settings": {
       "upstream": "packages/client/ui-settings/src/client/",
-      "local": "packages/vue-ui/settings/ui-settings/src/client/",
-      "syncStrategy": "behavior-only"
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.2.2-rc.4.tgz",
+      "syncStrategy": "s2-hybrid-override"
     },
     "layout": {
       "upstream": "packages/client/ui-layout/src/client/AppFrame.tsx",
-      "local": "packages/vue-ui/layout/src/client/AppFrame.tsx",
-      "syncStrategy": "behavior-only"
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-layout-0.2.2-rc.4.tgz",
+      "syncStrategy": "s2-hybrid-override"
     },
     "store.engine": {
       "upstream": "packages/client/store/src/index.ts",
-      "local": "packages/client/store/src/index.ts",
-      "syncStrategy": "passthrough"
+      "local": "@deepseek-ai/dsh-client-store@0.2.2-rc.4",
+      "syncStrategy": "s1-npm-dependency"
     },
-    "store.selector-types": {
-      "upstream": "packages/client/store/src/contract.ts",
-      "local": "packages/client/store/src/contract.ts",
-      "syncStrategy": "contract"
+    "transport.control-plane": {
+      "upstream": null,
+      "local": "packages/transport/src/index.ts",
+      "syncStrategy": "independent"
+    },
+    "contracts.api-client": {
+      "upstream": null,
+      "local": "packages/api-client/src/generated.ts",
+      "syncStrategy": "independent"
     },
     "build.vite-plus": {
       "upstream": "tsdown.config.ts",
@@ -55,10 +65,22 @@
     }
   },
   "excluded": [
-    {"path": "../backend", "reason": "Old EAP Java backend is outside this architecture."},
-    {"path": "../py-backend", "reason": "Old EAP Python host is replaced by the official Node DSH Host."},
-    {"path": "../dsh-personal", "reason": "Reference input only, never resolved by the product."},
-    {"path": "React Bridge", "reason": "React UI plugins must be ported to Vue explicitly."}
+    {
+      "path": "../deepseek-harness",
+      "reason": "Pinned read-only upstream git submodule; excluded from workspace."
+    },
+    {
+      "path": "apps/desktop",
+      "reason": "Deferred to Stage 3 Local Host PoC; excluded from pnpm workspace."
+    },
+    {
+      "path": "apps/desktop-host",
+      "reason": "Deferred to Stage 3 Local Host PoC; excluded from pnpm workspace."
+    },
+    {
+      "path": "React Bridge",
+      "reason": "React UI plugins must be ported to Vue explicitly."
+    }
   ],
   "upgradeDispositions": []
 }

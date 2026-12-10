@@ -1,0 +1,13 @@
+{
+  "name": "@eap/oxlint-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "dependencies": {
+    "eslint-plugin-import-x": "^4.19.0"
+  }
+}

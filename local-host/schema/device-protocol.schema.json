@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Host Device Protocol",
+  "version": "0.1.0",
+  "description": "WSS Device Channel contract between backend/py/eap-server Device Gateway and local-host (Stage 3).",
+  "operationEnvelope": {
+    "required": ["operationId", "workspaceId", "action", "tier"],
+    "statuses": ["OK", "DENIED", "FAILED", "UNKNOWN"]
+  },
+  "tiers": [
+    "read_only",
+    "workspace_write",
+    "restricted_tools",
+    "shell_execution",
+    "full_device_access"
+  ]
+}

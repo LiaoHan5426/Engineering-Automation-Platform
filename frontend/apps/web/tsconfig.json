@@ -1,20 +1,25 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "@eap/tsconfig/base.json",
   "compilerOptions": {
     "rootDir": ".",
     "outDir": "lib/types",
-    // Vite bundles source; vue-tsc emits declarations without rewriting runtime imports.
     "emitDeclarationOnly": true,
     "rewriteRelativeImportExtensions": false,
     "jsx": "preserve",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src", "scripts", "tests"],
-  // The web e2e lane (scaffold + replay specs) boots the host spine and reads
-  // its Context merges — host-plane programs, checked in tsconfig.host.json;
-  // this client-registered project must not also hold them (one program
-  // cannot see both sides of the cordis Context merges).
+  "include": [
+    "src",
+    "scripts",
+    "tests"
+  ],
   "exclude": [
     "tests/session-replay-portable.e2e.ts",
     "tests/vue-smoke/vue-host.e2e.ts",
@@ -266,23 +271,5 @@
     "tests/complex-history.perf.ts",
     "tests/pwsh-terminal.e2e.ts",
     "tests/workflow-run.e2e.ts"
-  ],
-  "references": [
-    { "path": "../../packages/experimental/auto-review" },
-    {
-      "path": "../../packages/client/store"
-    },
-    {
-      "path": "../../packages/client/web"
-    },
-    {
-      "path": "../../packages/client/modules"
-    },
-    {
-      "path": "../../packages/test-support/client-runtime"
-    },
-    {
-      "path": "../../packages/test-support/remote-mock"
-    }
   ]
 }

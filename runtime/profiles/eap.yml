@@ -1,0 +1,7 @@
+# EAP Runtime Profile (Stage 2)
+# Composes official base profile with out-of-tree EAP plugins.
+extends: base
+plugins:
+  - ./plugins/eap-commands
+patches:
+  - ../patches/00-eap-defaults.yml

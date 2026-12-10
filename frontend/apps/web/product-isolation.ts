@@ -1,7 +1,7 @@
 /** Vite adapters for recording product chunk, asset, CSS, and worker inputs. */
 
 import type { Plugin } from 'vite'
-import { WebProductBundleIsolation } from '../../scripts/web-product-bundle-isolation.ts'
+import { WebProductBundleIsolation } from '@eap/dsh-pack/web-product-bundle-isolation'
 
 const DEPENDENCY_ANALYSIS_PLUGIN = 'dsh-browser-dependency-analysis'
 
