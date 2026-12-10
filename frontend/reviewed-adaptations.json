@@ -2097,9 +2097,9 @@
     },
     {
       "path": "apps/web/vite.config.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "reason": "Enable Vite dev server (vp dev) with DSH_WEB_DEV_HOST proxy, Host __DSH_BOOT__ HTML injection bridge, and direct workspace src/ aliases while keeping bare-serve guard and production build intact.",
       "import_sha256": null,
-      "output_sha256": "1564116312594a11e4b726d8445ed0de69fdd619fa19f53160a208daf0738169"
+      "output_sha256": "61361cb05b3c6cae5b73c40023067a4a1e2f32fbc6da5e87e3e41d0d9852540f"
     },
     {
       "path": "benchmarks/conversation-fold/conversation-fold.worker.client.ts",
@@ -41643,9 +41643,9 @@
     },
     {
       "path": "scripts/dev-web.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "reason": "Launch dsh web with dev-web-host.patch.yml and vp dev (Vite dev server) directly without pre-building apps/web/dist, while preserving --no-serve watcher mode.",
       "import_sha256": null,
-      "output_sha256": "3d7cf4b2238448ef7df05166fd4b133b8e8884422c7a6e6835f80eb5690df15d"
+      "output_sha256": "9b87375d892176fcf30d838ae95402d4748ef63ad526103dfd75490526e54c9f"
     },
     {
       "path": "scripts/doc-standard.spec.ts",

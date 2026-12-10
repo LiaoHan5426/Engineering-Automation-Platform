@@ -44,12 +44,119 @@ function brandFontLicense(): Plugin {
   };
 }
 
+const DEV_HOST_ORIGIN = process.env.DSH_WEB_DEV_HOST?.trim();
+
 /** Fail before a Vite dev or preview server can expose the boot-manifest-free shell. */
 function rejectStandaloneServe(): Plugin {
   return {
     name: "dsh-reject-standalone-web-serve",
     config(_config, env) {
-      if (env.command === "serve") throw new Error(STANDALONE_ERROR);
+      if (env.command === "serve" && (DEV_HOST_ORIGIN === undefined || DEV_HOST_ORIGIN === "")) {
+        throw new Error(STANDALONE_ERROR);
+      }
+    },
+  };
+}
+
+/** Extract rendered `<head>` and `<body>` injections from the Host's `/__dsh_dev_index__` stub. */
+function extractHostInjections(hostHtml: string): { head: string; body: string } {
+  const headMatch = /<head(?:\s[^>]*)?>([\s\S]*?)<\/head>/iu.exec(hostHtml);
+  const bodyMatch = /<body(?:\s[^>]*)?>([\s\S]*?)<\/body>/iu.exec(hostHtml);
+  return {
+    head: headMatch?.[1] ?? "",
+    body: bodyMatch?.[1] ?? "",
+  };
+}
+
+/** Splice Host `<head>` and `<body>` injections into Vite-transformed `index.html`. */
+function spliceHostInjections(viteHtml: string, head: string, body: string): string {
+  let out = viteHtml;
+  if (head !== "") {
+    out = out.replace(/<head(?:\s[^>]*)?>/iu, (open) => `${open}${head}`);
+  }
+  if (body !== "") {
+    out = out.replace(/<body(?:\s[^>]*)?>/iu, (open) => `${open}${body}`);
+  }
+  return out;
+}
+
+/** Forward `/__dsh_dev_index__` and `/?token=...` auth exchanges to the running `dsh web` Host. */
+function dshDevHostBridge(hostOrigin: string): Plugin {
+  return {
+    name: "dsh-dev-host-bridge",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const method = req.method ?? "GET";
+        if (method !== "GET" && method !== "HEAD") {
+          next();
+          return;
+        }
+        const url = new URL(req.url ?? "/", "http://dsh.invalid");
+        const forwardHeaders: Record<string, string> = {};
+        if (typeof req.headers.cookie === "string") forwardHeaders.cookie = req.headers.cookie;
+        if (typeof req.headers.authorization === "string") {
+          forwardHeaders.authorization = req.headers.authorization;
+        }
+
+        if (url.pathname === "/" && url.searchParams.has("token")) {
+          try {
+            const upstream = await fetch(`${hostOrigin}${url.pathname}${url.search}`, {
+              method,
+              headers: forwardHeaders,
+              redirect: "manual",
+            });
+            const setCookies = upstream.headers.getSetCookie?.() ?? [];
+            for (const [key, value] of upstream.headers.entries()) {
+              if (key.toLowerCase() === "set-cookie") continue;
+              res.setHeader(key, value);
+            }
+            if (setCookies.length > 0) res.setHeader("set-cookie", setCookies);
+            res.statusCode = upstream.status;
+            const body = method === "HEAD" ? Buffer.alloc(0) : Buffer.from(await upstream.arrayBuffer());
+            res.end(body);
+          } catch (error) {
+            next(error);
+          }
+          return;
+        }
+
+        if (url.pathname !== "/" && url.pathname !== "/index.html") {
+          next();
+          return;
+        }
+
+        try {
+          const upstream = await fetch(`${hostOrigin}/__dsh_dev_index__`, {
+            method: "GET",
+            headers: forwardHeaders,
+            redirect: "manual",
+          });
+          if (upstream.status !== 200) {
+            const setCookies = upstream.headers.getSetCookie?.() ?? [];
+            for (const [key, value] of upstream.headers.entries()) {
+              if (key.toLowerCase() === "set-cookie") continue;
+              res.setHeader(key, value);
+            }
+            if (setCookies.length > 0) res.setHeader("set-cookie", setCookies);
+            res.statusCode = upstream.status;
+            const body = method === "HEAD" ? Buffer.alloc(0) : Buffer.from(await upstream.arrayBuffer());
+            res.end(body);
+            return;
+          }
+
+          const hostHtml = await upstream.text();
+          const injections = extractHostInjections(hostHtml);
+          const rawHtml = await readFile(src("./index.html"), "utf8");
+          const viteHtml = await server.transformIndexHtml(req.url ?? "/", rawHtml, req.originalUrl);
+          const finalHtml = spliceHostInjections(viteHtml, injections.head, injections.body);
+          res.statusCode = 200;
+          res.setHeader("content-type", "text/html; charset=utf-8");
+          res.end(method === "HEAD" ? "" : finalHtml);
+        } catch (error) {
+          next(error);
+        }
+      });
     },
   };
 }
@@ -186,6 +293,9 @@ export default defineConfig({
   base: "./",
   plugins: [
     rejectStandaloneServe(),
+    ...(DEV_HOST_ORIGIN !== undefined && DEV_HOST_ORIGIN !== ""
+      ? [dshDevHostBridge(DEV_HOST_ORIGIN)]
+      : []),
     clientDocumentTitle(),
     brandFontLicense(),
     katexWoff2Fonts(),
@@ -193,6 +303,18 @@ export default defineConfig({
     emitPreviewPage(),
     productWebBundleIsolation(src("../.."), src(".")),
   ],
+  ...(DEV_HOST_ORIGIN !== undefined && DEV_HOST_ORIGIN !== ""
+    ? {
+        server: {
+          proxy: {
+            "/api": { target: DEV_HOST_ORIGIN, changeOrigin: true, ws: true },
+            "/plugins": { target: DEV_HOST_ORIGIN, changeOrigin: true },
+            "/connect": { target: DEV_HOST_ORIGIN, changeOrigin: true },
+            "/open-in-app": { target: DEV_HOST_ORIGIN, changeOrigin: true },
+          },
+        },
+      }
+    : {}),
   build: {
     // The worker bootstrap holds its page at top-level await; Vite's default
     // `modules` target (es2020-era) rejects that syntax.
@@ -268,7 +390,29 @@ export default defineConfig({
     // imports must stay default imports for Vite's browser-external stubs.
     // Browser boot supplies loader.internal before importing plugin entries,
     // so the filesystem resolver is never invoked in the browser.
-    alias: [{ find: /^node:module$/, replacement: src("./src/node-module-stub.ts") }],
+    alias: [
+      ...(DEV_HOST_ORIGIN !== undefined && DEV_HOST_ORIGIN !== ""
+        ? [
+            {
+              find: /^@deepseek-ai\/dsh-client-web\/injections$/,
+              replacement: src("../../packages/client/web/src/apply-injections.ts"),
+            },
+            {
+              find: /^@deepseek-ai\/dsh-client-web$/,
+              replacement: src("../../packages/client/web/src/index.ts"),
+            },
+            {
+              find: /^@deepseek-ai\/dsh-client-ui-vue$/,
+              replacement: src("../../packages/client/ui-vue/src/index.ts"),
+            },
+            {
+              find: /^@deepseek-ai\/dsh-client-ui-theme\/brand-font\.css$/,
+              replacement: src("../../packages/vue-ui/theme/src/styles/brand-font.css"),
+            },
+          ]
+        : []),
+      { find: /^node:module$/, replacement: src("./src/node-module-stub.ts") },
+    ],
   },
   define: {
     ...clientBuildEnvironmentDefines(process.env),

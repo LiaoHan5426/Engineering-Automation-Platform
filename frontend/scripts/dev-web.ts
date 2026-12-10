@@ -39,6 +39,7 @@
  * keys under each package's file config, and no package config defines it).
  */
 import { globSync, readFileSync } from "node:fs";
+import { createServer as createNetServer, createConnection } from "node:net";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execa } from "execa";
@@ -311,6 +312,47 @@ export class StageSupervisor {
  */
 const STOP_GRACE_MS = 6_000;
 
+/** Reserve an available loopback port for the internal dev Host. */
+async function reserveLoopbackPort(): Promise<number> {
+  const server = createNetServer();
+  await new Promise<void>((resolvePromise, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolvePromise);
+  });
+  const address = server.address();
+  if (address === null || typeof address === "string") {
+    throw new Error("dev-web: failed to reserve loopback port");
+  }
+  await new Promise<void>((resolvePromise, reject) => {
+    server.close((error) => {
+      if (error === undefined) resolvePromise();
+      else reject(error);
+    });
+  });
+  return address.port;
+}
+
+/** Wait until a loopback TCP port accepts connections or `abort` resolves. */
+async function waitForTcpPort(port: number, timeoutMs = 30_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const connected = await new Promise<boolean>((resolvePromise) => {
+      const socket = createConnection({ host: "127.0.0.1", port });
+      socket.once("connect", () => {
+        socket.destroy();
+        resolvePromise(true);
+      });
+      socket.once("error", () => {
+        socket.destroy();
+        resolvePromise(false);
+      });
+    });
+    if (connected) return;
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 150));
+  }
+  throw new Error(`dev-web: timed out waiting for dsh web on 127.0.0.1:${String(port)}`);
+}
+
 /**
  * Spawn one long-lived stage with inherited stdio and hand it to the supervisor.
  * @param supervisor - owner that reports an unexpected exit and stops the stage on shutdown.
@@ -318,6 +360,7 @@ const STOP_GRACE_MS = 6_000;
  * @param command - executable, resolved from the workspace bins when `local` is set.
  * @param args - command arguments.
  * @param local - whether to resolve `command` from the workspace's installed bins.
+ * @param extra - optional cwd and environment overrides.
  */
 function spawnStage(
   supervisor: StageSupervisor,
@@ -325,9 +368,11 @@ function spawnStage(
   command: string,
   args: readonly string[],
   local: boolean,
+  extra?: { cwd?: string; env?: NodeJS.ProcessEnv },
 ): void {
   const child = execa(command, [...args], {
-    cwd: repoRoot,
+    cwd: extra?.cwd ?? repoRoot,
+    ...(extra?.env !== undefined ? { env: extra.env } : {}),
     stdio: "inherit",
     preferLocal: local,
     reject: false,
@@ -397,6 +442,56 @@ if (isMain) {
   process.on("SIGTERM", () => {
     requestShutdown(0, "SIGTERM");
   });
+
+  if (options.serve) {
+    const hostPort = await reserveLoopbackPort();
+    spawnStage(
+      supervisor,
+      "dsh web",
+      process.execPath,
+      [
+        "--import",
+        "tsx/esm",
+        "apps/cli/src/bin.ts",
+        "web",
+        "--patch",
+        "./scripts/dev-web-host.patch.yml",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        String(hostPort),
+        "--no-open",
+        ...options.appArgs,
+      ],
+      false,
+    );
+
+    await Promise.race([waitForTcpPort(hostPort), shutdown.promise]);
+    if (!shutdownRequested()) {
+      const hostOrigin = `http://127.0.0.1:${String(hostPort)}`;
+      const viteArgs = ["--filter", SHELL_PACKAGE, "exec", "vp", "dev", "--host", "127.0.0.1"];
+      spawnStage(
+        supervisor,
+        "vp dev",
+        "pnpm",
+        viteArgs,
+        false,
+        {
+          env: {
+            ...process.env,
+            DSH_WEB_DEV_HOST: hostOrigin,
+          },
+        },
+      );
+      console.log(
+        `dev-web: starting Vite dev server (${SHELL_PACKAGE}) proxied to dsh web at ${hostOrigin}`,
+      );
+    }
+
+    const exitCode = await shutdown.promise;
+    await supervisor.stop({ signal: requested.signal, graceMs: STOP_GRACE_MS });
+    process.exit(exitCode);
+  }
 
   const buildExit = options.skipBuild ? 0 : await runBuild();
   if (shutdownRequested()) process.exit(await shutdown.promise);
@@ -471,23 +566,11 @@ if (isMain) {
       ["--filter", SHELL_PACKAGE, "run", "watch"],
       false,
     );
-    // The same launch vector as the root `dsh` script, so the served Host runs
-    // from source exactly as `pnpm dsh web` would.
-    if (options.serve) {
-      spawnStage(
-        supervisor,
-        "dsh web",
-        process.execPath,
-        ["--import", "tsx/esm", "apps/cli/src/bin.ts", "web", ...options.appArgs],
-        false,
-      );
-    }
     console.log(
       `dev-web: watching ${String(pluginDirs.length)} dsh.client plugin packages` +
         ` and ${String(libraryDirs.length)} statically linked library packages` +
         (options.pollInterval !== undefined ? ` (polling ${String(options.pollInterval)}ms)` : "") +
         `, plus vue-tsc -b ${CLIENT_TYPE_PROGRAM} and the ${SHELL_PACKAGE} dist build` +
-        (options.serve ? ", serving through dsh web" : "") +
         ":\n  " +
         [...pluginDirs, ...libraryDirs].join("\n  "),
     );
