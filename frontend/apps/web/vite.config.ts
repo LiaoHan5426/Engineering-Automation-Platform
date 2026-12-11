@@ -115,33 +115,38 @@ function dshDevHostBridge(hostOrigin: string): Plugin {
         }
 
         const proxyHostGet = (pathAndQuery: string) =>
-          new Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }>(
-            (resolveProxy, rejectProxy) => {
-              const targetUrl = new URL(pathAndQuery, hostOrigin);
-              const proxyReq = httpRequest(
-                targetUrl,
-                { method: "GET", headers: forwardHeaders },
-                (proxyRes) => {
-                  const chunks: Buffer[] = [];
-                  proxyRes.on("data", (chunk: Buffer) => chunks.push(chunk));
-                  proxyRes.on("end", () => {
-                    resolveProxy({
-                      status: proxyRes.statusCode ?? 500,
-                      headers: proxyRes.headers,
-                      body: Buffer.concat(chunks),
-                    });
+          new Promise<{
+            status: number;
+            headers: Record<string, string | string[] | undefined>;
+            body: Buffer;
+          }>((resolveProxy, rejectProxy) => {
+            const targetUrl = new URL(pathAndQuery, hostOrigin);
+            const proxyReq = httpRequest(
+              targetUrl,
+              { method: "GET", headers: forwardHeaders },
+              (proxyRes) => {
+                const chunks: Buffer[] = [];
+                proxyRes.on("data", (chunk: Buffer) => chunks.push(chunk));
+                proxyRes.on("end", () => {
+                  resolveProxy({
+                    status: proxyRes.statusCode ?? 500,
+                    headers: proxyRes.headers,
+                    body: Buffer.concat(chunks),
                   });
-                },
-              );
-              proxyReq.on("error", rejectProxy);
-              proxyReq.end();
-            },
-          );
+                });
+              },
+            );
+            proxyReq.on("error", rejectProxy);
+            proxyReq.end();
+          });
 
-        const copyUpstreamHeaders = (upstreamHeaders: Record<string, string | string[] | undefined>) => {
+        const copyUpstreamHeaders = (
+          upstreamHeaders: Record<string, string | string[] | undefined>,
+        ) => {
           for (const [key, value] of Object.entries(upstreamHeaders)) {
             const lower = key.toLowerCase();
-            if (lower === "set-cookie" || lower === "content-length" || value === undefined) continue;
+            if (lower === "set-cookie" || lower === "content-length" || value === undefined)
+              continue;
             res.setHeader(key, value);
           }
           const setCookies = upstreamHeaders["set-cookie"];
@@ -177,7 +182,11 @@ function dshDevHostBridge(hostOrigin: string): Plugin {
           const hostHtml = upstream.body.toString("utf8");
           const injections = extractHostInjections(hostHtml);
           const rawHtml = await readFile(src("./index.html"), "utf8");
-          const viteHtml = await server.transformIndexHtml(req.url ?? "/", rawHtml, req.originalUrl);
+          const viteHtml = await server.transformIndexHtml(
+            req.url ?? "/",
+            rawHtml,
+            req.originalUrl,
+          );
           const finalHtml = spliceHostInjections(viteHtml, injections.head, injections.body);
           res.statusCode = 200;
           res.setHeader("content-type", "text/html; charset=utf-8");

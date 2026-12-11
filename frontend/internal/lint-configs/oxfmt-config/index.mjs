@@ -24,6 +24,8 @@ export const fmtConfig = {
     "dsh-packages/**",
     "apps/desktop/**",
     "apps/desktop-host/**",
+    "apps/web/tests/expected/**",
+    "apps/web/tests/snapshots/**",
   ],
   overrides: [
     {

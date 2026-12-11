@@ -136,11 +136,9 @@ async function copyPdfText(page: Page, preview: Locator, expected: string): Prom
   await expect
     .poll(() => page.evaluate(() => window.getSelection()?.toString().trim()))
     .toBe(expected);
-  await page
-    .context()
-    .grantPermissions(["clipboard-read", "clipboard-write"], {
-      origin: new URL(page.url()).origin,
-    });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: new URL(page.url()).origin,
+  });
   await page.keyboard.press("ControlOrMeta+C");
   await expect
     .poll(() => page.evaluate(async () => (await navigator.clipboard.readText()).trim()))
@@ -405,11 +403,9 @@ it.skipIf(MODE === "record").each(["en-US", "zh-CN"])(
       const selection = excel.locator("#luckysheet-helpbox-cell");
       await expect.poll(() => selection.innerText()).toBe("A1:B1");
       await expectExcelLayout(excel);
-      await page
-        .context()
-        .grantPermissions(["clipboard-read", "clipboard-write"], {
-          origin: new URL(page.url()).origin,
-        });
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+        origin: new URL(page.url()).origin,
+      });
       await page.keyboard.press("ControlOrMeta+C");
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
@@ -1940,11 +1936,9 @@ else process.exit(1);
         }),
       )
       .toEqual({ scrollTop, scrollportBelowBanner: true, firstLineAbove: true });
-    await page
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: new URL(page.url()).origin,
-      });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: new URL(page.url()).origin,
+    });
     await page.evaluate(() => navigator.clipboard.writeText(""));
     const copyCode = codeBlock.getByRole("button", { name: "Copy", exact: true });
     expect(await codeBlock.getByRole("button").count()).toBe(1);

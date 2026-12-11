@@ -7,6 +7,7 @@ import { createConnection, createServer as createNetServer } from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
+import { loadFrontendEnv } from "./env.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = resolve(HERE, "../..");
@@ -59,7 +60,11 @@ function resolveVitePort(args: readonly string[]): number {
 }
 
 async function main(): Promise<void> {
+  loadFrontendEnv(FRONTEND_ROOT, "dev");
   const passthroughArgs = process.argv.slice(2);
+  if (process.env.DSH_HOME) {
+    process.stdout.write(`dev-web: DSH_HOME=${process.env.DSH_HOME}\n`);
+  }
   const vitePort = resolveVitePort(passthroughArgs);
   let hostOrigin = process.env.DSH_WEB_DEV_HOST?.trim();
   let devToken = process.env.DSH_WEB_DEV_TOKEN?.trim() ?? "";
@@ -69,8 +74,8 @@ async function main(): Promise<void> {
     const hostPort = await freePort();
     hostOrigin = `http://127.0.0.1:${String(hostPort)}`;
     let resolveToken: (() => void) | undefined;
-    const tokenReady = new Promise<void>((resolve) => {
-      resolveToken = resolve;
+    const tokenReady = new Promise<void>((resolveReady) => {
+      resolveToken = resolveReady;
     });
     hostProc = execa(
       DSH_BIN,
@@ -114,9 +119,7 @@ async function main(): Promise<void> {
     await Promise.race([tokenReady, new Promise<void>((r) => setTimeout(r, 1000))]);
   }
 
-  const hasHost = passthroughArgs.some(
-    (a) => a === "--host" || a.startsWith("--host="),
-  );
+  const hasHost = passthroughArgs.some((a) => a === "--host" || a.startsWith("--host="));
   const viteProc = execa(
     "vp",
     ["dev", ...(hasHost ? [] : ["--host", "127.0.0.1"]), ...passthroughArgs],

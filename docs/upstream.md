@@ -4,7 +4,7 @@
 
 官方仓库：<https://github.com/deepseek-ai/deepseek-harness>。
 
-本轮新产品的导入输入固定为 `ca33fd6843b205e279c7ccb6cb73a472c78f5760`。该 SHA 是历史 dsh-personal 的待接受候选，不是它的已接受基线；本轮只有通过新的验收后，才能记录为新 frontend 的已验收版本。
+当前产品基线已对齐官方发布 tag `dsh-v0.2.2-rc.4`（`3f321d32bfe382212a8ed8785c1d47a5a300aa23`）。早期导入曾沿用历史 `dsh-personal` 的待接受候选 `ca33fd6843b205e279c7ccb6cb73a472c78f5760`（属于 `master` 分支，其中设置页“内置插件”已改为跳转“插件管理”）；现已回退对齐 `dsh-v0.2.2-rc.4`，并补齐 `@deepseek-ai/dsh-client-ui-settings-plugins` 与 `@deepseek-ai/dsh-client-ui-settings-plugin-inventory` 的 Vue 混合覆盖包。
 
 历史参考中 `acceptedUpstreamCommit` 为 `39163dd30f703a79079e2d2446545cff3c453738`，其生产工作树已经整合候选与 Vue 改动。不能用历史验证记录替代新 frontend 的验证。
 
@@ -38,6 +38,18 @@ git -c http.proxy=http://127.0.0.1:10809 fetch <官方远程或URL> <目标SHA>
 4. 审查 React UI 更新，按行为需要移植。纯颜色、圆角或 React 专属修复可以明确不采纳。
 5. 运行契约、Replay、真实 Host E2E 和受影响视觉验证；失败与条件跳过分别记录。
 6. 审阅完整 VCS diff，更新锁文件和变更台账。只有验收通过才推进 accepted SHA。
+
+## 选择性构建与一键同步（S2 混合覆盖）
+
+针对 S2 依赖产物同名覆盖（`frontend/build-overrides/tarballs/`），无需每次全量构建上游 398 个包，可使用按需选择性命令：
+
+```bash
+cd frontend
+# 一键选择性构建 Host 库、打包所需上游包并同步/校验 overrides
+vp run tarballs:refresh
+# 或指定单个/多个包增量打包并同步
+node build-overrides/scripts/prepare-upstream.mjs --selective --skip-install --packages @deepseek-ai/dsh-client-ui-settings-plugins --sync
+```
 
 ## 回滚与验证边界
 

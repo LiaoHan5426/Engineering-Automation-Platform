@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/deepseek-ai/deepseek-harness.git",
-  "importedCommit": "ca33fd6843b205e279c7ccb6cb73a472c78f5760",
-  "acceptedCommit": "ca33fd6843b205e279c7ccb6cb73a472c78f5760",
-  "validatedCommit": "ca33fd6843b205e279c7ccb6cb73a472c78f5760",
+  "importedCommit": "3f321d32bfe382212a8ed8785c1d47a5a300aa23",
+  "acceptedCommit": "3f321d32bfe382212a8ed8785c1d47a5a300aa23",
+  "validatedCommit": "3f321d32bfe382212a8ed8785c1d47a5a300aa23",
   "status": "accepted",
   "reference": {
     "repositoryCommit": "264b57ceb57a1a5d2b22866aff834647d9459b16",

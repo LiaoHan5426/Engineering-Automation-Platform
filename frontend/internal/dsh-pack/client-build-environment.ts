@@ -1,48 +1,41 @@
-import { createHash } from 'node:crypto'
-import { execFileSync, spawnSync } from 'node:child_process'
-import {
-  existsSync,
-  globSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, globSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 /** Prefix reserved for build-time values that may be embedded in browser artifacts. */
-const CLIENT_BUILD_ENV_PREFIX = 'DSH_CLIENT_'
+const CLIENT_BUILD_ENV_PREFIX = "DSH_CLIENT_";
 
 /** Non-public selector used by build orchestration to request a named client profile. */
-export const CLIENT_BUILD_PROFILE_SELECTOR = 'DSH_BUILD_CLIENT_PROFILE'
+export const CLIENT_BUILD_PROFILE_SELECTOR = "DSH_BUILD_CLIENT_PROFILE";
 
 /** Public client environment required by official DSH artifacts. */
 const OFFICIAL_CLIENT_BUILD_ENVIRONMENT = {
-  DSH_CLIENT_BUILD_PROFILE: 'official',
-  DSH_CLIENT_TITLE: 'DeepSeek Harness',
-} as const
+  DSH_CLIENT_BUILD_PROFILE: "official",
+  DSH_CLIENT_TITLE: "DeepSeek Harness",
+} as const;
 
 /** Public variable carrying the source commit embedded in client artifacts. */
-const CLIENT_COMMIT_HASH_VARIABLE = 'DSH_CLIENT_COMMIT_HASH'
+const CLIENT_COMMIT_HASH_VARIABLE = "DSH_CLIENT_COMMIT_HASH";
 
 /** Public variable carrying the repository package version embedded in client artifacts. */
-const CLIENT_VERSION_VARIABLE = 'DSH_CLIENT_VERSION'
+const CLIENT_VERSION_VARIABLE = "DSH_CLIENT_VERSION";
 
 /** Repository-relative path of the complete client build record. */
-export const CLIENT_BUILD_RECORD_PATH = '.dsh-build/client-build-environment.json'
+export const CLIENT_BUILD_RECORD_PATH = ".dsh-build/client-build-environment.json";
 
-const CLIENT_BUILD_RECORD_FORMAT = 1
+const CLIENT_BUILD_RECORD_FORMAT = 1;
 const CLIENT_ARTIFACT_PATTERNS = [
-  'apps/web/dist/**/*',
-  'packages/{*/*,vue-ui/*/*}/lib/client.js',
-  'packages/{*/*,vue-ui/*/*}/lib/client.js.map',
-  'packages/{*/*,vue-ui/*/*}/lib/client.*.js',
-  'packages/{*/*,vue-ui/*/*}/lib/client.*.js.map',
-  'packages/{*/*,vue-ui/*/*}/lib/assets/**/*',
-] as const
+  "apps/web/dist/**/*",
+  "packages/{*/*,vue-ui/*/*}/lib/client.js",
+  "packages/{*/*,vue-ui/*/*}/lib/client.js.map",
+  "packages/{*/*,vue-ui/*/*}/lib/client.*.js",
+  "packages/{*/*,vue-ui/*/*}/lib/client.*.js.map",
+  "packages/{*/*,vue-ui/*/*}/lib/assets/**/*",
+] as const;
 
 /** Public values embedded in one set of client artifacts. */
-export type ClientBuildEnvironment = Readonly<Record<string, string>>
+export type ClientBuildEnvironment = Readonly<Record<string, string>>;
 
 /**
  * Resolve the short source commit used by browser build metadata.
@@ -50,17 +43,24 @@ export type ClientBuildEnvironment = Readonly<Record<string, string>>
  * @param environment - environment that may already carry a commit value.
  * @returns lowercase 7-character Git commit prefix.
  */
-export function repositoryCommitHash(root: string, environment: NodeJS.ProcessEnv = process.env): string {
-  const explicit = environment[CLIENT_COMMIT_HASH_VARIABLE]
-  const value = explicit ?? execFileSync('git', ['rev-parse', 'HEAD'], {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  }).trim()
+export function repositoryCommitHash(
+  root: string,
+  environment: NodeJS.ProcessEnv = process.env,
+): string {
+  const explicit = environment[CLIENT_COMMIT_HASH_VARIABLE];
+  const value =
+    explicit ??
+    execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
   if (!/^[0-9a-f]{7,40}$/iu.test(value)) {
-    throw new Error(`${CLIENT_COMMIT_HASH_VARIABLE} must be a Git commit hash; got ${JSON.stringify(value)}`)
+    throw new Error(
+      `${CLIENT_COMMIT_HASH_VARIABLE} must be a Git commit hash; got ${JSON.stringify(value)}`,
+    );
   }
-  return value.slice(0, 7).toLowerCase()
+  return value.slice(0, 7).toLowerCase();
 }
 
 /**
@@ -69,19 +69,24 @@ export function repositoryCommitHash(root: string, environment: NodeJS.ProcessEn
  * @returns the repository's semver-compatible package version.
  */
 export function repositoryVersion(root: string): string {
-  const path = resolve(root, 'package.json')
-  let manifest: unknown
+  const path = resolve(root, "package.json");
+  let manifest: unknown;
   try {
-    manifest = JSON.parse(readFileSync(path, 'utf8'))
+    manifest = JSON.parse(readFileSync(path, "utf8"));
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`cannot read repository version from ${path}: ${detail}`)
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`cannot read repository version from ${path}: ${detail}`);
   }
-  if (!isObject(manifest) || typeof manifest.version !== 'string'
-    || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version)) {
-    throw new Error(`repository package.json has an invalid version ${JSON.stringify(isObject(manifest) ? manifest.version : undefined)}`)
+  if (
+    !isObject(manifest) ||
+    typeof manifest.version !== "string" ||
+    !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version)
+  ) {
+    throw new Error(
+      `repository package.json has an invalid version ${JSON.stringify(isObject(manifest) ? manifest.version : undefined)}`,
+    );
   }
-  return manifest.version
+  return manifest.version;
 }
 
 /**
@@ -90,23 +95,26 @@ export function repositoryVersion(root: string): string {
  * @returns true or false inside a Git worktree; undefined without Git metadata.
  */
 export function repositoryGitDirty(root: string): boolean | undefined {
-  const probe = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
+  const probe = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], {
     cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  })
-  if (probe.error !== undefined || probe.status !== 0 || probe.stdout.trim() !== 'true') return undefined
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  if (probe.error !== undefined || probe.status !== 0 || probe.stdout.trim() !== "true")
+    return undefined;
 
-  const status = spawnSync('git', ['status', '--porcelain=v1', '--untracked-files=normal'], {
+  const status = spawnSync("git", ["status", "--porcelain=v1", "--untracked-files=normal"], {
     cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  if (status.error !== undefined) throw status.error
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  if (status.error !== undefined) throw status.error;
   if (status.status !== 0) {
-    throw new Error(`git status failed in ${root}: ${status.stderr.trim() || String(status.status)}`)
+    throw new Error(
+      `git status failed in ${root}: ${status.stderr.trim() || String(status.status)}`,
+    );
   }
-  return status.stdout !== ''
+  return status.stdout !== "";
 }
 
 /**
@@ -120,17 +128,17 @@ export function repositoryClientBuildEnvironment(
   root: string,
   environment: NodeJS.ProcessEnv = process.env,
 ): ClientBuildEnvironment {
-  const inherited = { ...clientBuildEnvironment(environment) }
-  delete inherited.DSH_CLIENT_COMMIT_HASH
-  delete inherited.DSH_CLIENT_GIT_DIRTY
-  delete inherited.DSH_CLIENT_VERSION
-  const dirty = repositoryGitDirty(root)
+  const inherited = { ...clientBuildEnvironment(environment) };
+  delete inherited.DSH_CLIENT_COMMIT_HASH;
+  delete inherited.DSH_CLIENT_GIT_DIRTY;
+  delete inherited.DSH_CLIENT_VERSION;
+  const dirty = repositoryGitDirty(root);
   return {
     ...inherited,
     DSH_CLIENT_COMMIT_HASH: repositoryCommitHash(root, environment),
-    ...(dirty === true ? { DSH_CLIENT_GIT_DIRTY: 'true' } : {}),
+    ...(dirty === true ? { DSH_CLIENT_GIT_DIRTY: "true" } : {}),
     DSH_CLIENT_VERSION: repositoryVersion(root),
-  }
+  };
 }
 
 /**
@@ -147,25 +155,25 @@ export function officialClientBuildEnvironment(
     DSH_CLIENT_COMMIT_HASH: repositoryCommitHash(root, environment),
     DSH_CLIENT_VERSION: repositoryVersion(root),
     ...OFFICIAL_CLIENT_BUILD_ENVIRONMENT,
-  }
+  };
 }
 
 /** Digest of every client artifact produced by the complete root build. */
 interface ClientArtifactDigest {
   /** Number of files covered by the digest. */
-  readonly fileCount: number
+  readonly fileCount: number;
   /** Lowercase SHA-256 digest of sorted paths and file contents. */
-  readonly sha256: string
+  readonly sha256: string;
 }
 
 /** Durable description of one complete root client build. */
 export interface ClientBuildRecord {
   /** Record schema version. */
-  readonly formatVersion: number
+  readonly formatVersion: number;
   /** Exact public environment embedded by Vite and pack. */
-  readonly environment: ClientBuildEnvironment
+  readonly environment: ClientBuildEnvironment;
   /** Digest that binds the environment to the current artifacts. */
-  readonly artifacts: ClientArtifactDigest
+  readonly artifacts: ClientArtifactDigest;
 }
 
 /**
@@ -174,9 +182,11 @@ export interface ClientBuildRecord {
  * @returns defined `DSH_CLIENT_*` values only.
  */
 function clientBuildEnvironment(environment: NodeJS.ProcessEnv): ClientBuildEnvironment {
-  return Object.fromEntries(Object.entries(environment)
-    .filter(([name, value]) => name.startsWith(CLIENT_BUILD_ENV_PREFIX) && value !== undefined)
-    .sort(([left], [right]) => left.localeCompare(right))) as Record<string, string>
+  return Object.fromEntries(
+    Object.entries(environment)
+      .filter(([name, value]) => name.startsWith(CLIENT_BUILD_ENV_PREFIX) && value !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right)),
+  ) as Record<string, string>;
 }
 
 /**
@@ -191,26 +201,36 @@ export function resolveClientBuildEnvironment(
   environment: NodeJS.ProcessEnv,
   profile: string | undefined = environment[CLIENT_BUILD_PROFILE_SELECTOR],
 ): ClientBuildEnvironment {
-  if (profile === undefined) return clientBuildEnvironment(environment)
-  if (profile === 'official' || profile === 'local') {
-    const commitHash = environment[CLIENT_COMMIT_HASH_VARIABLE]
-    const version = environment[CLIENT_VERSION_VARIABLE]
+  if (profile === undefined) return clientBuildEnvironment(environment);
+  if (profile === "official" || profile === "local") {
+    const commitHash = environment[CLIENT_COMMIT_HASH_VARIABLE];
+    const version = environment[CLIENT_VERSION_VARIABLE];
     if (commitHash === undefined) {
-      throw new Error(`${CLIENT_COMMIT_HASH_VARIABLE} is required for the ${profile} client build profile`)
+      throw new Error(
+        `${CLIENT_COMMIT_HASH_VARIABLE} is required for the ${profile} client build profile`,
+      );
     }
     if (version === undefined) {
-      throw new Error(`${CLIENT_VERSION_VARIABLE} is required for the ${profile} client build profile`)
+      throw new Error(
+        `${CLIENT_VERSION_VARIABLE} is required for the ${profile} client build profile`,
+      );
     }
     return {
       DSH_CLIENT_COMMIT_HASH: commitHash,
       DSH_CLIENT_VERSION: version,
-      ...(profile === 'official' ? OFFICIAL_CLIENT_BUILD_ENVIRONMENT : {
-        DSH_CLIENT_BUILD_PROFILE: 'local',
-        ...(environment.DSH_CLIENT_GIT_DIRTY === 'true' ? { DSH_CLIENT_GIT_DIRTY: 'true' } : {}),
-      }),
-    }
+      ...(profile === "official"
+        ? OFFICIAL_CLIENT_BUILD_ENVIRONMENT
+        : {
+            DSH_CLIENT_BUILD_PROFILE: "local",
+            ...(environment.DSH_CLIENT_GIT_DIRTY === "true"
+              ? { DSH_CLIENT_GIT_DIRTY: "true" }
+              : {}),
+          }),
+    };
   }
-  throw new Error(`unknown client build profile ${JSON.stringify(profile)}; expected "official" or "local"`)
+  throw new Error(
+    `unknown client build profile ${JSON.stringify(profile)}; expected "official" or "local"`,
+  );
 }
 
 /**
@@ -223,12 +243,13 @@ export function clientBuildProcessEnvironment(
   environment: NodeJS.ProcessEnv,
   clientEnvironment: ClientBuildEnvironment,
 ): NodeJS.ProcessEnv {
-  const child: NodeJS.ProcessEnv = {}
+  const child: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(environment)) {
-    if (name === CLIENT_BUILD_PROFILE_SELECTOR || name.startsWith(CLIENT_BUILD_ENV_PREFIX)) continue
-    child[name] = value
+    if (name === CLIENT_BUILD_PROFILE_SELECTOR || name.startsWith(CLIENT_BUILD_ENV_PREFIX))
+      continue;
+    child[name] = value;
   }
-  return { ...child, ...clientEnvironment }
+  return { ...child, ...clientEnvironment };
 }
 
 /**
@@ -245,16 +266,21 @@ export function assertClientBuildEnvironment(
   environment: Readonly<Record<string, string | undefined>>,
   expected: Readonly<Record<`DSH_CLIENT_${string}`, string>>,
 ): void {
-  const actual = Object.fromEntries(Object.entries(environment)
-    .filter(([name, value]) => name.startsWith(CLIENT_BUILD_ENV_PREFIX) && value !== undefined)
-    .sort(([left], [right]) => left.localeCompare(right)))
-  const normalizedExpected = Object.fromEntries(Object.entries(expected)
-    .sort(([left], [right]) => left.localeCompare(right)))
-  if (JSON.stringify(actual) === JSON.stringify(normalizedExpected)) return
+  const actual = Object.fromEntries(
+    Object.entries(environment)
+      .filter(([name, value]) => name.startsWith(CLIENT_BUILD_ENV_PREFIX) && value !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right)),
+  );
+  const normalizedExpected = Object.fromEntries(
+    Object.entries(expected).sort(([left], [right]) => left.localeCompare(right)),
+  );
+  if (JSON.stringify(actual) === JSON.stringify(normalizedExpected)) return;
 
-  const names = [...new Set([...Object.keys(actual), ...Object.keys(normalizedExpected)])].sort()
-  const differences = names.filter(name => actual[name] !== normalizedExpected[name])
-  throw new Error(`client build environment differs from the required artifact profile: ${differences.join(', ')}`)
+  const names = [...new Set([...Object.keys(actual), ...Object.keys(normalizedExpected)])].sort();
+  const differences = names.filter((name) => actual[name] !== normalizedExpected[name]);
+  throw new Error(
+    `client build environment differs from the required artifact profile: ${differences.join(", ")}`,
+  );
 }
 
 /**
@@ -271,7 +297,7 @@ export function assertClientBuildEnvironment(
 export function clientBuildEnvironmentDefines(
   environment: NodeJS.ProcessEnv,
 ): Record<string, string> {
-  return { 'process.env': '{}', ...clientBuildValueDefines(environment) }
+  return { "process.env": "{}", ...clientBuildValueDefines(environment) };
 }
 
 /**
@@ -280,14 +306,12 @@ export function clientBuildEnvironmentDefines(
  * @param environment - environment inherited by the build process.
  * @returns one deterministic pack `define` expression per public value the build sets.
  */
-export function clientBuildValueDefines(
-  environment: NodeJS.ProcessEnv,
-): Record<string, string> {
-  const defines: Record<string, string> = {}
+export function clientBuildValueDefines(environment: NodeJS.ProcessEnv): Record<string, string> {
+  const defines: Record<string, string> = {};
   for (const [name, value] of Object.entries(clientBuildEnvironment(environment))) {
-    defines[`process.env.${name}`] = JSON.stringify(value)
+    defines[`process.env.${name}`] = JSON.stringify(value);
   }
-  return defines
+  return defines;
 }
 
 /**
@@ -304,11 +328,11 @@ export function writeClientBuildRecord(
     formatVersion: CLIENT_BUILD_RECORD_FORMAT,
     environment: clientBuildEnvironment(environment),
     artifacts: clientArtifactDigest(root),
-  }
-  const path = resolve(root, CLIENT_BUILD_RECORD_PATH)
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`)
-  return record
+  };
+  const path = resolve(root, CLIENT_BUILD_RECORD_PATH);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`);
+  return record;
 }
 
 /**
@@ -321,77 +345,100 @@ export function readClientBuildRecord(
   root: string,
   expected?: Readonly<Record<`DSH_CLIENT_${string}`, string>>,
 ): ClientBuildRecord {
-  const path = resolve(root, CLIENT_BUILD_RECORD_PATH)
+  const path = resolve(root, CLIENT_BUILD_RECORD_PATH);
   if (!existsSync(path)) {
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} is missing; run a complete pnpm run build first`)
+    throw new Error(
+      `client build record ${CLIENT_BUILD_RECORD_PATH} is missing; run a complete pnpm run build first`,
+    );
   }
 
-  let parsed: unknown
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(readFileSync(path, 'utf8'))
+    parsed = JSON.parse(readFileSync(path, "utf8"));
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} is invalid JSON: ${detail}`)
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} is invalid JSON: ${detail}`);
   }
-  const record = parseClientBuildRecord(parsed)
-  if (expected !== undefined) assertClientBuildEnvironment(record.environment, expected)
+  const record = parseClientBuildRecord(parsed);
+  if (expected !== undefined) assertClientBuildEnvironment(record.environment, expected);
 
-  const current = clientArtifactDigest(root)
-  if (current.fileCount !== record.artifacts.fileCount || current.sha256 !== record.artifacts.sha256) {
+  const current = clientArtifactDigest(root);
+  if (
+    current.fileCount !== record.artifacts.fileCount ||
+    current.sha256 !== record.artifacts.sha256
+  ) {
     throw new Error(
       `client artifacts differ from ${CLIENT_BUILD_RECORD_PATH}; run a complete pnpm run build before consuming them`,
-    )
+    );
   }
-  return record
+  return record;
 }
 
 /** Return the deterministic digest of every artifact affected by the public client environment. */
 function clientArtifactDigest(root: string): ClientArtifactDigest {
   const paths = globSync([...CLIENT_ARTIFACT_PATTERNS], { cwd: root })
-    .map(path => path.replaceAll('\\', '/'))
-    .filter(path => !/\/lib\/client\.node(?:\.|$)/.test(path) && statSync(resolve(root, path)).isFile())
-    .sort()
-  if (paths.length === 0) throw new Error('complete client build produced no Vite or dynamic client artifacts')
+    .map((path) => path.replaceAll("\\", "/"))
+    .filter(
+      (path) => !/\/lib\/client\.node(?:\.|$)/.test(path) && statSync(resolve(root, path)).isFile(),
+    )
+    .sort();
+  if (paths.length === 0)
+    throw new Error("complete client build produced no Vite or dynamic client artifacts");
 
-  const digest = createHash('sha256')
+  const digest = createHash("sha256");
   for (const path of paths) {
-    const content = readFileSync(resolve(root, path))
-    digest.update(`${Buffer.byteLength(path)}:`)
-    digest.update(path)
-    digest.update(`${content.byteLength}:`)
-    digest.update(content)
+    const content = readFileSync(resolve(root, path));
+    digest.update(`${Buffer.byteLength(path)}:`);
+    digest.update(path);
+    digest.update(`${content.byteLength}:`);
+    digest.update(content);
   }
-  return { fileCount: paths.length, sha256: digest.digest('hex') }
+  return { fileCount: paths.length, sha256: digest.digest("hex") };
 }
 
 /** Parse and validate the persisted record before any consumer trusts it. */
 function parseClientBuildRecord(value: unknown): ClientBuildRecord {
-  if (!isObject(value) || !hasExactKeys(value, ['artifacts', 'environment', 'formatVersion'])) {
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid top-level schema`)
+  if (!isObject(value) || !hasExactKeys(value, ["artifacts", "environment", "formatVersion"])) {
+    throw new Error(
+      `client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid top-level schema`,
+    );
   }
   if (value.formatVersion !== CLIENT_BUILD_RECORD_FORMAT) {
     throw new Error(
       `client build record ${CLIENT_BUILD_RECORD_PATH} uses format ${String(value.formatVersion)}; expected ${String(CLIENT_BUILD_RECORD_FORMAT)}`,
-    )
+    );
   }
   if (!isObject(value.environment)) {
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid environment`)
+    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid environment`);
   }
-  const environment: Record<string, string> = {}
-  for (const [name, entry] of Object.entries(value.environment).sort(([left], [right]) => left.localeCompare(right))) {
-    if (!name.startsWith(CLIENT_BUILD_ENV_PREFIX) || typeof entry !== 'string') {
-      throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid environment entry ${name}`)
+  const environment: Record<string, string> = {};
+  for (const [name, entry] of Object.entries(value.environment).sort(([left], [right]) =>
+    left.localeCompare(right),
+  )) {
+    if (!name.startsWith(CLIENT_BUILD_ENV_PREFIX) || typeof entry !== "string") {
+      throw new Error(
+        `client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid environment entry ${name}`,
+      );
     }
-    environment[name] = entry
+    environment[name] = entry;
   }
-  if (!isObject(value.artifacts) || !hasExactKeys(value.artifacts, ['fileCount', 'sha256'])) {
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid artifact digest`)
+  if (!isObject(value.artifacts) || !hasExactKeys(value.artifacts, ["fileCount", "sha256"])) {
+    throw new Error(
+      `client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid artifact digest`,
+    );
   }
   if (!Number.isSafeInteger(value.artifacts.fileCount) || Number(value.artifacts.fileCount) < 1) {
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid artifact count`)
+    throw new Error(
+      `client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid artifact count`,
+    );
   }
-  if (typeof value.artifacts.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(value.artifacts.sha256)) {
-    throw new Error(`client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid SHA-256 digest`)
+  if (
+    typeof value.artifacts.sha256 !== "string" ||
+    !/^[0-9a-f]{64}$/.test(value.artifacts.sha256)
+  ) {
+    throw new Error(
+      `client build record ${CLIENT_BUILD_RECORD_PATH} has an invalid SHA-256 digest`,
+    );
   }
   return {
     formatVersion: CLIENT_BUILD_RECORD_FORMAT,
@@ -400,14 +447,14 @@ function parseClientBuildRecord(value: unknown): ClientBuildRecord {
       fileCount: Number(value.artifacts.fileCount),
       sha256: value.artifacts.sha256,
     },
-  }
+  };
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function hasExactKeys(value: Record<string, unknown>, expected: readonly string[]): boolean {
-  const actual = Object.keys(value).sort()
-  return actual.length === expected.length && actual.every((key, index) => key === expected[index])
+  const actual = Object.keys(value).sort();
+  return actual.length === expected.length && actual.every((key, index) => key === expected[index]);
 }

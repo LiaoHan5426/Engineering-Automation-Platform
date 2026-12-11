@@ -24,11 +24,9 @@ async function bind(page: Page, primary: string, label: string, previous?: strin
   const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts", exact: true });
   await dialog.waitFor();
   if (label === "Split" || label === "Toggle panel fullscreen") {
-    const row = dialog
-      .getByRole("listitem")
-      .filter({
-        has: page.getByRole("button", { name: `Edit shortcut for ${label}`, exact: true }),
-      });
+    const row = dialog.getByRole("listitem").filter({
+      has: page.getByRole("button", { name: `Edit shortcut for ${label}`, exact: true }),
+    });
     expect(await row.getByText(label, { exact: true }).count()).toBe(1);
     expect(await row.getByText("Focus a right sidebar pane first", { exact: true }).count()).toBe(
       0,

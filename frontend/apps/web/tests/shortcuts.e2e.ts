@@ -170,13 +170,11 @@ describe("web e2e: shortcut reference", () => {
             .locator('[class*="rowActions"]')
             .evaluate((element) => getComputedStyle(element).opacity),
         ).toBe("0");
-        const boundRow = dialog
-          .getByRole("listitem")
-          .filter({
-            has: page.getByText(locale === "zh-CN" ? "快捷键速查" : "Open keyboard shortcuts", {
-              exact: true,
-            }),
-          });
+        const boundRow = dialog.getByRole("listitem").filter({
+          has: page.getByText(locale === "zh-CN" ? "快捷键速查" : "Open keyboard shortcuts", {
+            exact: true,
+          }),
+        });
         const badge = boundRow.getByRole("button", {
           name:
             locale === "zh-CN"
@@ -293,14 +291,12 @@ describe("web e2e: shortcut reference", () => {
           mode,
         );
         await page.keyboard.press(referenceKey);
-        const errorToast = page
-          .getByRole("alert")
-          .filter({
-            hasText:
-              locale === "zh-CN"
-                ? "已被「快捷键速查」占用"
-                : "Already used by “Open keyboard shortcuts”",
-          });
+        const errorToast = page.getByRole("alert").filter({
+          hasText:
+            locale === "zh-CN"
+              ? "已被「快捷键速查」占用"
+              : "Already used by “Open keyboard shortcuts”",
+        });
         await errorToast.waitFor();
         expect(
           await errorToast.evaluate((element) => ({

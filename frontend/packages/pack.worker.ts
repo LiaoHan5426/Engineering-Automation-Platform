@@ -6,8 +6,8 @@
  * @param format - emitted Worker module format.
  * @returns a Vite+ Pack banner that loads the shared native Worker bootstrap.
  */
-export function profileWorkerBanner(format: 'cjs' | 'esm'): string {
-  return format === 'cjs'
+export function profileWorkerBanner(format: "cjs" | "esm"): string {
+  return format === "cjs"
     ? '"use strict";\nrequire("@deepseek-ai/dsh-app-boot/worker/profile-resolution-bootstrap");'
-    : 'import "@deepseek-ai/dsh-app-boot/worker/profile-resolution-bootstrap";'
+    : 'import "@deepseek-ai/dsh-app-boot/worker/profile-resolution-bootstrap";';
 }

@@ -8,7 +8,5 @@
   // single ts.Program (scripts seed tsconfig.host.json or tsconfig.client.json).
   "extends": "@eap/tsconfig/base.json",
   "files": [],
-  "references": [
-    { "path": "./tsconfig.client.json" }
-  ]
+  "references": [{ "path": "./tsconfig.client.json" }]
 }

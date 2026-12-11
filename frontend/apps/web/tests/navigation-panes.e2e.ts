@@ -481,11 +481,7 @@ describe("web e2e: navigation & panes over a rich seeded session", () => {
         await expect.poll(() => value.textContent()).toMatch(/^\d/);
       }
       expect(await panel.getByText("First token unavailable", { exact: true }).count()).toBe(0);
-      const snapshot = await captureStableAria(
-        page,
-        "#trajectory-detail-panel",
-        fixtureCwd,
-      );
+      const snapshot = await captureStableAria(page, "#trajectory-detail-panel", fixtureCwd);
       await compareOrRefreshGolden(TIMING_EXPECTED, snapshot, MODE);
     },
     60_000,

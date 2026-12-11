@@ -168,11 +168,9 @@ describe("web e2e: settled Markdown math rendering", () => {
     "copies a selection with formulas as TeX source",
     async () => {
       onTestFailed(() => saveFailureShot(page, "web-e2e-math-copy"));
-      await page
-        .context()
-        .grantPermissions(["clipboard-read", "clipboard-write"], {
-          origin: new URL(page.url()).origin,
-        });
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+        origin: new URL(page.url()).origin,
+      });
       const sentinel = "clipboard-before-copy";
       await page.evaluate((value) => navigator.clipboard.writeText(value), sentinel);
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(sentinel);

@@ -34,9 +34,9 @@ __pycache__/
 pytest-of-*/
 .mypy_cache/
 .ruff_cache/
-.venv/
-venv/
-env/
+.v/env/
+v/env/
+/env/
 
 # Local architecture probe scratch (not product source)
 .archify/

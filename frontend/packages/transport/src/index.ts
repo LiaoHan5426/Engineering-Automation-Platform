@@ -34,11 +34,22 @@ export class ControlPlaneTransport {
 
     if (signal !== undefined) {
       if (signal.aborted) {
-        await this.sendCancel({ requestId: rpc.requestId, kind: cancelKind, reason: "already_aborted" });
-        return { ok: false, error: { code: "ABORTED", message: "Request aborted before dispatch" } };
+        await this.sendCancel({
+          requestId: rpc.requestId,
+          kind: cancelKind,
+          reason: "already_aborted",
+        });
+        return {
+          ok: false,
+          error: { code: "ABORTED", message: "Request aborted before dispatch" },
+        };
       }
       abortListener = () => {
-        void this.sendCancel({ requestId: rpc.requestId, kind: cancelKind, reason: "client_abort" });
+        void this.sendCancel({
+          requestId: rpc.requestId,
+          kind: cancelKind,
+          reason: "client_abort",
+        });
       };
       signal.addEventListener("abort", abortListener, { once: true });
     }

@@ -59,6 +59,8 @@
   "@deepseek-ai/dsh-client-ui-settings-agent-loop": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-agent-loop-0.2.2-rc.4.tgz",
   "@deepseek-ai/dsh-client-ui-settings-general": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-general-0.2.2-rc.4.tgz",
   "@deepseek-ai/dsh-client-ui-settings-models": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-models-0.2.2-rc.4.tgz",
+  "@deepseek-ai/dsh-client-ui-settings-plugin-inventory": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-plugin-inventory-0.2.2-rc.4.tgz",
+  "@deepseek-ai/dsh-client-ui-settings-plugins": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-plugins-0.2.2-rc.4.tgz",
   "@deepseek-ai/dsh-client-ui-settings-session-log": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-session-log-0.2.2-rc.4.tgz",
   "@deepseek-ai/dsh-client-ui-settings-shell": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-shell-0.2.2-rc.4.tgz",
   "@deepseek-ai/dsh-client-ui-settings-subagent": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-subagent-0.2.2-rc.4.tgz",

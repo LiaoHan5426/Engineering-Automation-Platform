@@ -186,11 +186,9 @@ export async function expectWrappedCommandText(
     await expect
       .poll(() => page.evaluate(() => document.getSelection()?.toString()))
       .toBe(expected);
-    await page
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: new URL(page.url()).origin,
-      });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: new URL(page.url()).origin,
+    });
     const sentinel = `${expected}\nclipboard-before-copy`;
     await page.evaluate((value) => navigator.clipboard.writeText(value), sentinel);
     // Compare all logical lines across the native clipboard CRLF/LF conversion.
@@ -439,11 +437,9 @@ export async function expectSelectableCommandText(
     await expect
       .poll(() => page.evaluate(() => document.getSelection()?.toString()))
       .toBe(expected);
-    await page
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: new URL(page.url()).origin,
-      });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: new URL(page.url()).origin,
+    });
     await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
   } finally {

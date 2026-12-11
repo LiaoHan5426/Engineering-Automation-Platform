@@ -26,6 +26,7 @@ const WORKSPACE_OVERRIDES = [
   "@deepseek-ai/dsh-client-ui-renderer",
   "@deepseek-ai/dsh-client-ui-slots",
   "@deepseek-ai/dsh-client-web",
+  "@deepseek-ai/dsh-web-frontend",
 ];
 
 /** Minimal runtime packages from `deepseek-harness/dist/npm/` needed to align with S2/S3. */

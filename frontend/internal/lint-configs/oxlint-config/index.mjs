@@ -32,6 +32,8 @@ export const lintConfig = {
     "dsh-packages/**",
     "apps/desktop/**",
     "apps/desktop-host/**",
+    "apps/web/tests/**",
+    "apps/web/stress-tests/**",
     "**/*.md",
     "**/*.svg",
   ],
@@ -57,6 +59,19 @@ export const lintConfig = {
     "no-case-declarations": "error",
     "no-console": ["error", { allow: ["warn", "error"] }],
     "no-empty": ["error", { allowEmptyCatch: true }],
+    "import/no-unassigned-import": "off",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        allow: [
+          "__DSH_BOOT_READY__",
+          "__DSH_TRANSPORT__",
+          "__DSH_BOOT__",
+          "__ModuleLoader__",
+          "__$dsh_client_module_manifest",
+        ],
+      },
+    ],
   },
   overrides: [
     {
@@ -70,6 +85,26 @@ export const lintConfig = {
       ],
       rules: {
         "no-restricted-imports": "off",
+      },
+    },
+    {
+      // 上游沿用文件保留原样行为（Cordis 空类型导入、构建期排序与 Vite 中间件回调），放行对应非阻断警告
+      files: [
+        "internal/dsh-pack/client-build-environment.ts",
+        "internal/dsh-pack/manifest.ts",
+        "internal/dsh-pack/pack.client.ts",
+        "apps/web/src/main.ts",
+        "apps/web/vite.config.ts",
+      ],
+      rules: {
+        "eslint/no-shadow": "off",
+        "eslint/preserve-caught-error": "off",
+        "import/no-empty-named-blocks": "off",
+        "oxc/no-async-endpoint-handlers": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-array-sort": "off",
+        "unicorn/prefer-add-event-listener": "off",
+        "unicorn/require-module-specifiers": "off",
       },
     },
   ],

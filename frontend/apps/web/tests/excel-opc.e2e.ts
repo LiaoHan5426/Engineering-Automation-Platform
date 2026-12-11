@@ -88,11 +88,9 @@ describe.skipIf(mode === "record")("web e2e: independent-writer Excel previews",
     const sheets = workbook.locator(".luckysheet-sheets-item-name");
     const notice = excel.locator("[data-excel-unsupported-notice]");
     const rows = ["# Independent-writer Excel previews", ""];
-    await page
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"], {
-        origin: new URL(page.url()).origin,
-      });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: new URL(page.url()).origin,
+    });
     for (const name of [...excelOpcCases, ...excelOpeningCases, ...excelXmlCases]) {
       // The first file replaces the files page; later ones open from the pane's navigator.
       // The files page always shows its tree and draws no toggle.

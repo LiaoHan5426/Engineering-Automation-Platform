@@ -237,7 +237,10 @@ describe.skipIf(MODE === "record")(
       const snapshot = await captureStableAria(page, '[role="listbox"]', scaffold.workspaceCwd, {
         normalizeAge: true,
         replacements: [
-          [JSON.stringify(abbreviateHomePath(scaffold.workspaceCwd, homedir())).slice(1, -1), "{{cwd}}"],
+          [
+            JSON.stringify(abbreviateHomePath(scaffold.workspaceCwd, homedir())).slice(1, -1),
+            "{{cwd}}",
+          ],
           [abbreviateHomePath(scaffold.workspaceCwd, homedir()), "{{cwd}}"],
         ],
       });
@@ -620,7 +623,9 @@ describe.skipIf(MODE === "record")(
         );
         return clipboardData.getData("text/plain");
       });
-      expect(menuClipboard.replaceAll("\\", "/")).toBe(`Review selected ${pickerClipboard}, then finish.`);
+      expect(menuClipboard.replaceAll("\\", "/")).toBe(
+        `Review selected ${pickerClipboard}, then finish.`,
+      );
 
       await page.keyboard.press("ControlOrMeta+Z");
       await expect.poll(() => input.textContent()).toBe(draft);

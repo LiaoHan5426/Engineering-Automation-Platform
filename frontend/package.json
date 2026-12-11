@@ -4,7 +4,7 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.28.5",
+  "packageManager": "pnpm@12.9.0",
   "engines": {
     "node": ">=24.9.0"
   },
@@ -12,7 +12,6 @@
     "apps/*",
     "!apps/desktop",
     "!apps/desktop-host",
-    "!apps/dsh-boot-verify",
     "dsh-packages/client/*",
     "dsh-packages/vue-ui/*",
     "packages/*",
@@ -21,6 +20,7 @@
   ],
   "scripts": {
     "dev": "tsx ./internal/dsh-pack/dev-web.ts",
+    "dev:desktop": "tsx ./internal/dsh-pack/dev-desktop.ts",
     "build": "vp run -r stub && vp run --filter @deepseek-ai/dsh-web-frontend build",
     "build:web": "vp run --filter @deepseek-ai/dsh-web-frontend build",
     "postinstall": "vp run -r stub",
@@ -31,6 +31,7 @@
     "check:code": "vp check",
     "upstream:prepare": "node build-overrides/scripts/prepare-upstream.mjs",
     "tarballs:sync": "node build-overrides/scripts/sync-tarballs.mjs --write",
+    "tarballs:refresh": "node build-overrides/scripts/prepare-upstream.mjs --selective --skip-install --sync",
     "tarballs:check": "node build-overrides/scripts/sync-tarballs.mjs --check",
     "verify:overrides": "node build-overrides/scripts/verify-overrides.mjs"
   },

@@ -1,2 +1,2 @@
 // EAP Admin Console Entrypoint
-export const APP_ID = 'console';
+export const APP_ID = "console";

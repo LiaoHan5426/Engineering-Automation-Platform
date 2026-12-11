@@ -63,7 +63,7 @@ describe("Vite dev server with DSH_WEB_DEV_HOST", () => {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         res.end(
           '<!doctype html><html><head><script>globalThis["__DSH_BOOT__"] = {"rev":"dev-test","entries":[],"batches":[]}</script></head>' +
-            '<body><script>(globalThis.__DSH_BOOT_READY__ ??= Promise.withResolvers()).resolve()</script></body></html>',
+            "<body><script>(globalThis.__DSH_BOOT_READY__ ??= Promise.withResolvers()).resolve()</script></body></html>",
         );
         return;
       }

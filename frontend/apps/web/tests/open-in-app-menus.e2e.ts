@@ -404,11 +404,9 @@ describe("Open in Session menus", () => {
     await page.mouse.move(20, 750);
     await parent.focus();
     await page.keyboard.press("ArrowRight");
-    const root = page
-      .getByRole("menu")
-      .filter({
-        has: page.getByRole("menuitem", { name: "Copy Session as Markdown", exact: true }),
-      });
+    const root = page.getByRole("menu").filter({
+      has: page.getByRole("menuitem", { name: "Copy Session as Markdown", exact: true }),
+    });
     const child = page
       .getByRole("menu")
       .filter({ has: page.getByRole("menuitem", { name: "Windows Terminal", exact: true }) });

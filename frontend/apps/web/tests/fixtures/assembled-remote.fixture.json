@@ -43,9 +43,7 @@
           "applies": "live",
           "secrets": [
             {
-              "path": [
-                "apiKey"
-              ],
+              "path": ["apiKey"],
               "set": false
             }
           ],
@@ -71,11 +69,7 @@
         "provider": "deepseek-official",
         "model": "deepseek-v4-flash"
       },
-      "routableProviders": [
-        "deepseek-official",
-        "openai",
-        "acme-gateway"
-      ],
+      "routableProviders": ["deepseek-official", "openai", "acme-gateway"],
       "groups": [
         {
           "id": "deepseek-official",
@@ -234,11 +228,7 @@
           "workspaceId": "fx-ws-fixture",
           "path": "/tmp/fixture",
           "title": "fixture",
-          "sessionIds": [
-            "fx-alpha",
-            "fx-beta",
-            "fx-gamma"
-          ],
+          "sessionIds": ["fx-alpha", "fx-beta", "fx-gamma"],
           "createdAt": "2026-09-13T03:02:55.884Z",
           "updatedAt": "2026-09-13T03:02:55.884Z"
         },
@@ -343,12 +333,7 @@
               "maxMessageImageBytes": 104857600,
               "maxImagePixels": 40000000,
               "maxImageDimension": 2000,
-              "mediaTypes": [
-                "image/png",
-                "image/jpeg",
-                "image/webp",
-                "image/gif"
-              ]
+              "mediaTypes": ["image/png", "image/jpeg", "image/webp", "image/gif"]
             }
           }
         },
@@ -408,12 +393,7 @@
               "maxMessageImageBytes": 104857600,
               "maxImagePixels": 40000000,
               "maxImageDimension": 2000,
-              "mediaTypes": [
-                "image/png",
-                "image/jpeg",
-                "image/webp",
-                "image/gif"
-              ]
+              "mediaTypes": ["image/png", "image/jpeg", "image/webp", "image/gif"]
             }
           }
         },
@@ -473,12 +453,7 @@
               "maxMessageImageBytes": 104857600,
               "maxImagePixels": 40000000,
               "maxImageDimension": 2000,
-              "mediaTypes": [
-                "image/png",
-                "image/jpeg",
-                "image/webp",
-                "image/gif"
-              ]
+              "mediaTypes": ["image/png", "image/jpeg", "image/webp", "image/gif"]
             }
           }
         }
@@ -5748,12 +5723,7 @@
           "maxMessageImageBytes": 104857600,
           "maxImagePixels": 40000000,
           "maxImageDimension": 2000,
-          "mediaTypes": [
-            "image/png",
-            "image/jpeg",
-            "image/webp",
-            "image/gif"
-          ]
+          "mediaTypes": ["image/png", "image/jpeg", "image/webp", "image/gif"]
         }
       }
     },

@@ -1,11 +1,46 @@
 /* AUTO-GENERATED from backend/contracts/schema/control-plane.schema.json. Do not edit by hand. */
 
-export type EngineState = "STOPPED" | "STARTING" | "READY" | "BUSY" | "DRAINING" | "START_FAILED" | "CRASHED" | "RECOVERING";
+export type EngineState =
+  | "STOPPED"
+  | "STARTING"
+  | "READY"
+  | "BUSY"
+  | "DRAINING"
+  | "START_FAILED"
+  | "CRASHED"
+  | "RECOVERING";
 export type ExecutionEnvironment = "server_local" | "device_local" | "ssh_remote" | "sandbox";
-export type HandoffState = "DRAFT" | "REFINING" | "APPROVED" | "FROZEN" | "DISPATCH_PENDING" | "SESSION_CREATED" | "IMPLEMENTING" | "VERIFYING" | "COMPLETED" | "FAILED" | "CANCELLED" | "RETRY_PENDING";
-export type DevicePermissionTier = "read_only" | "workspace_write" | "restricted_tools" | "shell_execution" | "full_device_access";
-export type CancelKind = "request_cancel" | "turn_cancel" | "tool_cancel" | "process_kill" | "stream_unsubscribe";
-export type EventCategory = "session_persisted" | "token_delta" | "approval" | "terminal_output" | "file_watch";
+export type HandoffState =
+  | "DRAFT"
+  | "REFINING"
+  | "APPROVED"
+  | "FROZEN"
+  | "DISPATCH_PENDING"
+  | "SESSION_CREATED"
+  | "IMPLEMENTING"
+  | "VERIFYING"
+  | "COMPLETED"
+  | "FAILED"
+  | "CANCELLED"
+  | "RETRY_PENDING";
+export type DevicePermissionTier =
+  | "read_only"
+  | "workspace_write"
+  | "restricted_tools"
+  | "shell_execution"
+  | "full_device_access";
+export type CancelKind =
+  | "request_cancel"
+  | "turn_cancel"
+  | "tool_cancel"
+  | "process_kill"
+  | "stream_unsubscribe";
+export type EventCategory =
+  | "session_persisted"
+  | "token_delta"
+  | "approval"
+  | "terminal_output"
+  | "file_watch";
 
 export interface RpcRequest {
   readonly requestId: string;

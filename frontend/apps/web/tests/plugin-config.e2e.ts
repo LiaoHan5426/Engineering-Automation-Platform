@@ -565,7 +565,9 @@ describe("web e2e: plugin configuration pages", () => {
     // The reset stages the composed default; the document still carries the
     // override until the save lands.
     await panel.getByRole("button", { name: "恢复默认" }).click();
-    await expect.poll(() => timeout.inputValue(), { timeout: 5_000 }).toBe(SHELL_DEFAULT_TIMEOUT_MS);
+    await expect
+      .poll(() => timeout.inputValue(), { timeout: 5_000 })
+      .toBe(SHELL_DEFAULT_TIMEOUT_MS);
     expect(await settingsDocument()).toContain("timeoutMs: 12000");
 
     await panel.getByRole("button", { name: "保存", exact: true }).click();

@@ -3,9 +3,14 @@
   "baseline": "source-ownership.json",
   "files": [
     {
+      "path": ".gitignore",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "db096e46c2bf62cb7e811c960b4869a105bb4f281f5c5a950d5a7ac7fb645ab0"
+    },
+    {
       "path": ".npmrc",
       "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "946992c580326fe908aa6066c0a525a7eb76ffa3a391b113d9a1a642800b7bc7"
+      "output_sha256": "44de390e8906caedf1e4f573941f2282f7da31b64df1e7fe6912cb866add8e74"
     },
     {
       "path": "AGENTS.md",
@@ -13,94 +18,94 @@
       "output_sha256": "371bd581582daa806bd3af0bcc7fe31dc6ec3e2494d208048f782c029b602f60"
     },
     {
-      "path": "THIRD_PARTY_NOTICES.md",
-      "reason": "Regenerated and checked notices for the actual Vue dependency closure, including reviewed Luckysheet metadata.",
-      "output_sha256": "f11fca89502012bc9dd50def71dd7ada00a14af892fd805d508a8514b68d09d9"
-    },
-    {
-      "path": "cspell.json",
-      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "e8cff67c5d1ca7172db4d74fcb8da57bf7e4fce8f55f81ec01fff9a2ab2fdcf0"
-    },
-    {
-      "path": "package.json",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "c4ee1631b94c4332be274cf7baf0ae6161bbe27e72af9190b0e36996b52ce924"
-    },
-    {
-      "path": "pnpm-workspace.yaml",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "077962e8563b9daf890d34fa28641082b810b0140a16a2d863e37e823712073b"
-    },
-    {
-      "path": "tsconfig.client.json",
-      "reason": "Declare the shared pnpm process helper consumed by the client packaging regression test in the composite aggregate.",
-      "output_sha256": "1657f0370f07f3ea773e70b9611cc5f72871de4a320e5c8363f44043da66aee2"
-    },
-    {
-      "path": "tsconfig.json",
-      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "12ae74df779d6ed02d69a2736e0fa4d7869cbb1f9c70ec09a63fb55283244e9d"
-    },
-    {
-      "path": "upstream-lock.json",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "598f0195cc2f0388c217d6c08dd9509989331993c04b241d55ba5b89d2884535"
-    },
-    {
-      "path": "vite.config.ts",
-      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "a20b66e8772a87fa5373c16e326780286d4de371a5f8db6897404be892b7c66e"
-    },
-    {
-      "path": "vitest.config.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "428a58f381084788889d11c364fdaffeb3c7b51a3746d513dcae0e7d7345ed07"
-    },
-    {
       "path": "apps/console/package.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "d9b851f4969d52cd955b8aced1cc9321dfa592ccda2bd148f4e1e0a53d7ebd00"
+      "output_sha256": "d1e7d49e5117863fc52f2243b927d5afce6880d22d13db026b30b6f347b5560d"
     },
     {
       "path": "apps/console/src/main.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "7ad8f99f61c0317ccc92976e508b35f8e78b2bafd3285047243959b2cef321d6"
+      "output_sha256": "5096641821160fc49293428a1d88bd9d4da03b6461cde507a099d218869b85b5"
     },
     {
       "path": "apps/prototype/package.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "0952b6730a337f0d3c5cd138f83fce92a8f4bd607ad85039282dcacba279a3a4"
+      "output_sha256": "5a6ab9e9df739970a8b201691c90e48191d45f7d0b2e4bc3050834f46ac1e6aa"
     },
     {
       "path": "apps/prototype/src/main.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "6c60a467a19ef6e0f06b5a8a6dac077c0d395d74603eab4548ce7f5dcea79e85"
+      "output_sha256": "b0f53b7026f8f18e6db7d6a21f58fcad8d62ae76562eb3675c4b824adabb9807"
+    },
+    {
+      "path": "apps/web/index.html",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "dd2209bcf30d0f455dacac2d5e13b38fa6ef68274cb138f4d268e931d8dfea22"
+    },
+    {
+      "path": "apps/web/katex-fonts.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "d6652438ef3885cf896819edaee9ee6dd288dca38938c4302dabf5c9c8cd6661"
     },
     {
       "path": "apps/web/package.json",
       "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "6b794ba863ad207871f9a531a365c27050085d13986d898602a5c958f8e3a1ea"
+      "output_sha256": "0caa16d67058cb4a964e4a5692d152d38d12b6530dcfca0ee9f125615edf9bff"
     },
     {
       "path": "apps/web/product-isolation.ts",
       "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "dc66fd12bd5f0c8b181aa08550a059cdf07dad13ef8c06acb4b4727614d28c5c"
+      "output_sha256": "c014183e2c23726d2758885c0d90e3b43a0dec91dd868e5b04827db011f760d7"
     },
     {
-      "path": "apps/web/tsconfig.json",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "b78db0ec1c63aa426a645ccf04351ca952f98233f2420031241d466a6390c677"
-    },
-    {
-      "path": "apps/web/vite.config.ts",
-      "reason": "Enable Vite dev server (vp dev) with DSH_WEB_DEV_HOST proxy, Host __DSH_BOOT__ HTML injection bridge, and direct workspace src/ aliases while keeping bare-serve guard and production build intact.",
-      "output_sha256": "0a79e16bb8e2c920f1e50171e1e77a217f3cc06950724a5dad211c18bc987cd2"
+      "path": "apps/web/scripts/render-app-icons.ts",
+      "reason": "Replaced console.info with process.stdout.write for oxlint and formatted with oxfmt.",
+      "output_sha256": "66d92baf9fcc82e04207fc5f3ae1bf5712ccc07194c2e330b6afb81f66b6adba"
     },
     {
       "path": "apps/web/src/assets/Montserrat-OFL.txt",
       "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
       "output_sha256": "861d64229728cd65a98d119612c12769582574d1a092f0b63c8b0fd474e7065f"
+    },
+    {
+      "path": "apps/web/src/main.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "1017eb7e07934d73a5acf32c1b772fb9336c32fe2a562be852d670c7b60c0904"
+    },
+    {
+      "path": "apps/web/src/node-module-stub.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "474369dec77070e9f281f151dc0a13bb7a0f8375fae7e63f8b20eee5c5b6f1e9"
+    },
+    {
+      "path": "apps/web/src/preview.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "99a1c24c26513847984ecd116448a9f8d3e479989a6f20754aff2fd831a591aa"
+    },
+    {
+      "path": "apps/web/tests/assembled-remote.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "792ff44ece607345cad968650c438f32f276c21dc7f66e98543e2474bdce6062"
+    },
+    {
+      "path": "apps/web/tests/auto-review-fixture.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "d4279fb7154f79c003edfb2635dfc12414490777e4eb992d46af41c10750c247"
+    },
+    {
+      "path": "apps/web/tests/chat-scroll-fixture.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "0e337de9ebab1441510a1e101ffcc836cf1d8f41e37c1ca65690b1ade26d7692"
+    },
+    {
+      "path": "apps/web/tests/client-config-sync.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "8f3f718eac890a01c992cb0e1f4e5f744ae83f0c4db90674bc3d989c2be628ca"
+    },
+    {
+      "path": "apps/web/tests/client-ui-stats-panel.overlay.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ac74bd7e201d66f09048e5b5c75f101b98dcb4b614e7733cedb5174da73cb8d8"
     },
     {
       "path": "apps/web/tests/composer-draft-scroll.e2e.ts",
@@ -110,127 +115,17 @@
     {
       "path": "apps/web/tests/document-preview.e2e.ts",
       "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "1dde80b56765619c15e7b0c3bd9c4d713f7a1437c0a1334fc7e4814a50f573f7"
+      "output_sha256": "4545cfe70659cea5ea73a7d258823494ea17daf2269fd89ab2ed78d2f27dea5b"
+    },
+    {
+      "path": "apps/web/tests/draft-attachment-session-switch.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "edf1a6511989bfb774bbcd7f0c93b519c68b3f99ff558e4d148f895701189b8b"
     },
     {
       "path": "apps/web/tests/excel-opc.e2e.ts",
       "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "517eed76f653b2396a5ddb0aed04a0abd09227807101996b41b1ba3d0afc5a61"
-    },
-    {
-      "path": "apps/web/tests/goal-multi-turn-actions.e2e.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "ef62d84e450dff352a3ba6ca8d47674da79c5ee18b4e65ab17ce1094a30fe881"
-    },
-    {
-      "path": "apps/web/tests/hmr-live.e2e.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "f49b218a8f98f6e180c5cc5ca87825c19318063462e752798b945774acc6d457"
-    },
-    {
-      "path": "apps/web/tests/katex-fonts.spec.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "45436499e1cf3b6220932a86559db9c9bf3935c1af232e34c299fbb61d1a0ed5"
-    },
-    {
-      "path": "apps/web/tests/markdown-wide-table.e2e.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "d7c9c98fd66f44fe104030c53a6c734da6657f60d33773cdd22ca2bfb23e8906"
-    },
-    {
-      "path": "apps/web/tests/menu-position.e2e.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "93ab4174ca79a2781b6892cfbb273bcb82cb7ee64c1c5881df439cae4ce4f52e"
-    },
-    {
-      "path": "apps/web/tests/scaffold.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "27317229b616733426ecc5abe9036a227b89a5532fc6b314cf733d77b1d54720"
-    },
-    {
-      "path": "apps/web/tests/session-replay-portable.e2e.ts",
-      "reason": "Add native-platform recovery coverage using recorded model chunks, real read-only filesystem tools, exact persisted-event comparison and UI equality across reload/reopening; no POSIX golden changes.",
-      "output_sha256": "a959e19858d1b5ce85ff9a211b13763df5b51e0d6dbf21e2b50cdadc63b7f146"
-    },
-    {
-      "path": "apps/web/tests/vite-dev-host.e2e.ts",
-      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
-      "output_sha256": "28b1df7229750be618d85f94ba56621ff5c32a67b33001f60588a0ecf76d9449"
-    },
-    {
-      "path": "apps/web/tests/workbook-engine.e2e.ts",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "91ffdaa776ec64a02e49c8afefd0b6ffe19c5e608e19b344894f445559541cd3"
-    },
-    {
-      "path": "apps/web/tests/workspace-management.e2e.ts",
-      "reason": "Wait for the real Host startup creation response before asserting derived selection; retain all original state/golden assertions.",
-      "output_sha256": "713ca80511ea2bed738c88b9c74db96ec753b9b9a3904a1c1a725751f0ce62cf"
-    },
-    {
-      "path": "apps/web/tests/expected/input-plugin-extensions.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "28694b099b1fbde2e1a403afcc524dfbda9f3d5721674d81e4dd30a3870467b5"
-    },
-    {
-      "path": "apps/web/tests/expected/markdown-colon-file-links.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "b09b03feec247e5919e03345d962a79160634d53cb59caa71688c708a8e49c0c"
-    },
-    {
-      "path": "apps/web/tests/expected/office-font-notice.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "20bd3f5773df64b305b6e48a5ba5e5406137b079a4bfd643906226fe95f92f58"
-    },
-    {
-      "path": "apps/web/tests/expected/schedule-header.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "bb66604d87ddd3c75e676b2ee96ee06dcb940a9fd1a195429f9a6580538caa41"
-    },
-    {
-      "path": "apps/web/tests/expected/schedule-recommendations-en.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "7f0435e534f0f7249ea2fb235cdd00944f3ed9089682b23bbce38802ee3f2421"
-    },
-    {
-      "path": "apps/web/tests/expected/schedule-recommendations-zh.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "ef2bc6a7653b173fb468984f40ff736c68b49f4f66046b52723d98e26947d8a8"
-    },
-    {
-      "path": "apps/web/tests/expected/sidebar-drawer.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "22ae35efc965287cbf50d33f1e6148f3260359731cfa675544e35e638b3f476a"
-    },
-    {
-      "path": "apps/web/tests/expected/sidebar-menu-dismissal.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "d94324565378b5a720bf2cf8cf206f0c03b29d3f2f06bfdcf9364668b5ba18cb"
-    },
-    {
-      "path": "apps/web/tests/expected/voice-download-fallback.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "b3c6f922119d1e02b14aef9e2136145d0f09f66e71ae93cd96ccac24a216e5e5"
-    },
-    {
-      "path": "apps/web/tests/expected/voice-download.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "fa4ea2ce3865da85d70e1581e4489b91119e1225cea9cb8c1a0b1737f82d2792"
-    },
-    {
-      "path": "apps/web/tests/expected/voice-setup.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "590517b55c0572ef28d3d33d974b916da243473b5b5ac2da14bde4d51186f774"
-    },
-    {
-      "path": "apps/web/tests/expected/voice-source-auto.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "4bac59ed1e8189687e5767c29e83038fd94a5c974ba2aaa8366db10e182264c7"
-    },
-    {
-      "path": "apps/web/tests/expected/voice-source-manual.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "4381350ef0ba436ab06708d93fabec0f1fa024e5346da0e0818e74ce4de88aaa"
+      "output_sha256": "8f3ba1952712299c2ef7d8aede3f12c976898d0e53aeb2e4311374bd6051454a"
     },
     {
       "path": "apps/web/tests/expected/access-confirmation/auto-confirmation.expected.md",
@@ -373,6 +268,16 @@
       "output_sha256": "b68a68b9980e67bc1dbd082a75049417e00c783338c24fc499eb8193109af044"
     },
     {
+      "path": "apps/web/tests/expected/cot-translation-paid/paid-choices.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "59a198e939ef9d0f55791f969b164bfe17be16c055657c7c2095f5fc15cb3991"
+    },
+    {
+      "path": "apps/web/tests/expected/cot-translation-paid/paid-result.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "13d2f69eba87928358ddb62347f8d49c35888d7159e586f2a454aa6df02fa63e"
+    },
+    {
       "path": "apps/web/tests/expected/cot-translation/bing.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "b32c0c92e6c4eb5cfadd9dbf31c799b872249f1a6fcacf508ebe3071b101467d"
@@ -386,16 +291,6 @@
       "path": "apps/web/tests/expected/cot-translation/preferences.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "7c45e64aeaa6b3f1585cd484dae587401fcecfad2879146ef4cffac0ee2b560b"
-    },
-    {
-      "path": "apps/web/tests/expected/cot-translation-paid/paid-choices.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "59a198e939ef9d0f55791f969b164bfe17be16c055657c7c2095f5fc15cb3991"
-    },
-    {
-      "path": "apps/web/tests/expected/cot-translation-paid/paid-result.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "13d2f69eba87928358ddb62347f8d49c35888d7159e586f2a454aa6df02fa63e"
     },
     {
       "path": "apps/web/tests/expected/cua-permissions/application-approval.expected.md",
@@ -748,6 +643,11 @@
       "output_sha256": "d5b21fd2f85e5ac8f127380deab0784a44f3776d2d6597fce88d693a599615eb"
     },
     {
+      "path": "apps/web/tests/expected/input-plugin-extensions.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "28694b099b1fbde2e1a403afcc524dfbda9f3d5721674d81e4dd30a3870467b5"
+    },
+    {
       "path": "apps/web/tests/expected/japanese-plugin-metadata/card.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "69d1ddf45cd07640aec7f86e658d739960f3dbd8888fbfb8fe39206be2f02182"
@@ -766,6 +666,11 @@
       "path": "apps/web/tests/expected/markdown-cjk-strong/ui.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "ae36d62252441f0eb156692719a76fcade30b2980650a69e2394c76218cbac4a"
+    },
+    {
+      "path": "apps/web/tests/expected/markdown-colon-file-links.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "b09b03feec247e5919e03345d962a79160634d53cb59caa71688c708a8e49c0c"
     },
     {
       "path": "apps/web/tests/expected/markdown-images/ui.expected.md",
@@ -796,6 +701,11 @@
       "path": "apps/web/tests/expected/model-badge/models.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "a09b62e4cbcb88babf8a114d8dfce7af15290d22d0fa3e3b1e85e6e23952f87a"
+    },
+    {
+      "path": "apps/web/tests/expected/models-settings-recovery/stored-error.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "329a7908b0bab6c37f6873b07d299e57943fc7853f858088d37cd21f684c6266"
     },
     {
       "path": "apps/web/tests/expected/models-settings/catalog-inputs.expected.md",
@@ -863,11 +773,6 @@
       "output_sha256": "eaa872f55d4187c78c7abd6bef226f2b460ce40e01cb19a6f07630d4480d3858"
     },
     {
-      "path": "apps/web/tests/expected/models-settings-recovery/stored-error.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "329a7908b0bab6c37f6873b07d299e57943fc7853f858088d37cd21f684c6266"
-    },
-    {
       "path": "apps/web/tests/expected/navigation-panes/code-card.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "e5cd4419aca87e8f7422454556d6945fec667934d4a637a4009202edd746bb8a"
@@ -901,6 +806,11 @@
       "path": "apps/web/tests/expected/new-session-refused/notice.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "245ebd11420f04ba34a430439c80c4cc1cc5c47dad31d23bd30b6ca4924671f6"
+    },
+    {
+      "path": "apps/web/tests/expected/office-font-notice.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "20bd3f5773df64b305b6e48a5ba5e5406137b079a4bfd643906226fe95f92f58"
     },
     {
       "path": "apps/web/tests/expected/onboarding-deepseek-config/default-models.expected.md",
@@ -1203,6 +1113,21 @@
       "output_sha256": "3636451f85b19c9940277d40429f9c5fb93b60e95b02ae7fa676b475ad25e1cf"
     },
     {
+      "path": "apps/web/tests/expected/schedule-header.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "bb66604d87ddd3c75e676b2ee96ee06dcb940a9fd1a195429f9a6580538caa41"
+    },
+    {
+      "path": "apps/web/tests/expected/schedule-recommendations-en.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "7f0435e534f0f7249ea2fb235cdd00944f3ed9089682b23bbce38802ee3f2421"
+    },
+    {
+      "path": "apps/web/tests/expected/schedule-recommendations-zh.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "ef2bc6a7653b173fb468984f40ff736c68b49f4f66046b52723d98e26947d8a8"
+    },
+    {
       "path": "apps/web/tests/expected/seeded-history/blank-reasoning.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "930277df7f796e664be3bd478f4bf1237ad4bb4b0e0846c0baa30bb4b94dfc10"
@@ -1308,71 +1233,6 @@
       "output_sha256": "b2e17231f29dcc0782de5d9860b38ed85343a42423ad768b7be340d97c32ba3c"
     },
     {
-      "path": "apps/web/tests/expected/shortcuts/edit-stale.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "d0f701fff996f222d5efc68e53f0c2eb2be64d177b046b5e5fd63069d02863d4"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/en-US-conflict.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "a83013019f8e1c7d75255215c1ae65b11fa0940d9bb33a8f13e77c5eed3be929"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/en-US-empty.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "79ab8a0fb7e70dfb7198f483c287fe57caba50d0391dbe8a94dcea8ac02a0eb8"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/en-US-inline.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "8bdf66a3967530ccb6897940479969022fd928e1c9b1442e2130cfb7f3e610f8"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/en-US-reset-confirm.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "c9947f8de06884780ead45d7618cac74043c285953510c2a6a71683c8a653c1a"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/en-US-saved.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "902710574afcd1051f0993663bda042312e34653e16fa0c2bea2872d585475bb"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/en-US.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "8c73767a4376c36f47c7bebf6d5965c278025cab943aa5da36e12c58dfd0885d"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/zh-CN-conflict.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "b9372f30ccb06a35226e73279b7fdad17d914c62b60826ec346451803a0e8931"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/zh-CN-empty.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "ec14f2a616406288231aeaf03c34f258d3f9de47c21f2769e1f7535fffe741de"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/zh-CN-inline.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "a4d90dccaf757633fcdfe8c07f2288e8aafe0b3f2f72a8a72955ba795a23a2d4"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/zh-CN-reset-confirm.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "9794b21a900ed8ea3b6e4e34f2ae9a033fc8fc5afcd2a36f26e7133c314fe527"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/zh-CN-saved.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "b88d7ec9f7a82f59a9933e97968fa17e9f8e3f9ac8f540ee7dbda8918c9e3f29"
-    },
-    {
-      "path": "apps/web/tests/expected/shortcuts/zh-CN.expected.md",
-      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
-      "output_sha256": "22e818d84dedac72a635fe209a3faf607387551b03089507beec81934c8e6783"
-    },
-    {
       "path": "apps/web/tests/expected/shortcuts-desktop/chord.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "ce94ecdcfa88cdc62ccb72683e4b7b10d02c84361969d41644824b169203112c"
@@ -1458,6 +1318,71 @@
       "output_sha256": "b257f1bbfa1226d89a1f6e2bcd2f86024c29c5e1bd1e2620d53bc49ba45a112e"
     },
     {
+      "path": "apps/web/tests/expected/shortcuts/edit-stale.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "d0f701fff996f222d5efc68e53f0c2eb2be64d177b046b5e5fd63069d02863d4"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/en-US-conflict.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "a83013019f8e1c7d75255215c1ae65b11fa0940d9bb33a8f13e77c5eed3be929"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/en-US-empty.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "79ab8a0fb7e70dfb7198f483c287fe57caba50d0391dbe8a94dcea8ac02a0eb8"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/en-US-inline.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "8bdf66a3967530ccb6897940479969022fd928e1c9b1442e2130cfb7f3e610f8"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/en-US-reset-confirm.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "c9947f8de06884780ead45d7618cac74043c285953510c2a6a71683c8a653c1a"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/en-US-saved.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "902710574afcd1051f0993663bda042312e34653e16fa0c2bea2872d585475bb"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/en-US.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "8c73767a4376c36f47c7bebf6d5965c278025cab943aa5da36e12c58dfd0885d"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/zh-CN-conflict.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "b9372f30ccb06a35226e73279b7fdad17d914c62b60826ec346451803a0e8931"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/zh-CN-empty.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "ec14f2a616406288231aeaf03c34f258d3f9de47c21f2769e1f7535fffe741de"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/zh-CN-inline.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "a4d90dccaf757633fcdfe8c07f2288e8aafe0b3f2f72a8a72955ba795a23a2d4"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/zh-CN-reset-confirm.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "9794b21a900ed8ea3b6e4e34f2ae9a033fc8fc5afcd2a36f26e7133c314fe527"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/zh-CN-saved.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "b88d7ec9f7a82f59a9933e97968fa17e9f8e3f9ac8f540ee7dbda8918c9e3f29"
+    },
+    {
+      "path": "apps/web/tests/expected/shortcuts/zh-CN.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "22e818d84dedac72a635fe209a3faf607387551b03089507beec81934c8e6783"
+    },
+    {
       "path": "apps/web/tests/expected/sidebar-alignment/account-signed-in.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "2308fc91a9d99af131d366bda2c9b1b69f667fddc27b918943bcdef481560394"
@@ -1471,6 +1396,16 @@
       "path": "apps/web/tests/expected/sidebar-alignment/geometry.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "2801e4384c3835334005af40fec0f5651aac3baeff579755e60e2263d9112328"
+    },
+    {
+      "path": "apps/web/tests/expected/sidebar-drawer.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "22ae35efc965287cbf50d33f1e6148f3260359731cfa675544e35e638b3f476a"
+    },
+    {
+      "path": "apps/web/tests/expected/sidebar-menu-dismissal.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "d94324565378b5a720bf2cf8cf206f0c03b29d3f2f06bfdcf9364668b5ba18cb"
     },
     {
       "path": "apps/web/tests/expected/sidebar-subagent-activity/compact-running.expected.md",
@@ -1603,6 +1538,31 @@
       "output_sha256": "b0bf2caad9bad0ff2c6b37bdeed1977c037d71f82a76e5499dece112a0e6cdef"
     },
     {
+      "path": "apps/web/tests/expected/voice-download-fallback.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "b3c6f922119d1e02b14aef9e2136145d0f09f66e71ae93cd96ccac24a216e5e5"
+    },
+    {
+      "path": "apps/web/tests/expected/voice-download.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "fa4ea2ce3865da85d70e1581e4489b91119e1225cea9cb8c1a0b1737f82d2792"
+    },
+    {
+      "path": "apps/web/tests/expected/voice-setup.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "590517b55c0572ef28d3d33d974b916da243473b5b5ac2da14bde4d51186f774"
+    },
+    {
+      "path": "apps/web/tests/expected/voice-source-auto.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "4bac59ed1e8189687e5767c29e83038fd94a5c974ba2aaa8366db10e182264c7"
+    },
+    {
+      "path": "apps/web/tests/expected/voice-source-manual.expected.md",
+      "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
+      "output_sha256": "4381350ef0ba436ab06708d93fabec0f1fa024e5346da0e0818e74ce4de88aaa"
+    },
+    {
       "path": "apps/web/tests/expected/web-runtime-context/file-reference-prompt.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "1cdfff445edd876320d71c059ba8294f5593a014684fa1ab6ad9c057cf83cb6e"
@@ -1636,6 +1596,246 @@
       "path": "apps/web/tests/expected/workspace-new-session-folding/watermark-kept.expected.md",
       "reason": "Restore exact official package-owned runtime asset or recorded test golden; not legacy root documentation.",
       "output_sha256": "2c7e8f01d67209170a5ee7d728d9f5ea4214d94f957ad09ef94c364811056447"
+    },
+    {
+      "path": "apps/web/tests/fixtures/assembled-remote.fixture.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "78d8389fe49c952bfb9b5a7376bab6f0b120573c0ed4c25e9a018d67a6c937de"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugin-market/toolbar.index.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "82b0ed5c90cf7a109a74334d47967c0668059be3d4e1cbcd08301def1fffd136"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-bundle/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "abe417ba90472350bce7043b0cd2c635ba14799feda5e4af7b2ca3c838d9ab52"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-bundle/index.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "645ab4c622aa9f6aea1ed473bc17e14cc926377cf4bc4826913876085eb77379"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-forge-extension/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "bfc63fee84bcea87c1fcce90661ce7d3d2a175531c77e051cc1745fcee5b4d20"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-forge-extension/index.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "bb8b57bff7def752b0fabbb4c39f16c4e30ee7e721049ccac733669e62b47fc6"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-icon-skin/client.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "2cf1205e5d7e64afb561ee6465fc4fed9af58ba33bb48b21977761abb8c981f6"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-icon-skin/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "78d24f1a6f1772ed0bad4a1878bf43d42a84fabd3db152dd56bde8bf853f4ac2"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-icon-skin/package.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "e275b92318409e79918574ad24061e81948e94e148fe546e31dd99be6cac5fa8"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-input-extension/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "1c0fc8d8d3acbc8a4f249f0bbe7fa87ace1ecb2e05928fe93c23c6564d59e8fa"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-input-extension/package.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ac481ebfd3e2f3576c7bd2f8a068577f1a182ea8dae27b159fb1a18acb6300e0"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-layout-bottom/package.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "f51715d0541a4b42ec0cfa9aee9034532eeb5167475bb9a2131903f38a4a2adb"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-live-client/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "f2b3519472540e6b851879ae351c85d9f01d18ae5fe19d8cb332de1fdbcf4639"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-live-client/package.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "100d6dff36f96b601c024a92673601c12311a0618215b536905dfd80ae4be8a9"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-settings-section/client.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "4e60a63a73fd67e74120882ab1e936f8dddec4d1198ed375c4985508d0ed2ed8"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-settings-section/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "d485f8dbbe214e54def2e32c3ff12a8a912cda0b188ffbc84c3898281a102bb8"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-settings-section/package.json",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "8a7fe621723220ad4e16f81e3f86248f46eb9d4f9daa2b2c5e845410e5944a2f"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-synced-config/client.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ca57723f202a6dd1af777f0512b6229b7ce1874dfbf679a9d933f1bde7c50ce8"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-synced-config/cordis.patch.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "d6bbc3cc949a756f292970645dd975e065db9eb461509d44b59164cde9128bad"
+    },
+    {
+      "path": "apps/web/tests/fixtures/plugins/fixture-synced-config/index.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "d9bf38df0c50461d55f732eb42e6a246115d1a19bb1a4154729161760b3bb12e"
+    },
+    {
+      "path": "apps/web/tests/fixtures/registry-ping.mjs",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "48a9a046dd4b175b8b0cb0a61a6d517096b498c1ab25de90f97c9b00f77d499e"
+    },
+    {
+      "path": "apps/web/tests/fixtures/restart-startup.js",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "e280c513c7f7620682ea97e883d44b2f55c8d97de5fa30f9a41f2ebfb2a4a289"
+    },
+    {
+      "path": "apps/web/tests/goal-multi-turn-actions.e2e.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "ef62d84e450dff352a3ba6ca8d47674da79c5ee18b4e65ab17ce1094a30fe881"
+    },
+    {
+      "path": "apps/web/tests/hmr-live.e2e.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "f49b218a8f98f6e180c5cc5ca87825c19318063462e752798b945774acc6d457"
+    },
+    {
+      "path": "apps/web/tests/jobs-panel-layering.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "6f00b2a022df0566ba040ea6dc01a1dd65578558b0a42028ce9dcaa8711a662f"
+    },
+    {
+      "path": "apps/web/tests/katex-fonts.spec.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "45436499e1cf3b6220932a86559db9c9bf3935c1af232e34c299fbb61d1a0ed5"
+    },
+    {
+      "path": "apps/web/tests/markdown-wide-table.e2e.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "d7c9c98fd66f44fe104030c53a6c734da6657f60d33773cdd22ca2bfb23e8906"
+    },
+    {
+      "path": "apps/web/tests/math-rendering.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "73491f131e0fbf7122435f66bd7ee52cb85a5b37d81e45f882367a0e57edffcd"
+    },
+    {
+      "path": "apps/web/tests/mention-path-presence.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ac87123b7c9874ffb2159b5c19dbbede891677b8a5fc74e3642ad420e34fc254"
+    },
+    {
+      "path": "apps/web/tests/menu-position.e2e.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "93ab4174ca79a2781b6892cfbb273bcb82cb7ee64c1c5881df439cae4ce4f52e"
+    },
+    {
+      "path": "apps/web/tests/message-actions.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "6dd65563a056d67a2c5695f7ca2c0e24ac3e102163b76c375cfd659c159c7c61"
+    },
+    {
+      "path": "apps/web/tests/model-row-drop.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "59613ccd3056af61809d8bd51ec5d52ea6d02a0681c918c3373d15c22a11d6ea"
+    },
+    {
+      "path": "apps/web/tests/navigation-panes.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "39bc698f62ea00ec7f04a70e778200605659fe618b02a128392a0aa84b3907a0"
+    },
+    {
+      "path": "apps/web/tests/office-fixture.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "5cf0de05468bdb6ded3f5e92e79f68ce76b9c194f69866146d2d9bb82f5afc1b"
+    },
+    {
+      "path": "apps/web/tests/open-in-app-menus.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "215103d4c06891bf29df99faa497d653a77d94b6a217e501ea30267f519074c3"
+    },
+    {
+      "path": "apps/web/tests/open-in-app-toolbar.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "d8b385732eaff4a95b35e41469a5d05ea00c9a2510c8785d2c87b20d3dff396d"
+    },
+    {
+      "path": "apps/web/tests/pin-browse-picker.overlay.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "dcab012223eb0d8a36ad482af2d17ba05df6ecc5a3c88444c79b3f181d280fb7"
+    },
+    {
+      "path": "apps/web/tests/plugin-config.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ae89e882325174c7f690eacb32de72b48df87fed43b7b2634084e8715e076d3c"
+    },
+    {
+      "path": "apps/web/tests/png-size.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "533a9565912fcee94b2a48d4bf73c0520289e592f89b65272ab52bafdc94a1a0"
+    },
+    {
+      "path": "apps/web/tests/prefix-proxy.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "61318cc8a67c35e3690dab57938917e364be2a486f6ca6d75bab527e0edf0749"
+    },
+    {
+      "path": "apps/web/tests/pwsh-terminal.overlay.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "46aad4c14e9f6ee8e1d53f0c1c4871f1db403c50bdcfcea0b1f4292ecc94a63e"
+    },
+    {
+      "path": "apps/web/tests/reference-composer.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ec3058d37b760a35cf3102784934900aade8fbf8a2ee0e6c8a7da52a0d5186a3"
+    },
+    {
+      "path": "apps/web/tests/scaffold.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "27317229b616733426ecc5abe9036a227b89a5532fc6b314cf733d77b1d54720"
+    },
+    {
+      "path": "apps/web/tests/session-drag-scroll.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "6dccbd8d53a45c2757e9bdbf0ce252acc97c50a555713a4c9f0b9a5970cdd389"
+    },
+    {
+      "path": "apps/web/tests/session-panel-layout.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "2c3f698ab4d31403a74b50af61e53772e41af8cf55c5cb0a0e9b908e5e8cf5d5"
+    },
+    {
+      "path": "apps/web/tests/session-replay-portable.e2e.ts",
+      "reason": "Add native-platform recovery coverage using recorded model chunks, real read-only filesystem tools, exact persisted-event comparison and UI equality across reload/reopening; no POSIX golden changes.",
+      "output_sha256": "a959e19858d1b5ce85ff9a211b13763df5b51e0d6dbf21e2b50cdadc63b7f146"
+    },
+    {
+      "path": "apps/web/tests/shortcuts-panels.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "1739e7f14a2a6190521b2ae9c674e8cf714d87d88c9a7671b9d625f596662470"
+    },
+    {
+      "path": "apps/web/tests/shortcuts.e2e.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "cdefd4a2ac35feb25e97a923c884e63ec3dcfb47ddfbcacc304047cb537b4ab1"
     },
     {
       "path": "apps/web/tests/snapshots/agent-team-panel/collaboration.zh.expected.md",
@@ -1718,29 +1918,84 @@
       "output_sha256": "3b32fdbc25e1070d7c7842983fd759bd7d5b57e7705f8851f2120b023d9591e4"
     },
     {
+      "path": "apps/web/tests/source-static-modules.client.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "40f73306a27c0f280c3aa39c53626e6d8ac5d03ce1a1816561933ae070e9e979"
+    },
+    {
+      "path": "apps/web/tests/standalone-string-editor.overlay.yml",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "13241526616f1163be6288c284ca9032d47858fb2f04883a106c9085847740d2"
+    },
+    {
+      "path": "apps/web/tests/support/listen-probe.mjs",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "c9fe97a5c55f6e115d210406d8eab3a22634d2caa6b006b0aee96aef9451f100"
+    },
+    {
+      "path": "apps/web/tests/terminal-command-browser.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "fd8a204a0f73612f62074d5eae93dd8252fedc368af40df3a95759e5d2f7d58e"
+    },
+    {
+      "path": "apps/web/tests/vite-dev-host.e2e.ts",
+      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
+      "output_sha256": "8256889db796045299438224f646d447fe844250fe80f5ed4ab36e1ccd13a337"
+    },
+    {
       "path": "apps/web/tests/vue-smoke/host.ts",
       "reason": "Upgrade the real Host fixture to the official authenticated Remote-stream HMR composition; preserve lifecycle assertions.",
-      "output_sha256": "ad2bed3944ea86f157425cef0b3b2ac3c14fedfa54173ca998da200ec9a0a6f2"
+      "output_sha256": "de71c00f38fdf9d68b27fabef1a25dfb88e9384efd0412933b32439853a856b4"
     },
     {
       "path": "apps/web/tests/vue-smoke/renderer.ts",
       "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "196448fe0191a4a16df64793ba46bed32eb7d94989b6df600efd59028c16f964"
+      "output_sha256": "2b427aee86f7a6ce6e26080bb6abfb9103e0861d6199b7be05a2b66ea0ce26a2"
+    },
+    {
+      "path": "apps/web/tests/vue-smoke/smoke.module.css",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "f135a1d1370e6fc428217f6360fc54d8d326455c833427acc55e7e27900dade0"
+    },
+    {
+      "path": "apps/web/tests/vue-smoke/Smoke.vue",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "01f3a73f446e07a8f0e0704f3daed4ba4b2c80b7261a499430fa801199ac5b54"
     },
     {
       "path": "apps/web/tests/vue-smoke/vue-host.e2e.ts",
       "reason": "Upgrade the real Host fixture to the official authenticated Remote-stream HMR composition; preserve lifecycle assertions.",
-      "output_sha256": "f0522b60b02a9d165294d7dddee8c43197f74823aec6ea6fd1ba5d0c65d68f42"
+      "output_sha256": "1f575e6c258cf279a3b3d3189fce171df4a7d8da70325daea4aaf3533ad53069"
     },
     {
-      "path": "build-overrides/README.md",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "15c82eb510ed873cabd977ac4d5f870cdbf0a041bafc42f4a543fc91f3156383"
+      "path": "apps/web/tests/workbook-engine.e2e.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "91ffdaa776ec64a02e49c8afefd0b6ffe19c5e608e19b344894f445559541cd3"
+    },
+    {
+      "path": "apps/web/tests/workspace-management.e2e.ts",
+      "reason": "Wait for the real Host startup creation response before asserting derived selection; retain all original state/golden assertions.",
+      "output_sha256": "713ca80511ea2bed738c88b9c74db96ec753b9b9a3904a1c1a725751f0ce62cf"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "234f4d6ba1fe8cd5e0f5d57c3bd147fc26a145d5ba8582c1f5f0645b0fa0b494"
+    },
+    {
+      "path": "apps/web/vite.config.ts",
+      "reason": "Enable Vite dev server (vp dev) with DSH_WEB_DEV_HOST proxy, Host __DSH_BOOT__ HTML injection bridge, and direct workspace src/ aliases while keeping bare-serve guard and production build intact.",
+      "output_sha256": "544af8375e7f614912861d42ce2e668b6944a0af57b79e894210317497111721"
     },
     {
       "path": "build-overrides/overrides-manifest.json",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "d78d964f0add7a26eeed7f182ab945cc389781221f5ad5f014b1205e3b71123f"
+      "reason": "Added dsh-v0.2.2-rc.4 settings plugins hybrid tarballs (ui-settings-plugins, ui-settings-plugin-inventory).",
+      "output_sha256": "966b9bba39c64392d45f2843d2cb17fb27cb426594b9abfe5659c569f16be44f"
+    },
+    {
+      "path": "build-overrides/README.md",
+      "reason": "Documented selective tarballs:refresh workflow and 86 hybrid tarballs for dsh-v0.2.2-rc.4.",
+      "output_sha256": "ba55810ae38da0160fb266e2a59d040d036fb42203dc311efc774db677d5b1f5"
     },
     {
       "path": "build-overrides/scripts/.gitkeep",
@@ -1753,44 +2008,14 @@
       "output_sha256": "8f95e334b233b9b7385cd1693b58348a4b80afb5ae8ea838129d08384ebcbc74"
     },
     {
-      "path": "dsh-packages/README.md",
-      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "cd91dd8a3f49af3368b39dfab7d96cdf91a8496aef07d224b8aadec6bac90ebf"
+      "path": "cspell.json",
+      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
+      "output_sha256": "89b54cbed3b8f96908815a43b945d3df70f26cfbfdd4948960366bc497921e02"
     },
     {
       "path": "dsh-packages/client/.gitkeep",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
       "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/README.i18n.yaml",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "2dd97347e62d69d20fc9bf527f7b15d26523db51f2488d4a73c0b0cea1104046"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/README.md",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "1a50dd88caa9b56eb3e4675b36481d4309949fc3367809609ede46407a712cd1"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/README.zh.md",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "0c2cab16a05cb3112bb2e84d058bbc05975d3b0086784fbd09fa56ab68d05cd8"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/package.json",
-      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
-      "output_sha256": "1f14a510ff03f7a67fe1e1ba594e46ba307e6d15701f10fc59cdc8037d9bab4f"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/tsconfig.json",
-      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
-      "output_sha256": "0f0a03321edbbcbb55d94cd43f152e855e509b53331c37ad27a7c17207bc2919"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/vite.config.ts",
-      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
-      "output_sha256": "98a24dee58e8a520eac3fc0c9d181306d97dbfa2764e82e776f45201d208259a"
     },
     {
       "path": "dsh-packages/client/ui-renderer-vue/locale/de.json",
@@ -1833,9 +2058,24 @@
       "output_sha256": "2a9fd66170e21bba4bf6402c20ef68d09d68903857a91d8ce8959d469a4c9217"
     },
     {
-      "path": "dsh-packages/client/ui-renderer-vue/src/index.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "650c95e1bff0cfdd2c00e4eaa29e5cb1d9103845500c3d244c04603a3b6bd2f6"
+      "path": "dsh-packages/client/ui-renderer-vue/package.json",
+      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
+      "output_sha256": "a9f6e148c77d5caadc3970b84eac3ad4ac05fb46ea73b9d4e248e917cb1194ed"
+    },
+    {
+      "path": "dsh-packages/client/ui-renderer-vue/README.i18n.yaml",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "2dd97347e62d69d20fc9bf527f7b15d26523db51f2488d4a73c0b0cea1104046"
+    },
+    {
+      "path": "dsh-packages/client/ui-renderer-vue/README.md",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "1a50dd88caa9b56eb3e4675b36481d4309949fc3367809609ede46407a712cd1"
+    },
+    {
+      "path": "dsh-packages/client/ui-renderer-vue/README.zh.md",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "0c2cab16a05cb3112bb2e84d058bbc05975d3b0086784fbd09fa56ab68d05cd8"
     },
     {
       "path": "dsh-packages/client/ui-renderer-vue/src/client/errors.ts",
@@ -1876,6 +2116,11 @@
       "path": "dsh-packages/client/ui-renderer-vue/src/client/vue/slots.ts",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "35d381a35971d11a940ff6ac56d1b1972547a973305b341956e810f16cf662f6"
+    },
+    {
+      "path": "dsh-packages/client/ui-renderer-vue/src/index.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "650c95e1bff0cfdd2c00e4eaa29e5cb1d9103845500c3d244c04603a3b6bd2f6"
     },
     {
       "path": "dsh-packages/client/ui-renderer-vue/tests/app.client.spec.tsx",
@@ -1993,19 +2238,34 @@
       "output_sha256": "e1646120e6f809c44050da968e85eac8118f5668140bcd942db29eca6aff6f1d"
     },
     {
+      "path": "dsh-packages/client/ui-renderer-vue/tsconfig.json",
+      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
+      "output_sha256": "471028d19646f5cbc4022a67dba8d3463a8a4daab4815570617645dce9005cac"
+    },
+    {
+      "path": "dsh-packages/client/ui-renderer-vue/vite.config.ts",
+      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
+      "output_sha256": "dbe9601d9564b44d9d76174f76d760a116c5d033ed97bac0c13b90ba5ee60c35"
+    },
+    {
       "path": "dsh-packages/client/ui-slots/package.json",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "a506974fc776f3d16143125224db4b93f18028f76aed202ea4eafc221a03ad4a"
+      "output_sha256": "ff78675422bc051654195bc13f28d0559d77d3fbe80c0ca1527038c3b304d160"
     },
     {
       "path": "dsh-packages/client/ui-slots/tsconfig.json",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "b3f00b53cb45f2c79596e6356de7c6a7a04aa632bc1aca96d1a760c94c91caa0"
+      "output_sha256": "3087c1fa0c1364f962f52527e2c59981f980be82b3b0f14e151afd984f9ab281"
     },
     {
       "path": "dsh-packages/client/ui-slots/vite.config.ts",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "f7d6bb3a0c39aba04c9594e942e656ba231b5ce945bc8f753c37f84159dabdcc"
+      "output_sha256": "854fe6e79d6b2440052f6cb7c79187560d58ab1bc23d4f54d116540210660a3f"
+    },
+    {
+      "path": "dsh-packages/client/ui-vue/package.json",
+      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
+      "output_sha256": "026ade7fbd62f37b71b2880877f1ad452722d7d7f411e3b0369b1c5805a852d5"
     },
     {
       "path": "dsh-packages/client/ui-vue/README.md",
@@ -2016,21 +2276,6 @@
       "path": "dsh-packages/client/ui-vue/README.zh.md",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
       "output_sha256": "eda5ea6df8bd6b1395f1352d3350221a4f22a8f853255cc21a6f0ee72f079dc4"
-    },
-    {
-      "path": "dsh-packages/client/ui-vue/package.json",
-      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "ffe68ebf78a41866472ca0f6328db480072bffc98766ed0bcab43018323ada87"
-    },
-    {
-      "path": "dsh-packages/client/ui-vue/tsconfig.json",
-      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "fddef5a10ba42c37dec024d98793fd733b7897e6d8bd824dd6ea205b9687af11"
-    },
-    {
-      "path": "dsh-packages/client/ui-vue/vite.config.ts",
-      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "7359217b30d0e90418944a6037be6dbf8d942d7c44366a6cb04a174966d42cb2"
     },
     {
       "path": "dsh-packages/client/ui-vue/src/index.ts",
@@ -2048,24 +2293,44 @@
       "output_sha256": "fc44c15bd6993518970c16e7332151184c0d6331dccab56a8d74c24c076afb93"
     },
     {
+      "path": "dsh-packages/client/ui-vue/tsconfig.json",
+      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
+      "output_sha256": "675adaf8ec36f39a5ddef1e82727100ed373199ae28e9b08192ffa43aa6e29e2"
+    },
+    {
+      "path": "dsh-packages/client/ui-vue/vite.config.ts",
+      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
+      "output_sha256": "6a9dd924de281666002b92781f2b95c9b9e974ef604cac9a71970b46d191b8b7"
+    },
+    {
       "path": "dsh-packages/client/web/package.json",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "9b930ad782d95e26bcdb5897b33bd2a4cd1812aa0c4bcd86d178e417a6afef5f"
+      "output_sha256": "915fa1de501a42c2593a25373647f1c5788d1272f1e5cec689ee064c08371fdb"
     },
     {
       "path": "dsh-packages/client/web/tsconfig.json",
       "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "81d09c8f3a9225f55bbb333d73811137ab0fbaed823b6f4b1f0df2e8feb039dd"
+      "output_sha256": "938c32c1ebb53387d47329571f934b9ca60fd00ed0da9264962bb4b613c88ced"
     },
     {
       "path": "dsh-packages/client/web/vite.config.ts",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
-      "output_sha256": "82b57e5c1dd36790647f2b51b3357868faabf337ffa57a86f7eebca93d3de89a"
+      "output_sha256": "da743fb3d5142c1b8306a10c857e621243d8df33251dee48cc78a063c8b1eaa1"
+    },
+    {
+      "path": "dsh-packages/README.md",
+      "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
+      "output_sha256": "cd91dd8a3f49af3368b39dfab7d96cdf91a8496aef07d224b8aadec6bac90ebf"
     },
     {
       "path": "dsh-packages/vue-ui/.gitkeep",
       "reason": "Stage 5 S3 kernel relocated to dsh-packages/ with @eap/tsconfig and @eap/dsh-pack imports.",
       "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/package.json",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "5b1ca3dee2e1f32ae3ef295bb80262d8bbc780c6681ca7fbc5a9133e46adf3ed"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/README.i18n.yaml",
@@ -2083,21 +2348,6 @@
       "output_sha256": "cfcd330dd959877fd19338b132b3c6343a515ef82296ccb42ae7f90092d0ed4a"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/package.json",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "7422aaece82e0024b83f09213f9a3db8ed88ed85b8a2d63d8d0a4786a53c01f1"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tsconfig.json",
-      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
-      "output_sha256": "22436bf5c5a679ecba2a48b5e1ada07daa41729daf098eae7645c5dc320701d2"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/vite.config.ts",
-      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
-      "output_sha256": "f7d6bb3a0c39aba04c9594e942e656ba231b5ce945bc8f753c37f84159dabdcc"
-    },
-    {
       "path": "dsh-packages/vue-ui/primitives/src/AnimatedRows.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "987b8ae5ad66b19dd0bbdd938c340b14833f075ee99e644940364909841d1190"
@@ -2106,6 +2356,11 @@
       "path": "dsh-packages/vue-ui/primitives/src/AnimatedRows.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "2c3b60ae57b1fda4014f2d02cd194ad70b64bdc7f2204c8f71dca826c88c5d9e"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/ansi.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "0b6c7c1ad68e1b280d6701106895846503c6399caf4a0e8fd5327c182d2a86a1"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/BrandWordmark.tsx",
@@ -2131,6 +2386,31 @@
       "path": "dsh-packages/vue-ui/primitives/src/Checkbox.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "ec91229345fe37586dd54126f9f534b55682ed87a938779b59b737ac33fe350a"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/clipboard.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "0415184bace6de74e2e3d774c9e90f3499933e2647ebe73a01ba8ce6ce2a7dae"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/code-file-icon-artwork.manifest.json",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "0f692db1d70c11be683dba2cc15dbcb42e05dde916209d6348c93d77aebac77d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/code-file-icon-artwork.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "9b2cf48f99b49863dbc73647bd77d015101b334d64c44245eb64349705196d13"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/code-file-types.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b3eb72adc87e4de88d6a1bd56e36dd02526203f89c7af1131724de7d1f6b0d49"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/code-highlighting.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "5e3434ecd5766d112a687ab1a53be93ed1ccda11121041fa78544e7942ca6744"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/CodeCard.module.css",
@@ -2178,6 +2458,16 @@
       "output_sha256": "bb60ab4690fca5d135e24aa81d6feb87300abed8d8941eb9bb268f8063de0499"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/css-modules.d.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "e28410d74a0d763364c04fa690c2ca2202ad3019c74f8f5205e8dc6cba69c02f"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/darwin-desktop.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "a615f274a2b171b503a35889ffbc6208587bbce777bdbf6c5e738736c1849073"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/DetailDocument.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "a09857404d7c509f39db2ddeb1d87463b028dc7b4f158b62d2bf86be16a712d2"
@@ -2208,9 +2498,24 @@
       "output_sha256": "e6952625c3ebfbc1d02b5a8d660910a06cb7d5f369baff78fa2b156e5d3ca9c0"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/document-zoom.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "763f3c5a834803fab36fdc57456a18b3830967f325ce68d96d7d523c25eb65a2"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/DraggableImage.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "b49b977faa1db7e6b59e8f0fa13e856a8d8d162ecc338cdfd1d55695d1fc00f2"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/file-drag-actions.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "3be444886c2ec13b4f59f1884af814955a2d499e937c0fb51a69e14276fe0313"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/file-size.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "e79997913c1fd49602b56decab19e740edec869abe5c5d69d8b68e7b041aaa4d"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/FileTypeIcon.module.css",
@@ -2228,9 +2533,24 @@
       "output_sha256": "d851393b7fb03b4ac8780680de104b12c5aff39306c9506154ba66fe71731c99"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/focus.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "08d0098694d096c44d7d3027a5dd8af50384c8d1d637f16a7cac6b1bab38c344"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/FoldToggle.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "95d8fbcb425026c2b833c5e6160078bbf7c8bc93eca98625b8ddcdb385ed01de"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/guide-artwork.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "be02e5445eb90a4960e6cf2d80d3b59e09d0c2aef2c67203a4ecaaa215ec29ff"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/head-tail-cap.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "1bede50ddacde225b92dfd8d5cf9621f4e39f7febbfc4363cf3446cab6953eed"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/HoverCard.module.css",
@@ -2246,6 +2566,31 @@
       "path": "dsh-packages/vue-ui/primitives/src/HoverCardGroup.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "fdb3f8e9b0a745cc361c1dcd59811c4f808c2ca40e236912ed39fd73594951ca"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/icons/artwork.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "2db05144d2e040a2f017a35e025d594103ce7f68842456a006f8c3da251c4586"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/icons/index.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "9eee3e0612327aec40379739a7e1cd68a3b86aa20f279542fc5660441cd41b4b"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/icons/props.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "8d8d71fb64d78ebc266d2811632d7a7eed464fc4d201e4517de9abcbdb7db309"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/icons/shared-artwork.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "dc2108e0ed3ef4bfe8b76267e806bd0159d7a882ca9eb945f911277927cc4951"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/image-drag.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "65590d0e6015be2255878366654cc3d4f7dbbad57bb79488315d521a000749e4"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/ImageLightbox.module.css",
@@ -2268,6 +2613,11 @@
       "output_sha256": "4eddf37fe613bf8b6effc51f3774400d8bacf11d24d4f784b0122b1016036bb5"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/index.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "4ddf4ba9c0a4f5f4d485c9e4ddc1ac704b35ba12778b9dfe5d989fb8557c0e28"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/InlineEditor.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "3b4c0bb10cba65579f49161c99d222d7834b05fafb268ca7c1cac7d4f17558a3"
@@ -2276,6 +2626,11 @@
       "path": "dsh-packages/vue-ui/primitives/src/InlineEditor.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "bb854e915e2b1fef883ef2f1a7fcec66118644174d304ff3be191cfdc9aa757c"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/input-modality.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "91268be3f5ddb7b9a1defb13628d96082477e8771cdaa5df37d6d8b16bbbf2ba"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/Input.module.css",
@@ -2298,9 +2653,129 @@
       "output_sha256": "2bc4867eec5b8fff9ab73a6685f091df7a790010a5abbf56e6f10ae8323a66a9"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/keyboard-composition.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "be1684e7f3b8306da3cb991f1a5e393065d74107892b78a1002cdf2624f23f6c"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/LinkIcon.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "60b94d57376afb0c19e698d86f9149ffc60835449c48a0c5f2ed8bd1ce6c9bdc"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/cjkFriendlyStrong.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "2eeccf471d0238f16b9e2e89f4a6d61154a21f57e496a4a041a9025bedd4311b"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/CodeBlock.module.css",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "195706aa505d9440d2ca3e5a107580f4b48244be5211ee91d2b0fda82dd75355"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/CodeBlock.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "336c6207c672867e96b20bfffc77847984c4270669cf4d25e8e8c0929dc178b1"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/copy-tex.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "37176056a9ba00db5d5e1681dbb0022af9ddbd8ebaaab7d8bf7cf976ff34023b"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/diff-fence.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "c124a36ba7c1b65a9770abb5e4e08f6a0a89a0450429f57cf2020d58db9996fa"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/FenceBlocks.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "960d353bd65ba2d48840a12d492fe83fe82c501df7dbdba7fcbecc7eb4faa483"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/file-link.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "2d832527c7491de412bdbfaeb042442a68759f5c90dd6599f78efedca23a39a1"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/highlight.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "fbe7e7bcf7d57e8055cc510aa565abd62ccd8ff6358a18076a9de5cb873816ae"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/incremental.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "eaa266bb77dfb646738d0fdd79be4f1c4bc5490f7bf3f4127f9ffb72ef741ff8"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/JsonBlock.module.css",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b5b5c66d105295872cc1dba4f0163ef8066edea6c2c5c3f5adbced0d40d26666"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/JsonBlock.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "cce568118d8b52407f5e9b020c39610d6090920ffb96c2cc24b891a1eb12b5b5"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/katex.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "d04d81ca0f5e83d13a3d07e7059f5404ea4151d9fcad8c4d35f5c2b1c9ef01fa"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/local-image-syntax.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b5d99bb0ecfad38be19d37f51aa67e1a906b5e59040970e958afa76f4c4772cc"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownDelegate.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "2b2d6e227eebd062a1a47600293abfdc02f859ae1a8114c910043ca7617d17ee"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownText.module.css",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "c60fd8e325d2d3b52e6c1fa5c4fb1475078ebb850ee5fa45a2a383f855af3a20"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownText.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "7d4fd746aad473a6031cc514766eb96c9b0a58e69e6c05616009de48b6dc6cba"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/mathCompatibility.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "5f8cec86fd613fd2f67510e22b0a9d661f4173b3d49fb13fef71b25f4abb652b"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/parse.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b7135566b9054d12e77cdbd1ad20d39b0223466e239d4db0beaaf57482635555"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/plain-text.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "98a63f70ea7d227712915c56de7e9f12fada855d03c2041fcabf9fdcdaf9f878"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/quote-text.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "f268a92670488325c2718efea904747d54be243c9425751e1c88e8a466858900"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/render.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "7c372f2a0d7f2f1bddfc106f1c34515855f3135ec031de68c96572166d1b48b6"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/useViewportHighlighting.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "1ad102ad00431d8ebee1fd4f8072338e0e10da3927f9a2e6a8185c7a69ae144b"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/markdown/windows-path-destinations.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "28557fbc4ebcdf87f4ffaf3ddfcdd4439c941d299729daf154d34b8880069032"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/Marquee.module.css",
@@ -2311,6 +2786,11 @@
       "path": "dsh-packages/vue-ui/primitives/src/Marquee.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "39422346a822a76a563267f20bb52cd8d2b5a6e1f7633fae7aa53afb73ef9458"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/menu-submenu-position.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "d4dca858f8eba2f2a9ac1bc9ec6def2c865695d34465347defbbac57e73990b0"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/Menu.module.css",
@@ -2358,6 +2838,11 @@
       "output_sha256": "91cc442655f4a1e12b19f3f7d246e1896c73c45c719dbee7f2c08ccbbb28a625"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/overlay-top-margin.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "94c769ceb7337056030da13a24a5031c2abee62f7ebde993924e5a1181e67599"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/PathLabel.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "d9a0a5851bcf16bfb59a5e94223119aff73337c42a255bc2a9dd0df2c4caa0f9"
@@ -2383,6 +2868,16 @@
       "output_sha256": "5a01f32ef782448e38d7e19347bbf06969dd834f230fd4856edb4e09ea7d04bc"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/plugin-artwork.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "0d15a48a7ffb75b9bb68fa75477d27295c23966784ae9c8db304be536d11250d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/pointer-grace.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "373a516d304d02780eb8dad643b2fa2f48dd1ae7fc6f88f2bb3e25d37cdc22d5"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/QuotePreview.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "d3a2f1048f352d435c812271662cfccb028617dd3ba7bba7eab41c2184aefabd"
@@ -2406,6 +2901,11 @@
       "path": "dsh-packages/vue-ui/primitives/src/ReferenceIcon.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "daf14442d58842a1bd1f682e6ed704b12e6716a5f0a5968598374fcf70833ffb"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/relative-time.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "a3f20285eb17903464d4b69178046704a0ba7a2618d7cedb532eb6e171bc2c09"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/RiskConfirmation.module.css",
@@ -2451,6 +2951,31 @@
       "path": "dsh-packages/vue-ui/primitives/src/SegmentedTabs.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "d63af9a42c2db5c7eaf4ece41d0f76349a3bdc216d9b04665a2d701ec599087d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/settings-form/fields.module.css",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "eb147988b2e325f3cfcff41cb217f21d73bcd4b5fb9ab0639cca4234b595dca4"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/settings-form/fields.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "e0e95afb748e0848f45a5174bbb53436f8d017f368b81328798c5e79855b5a1d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/settings-form/form-model.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "2dcd07c849abcd0b26d9c1855c9870a1dd1231ce58ef9a6d767ba092608ee81b"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/settings-form/SettingsForm.module.css",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "e6f8665558ac3f71e37a7d201a2fbc0f5f2991473747bf0a24795d2a037be26d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/settings-form/SettingsForm.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "7ba9f5068790e4f5977c9f25bad931b3df047ce1307a40d91ec23f0568c4ae5a"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/ShortcutKeys.module.css",
@@ -2533,6 +3058,11 @@
       "output_sha256": "2973b66a677122c28b36b12099140ce665fe3aede0698b9bb1eedd0249c81327"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/tooltip-placement.ts",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "1bf4e3c58875d3fe653bef762ce5e4dea80825805da7f24cbddd7c691c77b8e5"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/Tooltip.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "a9cca5d85551074a9eba78f2803f8917c0cea7efe175dfce7bb0ed71b555fbeb"
@@ -2541,156 +3071,6 @@
       "path": "dsh-packages/vue-ui/primitives/src/Tooltip.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "1ddc2ef2864be51945a285ce9f68235a09e0c22eccd6f0fd7d3902fabb90ef49"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/UserMessageBubble.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "c86a4623c0d64ade58cbe063129732c93f730d1cf2b892357c1e3dc6ef44871e"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/UserMessageBubble.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "81cdabec5a366771c3ed113bdb3b6fe77177857bf61403c7c9d32dd9acc6b2a0"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/WebBlock.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "a5a00ff4e0460d7d77f02ba0e4f2cc9d1f4c3a92446e62d6f353891cd5d6c3ca"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/WebBlock.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "b2c85202ddef5384c515e7af21acf3c7612d8596b136cc90a0f18d358618d45b"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/ZoomControls.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "d01ce4d507fd88e127de1c6108720a090378dcde0bf766a930bce53cbbb020b0"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/ZoomControls.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "e52ffe39921d7e3c7b725fbf41ea7237af0dd4c84c420c4cbd5ac1e19dc194b7"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/ansi.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "0b6c7c1ad68e1b280d6701106895846503c6399caf4a0e8fd5327c182d2a86a1"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/clipboard.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "0415184bace6de74e2e3d774c9e90f3499933e2647ebe73a01ba8ce6ce2a7dae"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/code-file-icon-artwork.manifest.json",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "0f692db1d70c11be683dba2cc15dbcb42e05dde916209d6348c93d77aebac77d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/code-file-icon-artwork.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "9b2cf48f99b49863dbc73647bd77d015101b334d64c44245eb64349705196d13"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/code-file-types.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b3eb72adc87e4de88d6a1bd56e36dd02526203f89c7af1131724de7d1f6b0d49"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/code-highlighting.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "5e3434ecd5766d112a687ab1a53be93ed1ccda11121041fa78544e7942ca6744"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/css-modules.d.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "e28410d74a0d763364c04fa690c2ca2202ad3019c74f8f5205e8dc6cba69c02f"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/darwin-desktop.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "a615f274a2b171b503a35889ffbc6208587bbce777bdbf6c5e738736c1849073"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/document-zoom.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "763f3c5a834803fab36fdc57456a18b3830967f325ce68d96d7d523c25eb65a2"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/file-drag-actions.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "3be444886c2ec13b4f59f1884af814955a2d499e937c0fb51a69e14276fe0313"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/file-size.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "e79997913c1fd49602b56decab19e740edec869abe5c5d69d8b68e7b041aaa4d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/focus.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "08d0098694d096c44d7d3027a5dd8af50384c8d1d637f16a7cac6b1bab38c344"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/guide-artwork.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "be02e5445eb90a4960e6cf2d80d3b59e09d0c2aef2c67203a4ecaaa215ec29ff"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/head-tail-cap.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "1bede50ddacde225b92dfd8d5cf9621f4e39f7febbfc4363cf3446cab6953eed"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/image-drag.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "65590d0e6015be2255878366654cc3d4f7dbbad57bb79488315d521a000749e4"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/index.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "4ddf4ba9c0a4f5f4d485c9e4ddc1ac704b35ba12778b9dfe5d989fb8557c0e28"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/input-modality.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "91268be3f5ddb7b9a1defb13628d96082477e8771cdaa5df37d6d8b16bbbf2ba"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/keyboard-composition.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "be1684e7f3b8306da3cb991f1a5e393065d74107892b78a1002cdf2624f23f6c"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/menu-submenu-position.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "d4dca858f8eba2f2a9ac1bc9ec6def2c865695d34465347defbbac57e73990b0"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/overlay-top-margin.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "94c769ceb7337056030da13a24a5031c2abee62f7ebde993924e5a1181e67599"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/plugin-artwork.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "0d15a48a7ffb75b9bb68fa75477d27295c23966784ae9c8db304be536d11250d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/pointer-grace.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "373a516d304d02780eb8dad643b2fa2f48dd1ae7fc6f88f2bb3e25d37cdc22d5"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/relative-time.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "a3f20285eb17903464d4b69178046704a0ba7a2618d7cedb532eb6e171bc2c09"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/tooltip-placement.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "1bf4e3c58875d3fe653bef762ce5e4dea80825805da7f24cbddd7c691c77b8e5"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/use-clipboard-copy.ts",
@@ -2718,11 +3098,6 @@
       "output_sha256": "a95a07d0fc7e9683f3773a02c84f249a4402c3e850de8fd1cd02399f593e0854"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/src/useRowDragPreview.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "c310dde2cfbe394479cb56cc4abc0ab67f5f9638c13a968a476afb590d24b120"
-    },
-    {
       "path": "dsh-packages/vue-ui/primitives/src/user-text.module.css",
       "reason": "Pinned official Git blob, unchanged.",
       "output_sha256": "4a7c80989bc7af1b9d4d1116f7718d57768aaea2945c5caa0428791695b014f7"
@@ -2733,179 +3108,44 @@
       "output_sha256": "cfc45675daa465dee5c4e0781bec3aac3cac832e319cbb580b70d27d496f2fa2"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/src/UserMessageBubble.module.css",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "c86a4623c0d64ade58cbe063129732c93f730d1cf2b892357c1e3dc6ef44871e"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/UserMessageBubble.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "81cdabec5a366771c3ed113bdb3b6fe77177857bf61403c7c9d32dd9acc6b2a0"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/src/useRowDragPreview.ts",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "c310dde2cfbe394479cb56cc4abc0ab67f5f9638c13a968a476afb590d24b120"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/src/vue-observable.ts",
       "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
       "output_sha256": "2b3653dc221cac37a5740adafffd2cd5bb1d9e3cd2cc6d36781606130a132684"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/src/icons/artwork.ts",
+      "path": "dsh-packages/vue-ui/primitives/src/WebBlock.module.css",
       "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "2db05144d2e040a2f017a35e025d594103ce7f68842456a006f8c3da251c4586"
+      "output_sha256": "a5a00ff4e0460d7d77f02ba0e4f2cc9d1f4c3a92446e62d6f353891cd5d6c3ca"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/src/icons/index.tsx",
+      "path": "dsh-packages/vue-ui/primitives/src/WebBlock.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "9eee3e0612327aec40379739a7e1cd68a3b86aa20f279542fc5660441cd41b4b"
+      "output_sha256": "b2c85202ddef5384c515e7af21acf3c7612d8596b136cc90a0f18d358618d45b"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/src/icons/props.ts",
+      "path": "dsh-packages/vue-ui/primitives/src/ZoomControls.module.css",
       "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "8d8d71fb64d78ebc266d2811632d7a7eed464fc4d201e4517de9abcbdb7db309"
+      "output_sha256": "d01ce4d507fd88e127de1c6108720a090378dcde0bf766a930bce53cbbb020b0"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/src/icons/shared-artwork.tsx",
+      "path": "dsh-packages/vue-ui/primitives/src/ZoomControls.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "dc2108e0ed3ef4bfe8b76267e806bd0159d7a882ca9eb945f911277927cc4951"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/CodeBlock.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "195706aa505d9440d2ca3e5a107580f4b48244be5211ee91d2b0fda82dd75355"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/CodeBlock.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "336c6207c672867e96b20bfffc77847984c4270669cf4d25e8e8c0929dc178b1"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/FenceBlocks.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "960d353bd65ba2d48840a12d492fe83fe82c501df7dbdba7fcbecc7eb4faa483"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/JsonBlock.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b5b5c66d105295872cc1dba4f0163ef8066edea6c2c5c3f5adbced0d40d26666"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/JsonBlock.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "cce568118d8b52407f5e9b020c39610d6090920ffb96c2cc24b891a1eb12b5b5"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownDelegate.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "2b2d6e227eebd062a1a47600293abfdc02f859ae1a8114c910043ca7617d17ee"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownText.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "c60fd8e325d2d3b52e6c1fa5c4fb1475078ebb850ee5fa45a2a383f855af3a20"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownText.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "7d4fd746aad473a6031cc514766eb96c9b0a58e69e6c05616009de48b6dc6cba"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/cjkFriendlyStrong.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "2eeccf471d0238f16b9e2e89f4a6d61154a21f57e496a4a041a9025bedd4311b"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/copy-tex.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "37176056a9ba00db5d5e1681dbb0022af9ddbd8ebaaab7d8bf7cf976ff34023b"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/diff-fence.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "c124a36ba7c1b65a9770abb5e4e08f6a0a89a0450429f57cf2020d58db9996fa"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/file-link.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "2d832527c7491de412bdbfaeb042442a68759f5c90dd6599f78efedca23a39a1"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/highlight.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "fbe7e7bcf7d57e8055cc510aa565abd62ccd8ff6358a18076a9de5cb873816ae"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/incremental.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "eaa266bb77dfb646738d0fdd79be4f1c4bc5490f7bf3f4127f9ffb72ef741ff8"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/katex.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "d04d81ca0f5e83d13a3d07e7059f5404ea4151d9fcad8c4d35f5c2b1c9ef01fa"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/local-image-syntax.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b5d99bb0ecfad38be19d37f51aa67e1a906b5e59040970e958afa76f4c4772cc"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/mathCompatibility.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "5f8cec86fd613fd2f67510e22b0a9d661f4173b3d49fb13fef71b25f4abb652b"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/parse.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b7135566b9054d12e77cdbd1ad20d39b0223466e239d4db0beaaf57482635555"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/plain-text.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "98a63f70ea7d227712915c56de7e9f12fada855d03c2041fcabf9fdcdaf9f878"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/quote-text.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "f268a92670488325c2718efea904747d54be243c9425751e1c88e8a466858900"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/render.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "7c372f2a0d7f2f1bddfc106f1c34515855f3135ec031de68c96572166d1b48b6"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/useViewportHighlighting.ts",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "1ad102ad00431d8ebee1fd4f8072338e0e10da3927f9a2e6a8185c7a69ae144b"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/windows-path-destinations.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "28557fbc4ebcdf87f4ffaf3ddfcdd4439c941d299729daf154d34b8880069032"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/settings-form/SettingsForm.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "e6f8665558ac3f71e37a7d201a2fbc0f5f2991473747bf0a24795d2a037be26d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/settings-form/SettingsForm.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "7ba9f5068790e4f5977c9f25bad931b3df047ce1307a40d91ec23f0568c4ae5a"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/settings-form/fields.module.css",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "eb147988b2e325f3cfcff41cb217f21d73bcd4b5fb9ab0639cca4234b595dca4"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/settings-form/fields.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "e0e95afb748e0848f45a5174bbb53436f8d017f368b81328798c5e79855b5a1d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/settings-form/form-model.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "2dcd07c849abcd0b26d9c1855c9870a1dd1231ce58ef9a6d767ba092608ee81b"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/SegmentedTabs.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "8b167ce0fec8b3db13444cc5c0f39a6225bc8cc2448fccbb76c9979a393056a1"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/UserMessageBubble.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "750a0babf6aeb698017fca5ed7a119469160f380b9474027c6dc1c2575df12f3"
+      "output_sha256": "e52ffe39921d7e3c7b725fbf41ea7237af0dd4c84c420c4cbd5ac1e19dc194b7"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/tests/animated-rows.client.spec.tsx",
@@ -3006,6 +3246,246 @@
       "path": "dsh-packages/vue-ui/primitives/tests/file-type-icon.client.spec.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "8a5e59db1b0f85ab1faa78253fb779a3708e1c602d5405b0f95a4027d0e68e04"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/blockquote-nested.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "354c1d36cd0b9cf263f530900d7042145a457357f2b332a7fa7ddeb5150a69c3"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/blockquote-nested.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "354c1d36cd0b9cf263f530900d7042145a457357f2b332a7fa7ddeb5150a69c3"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/cjk-strong-and-inline-code-url.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "aff7759b54c7e1b0f67fb404cfb2ce5cce3fc58f6487a6ea00a13cf7cd545002"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/cjk-strong-and-inline-code-url.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "aff7759b54c7e1b0f67fb404cfb2ce5cce3fc58f6487a6ea00a13cf7cd545002"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/code-fences.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "abf9afb52e138f5a4f687c15f36703c9064326eb2c615775bd6d69352c7334ea"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/code-fences.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "4085634bcec93ddd0ed9651f164363d9798981149427324d8491be981cdd9fb7"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/definition-only.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "6f2564b5f8f3e2b5b023dd599a79832689a990b168268648985c7d9022929349"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/definition-only.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "6f2564b5f8f3e2b5b023dd599a79832689a990b168268648985c7d9022929349"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/entities-and-escapes.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "99f43408bf7782c59eb52f7df1cc20000689b198fd0ac0f15187c0b01622821c"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/entities-and-escapes.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "99f43408bf7782c59eb52f7df1cc20000689b198fd0ac0f15187c0b01622821c"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/fence-trailing-blank-lines.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "33d5af0ddfd58d50e5da5f6ace1347eb640e930484e59957c4cb964843127f66"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/fence-trailing-blank-lines.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b780db1526423c391d267901b750629889da4525f5c3af5a19f60ae2ccf68327"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/footnotes.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "5efbb19a419a6a0c520b585f8d70b5a77b9d69789a4bf8334e966f70419423da"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/footnotes.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "5efbb19a419a6a0c520b585f8d70b5a77b9d69789a4bf8334e966f70419423da"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/gfm-strikethrough-and-literals.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "ef8132103bf04dd4c1303be92769ad0d64f555f71257122d8702482d644a11ed"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/gfm-strikethrough-and-literals.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "ef8132103bf04dd4c1303be92769ad0d64f555f71257122d8702482d644a11ed"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/hard-breaks-and-hr.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "8de89160e2f5da66c178448e4cb34648c4007f5fccb9c96cb86fc58b3595e5b2"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/hard-breaks-and-hr.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "8de89160e2f5da66c178448e4cb34648c4007f5fccb9c96cb86fc58b3595e5b2"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/heading-tight-against-list.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "ec4a54eeca0567d2e69d11901c49b068484a6f4b51f225213b9e70a69f22c5a3"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/heading-tight-against-list.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "ec4a54eeca0567d2e69d11901c49b068484a6f4b51f225213b9e70a69f22c5a3"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/headings-and-paragraphs.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "f2f6d84278ab299efe6c11ce582dbb1d6f65d1ee42c61ee03897c07d32d1789d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/headings-and-paragraphs.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "f2f6d84278ab299efe6c11ce582dbb1d6f65d1ee42c61ee03897c07d32d1789d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/images.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "c973bbfa74699038acc9b95b766b0e62934d7d311e2c6ed89eb81a77909e7f33"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/images.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "c973bbfa74699038acc9b95b766b0e62934d7d311e2c6ed89eb81a77909e7f33"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/inline-code-with-newline.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "3d2dcc2ee97d5007962e55648d133656516b0887e2e1e6b39653a53002d318c3"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/inline-code-with-newline.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "3d2dcc2ee97d5007962e55648d133656516b0887e2e1e6b39653a53002d318c3"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/links-and-autolinks.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b7fcf7ffaa2dab18ca07b0c966ce758d962106f0bcfe68da4ed75f53410a6106"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/links-and-autolinks.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b7fcf7ffaa2dab18ca07b0c966ce758d962106f0bcfe68da4ed75f53410a6106"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/lists-tight-loose-nested.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "360cece8a4dc89393418ee64e04ffa7ec37b69dde38ac145ec8080c0d772b213"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/lists-tight-loose-nested.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "360cece8a4dc89393418ee64e04ffa7ec37b69dde38ac145ec8080c0d772b213"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-edge-cases.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "641ceaa13ed1123319041892008ef08d95b043cfcc5ddf569ae8c43c2a991422"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-edge-cases.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "326aca16b3d80e9ab7ce37db3646b6a682e1a6f58fcc770f21b90ea2b6f0c700"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-inline-and-display.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "f0d0f49d83167edd15822e10aaf53f4e943441af5fb3287a822f5295da043687"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-inline-and-display.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "8d8c5e225d3566cb08bce71590dfa4eb640d456f74d416f6e8d778840757463f"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/raw-html-dropped.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "8859992a1bb85872fa3b711d3283a0e294b1c3c741d61f301c0f8a3caf6c090d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/raw-html-dropped.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "8859992a1bb85872fa3b711d3283a0e294b1c3c741d61f301c0f8a3caf6c090d"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/reference-links-and-images.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "bd9339a9f04378d303a43e6242db6b1619f94753eb3d9af23c1e027001f314ab"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/reference-links-and-images.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "bd9339a9f04378d303a43e6242db6b1619f94753eb3d9af23c1e027001f314ab"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/streaming-typical-partial.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "3c6555cd1d1b8df0ff54e10d47fa68382867d93bf400e076a6afe114d62de547"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/streaming-typical-partial.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "3c6555cd1d1b8df0ff54e10d47fa68382867d93bf400e076a6afe114d62de547"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-header-only.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b1346a54ee60d0c204f8419cdb08e94ebc3ec5b32480cee8062aca7d84d4e89f"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-header-only.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "b1346a54ee60d0c204f8419cdb08e94ebc3ec5b32480cee8062aca7d84d4e89f"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-wide-and-blockquote.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "0767eb581134851ecb2ff98774fc955a13611fc3e24ae55c8a786601cfc60f39"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-wide-and-blockquote.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "0767eb581134851ecb2ff98774fc955a13611fc3e24ae55c8a786601cfc60f39"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-with-alignment.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "ff751787c612fa5b8d546249861ba8ea5dace82572b51d3c68202aedcc24cc51"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-with-alignment.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "ff751787c612fa5b8d546249861ba8ea5dace82572b51d3c68202aedcc24cc51"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/task-lists.settled.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "879170cd572289012d5c84c4278a8685c13d611c232a18ec06b014996262a06f"
+    },
+    {
+      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/task-lists.streaming.txt",
+      "reason": "Pinned official Git blob, unchanged.",
+      "output_sha256": "879170cd572289012d5c84c4278a8685c13d611c232a18ec06b014996262a06f"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/tests/go-highlighting.client.spec.ts",
@@ -3273,6 +3753,11 @@
       "output_sha256": "5ad9fb85574272790402ad1e45135c3bde4ead8f3e09e18d8f0c41780bf9d309"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/tests/SegmentedTabs.client.spec.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "8b167ce0fec8b3db13444cc5c0f39a6225bc8cc2448fccbb76c9979a393056a1"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/tests/settings-fields.client.spec.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "cc503063bf87988ebb8821af3c9b7611351e9f56b7a388264b607efcc5cebbb9"
@@ -3378,6 +3863,11 @@
       "output_sha256": "cd2c81138a9d007849d4bf0ab160820cd097cd146de049d109b68d0b28397838"
     },
     {
+      "path": "dsh-packages/vue-ui/primitives/tests/UserMessageBubble.client.spec.tsx",
+      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
+      "output_sha256": "750a0babf6aeb698017fca5ed7a119469160f380b9474027c6dc1c2575df12f3"
+    },
+    {
       "path": "dsh-packages/vue-ui/primitives/tests/vue-render.ts",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "0193fde9f99c27fa44074be9a0c25a0653801feb49d98fd9a1ff729fb0df8eac"
@@ -3393,284 +3883,54 @@
       "output_sha256": "bf1fab04a0b2fe974a63861663a7a33d3be7372a5b9c1fc69c2c244a5a49809b"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/blockquote-nested.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "354c1d36cd0b9cf263f530900d7042145a457357f2b332a7fa7ddeb5150a69c3"
+      "path": "dsh-packages/vue-ui/primitives/tsconfig.json",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "5b5471fb61e4a316742c838bff2a0a61106d14792e211586e6bb9fb53e9c075e"
     },
     {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/blockquote-nested.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "354c1d36cd0b9cf263f530900d7042145a457357f2b332a7fa7ddeb5150a69c3"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/cjk-strong-and-inline-code-url.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "aff7759b54c7e1b0f67fb404cfb2ce5cce3fc58f6487a6ea00a13cf7cd545002"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/cjk-strong-and-inline-code-url.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "aff7759b54c7e1b0f67fb404cfb2ce5cce3fc58f6487a6ea00a13cf7cd545002"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/code-fences.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "abf9afb52e138f5a4f687c15f36703c9064326eb2c615775bd6d69352c7334ea"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/code-fences.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "4085634bcec93ddd0ed9651f164363d9798981149427324d8491be981cdd9fb7"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/definition-only.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "6f2564b5f8f3e2b5b023dd599a79832689a990b168268648985c7d9022929349"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/definition-only.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "6f2564b5f8f3e2b5b023dd599a79832689a990b168268648985c7d9022929349"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/entities-and-escapes.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "99f43408bf7782c59eb52f7df1cc20000689b198fd0ac0f15187c0b01622821c"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/entities-and-escapes.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "99f43408bf7782c59eb52f7df1cc20000689b198fd0ac0f15187c0b01622821c"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/fence-trailing-blank-lines.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "33d5af0ddfd58d50e5da5f6ace1347eb640e930484e59957c4cb964843127f66"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/fence-trailing-blank-lines.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b780db1526423c391d267901b750629889da4525f5c3af5a19f60ae2ccf68327"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/footnotes.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "5efbb19a419a6a0c520b585f8d70b5a77b9d69789a4bf8334e966f70419423da"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/footnotes.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "5efbb19a419a6a0c520b585f8d70b5a77b9d69789a4bf8334e966f70419423da"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/gfm-strikethrough-and-literals.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "ef8132103bf04dd4c1303be92769ad0d64f555f71257122d8702482d644a11ed"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/gfm-strikethrough-and-literals.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "ef8132103bf04dd4c1303be92769ad0d64f555f71257122d8702482d644a11ed"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/hard-breaks-and-hr.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "8de89160e2f5da66c178448e4cb34648c4007f5fccb9c96cb86fc58b3595e5b2"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/hard-breaks-and-hr.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "8de89160e2f5da66c178448e4cb34648c4007f5fccb9c96cb86fc58b3595e5b2"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/heading-tight-against-list.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "ec4a54eeca0567d2e69d11901c49b068484a6f4b51f225213b9e70a69f22c5a3"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/heading-tight-against-list.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "ec4a54eeca0567d2e69d11901c49b068484a6f4b51f225213b9e70a69f22c5a3"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/headings-and-paragraphs.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "f2f6d84278ab299efe6c11ce582dbb1d6f65d1ee42c61ee03897c07d32d1789d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/headings-and-paragraphs.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "f2f6d84278ab299efe6c11ce582dbb1d6f65d1ee42c61ee03897c07d32d1789d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/images.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "c973bbfa74699038acc9b95b766b0e62934d7d311e2c6ed89eb81a77909e7f33"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/images.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "c973bbfa74699038acc9b95b766b0e62934d7d311e2c6ed89eb81a77909e7f33"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/inline-code-with-newline.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "3d2dcc2ee97d5007962e55648d133656516b0887e2e1e6b39653a53002d318c3"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/inline-code-with-newline.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "3d2dcc2ee97d5007962e55648d133656516b0887e2e1e6b39653a53002d318c3"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/links-and-autolinks.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b7fcf7ffaa2dab18ca07b0c966ce758d962106f0bcfe68da4ed75f53410a6106"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/links-and-autolinks.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b7fcf7ffaa2dab18ca07b0c966ce758d962106f0bcfe68da4ed75f53410a6106"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/lists-tight-loose-nested.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "360cece8a4dc89393418ee64e04ffa7ec37b69dde38ac145ec8080c0d772b213"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/lists-tight-loose-nested.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "360cece8a4dc89393418ee64e04ffa7ec37b69dde38ac145ec8080c0d772b213"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-edge-cases.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "641ceaa13ed1123319041892008ef08d95b043cfcc5ddf569ae8c43c2a991422"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-edge-cases.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "326aca16b3d80e9ab7ce37db3646b6a682e1a6f58fcc770f21b90ea2b6f0c700"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-inline-and-display.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "f0d0f49d83167edd15822e10aaf53f4e943441af5fb3287a822f5295da043687"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/math-inline-and-display.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "8d8c5e225d3566cb08bce71590dfa4eb640d456f74d416f6e8d778840757463f"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/raw-html-dropped.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "8859992a1bb85872fa3b711d3283a0e294b1c3c741d61f301c0f8a3caf6c090d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/raw-html-dropped.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "8859992a1bb85872fa3b711d3283a0e294b1c3c741d61f301c0f8a3caf6c090d"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/reference-links-and-images.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "bd9339a9f04378d303a43e6242db6b1619f94753eb3d9af23c1e027001f314ab"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/reference-links-and-images.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "bd9339a9f04378d303a43e6242db6b1619f94753eb3d9af23c1e027001f314ab"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/streaming-typical-partial.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "3c6555cd1d1b8df0ff54e10d47fa68382867d93bf400e076a6afe114d62de547"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/streaming-typical-partial.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "3c6555cd1d1b8df0ff54e10d47fa68382867d93bf400e076a6afe114d62de547"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-header-only.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b1346a54ee60d0c204f8419cdb08e94ebc3ec5b32480cee8062aca7d84d4e89f"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-header-only.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "b1346a54ee60d0c204f8419cdb08e94ebc3ec5b32480cee8062aca7d84d4e89f"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-wide-and-blockquote.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "0767eb581134851ecb2ff98774fc955a13611fc3e24ae55c8a786601cfc60f39"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-wide-and-blockquote.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "0767eb581134851ecb2ff98774fc955a13611fc3e24ae55c8a786601cfc60f39"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-with-alignment.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "ff751787c612fa5b8d546249861ba8ea5dace82572b51d3c68202aedcc24cc51"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/table-with-alignment.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "ff751787c612fa5b8d546249861ba8ea5dace82572b51d3c68202aedcc24cc51"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/task-lists.settled.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "879170cd572289012d5c84c4278a8685c13d611c232a18ec06b014996262a06f"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/tests/fixtures/markdown-dom/task-lists.streaming.txt",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "879170cd572289012d5c84c4278a8685c13d611c232a18ec06b014996262a06f"
+      "path": "dsh-packages/vue-ui/primitives/vite.config.ts",
+      "reason": "Vue/Vite+ workspace dependency, compiler, pack, or test configuration; package identity retained.",
+      "output_sha256": "854fe6e79d6b2440052f6cb7c79187560d58ab1bc23d4f54d116540210660a3f"
     },
     {
       "path": "internal/dsh-pack/assets.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "c8a7f05107fc1251cdcaeaa74dacfe5b0ec4ea2cdb52d66cfdcc846a80c20d5e"
+      "output_sha256": "ddc314d24bcd2ee98827e8d5bdbe7a207eee8eefda26ea11697a0077900741d2"
     },
     {
       "path": "internal/dsh-pack/bundle-input-isolation.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "0db3fdd8971a26ec35ede549d75e666d2ae0a38d7f0aa830bf93a2a90c7093f5"
+      "output_sha256": "03f4221f0afea80f805f45a950182acac0c48da6e52c0b8568dbd9288e240483"
     },
     {
       "path": "internal/dsh-pack/client-build-environment.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "a7a01a61f96dab1f3c6591fd3f247de6c0b45855a5d4b6e8c32d7e5c712d6ee8"
+      "output_sha256": "3d1f596f35201d6d46364236b7de52a61df18743e332b86122cc7d66e25ad4b6"
     },
     {
       "path": "internal/dsh-pack/experimental-package-policy.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "c5cf961faa0b7226ef8dddcbedfb334e620d27bf17773ae0bf0b79bb9a8bf028"
+      "output_sha256": "9dfb76aee9eb73ca0b08a7bcb8f6d0324aaf290e195d61641f85f875aff43d89"
     },
     {
       "path": "internal/dsh-pack/manifest.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "d9d980fd033505753b550cdfaf7412765c0126c7be3be82a41a0ab704061e3e5"
+      "output_sha256": "93edc89cf20996e44fc990720e2100a8a83257ae445433a981c1cb64b7d34a74"
     },
     {
       "path": "internal/dsh-pack/pack.client.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "6eb66a1d18d0790212eae77870b30ed23d69c6a94318346cf40c27b6db02f751"
+      "output_sha256": "ae8832dc49d5773e2fbd6ff494c41cfa5ed7087ebe81406db85b1768e9439fae"
     },
     {
       "path": "internal/dsh-pack/package.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "b9f636a9e53dd46915e48deddaa14d50c6dca5aeb9c46668672be101a9978830"
+      "output_sha256": "789f2a05b0824ad6b9b404ff6c67257c1a0d7ba2b95072ee6914afd0d7f8496e"
     },
     {
       "path": "internal/dsh-pack/platform.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "1fd6e32079b646c236e8328d21bc12060c0373714af006569d8af793ce81adf0"
+      "output_sha256": "31b27e07c9cf11c8cdccf4ad945fe2f2c03c10ad02292d24ad18d8a4c38e353a"
     },
     {
       "path": "internal/dsh-pack/test-dom-environment.ts",
@@ -3680,7 +3940,7 @@
     {
       "path": "internal/dsh-pack/web-product-bundle-isolation.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "ed1ce629e45c4cf665fa1e4fc338779aae9d0cf64f975ad0f5b0a1e4d01cd781"
+      "output_sha256": "37f75167dc1d9818dccd0f15f6ca86b67cffead65fcfd48a1692031106b56ae0"
     },
     {
       "path": "internal/lint-configs/commitlint-config/index.mjs",
@@ -3695,7 +3955,7 @@
     {
       "path": "internal/lint-configs/oxfmt-config/index.mjs",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "7dfc9fb3fae21d62c58d701f7f0ef6e31405907761864b2dc2f51f1c6d3bdd6d"
+      "output_sha256": "5dc546969f055ecd9b8b36b3fbe5ed1f05c7f734ad3bf4725e4e878a986a531b"
     },
     {
       "path": "internal/lint-configs/oxfmt-config/package.json",
@@ -3705,7 +3965,7 @@
     {
       "path": "internal/lint-configs/oxlint-config/index.mjs",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "7772781e2608df00bf72138a4ba1c5a6fd75d7863c7830950eda0809923dd812"
+      "output_sha256": "5682e61b11e695b1708e52e36d3d82796b9886ea6348ce38ca82cfe48bf58321"
     },
     {
       "path": "internal/lint-configs/oxlint-config/package.json",
@@ -3715,17 +3975,17 @@
     {
       "path": "internal/tsconfig/base.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "8cd422435855ad99111ed5c8a3445667b972c5132c6e409c62e6ee814418577d"
+      "output_sha256": "c0e15033baec56012d40142d6a3b56d3454e926d48a9387b7f1af0d3765594b1"
     },
     {
       "path": "internal/tsconfig/browser.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "b15128990319a1bdde3ac57ed776b9a09c6f4252c056c49fb41277ebd0395796"
+      "output_sha256": "5a4d7d2777883ba092f0bca43225bf8f8affde1bfd9a36eab74c147a6188406a"
     },
     {
       "path": "internal/tsconfig/node.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "86efe57c1209ab9f81d7eef39ab97614a3e468126061f50a182a3189d991ba8b"
+      "output_sha256": "a11512098b8443ed5ea0af1999cec3514b80b567a486af1d5958470af964c70f"
     },
     {
       "path": "internal/tsconfig/package.json",
@@ -3733,9 +3993,9 @@
       "output_sha256": "db82f72c2235d55da629ef782e6251d4ec5143dff23a8864803a170e2dc40dff"
     },
     {
-      "path": "packages/api-client/README.md",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "0ba2f7def556a69be9f2ec1a7f3298e1027de9f7368b50215c52578affc9d7fc"
+      "path": "package.json",
+      "reason": "Added tarballs:refresh and dev:desktop scripts, updated pnpm packageManager.",
+      "output_sha256": "b407bd8a483d9ffaa7fd18f133af2760409094e00694923039db8da1e620b504"
     },
     {
       "path": "packages/api-client/package.json",
@@ -3743,9 +4003,34 @@
       "output_sha256": "486b812cebb00fd61f8be7fd2f7bac7b143850bd78b1147ce01e1423fb903aea"
     },
     {
+      "path": "packages/api-client/README.md",
+      "reason": "Stage 2/5 EAP independent or internal package file.",
+      "output_sha256": "0ba2f7def556a69be9f2ec1a7f3298e1027de9f7368b50215c52578affc9d7fc"
+    },
+    {
       "path": "packages/api-client/src/generated.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "0d6237334c28918fc365a346d8e58f0488794a2e115c2eabb9e8e53b84c1f455"
+      "output_sha256": "46bb406c70c7a021b6c36f0b8011ba963fd772fd37115be04ca670ae38aada7d"
+    },
+    {
+      "path": "packages/pack.worker.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "f62d9654b9517e314e3c91ffa3f8832d887b82932dc4d32c22d2f7fea535da05"
+    },
+    {
+      "path": "packages/README.md",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "61430d33397a582aa88c3d2091b7f84e3dd886e620158b609fd407eb85f4c51f"
+    },
+    {
+      "path": "packages/README.zh.md",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "8c1e74aa4798ee72f3a0b6cc3d2b34751a2dbfee2b142d609f865768bdaca403"
+    },
+    {
+      "path": "packages/transport/package.json",
+      "reason": "Stage 2/5 EAP independent or internal package file.",
+      "output_sha256": "974b286cec835aa7e1448a394b24d8bdd1867d56ce18a3e5970a80710e1495b7"
     },
     {
       "path": "packages/transport/README.md",
@@ -3753,19 +4038,29 @@
       "output_sha256": "ca17697b1ac46a01b24326b1097742d8b8ad85c283c401b687be89bdc8fa650b"
     },
     {
-      "path": "packages/transport/package.json",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "6ef1cbb6b8664bf3a28def7b4155942b9053efbc7b8905d9274f040ca2193af9"
-    },
-    {
       "path": "packages/transport/src/index.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "98dc945031d5a6d8410d38f4b232488b921a9ca16912f0c9cf17a85c800ccb92"
+      "output_sha256": "e2730bb3478500c404563277c4bcb5c0a0ef4c1a13b55f454795ed78a5047665"
     },
     {
       "path": "packages/transport/tests/transport.spec.ts",
       "reason": "Stage 2/5 EAP independent or internal package file.",
       "output_sha256": "6e4b9fc147e05410d4c4f93403c7994cb5165c6a19c1abe4e686c1ca2fadcf2e"
+    },
+    {
+      "path": "packages/tsdown.worker.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "9d50870b47817893b42decdff65bb95a7359d508a5bc5883193933f262be9217"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "reason": "Added dsh-web-frontend workspace override and dsh-v0.2.2-rc.4 settings plugins hybrid tarballs.",
+      "output_sha256": "9e139f48b62f44b4f2ac8d7524327a6af4ff9314abc51724da93b4d01b94707d"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "reason": "Regenerated and checked notices for the actual Vue dependency closure, including reviewed Luckysheet metadata.",
+      "output_sha256": "7f58c03d42fbe8896db02f30bd01dc3d0a2ad5e8f81ac18ce096cfff2287246a"
     },
     {
       "path": "tools/upstream-sync/analyze.py",
@@ -3785,7 +4080,42 @@
     {
       "path": "tools/upstream-sync/upgrade-drill.json",
       "reason": "Product-owned migration, synchronization, verification or ownership metadata.",
-      "output_sha256": "31011f724c1ada3fc9ca4e5118d4faac2b45a976242d261608e5e8211e4ef937"
+      "output_sha256": "51ed866de6f8050714107a1acc4dceb5c44013436b3c7ac23c087a186eb6a514"
+    },
+    {
+      "path": "tsconfig.client.json",
+      "reason": "Declare the shared pnpm process helper consumed by the client packaging regression test in the composite aggregate.",
+      "output_sha256": "03f6d624c7b06e2a2eb632033e6b0f9df9fc3fdd47382e087c5f8792bc24a991"
+    },
+    {
+      "path": "tsconfig.json",
+      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
+      "output_sha256": "13fb54e3886190dec9244af9f28a0a088ae17ba5ececcf286b5222253ce94a79"
+    },
+    {
+      "path": "upstream-lock.json",
+      "reason": "Aligned importedCommit/acceptedCommit/validatedCommit to official dsh-v0.2.2-rc.4 tag (3f321d32bfe382212a8ed8785c1d47a5a300aa23).",
+      "output_sha256": "11efdf4adfb446fc5f0bd44b45df716dbbed2ab5f1262396f9e41b65c68f1e9a"
+    },
+    {
+      "path": "vite.config.ts",
+      "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
+      "output_sha256": "a20b66e8772a87fa5373c16e326780286d4de371a5f8db6897404be892b7c66e"
+    },
+    {
+      "path": "vitest.config.ts",
+      "reason": "Updated workspace, tsconfig, script, or test references for packages/vue-ui and ui-renderer-vue layout.",
+      "output_sha256": "b859ee68b5b26e4c1ac7123628775923a2b27d6910de549c3865756e6766fd19"
+    },
+    {
+      "path": "vitest.e2e.config.ts",
+      "reason": "Removed unused catch binding (_missingEnvFile) for oxlint and formatted with oxfmt.",
+      "output_sha256": "11307356c72b176c067ec68e55cdc31563ccfe1c0a38c30a91186595a47f8293"
+    },
+    {
+      "path": "vitest.shared.ts",
+      "reason": "Formatted with oxfmt (vp fmt).",
+      "output_sha256": "ea67eecbb27cb44f802ed5a5511903200879a1bf960abae0d0edb2353d0bcc83"
     }
   ]
 }

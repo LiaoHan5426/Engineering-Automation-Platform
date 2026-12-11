@@ -17,9 +17,15 @@ vp run build
 vp run start:web
 ```
 
-开发热更新使用 `vp run dev:web`，它先构建，再启动编译与 Pack watchers 和真实 DSH Web Host。不要同时运行两个会写入相同 `lib/` 或 `apps/web/dist/` 的构建任务。
+开发热更新使用 `vp run dev`（或 `pnpm --dir frontend run dev`），它先启动受管 DSH Web Host（`internal/dsh-pack/dev-web.ts`），再启动 `apps/web` 的 Vite+ dev server。不要同时运行两个会写入相同 `lib/` 或 `apps/web/dist/` 的构建任务。
 
-DSH Host 使用自己的数据目录；如果不希望使用已有 DSH 配置，首次启动前显式设置 `DSH_HOME` 为独立目录。模型通过设置页配置，未配置时不能发送真实模型请求。不要把密钥发到聊天或提交到仓库。
+S2 混合 tarball 维护（不进入 workspace，通过 `pnpm-workspace.yaml` `overrides` 注入）：
+- `vp run tarballs:refresh`：基于 `deepseek-harness/` 按需选择性构建 Host 库、打包覆盖包并同步 `pnpm-workspace.yaml`。
+- `vp run tarballs:check` / `vp run verify:overrides`：校验 86 个混合 tarball 与 `upstream-lock.json`（`dsh-v0.2.2-rc.4` / `3f321d32`）一致性。
+
+包命名边界：`frontend/packages/*`、`frontend/apps/{console,prototype}` 与 `frontend/internal/*` 使用 `@eap/*`；`frontend/dsh-packages/*` 与 `frontend/apps/web` 作为 S3 最小替代内核必须保留 `@deepseek-ai/dsh-*` 同名覆盖，以匹配 `overrides`、Host 清单与 `PLATFORM_MODULES`。
+
+DSH Host 使用自己的数据目录；`frontend/env/` 已为本地联调默认隔离 `DSH_HOME`（Web 对应 `env/dev.env` → `frontend/.dsh-home/web`，桌面端对应 `env/desktop.env` → `frontend/.dsh-home/desktop`），避免与本机全局 `~/.dsh` 混用。如需本机私有覆写，可创建已被 `.gitignore` 忽略的 `frontend/env/*.local.env` 或显式设置环境变量。模型通过设置页配置，未配置时不能发送真实模型请求。不要把密钥发到聊天或提交到仓库。
 
 ## 为什么不能只运行 vp dev apps/web
 

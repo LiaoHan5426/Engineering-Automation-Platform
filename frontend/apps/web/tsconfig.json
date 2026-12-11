@@ -6,19 +6,10 @@
     "emitDeclarationOnly": true,
     "rewriteRelativeImportExtensions": false,
     "jsx": "preserve",
-    "lib": [
-      "ES2024",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "types": [
-      "node"
-    ]
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"]
   },
-  "include": [
-    "src",
-    "scripts"
-  ],
+  "include": ["src", "scripts"],
   "exclude": [
     "tests/session-replay-portable.e2e.ts",
     "tests/vue-smoke/vue-host.e2e.ts",

@@ -1,31 +1,57 @@
 #!/usr/bin/env node
 /**
  * Build and pack the pinned `deepseek-harness` submodule into `deepseek-harness/dist/npm/`.
- * Mirrors `f:\dsh-desktop` (`upstream:prepare-runtime`).
+ * Mirrors `dsh-desktop` (`upstream:prepare-runtime`), with `--selective` / `--packages`
+ * and `--sync` / `--install` options for one-click incremental tarball updates.
  *
  * Usage:
  *   node build-overrides/scripts/prepare-upstream.mjs [--skip-install] [--pack-only]
+ *   node build-overrides/scripts/prepare-upstream.mjs --selective [--packages a,b] [--skip-install] [--pack-only] [--sync] [--install]
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(SCRIPT_DIR, "../../..");
+const FRONTEND_ROOT = resolve(SCRIPT_DIR, "../..");
+const REPO_ROOT = resolve(FRONTEND_ROOT, "..");
 const HARNESS_DIR = resolve(REPO_ROOT, "deepseek-harness");
+const HARNESS_DIST_NPM = resolve(HARNESS_DIR, "dist/npm");
+const OVERRIDES_MANIFEST = resolve(FRONTEND_ROOT, "build-overrides/overrides-manifest.json");
 
-const args = new Set(process.argv.slice(2));
-const skipInstall = args.has("--skip-install");
-const packOnly = args.has("--pack-only");
+const RUNTIME_ALIGNMENT_PACKAGES = [
+  "@deepseek-ai/dsh-api-gateway",
+  "@deepseek-ai/dsh-api-remotes",
+  "@deepseek-ai/dsh-client-modules",
+  "@deepseek-ai/dsh-client-store",
+  "@deepseek-ai/dsh-package-manifest",
+];
+
+const argv = process.argv.slice(2);
+const flags = new Set(argv);
+const skipInstall = flags.has("--skip-install");
+const packOnly = flags.has("--pack-only");
+const syncAfter = flags.has("--sync");
+const installAfter = flags.has("--install");
+
+let explicitPackages;
+for (let i = 0; i < argv.length; i += 1) {
+  if (argv[i] === "--packages" && argv[i + 1]) {
+    explicitPackages = argv[i + 1].split(",").map((s) => s.trim()).filter(Boolean);
+  } else if (argv[i].startsWith("--packages=")) {
+    explicitPackages = argv[i].slice("--packages=".length).split(",").map((s) => s.trim()).filter(Boolean);
+  }
+}
+const selective = flags.has("--selective") || explicitPackages !== undefined;
 
 if (!existsSync(resolve(HARNESS_DIR, "package.json"))) {
   throw new Error(`prepare-upstream: missing deepseek-harness submodule at ${HARNESS_DIR}`);
 }
 
-function runPnpm(pnpmArgs, extraEnv = {}) {
-  const result = spawnSync("pnpm", pnpmArgs, {
-    cwd: HARNESS_DIR,
+function runCmd(cmd, cmdArgs, cwd, extraEnv = {}) {
+  const result = spawnSync(cmd, cmdArgs, {
+    cwd,
     stdio: "inherit",
     shell: process.platform === "win32",
     env: {
@@ -39,10 +65,49 @@ function runPnpm(pnpmArgs, extraEnv = {}) {
   }
 }
 
+function resolveTargetPackages() {
+  if (explicitPackages !== undefined) return explicitPackages;
+  const manifest = existsSync(OVERRIDES_MANIFEST)
+    ? JSON.parse(readFileSync(OVERRIDES_MANIFEST, "utf8"))
+    : {};
+  return [...new Set([...RUNTIME_ALIGNMENT_PACKAGES, ...Object.keys(manifest)])].sort();
+}
+
 if (!skipInstall && !packOnly) {
-  runPnpm(["install", "--frozen-lockfile"]);
+  runCmd("pnpm", ["install", "--frozen-lockfile"], HARNESS_DIR);
 }
-if (!packOnly) {
-  runPnpm(["run", "build"], { DSH_BUILD_CLIENT_PROFILE: "official" });
+
+if (selective) {
+  const targets = resolveTargetPackages();
+  if (!packOnly) {
+    runCmd("pnpm", ["run", "build:lib:host"], HARNESS_DIR, { DSH_BUILD_CLIENT_PROFILE: "official" });
+  }
+  mkdirSync(HARNESS_DIST_NPM, { recursive: true });
+  const filterArgs = targets.flatMap((pkg) => ["--filter", pkg]);
+  runCmd("pnpm", [...filterArgs, "pack", "--pack-destination", HARNESS_DIST_NPM], HARNESS_DIR);
+
+  // pnpm pack writes `@scope+pkg@ver.tgz` or `scope-pkg-ver.tgz`; normalize `@` if present
+  for (const pkg of targets) {
+    const unscoped = pkg.slice("@deepseek-ai/".length);
+    const version = JSON.parse(readFileSync(resolve(FRONTEND_ROOT, "package.json"), "utf8")).version;
+    const expected = join(HARNESS_DIST_NPM, `deepseek-ai-${unscoped}-${version}.tgz`);
+    const pnpmNamed = join(HARNESS_DIST_NPM, `deepseek-ai-${unscoped}@${version}.tgz`);
+    if (!existsSync(expected) && existsSync(pnpmNamed)) {
+      renameSync(pnpmNamed, expected);
+    }
+  }
+} else {
+  if (!packOnly) {
+    runCmd("pnpm", ["run", "build"], HARNESS_DIR, { DSH_BUILD_CLIENT_PROFILE: "official" });
+  }
+  runCmd("pnpm", ["run", "release:pack", "--family", "dsh"], HARNESS_DIR);
 }
-runPnpm(["run", "release:pack", "--family", "dsh"]);
+
+if (syncAfter) {
+  runCmd("node", ["build-overrides/scripts/sync-tarballs.mjs", "--write"], FRONTEND_ROOT);
+  runCmd("node", ["build-overrides/scripts/verify-overrides.mjs"], FRONTEND_ROOT);
+}
+
+if (installAfter) {
+  runCmd("pnpm", ["install"], FRONTEND_ROOT);
+}
