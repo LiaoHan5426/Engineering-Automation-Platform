@@ -1,0 +1,5 @@
+{
+  "extends": "@eap/tsconfig/vue-app.json",
+  "include": ["src/**/*.ts", "src/**/*.vue"],
+  "exclude": ["src/**/__tests__/**"]
+}

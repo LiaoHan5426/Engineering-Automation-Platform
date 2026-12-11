@@ -1,0 +1,22 @@
+{
+  "name": "@eap/utils",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dom": "./src/dom.ts",
+    "./storage": "./src/storage.ts"
+  },
+  "scripts": {
+    "test:unit": "vp test run"
+  },
+  "dependencies": {
+    "clsx": "catalog:",
+    "tailwind-merge": "catalog:"
+  },
+  "devDependencies": {
+    "jsdom": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

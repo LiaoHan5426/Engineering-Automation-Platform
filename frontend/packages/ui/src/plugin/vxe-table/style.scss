@@ -1,0 +1,33 @@
+:root {
+  --vxe-ui-font-family: inherit;
+  --vxe-ui-font-size-default: 13px;
+  --vxe-ui-font-size-small: 12px;
+  --vxe-ui-font-color: var(--eap-text);
+  --vxe-ui-font-primary-color: var(--eap-accent);
+  --vxe-ui-layout-background-color: var(--eap-surface);
+  --vxe-ui-border-radius: var(--eap-radius);
+  --vxe-ui-table-header-font-color: var(--eap-muted);
+  --vxe-ui-table-header-background-color: var(--eap-soft, var(--eap-bg));
+  --vxe-ui-table-body-background-color: var(--eap-surface);
+  --vxe-ui-table-border-color: var(--eap-border);
+  --vxe-ui-table-row-hover-background-color: var(--eap-action-hover);
+  --vxe-ui-table-row-striped-background-color: var(--eap-soft, var(--eap-bg));
+}
+
+.eap-vxe-grid {
+  width: 100%;
+
+  .eap-vxe-grid-title {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--eap-text);
+  }
+
+  .eap-vxe-grid-help {
+    font-size: 12px;
+    color: var(--eap-muted);
+  }
+}

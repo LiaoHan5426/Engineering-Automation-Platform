@@ -13,6 +13,7 @@
     "dsh-packages/vue-ui/*/src/**/*.tsx",
     "packages/*/src/**/*.ts"
   ],
+  "exclude": ["packages/ui/**", "packages/layout/**"],
   "references": [
     { "path": "./dsh-packages/client/ui-slots" },
     { "path": "./dsh-packages/client/ui-vue" },

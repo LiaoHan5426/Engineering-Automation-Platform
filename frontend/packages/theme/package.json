@@ -1,0 +1,15 @@
+{
+  "name": "@eap/theme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind.css": "./src/tailwind.css",
+    "./index.css": "./src/index.css",
+    "./scss": "./src/scss/_index.scss"
+  },
+  "dependencies": {},
+  "peerDependencies": {}
+}

@@ -8,9 +8,11 @@ S2 混合产物区（不进入 pnpm workspace）：
   - `sync-tarballs.mjs`：同步 `RUNTIME_ALIGNMENT_PACKAGES`（默认保留已有 Vue `lib/client.js` 与 `staticLinked` / `dsh-client-modules` 产物，可传 `--force-runtime` 强制覆盖）、修复 `@Remote` 并更新/校验 `pnpm-workspace.yaml` overrides
   - `upgrade-baseline.mjs`：一键基线升级（检出 tag、提示上游 `src/client/` 变更、并发迁移 tarball、更新 `upstream-lock.json`、清理 `.pnpm` 缓存并运行 `check:fast`）
   - `run-parallel.mjs`：并行执行多条命令并流式聚合输出
+  - `clean.mjs`：并发清理 `node_modules`、构建/测试产物与可选 `pnpm-lock.yaml`（`--del-lock`），支持 Windows `EBUSY` 锁回退与 `--dry-run`
   - `verify-overrides.mjs`：校验 `frontend/package.json`、`upstream-lock.json` 与 `tarballs/` 对齐状态
 
 常用命令（在 `frontend/` 下执行）：
 - `vp run tarballs:refresh` / `vp run tarballs:pack-only`：一键选择性构建（或仅重打包）并同步 overrides
 - `vp run baseline:upgrade -- --tag dsh-vX.Y.Z`：一键升级对齐新上游版本
 - `vp run check:fast`：并行执行 `tarballs:check`、`verify:overrides`、`check:code` 与 `typecheck`
+- `vp run clean` / `vp run reinstall`：清理产物或清理后重新全量安装依赖

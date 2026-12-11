@@ -23,9 +23,9 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.1.0",
-    "@deepseek-ai/dsh-client-store": "0.2.2-rc.5",
-    "vue": "3.5.45"
+    "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "vue": "catalog:"
   },
   "files": [
     "lib/index.js",
@@ -35,7 +35,7 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.1.0"
+    "@deepseek-ai/cordis": "catalog:dsh"
   },
   "scripts": {
     "stub": "vp pack",

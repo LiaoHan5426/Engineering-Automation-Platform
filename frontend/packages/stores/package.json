@@ -1,0 +1,17 @@
+{
+  "name": "@eap/stores",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tanstack/vue-query": "catalog:",
+    "pinia": "catalog:",
+    "pinia-plugin-persistedstate": "catalog:"
+  },
+  "peerDependencies": {
+    "vue": "catalog:"
+  }
+}

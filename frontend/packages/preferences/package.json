@@ -1,0 +1,22 @@
+{
+  "name": "@eap/preferences",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test:unit": "vp test run"
+  },
+  "dependencies": {
+    "@eap/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "jsdom": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "vue": "catalog:"
+  }
+}

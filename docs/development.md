@@ -23,8 +23,9 @@ S2 混合 tarball 维护（不进入 workspace，通过 `pnpm-workspace.yaml` `o
 - `vp run tarballs:refresh` / `vp run tarballs:pack-only`：基于 `deepseek-harness/` 按需选择性构建（或跳过重编直接打包）覆盖包并同步 `pnpm-workspace.yaml`，自动保留 Vue `lib/client.js` 与 `staticLinked` manifest。
 - `vp run baseline:upgrade -- --tag dsh-vX.Y.Z`：一键检出上游 tag、提示 `src/client/` 差异、并发迁移 86 个 tarball、更新 `upstream-lock.json` 并执行 `pnpm install` 与 `check:fast`。
 - `vp run check:fast`：并行执行 `tarballs:check`、`verify:overrides`、`check:code` 与 `typecheck`（当前基线为 `dsh-v0.2.2-rc.5` / `9c2670d3`）。
+- `vp run clean` / `vp run reinstall`：清理 `node_modules` 与构建/测试产物（`reinstall` 等价于 `node build-overrides/scripts/clean.mjs --del-lock && vp install`，用于清除 `.pnpm` 虚拟存储与锁文件缓存并重新安装）。
 
-包命名边界：`frontend/packages/*`、`frontend/apps/{console,prototype}` 与 `frontend/internal/*` 使用 `@eap/*`；`frontend/dsh-packages/*` 与 `frontend/apps/web` 作为 S3 最小替代内核必须保留 `@deepseek-ai/dsh-*` 同名覆盖，以匹配 `overrides`、Host 清单与 `PLATFORM_MODULES`。
+包命名与依赖管理：`frontend/packages/*`（含 `@eap/layout`、`@eap/preferences`、`@eap/stores`、`@eap/theme`、`@eap/ui`、`@eap/utils`、`@eap/api-client`、`@eap/transport`）、`frontend/apps/{console,prototype}` 与 `frontend/internal/*` 使用 `@eap/*`（Vue SFC 包继承 `@eap/tsconfig/vue-app.json`）；`frontend/dsh-packages/*` 与 `frontend/apps/web` 作为 S3 最小替代内核保留 `@deepseek-ai/dsh-*` 同名覆盖。公共前端/工具链依赖统一收口到 [pnpm-workspace.yaml](file:///J:/Code/Engineering-Automation-Platform/frontend/pnpm-workspace.yaml) 的默认 `catalog:`，DSH 上游包统一收口到 `catalogs.dsh:`（`catalog:dsh`）。
 
 DSH Host 使用自己的数据目录；`frontend/env/` 已为本地联调默认隔离 `DSH_HOME`（Web 对应 `env/dev.env` → `frontend/.dsh-home/web`，桌面端对应 `env/desktop.env` → `frontend/.dsh-home/desktop`），避免与本机全局 `~/.dsh` 混用。如需本机私有覆写，可创建已被 `.gitignore` 忽略的 `frontend/env/*.local.env` 或显式设置环境变量。模型通过设置页配置，未配置时不能发送真实模型请求。不要把密钥发到聊天或提交到仓库。
 

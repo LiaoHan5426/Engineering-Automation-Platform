@@ -1,0 +1,9 @@
+/* Match the same authoritative theme attribute used by tokens.css. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-surface: var(--eap-surface);
+  --color-foreground: var(--eap-text);
+  --color-primary: var(--eap-accent);
+  --radius-panel: var(--eap-radius);
+}

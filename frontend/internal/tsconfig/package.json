@@ -5,6 +5,7 @@
   "files": [
     "base.json",
     "browser.json",
-    "node.json"
+    "node.json",
+    "vue-app.json"
   ]
 }

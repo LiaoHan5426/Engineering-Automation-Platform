@@ -1,0 +1,12 @@
+@mixin focus-ring($offset: 3px) {
+  &:focus-visible {
+    outline: 3px solid var(--eap-accent);
+    outline-offset: $offset;
+  }
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,89 @@
+:root {
+  --eap-bg: oklch(98% 0.005 250deg);
+  --eap-surface: #fff;
+  --eap-text: oklch(22% 0.02 240deg);
+  --eap-border: oklch(90% 0.008 240deg);
+  --eap-accent: oklch(51% 0.19 259deg);
+  --eap-on-accent: #fff;
+  --eap-action-hover: color-mix(in oklch, var(--eap-accent) 8%, var(--eap-surface));
+  --eap-overlay: rgb(0 0 0 / 40%);
+  --eap-loading-mask: color-mix(in oklch, var(--eap-surface) 84%, transparent);
+  --eap-radius: 8px;
+  --eap-control-radius: 6px;
+  --eap-space: 16px;
+  --eap-muted: oklch(50% 0.018 240deg);
+  --eap-soft: oklch(96.5% 0.008 250deg);
+  --eap-blue-soft: oklch(96% 0.019 259deg);
+  --eap-success: #2e7d32;
+  --eap-warning: #b26a00;
+  --eap-danger: #c62828;
+  --eap-info: #1565c0;
+  --eap-success-soft: oklch(95% 0.03 150deg);
+  --eap-warning-soft: oklch(95% 0.04 80deg);
+  --eap-danger-soft: oklch(95% 0.03 25deg);
+  --eap-info-soft: oklch(95% 0.03 250deg);
+  --eap-accent-border: oklch(82% 0.06 259deg);
+  --eap-success-border: oklch(80% 0.07 150deg);
+  --eap-warning-border: oklch(82% 0.08 80deg);
+  --eap-danger-border: oklch(80% 0.08 25deg);
+  --eap-thumb: oklch(78% 0.01 240deg);
+  --eap-scrollbar: color-mix(in oklch, var(--eap-muted) 38%, transparent);
+  --eap-scrollbar-thumb: color-mix(in oklch, var(--eap-muted) 35%, transparent);
+  --eap-scrollbar-thumb-hover: color-mix(in oklch, var(--eap-muted) 58%, transparent);
+  --eap-accent-soft: var(--eap-blue-soft);
+  --eap-accent-ring: color-mix(in oklch, var(--eap-accent) 30%, transparent);
+  --eap-accent-edge: color-mix(in oklch, var(--eap-accent) 20%, var(--eap-border));
+  --eap-accent-edge-strong: color-mix(in oklch, var(--eap-accent) 45%, var(--eap-border));
+  --eap-shadow-sm: 0 1px 2px rgb(15 23 42 / 8%);
+  --eap-shadow-md: 0 10px 28px rgb(15 23 42 / 14%);
+  --eap-shadow-lg: 0 18px 48px rgb(15 23 42 / 22%);
+  --eap-header-height: 52px;
+  --eap-navigation-width: 208px;
+  --eap-session-width: 226px;
+  --eap-detail-width: 286px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --eap-bg: oklch(18% 0.016 250deg);
+  --eap-surface: oklch(22% 0.017 250deg);
+  --eap-text: oklch(94% 0.008 250deg);
+  --eap-border: oklch(34% 0.02 250deg);
+  --eap-accent: oklch(75% 0.13 257deg);
+  --eap-on-accent: #172b46;
+  --eap-muted: oklch(73% 0.018 250deg);
+  --eap-soft: oklch(26% 0.018 250deg);
+  --eap-blue-soft: oklch(28% 0.035 259deg);
+  --eap-success: oklch(72% 0.11 150deg);
+  --eap-warning: oklch(78% 0.11 80deg);
+  --eap-danger: oklch(72% 0.13 25deg);
+  --eap-info: oklch(74% 0.09 250deg);
+  --eap-success-soft: oklch(30% 0.05 150deg);
+  --eap-warning-soft: oklch(32% 0.05 80deg);
+  --eap-danger-soft: oklch(30% 0.06 25deg);
+  --eap-info-soft: oklch(30% 0.05 250deg);
+  --eap-accent-border: oklch(45% 0.08 259deg);
+  --eap-success-border: oklch(45% 0.08 150deg);
+  --eap-warning-border: oklch(48% 0.09 80deg);
+  --eap-danger-border: oklch(45% 0.09 25deg);
+  --eap-thumb: oklch(45% 0.015 240deg);
+  --eap-scrollbar: color-mix(in oklch, var(--eap-muted) 38%, transparent);
+  --eap-scrollbar-thumb: color-mix(in oklch, var(--eap-muted) 35%, transparent);
+  --eap-scrollbar-thumb-hover: color-mix(in oklch, var(--eap-muted) 58%, transparent);
+  --eap-accent-ring: color-mix(in oklch, var(--eap-accent) 30%, transparent);
+  --eap-accent-edge: color-mix(in oklch, var(--eap-accent) 20%, var(--eap-border));
+  --eap-accent-edge-strong: color-mix(in oklch, var(--eap-accent) 45%, var(--eap-border));
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", system-ui, "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  color: var(--eap-text);
+  background: var(--eap-bg);
+}
+* {
+  box-sizing: border-box;
+}

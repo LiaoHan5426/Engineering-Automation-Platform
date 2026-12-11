@@ -43,18 +43,18 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.1.0"
+    "@deepseek-ai/cordis": "catalog:dsh"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.1.0",
-    "@deepseek-ai/dsh-client-modules": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-test-runtime": "0.2.2-rc.5",
+    "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/dsh-client-modules": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-util-crypto": "0.2.2-rc.5",
-    "vue": "3.5.45",
-    "@testing-library/dom": "10.4.1"
+    "@deepseek-ai/dsh-package-manifest": "catalog:dsh",
+    "@deepseek-ai/dsh-util-crypto": "catalog:dsh",
+    "vue": "catalog:",
+    "@testing-library/dom": "catalog:"
   },
   "files": [
     "locale/*.json",

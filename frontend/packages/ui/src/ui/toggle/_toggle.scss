@@ -1,0 +1,48 @@
+@use "@eap/theme/scss" as theme;
+
+.ui-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--eap-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--eap-control-radius);
+  @include theme.focus-ring(2px);
+
+  &:hover {
+    color: var(--eap-text);
+    background: var(--eap-action-hover);
+  }
+  &[data-state="on"] {
+    color: var(--eap-text);
+    background: var(--eap-soft, var(--eap-bg));
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+.ui-toggle-outline {
+  border-color: var(--eap-border);
+}
+.ui-toggle-size-default {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+}
+.ui-toggle-size-sm {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.ui-toggle-size-lg {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 14px;
+}

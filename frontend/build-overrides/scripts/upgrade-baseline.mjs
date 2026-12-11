@@ -84,7 +84,11 @@ function walkVersionBump(dir, oldVersion, newVersion) {
     const st = statSync(full);
     if (st.isDirectory()) {
       updated.push(...walkVersionBump(full, oldVersion, newVersion));
-    } else if (name === "package.json" || name === "overrides-manifest.json") {
+    } else if (
+      name === "package.json" ||
+      name === "overrides-manifest.json" ||
+      (dir === FRONTEND_ROOT && name === "pnpm-workspace.yaml")
+    ) {
       const raw = readFileSync(full, "utf8");
       if (raw.includes(oldVersion)) {
         writeFileSync(full, raw.replaceAll(oldVersion, newVersion), "utf8");

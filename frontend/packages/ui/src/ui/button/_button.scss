@@ -1,0 +1,111 @@
+@use "@eap/theme/scss" as theme;
+
+// In the components layer (like every other primitive) so that consumer
+// overrides declared in the same layer, e.g. `.quiet-button` in apps, can win
+// the cascade. Unlayered rules would beat all layered overrides regardless of
+// specificity or order and force the default variant background everywhere.
+@layer components {
+  .ui-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: var(--eap-control-radius);
+    @include theme.focus-ring(2px);
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    :deep(svg) {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+    }
+  }
+  .ui-button-default {
+    color: var(--eap-on-accent);
+    background: var(--eap-accent);
+    border-color: var(--eap-border);
+  }
+  .ui-button-destructive {
+    color: var(--eap-on-accent);
+    background: var(--eap-danger);
+    border-color: transparent;
+  }
+  .ui-button-outline {
+    color: var(--eap-text);
+    background: var(--eap-surface);
+    border-color: var(--eap-border);
+  }
+  .ui-button-secondary {
+    color: var(--eap-text);
+    background: var(--eap-soft, var(--eap-bg));
+    border-color: transparent;
+  }
+  .ui-button-ghost {
+    color: var(--eap-text);
+    background: transparent;
+  }
+  .ui-button-ghost:hover {
+    background: var(--eap-action-hover);
+  }
+  .ui-button-link {
+    padding: 0;
+    color: var(--eap-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: transparent;
+    border-color: transparent;
+  }
+  .ui-button-size-default {
+    min-height: 36px;
+    padding: 8px 16px;
+  }
+  .ui-button-size-sm {
+    min-height: 30px;
+    padding: 5px 10px;
+    font-size: 12px;
+
+    :deep(svg) {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .ui-button-size-lg {
+    min-height: 42px;
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+  .ui-button-size-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .ui-button-link.ui-button-size-default,
+  .ui-button-link.ui-button-size-sm,
+  .ui-button-link.ui-button-size-lg {
+    min-height: 0;
+    padding: 0;
+  }
+  .ui-button-group {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

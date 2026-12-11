@@ -23,9 +23,9 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@deepseek-ai/dsh-client-store": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-client-store": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "vue": "3.5.45"
+    "vue": "catalog:"
   },
   "files": [
     "lib/index.js",
