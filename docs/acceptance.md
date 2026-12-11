@@ -4,7 +4,7 @@
 
 main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、原生 Vue Slot Renderer 和单一 Custom UI。`backend/`、`py-backend/` 已移出仓库，用户已完成手工产品验收。
 
-官方输入已对齐发布 tag `dsh-v0.2.2-rc.4`（`3f321d32bfe382212a8ed8785c1d47a5a300aa23`，此前初始导入记录曾沿用 `ca33fd6843b205e279c7ccb6cb73a472c78f5760`）。保留官方包名与路径、Store 实现、RPC、Cordis 和启动协议；Vue/构建适配的来源见 frontend 的 `source-ownership.json`、`reviewed-adaptations.json` 和 `migration-manifest.json`。
+官方输入已对齐发布 tag `dsh-v0.2.2-rc.5`（`9c2670d3bce5275e0d1610272958121af87787bb`，此前曾对齐 `dsh-v0.2.2-rc.4` / `3f321d32bfe382212a8ed8785c1d47a5a300aa23`）。保留官方包名与路径、Store 实现、RPC、Cordis 和启动协议；Vue/构建适配的来源见 frontend 的 `source-ownership.json`、`reviewed-adaptations.json` 和 `migration-manifest.json`。
 
 ## 本轮实际执行
 
@@ -23,6 +23,7 @@ main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、
 | passed | 本机跨平台 Session Replay 恢复 | 新增 `session-replay-portable.e2e.ts`，Chromium / WebKit 两项通过；复用官方 read 工具录制，真实读取 3 个文件，覆盖流中刷新、完成后刷新、切换重开、完整持久化事件及 UI 一致性；最后聚合类型检查 2/2 通过 |
 | passed | 06 仓库组织与布局改造复验 | 按 `packages/vue-ui/*` 与 `packages/client/ui-renderer-vue` 完成 61 个 UI/Adapter 包迁移与全量引用重写；`vp -C frontend install`（413 workspace）、`vp -C frontend run build`（11/11）、`vp -C frontend run typecheck`（5/5）、`verify-package-paths.ts`（6291 文件）、`verify-client-ui-i18n.ts`（1390 文件）、`verify-package-meta.ts`、`compatibility-check/verify.py`（19943 文件）、`packages/vue-ui`+Adapter 单元测试（150 文件、2701 项）及真实 Host Playwright E2E（`plugin-config.e2e.ts`、`home-whale.e2e.ts`、`session-replay-portable.e2e.ts`，3 文件 19 项）全部通过 |
 
+| passed | `dsh-v0.2.2-rc.5` 基线升级与实端启动复验 | 检出 `deepseek-harness` `dsh-v0.2.2-rc.5`（`9c2670d3`），迁移全部 86 个混合 tarball 并向 `ui-settings-web-search` 移植 `searchAuto` 与 8 语种文案；`tarballs:check`、`verify:overrides`、`check:code`、`typecheck`、`build` 与真实 `dev-web.ts` + Edge Playwright 启动验证通过（`Page errors count: 0`）；`test:unit` 仍存在既有的 48 项 markdown CSS hash 快照失配及 0-test tsx 套件 |
 | passed | `dsh-v0.2.2-rc.4` 基线对齐与设置“内置插件”复验 | 检出 `deepseek-harness` `dsh-v0.2.2-rc.4`（`3f321d32`），移植 `ui-settings-plugins` 与 `ui-settings-plugin-inventory` 为 Vue 混合 tarball 并更新 `ui-plugin-manager`；`tarballs:check`（86 tarball）、`verify:overrides`、`vue-tsc -b tsconfig.json`、`build` 与真实 `dev-web.ts` + Edge Playwright 设置弹窗验证通过（显示“内置插件”并渲染 `preset`/`global` 列表，无 `插件管理`，`PAGE_ERRORS: []`） |
 
 浏览器合并运行最初为 32 通过/1 失败：过期 blank-cache 场景在 HTML load 后、Host 创建响应前就检查派生选中状态。增加真实响应等待及成功断言、保留原状态与 golden 断言后，工作区整套 17/17 通过。上表按各文件最新结果归并，不冒称一次 33/33 的完整运行。

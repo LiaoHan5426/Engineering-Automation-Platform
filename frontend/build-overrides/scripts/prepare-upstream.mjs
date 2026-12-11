@@ -23,6 +23,7 @@ const OVERRIDES_MANIFEST = resolve(FRONTEND_ROOT, "build-overrides/overrides-man
 const RUNTIME_ALIGNMENT_PACKAGES = [
   "@deepseek-ai/dsh-api-gateway",
   "@deepseek-ai/dsh-api-remotes",
+  "@deepseek-ai/dsh-client-locale",
   "@deepseek-ai/dsh-client-modules",
   "@deepseek-ai/dsh-client-store",
   "@deepseek-ai/dsh-package-manifest",
@@ -65,12 +66,29 @@ function runCmd(cmd, cmdArgs, cwd, extraEnv = {}) {
   }
 }
 
+function listHarnessWorkspacePackages() {
+  const res = spawnSync("pnpm", ["ls", "-r", "--depth", "-1", "--json"], {
+    cwd: HARNESS_DIR,
+    encoding: "utf8",
+    shell: process.platform === "win32",
+  });
+  if (res.status !== 0 || !res.stdout) return undefined;
+  try {
+    const rows = JSON.parse(res.stdout);
+    return new Set(rows.map((r) => r.name).filter(Boolean));
+  } catch {
+    return undefined;
+  }
+}
+
 function resolveTargetPackages() {
   if (explicitPackages !== undefined) return explicitPackages;
   const manifest = existsSync(OVERRIDES_MANIFEST)
     ? JSON.parse(readFileSync(OVERRIDES_MANIFEST, "utf8"))
     : {};
-  return [...new Set([...RUNTIME_ALIGNMENT_PACKAGES, ...Object.keys(manifest)])].sort();
+  const candidates = [...new Set([...RUNTIME_ALIGNMENT_PACKAGES, ...Object.keys(manifest)])].sort();
+  const available = listHarnessWorkspacePackages();
+  return available === undefined ? candidates : candidates.filter((pkg) => available.has(pkg));
 }
 
 if (!skipInstall && !packOnly) {

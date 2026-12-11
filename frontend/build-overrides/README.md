@@ -1,13 +1,16 @@
 # frontend/build-overrides
 
 S2 混合产物区（不进入 pnpm workspace）：
-- `tarballs/`：pinned SHA 混合 tarball（官方 `package.json` + 官方 `lib/index.js` + Vue `lib/client.js`，当前共 86 个，含 `dsh-v0.2.2-rc.4` 的 `ui-settings-plugins` 与 `ui-settings-plugin-inventory`）
+- `tarballs/`：pinned SHA 混合 tarball（官方 `package.json` + 官方 `lib/index.js` + Vue `lib/client.js`，当前共 86 个，已对齐 `dsh-v0.2.2-rc.5`）
 - `vue-frontend/`：S3 Web 壳构建产物（`dsh-web-frontend`）
 - `scripts/`：
-  - `prepare-upstream.mjs`：构建并打包 `deepseek-harness/dist/npm/`；支持 `--selective`、`--packages <a,b>`、`--sync`、`--install` 按需增量刷新
-  - `sync-tarballs.mjs`：同步 `RUNTIME_ALIGNMENT_PACKAGES`、修复 `@Remote` 并更新/校验 `pnpm-workspace.yaml` overrides
+  - `prepare-upstream.mjs`：构建并打包 `deepseek-harness/dist/npm/`；支持 `--selective`、`--packages <a,b>`、`--pack-only`、`--sync`、`--install` 按需增量刷新
+  - `sync-tarballs.mjs`：同步 `RUNTIME_ALIGNMENT_PACKAGES`（默认保留已有 Vue `lib/client.js` 与 `staticLinked` / `dsh-client-modules` 产物，可传 `--force-runtime` 强制覆盖）、修复 `@Remote` 并更新/校验 `pnpm-workspace.yaml` overrides
+  - `upgrade-baseline.mjs`：一键基线升级（检出 tag、提示上游 `src/client/` 变更、并发迁移 tarball、更新 `upstream-lock.json`、清理 `.pnpm` 缓存并运行 `check:fast`）
+  - `run-parallel.mjs`：并行执行多条命令并流式聚合输出
   - `verify-overrides.mjs`：校验 `frontend/package.json`、`upstream-lock.json` 与 `tarballs/` 对齐状态
 
 常用命令（在 `frontend/` 下执行）：
-- `vp run tarballs:refresh`：一键选择性构建并同步 overrides
-- `vp run tarballs:check` / `vp run verify:overrides`：校验 tarball 与锁文件一致性
+- `vp run tarballs:refresh` / `vp run tarballs:pack-only`：一键选择性构建（或仅重打包）并同步 overrides
+- `vp run baseline:upgrade -- --tag dsh-vX.Y.Z`：一键升级对齐新上游版本
+- `vp run check:fast`：并行执行 `tarballs:check`、`verify:overrides`、`check:code` 与 `typecheck`

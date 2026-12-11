@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-root",
-  "version": "0.2.2-rc.4",
+  "version": "0.2.2-rc.5",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -29,16 +29,19 @@
     "test": "vp run test:unit",
     "format": "vp fmt",
     "check:code": "vp check",
+    "check:fast": "node build-overrides/scripts/run-parallel.mjs \"vp run tarballs:check\" \"vp run verify:overrides\" \"vp run check:code\" \"vp run typecheck\"",
     "upstream:prepare": "node build-overrides/scripts/prepare-upstream.mjs",
     "tarballs:sync": "node build-overrides/scripts/sync-tarballs.mjs --write",
     "tarballs:refresh": "node build-overrides/scripts/prepare-upstream.mjs --selective --skip-install --sync",
+    "tarballs:pack-only": "node build-overrides/scripts/prepare-upstream.mjs --selective --skip-install --pack-only --sync",
     "tarballs:check": "node build-overrides/scripts/sync-tarballs.mjs --check",
-    "verify:overrides": "node build-overrides/scripts/verify-overrides.mjs"
+    "verify:overrides": "node build-overrides/scripts/verify-overrides.mjs",
+    "baseline:upgrade": "node build-overrides/scripts/upgrade-baseline.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.0.0",
-    "@deepseek-ai/dsh": "0.2.2-rc.4",
-    "@deepseek-ai/dsh-client-ui-session-status": "0.2.2-rc.4",
+    "@deepseek-ai/dsh": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-client-ui-session-status": "0.2.2-rc.5",
     "@testing-library/dom": "^10.4.1",
     "@types/js-yaml": "^4.0.9",
     "@types/jsdom": "^28.0.3",

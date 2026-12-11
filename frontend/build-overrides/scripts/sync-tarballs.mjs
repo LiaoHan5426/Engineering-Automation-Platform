@@ -152,7 +152,54 @@ async function patchGatewayBindPeer(tgzPath) {
   }
 }
 
+async function syncRuntimeTarball(pkg, src, dest, forceRuntime) {
+  if (forceRuntime || !existsSync(dest)) {
+    copyFileSync(src, dest);
+    return;
+  }
+  const stage = mkdtempSync(join(tmpdir(), "dsh-sync-rt-"));
+  try {
+    const destDir = join(stage, "dest");
+    const srcDir = join(stage, "src");
+    mkdirSync(destDir, { recursive: true });
+    mkdirSync(srcDir, { recursive: true });
+    await tar.x({ file: dest, cwd: destDir, strict: true });
+    await tar.x({ file: src, cwd: srcDir, strict: true });
+
+    // Preserve Vue client.js/map or staticLinked / Vue-compatible lib/
+    const destClientJs = join(destDir, "package/lib/client.js");
+    const destClientMap = join(destDir, "package/lib/client.js.map");
+    const destIndexJs = join(destDir, "package/lib/index.js");
+    const hasStaticLinked =
+      existsSync(destIndexJs) && readFileSync(destIndexJs, "utf8").includes("__$dsh_client_module_manifest");
+
+    if (pkg === "@deepseek-ai/dsh-client-modules" || hasStaticLinked) {
+      copyFileSync(join(srcDir, "package/package.json"), join(destDir, "package/package.json"));
+      await tar.c({ gzip: true, file: dest, cwd: destDir, portable: true }, ["package"]);
+      return;
+    }
+
+    const hadClientJs = existsSync(destClientJs);
+    const savedClientJs = hadClientJs ? readFileSync(destClientJs) : undefined;
+    const savedClientMap = existsSync(destClientMap) ? readFileSync(destClientMap) : undefined;
+    copyFileSync(src, dest);
+    if (savedClientJs !== undefined) {
+      const reStage = join(stage, "re");
+      mkdirSync(reStage, { recursive: true });
+      await tar.x({ file: dest, cwd: reStage, strict: true });
+      writeFileSync(join(reStage, "package/lib/client.js"), savedClientJs);
+      if (savedClientMap !== undefined) {
+        writeFileSync(join(reStage, "package/lib/client.js.map"), savedClientMap);
+      }
+      await tar.c({ gzip: true, file: dest, cwd: reStage, portable: true }, ["package"]);
+    }
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+}
+
 async function runWrite() {
+  const forceRuntime = process.argv.includes("--force-runtime");
   if (!existsSync(HARNESS_DIST_NPM)) {
     throw new Error(`sync-tarballs: missing ${HARNESS_DIST_NPM}; run "vp run upstream:prepare" first`);
   }
@@ -163,7 +210,7 @@ async function runWrite() {
       throw new Error(`sync-tarballs: missing ${file} in ${HARNESS_DIST_NPM}`);
     }
     const dest = join(TARBALLS_DIR, file);
-    copyFileSync(src, dest);
+    await syncRuntimeTarball(pkg, src, dest, forceRuntime);
     if (pkg === "@deepseek-ai/dsh-api-gateway") {
       await patchGatewayBindPeer(dest);
     }

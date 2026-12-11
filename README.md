@@ -17,6 +17,6 @@
 
 ## 备份与来源
 
-原 main 已备份为 `backup/main-before-dsh-vue-20261208`；原有未提交改动另有独立文件备份。当前产品工程对齐官方 `dsh-v0.2.2-rc.4`（`3f321d32bfe382212a8ed8785c1d47a5a300aa23`），Vue UI / Adapter 只选择性移植已核对的参考实现，不整仓复制 Personal 定制。
+原 main 已备份为 `backup/main-before-dsh-vue-20261208`；原有未提交改动另有独立文件备份。当前产品工程对齐官方 `dsh-v0.2.2-rc.5`（`9c2670d3bce5275e0d1610272958121af87787bb`），Vue UI / Adapter 只选择性移植已核对的参考实现，不整仓复制 Personal 定制。
 
 官方 DSH 源码遵循其随附 MIT 许可与第三方 notices；本仓库既有代码的许可见根 LICENSE。不得丢弃导入代码的来源与许可声明。

@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-primitives",
   "description": "Pure Vue atoms for the dsh web UI: controls, icons, markdown, and JSON inspectors (zero cordis)",
-  "version": "0.2.2-rc.4",
+  "version": "0.2.2-rc.5",
   "publishConfig": {
     "access": "public"
   },
@@ -23,12 +23,12 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@deepseek-ai/dsh-client-store": "0.2.2-rc.4",
+    "@deepseek-ai/dsh-client-store": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-ui-vue": "workspace:*",
     "@deepseek-ai/cordis": "4.1.0",
     "vue": "3.5.45",
     "@testing-library/dom": "^10.4.1",
-    "@deepseek-ai/dsh-util-code-language": "0.2.2-rc.4",
+    "@deepseek-ai/dsh-util-code-language": "0.2.2-rc.5",
     "clsx": "^2.0.0",
     "diff": "^9.0.0",
     "anser": "^2.3.5",
@@ -40,7 +40,7 @@
     "micromark-util-symbol": "^2.0.1",
     "micromark-util-types": "^2.0.2",
     "shiki": "^4.4.3",
-    "@deepseek-ai/dsh-util-workspace-path": "0.2.2-rc.4",
+    "@deepseek-ai/dsh-util-workspace-path": "0.2.2-rc.5",
     "@shikijs/langs": "^4.4.3",
     "@types/mdast": "^4.0.4",
     "micromark-factory-space": "^2.0.1",
@@ -51,7 +51,7 @@
     "micromark-extension-gfm": "^3.0.0",
     "micromark-util-sanitize-uri": "^2.0.1",
     "simple-icons": "16.31.0",
-    "@deepseek-ai/dsh-util-file-drag": "0.2.2-rc.4"
+    "@deepseek-ai/dsh-util-file-drag": "0.2.2-rc.5"
   },
   "files": [
     "lib/index.js",

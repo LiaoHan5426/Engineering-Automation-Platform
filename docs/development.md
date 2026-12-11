@@ -20,8 +20,9 @@ vp run start:web
 开发热更新使用 `vp run dev`（或 `pnpm --dir frontend run dev`），它先启动受管 DSH Web Host（`internal/dsh-pack/dev-web.ts`），再启动 `apps/web` 的 Vite+ dev server。不要同时运行两个会写入相同 `lib/` 或 `apps/web/dist/` 的构建任务。
 
 S2 混合 tarball 维护（不进入 workspace，通过 `pnpm-workspace.yaml` `overrides` 注入）：
-- `vp run tarballs:refresh`：基于 `deepseek-harness/` 按需选择性构建 Host 库、打包覆盖包并同步 `pnpm-workspace.yaml`。
-- `vp run tarballs:check` / `vp run verify:overrides`：校验 86 个混合 tarball 与 `upstream-lock.json`（`dsh-v0.2.2-rc.4` / `3f321d32`）一致性。
+- `vp run tarballs:refresh` / `vp run tarballs:pack-only`：基于 `deepseek-harness/` 按需选择性构建（或跳过重编直接打包）覆盖包并同步 `pnpm-workspace.yaml`，自动保留 Vue `lib/client.js` 与 `staticLinked` manifest。
+- `vp run baseline:upgrade -- --tag dsh-vX.Y.Z`：一键检出上游 tag、提示 `src/client/` 差异、并发迁移 86 个 tarball、更新 `upstream-lock.json` 并执行 `pnpm install` 与 `check:fast`。
+- `vp run check:fast`：并行执行 `tarballs:check`、`verify:overrides`、`check:code` 与 `typecheck`（当前基线为 `dsh-v0.2.2-rc.5` / `9c2670d3`）。
 
 包命名边界：`frontend/packages/*`、`frontend/apps/{console,prototype}` 与 `frontend/internal/*` 使用 `@eap/*`；`frontend/dsh-packages/*` 与 `frontend/apps/web` 作为 S3 最小替代内核必须保留 `@deepseek-ai/dsh-*` 同名覆盖，以匹配 `overrides`、Host 清单与 `PLATFORM_MODULES`。
 
