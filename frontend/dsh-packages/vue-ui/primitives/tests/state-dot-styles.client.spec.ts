@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * StateDot's palette as CSS text. jsdom has no layout and CSS Modules resolve
  * to class-name maps in the component suites, so the only place the per-state

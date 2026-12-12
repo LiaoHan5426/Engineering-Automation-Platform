@@ -1,6 +1,6 @@
 import { effectScope, type Ref } from "vue";
 import { describe, expect, it, vi, onTestFinished } from "vite-plus/test";
-import { act } from "../../../test-support/client-runtime/src/vue-test.ts";
+import { flushVue as act } from "../../../vue-ui/primitives/tests/vue-render.ts";
 import type { HostObservable, KeyedStandardSource } from "@deepseek-ai/dsh-client-ui-slots";
 import { keyedSeat } from "../src/client/vue/seats.ts";
 function bindSeat<T>(bind: () => Readonly<Ref<T>>): Readonly<Ref<T>> {

@@ -1,7 +1,7 @@
 import { nextTick } from "vue";
 import { h } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook } from "./context-menu-hook.ts";
 import { cleanup, fireEvent, render } from "./content-render.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { MarkdownDelegateProvider } from "../src/index.ts";

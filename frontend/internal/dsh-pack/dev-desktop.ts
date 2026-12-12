@@ -129,6 +129,12 @@ async function main(): Promise<void> {
   }
 
   const desktopPkg = readJson<{ version: string }>(join(HARNESS_DESKTOP, "package.json"));
+  const frontendDshPkg = readJson<{ version: string }>(join(FRONTEND_DSH, "package.json"));
+  if (desktopPkg.version !== frontendDshPkg.version) {
+    throw new Error(
+      `dev-desktop: deepseek-harness desktop (${desktopPkg.version}) != frontend @deepseek-ai/dsh (${frontendDshPkg.version}). Run \`vp run desktop:sync-harness\` first.`,
+    );
+  }
   const harnessRequire = createRequire(join(HARNESS_DESKTOP, "package.json"));
   const frontendDesktopElectron = join(
     FRONTEND_ROOT,

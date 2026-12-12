@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * MarqueeText's clipping, travel, and fade masks as CSS text: the component
  * suite sees CSS Modules as class-name maps, so only the stylesheet proves that

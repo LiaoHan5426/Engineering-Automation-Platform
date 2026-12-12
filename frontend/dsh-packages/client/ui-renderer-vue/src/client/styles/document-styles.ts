@@ -1,6 +1,18 @@
 /** Ordered module styles owned by one renderer presentation destination. */
-import type { ClientModuleMeta } from '@deepseek-ai/dsh-package-manifest'
 import type { ClientModuleLoader, ClientModuleRecord } from '@deepseek-ai/dsh-client-modules/client'
+
+// `@deepseek-ai/dsh-package-manifest@0.2.2-rc.5` omits `client-module.ts` in the tarball; keep the contract locally.
+interface ClientModuleStyleContext {
+  asset(reference: string): string
+}
+
+interface ClientModuleStylesheetDescriptor {
+  readonly text: (context: ClientModuleStyleContext) => string
+}
+
+interface ClientModuleMeta {
+  readonly stylesheets?: Readonly<Record<string, ClientModuleStylesheetDescriptor>>
+}
 
 interface StyleRecord {
   readonly element: HTMLStyleElement

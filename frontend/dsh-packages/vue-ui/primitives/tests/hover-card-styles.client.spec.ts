@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * The compact HoverCard's placement as CSS text: the component suite sees CSS
  * Modules as class-name maps and jsdom lays out nothing, so only the stylesheet

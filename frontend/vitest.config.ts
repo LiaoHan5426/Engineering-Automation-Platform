@@ -1,8 +1,15 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
+    alias: {
+      "@deepseek-ai/dsh-client-modules/client": resolve(
+        import.meta.dirname,
+        "internal/dsh-pack/vitest-client-modules-shim.ts",
+      ),
+    },
   },
   test: {
     environment: "jsdom",

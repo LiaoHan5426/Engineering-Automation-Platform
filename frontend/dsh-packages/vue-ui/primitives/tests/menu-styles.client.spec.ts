@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * The dropdown card's viewport cap as CSS text. CSS Modules resolve to
  * class-name maps in the component suites, so a missing or wrong declaration

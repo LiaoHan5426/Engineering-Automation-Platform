@@ -1,4 +1,4 @@
-<div class="_markdown_5317f3">
+<div class="_markdown_bdfe69">
   <ul>
     <li>
       #text "tight one"
@@ -32,14 +32,14 @@
     <li>
       <p>
         #text "item with nested blocks"
-      <div class="_block_d08c1f md-code-block">
-        <div class="_bannerWrap_d08c1f">
-          <div class="_banner_d08c1f" data-code-block-banner="true">
-            <div class="_infostring_d08c1f" data-text-interaction-exclude="">
-            <div class="_action_d08c1f">
-              <button class="_copyButton_d08c1f" type="button">
+      <div class="_block_24e674 md-code-block">
+        <div class="_bannerWrap_24e674">
+          <div class="_banner_24e674" data-code-block-banner="true">
+            <div class="_infostring_24e674" data-text-interaction-exclude="">
+            <div class="_action_24e674">
+              <button class="_copyButton_24e674" type="button">
                 #text "复制"
-        <div class="_content_d08c1f" data-code-block-content="true">
-          <pre class="_plain_d08c1f">
+        <div class="_content_24e674" data-code-block-content="true">
+          <pre class="_plain_24e674">
             <code>
               #text "fenced inside list"

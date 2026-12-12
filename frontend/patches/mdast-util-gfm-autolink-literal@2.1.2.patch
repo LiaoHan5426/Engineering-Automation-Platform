@@ -1,0 +1,15 @@
+diff --git a/lib/index.js b/lib/index.js
+index 7a1b2c3..8d4e5f6 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -150,7 +150,8 @@ function transformGfmAutolinkLiterals(tree) {
+   findAndReplace(
+     tree,
+     [
+       [
+-        /(?<![\da-z])(https?:\/\/|www(?=\.))([\w-]*\.[\w\-.]*)([^\t\n\r ]*)/gi,
++        // Non-ASCII punctuation, symbols, and whitespace, such as `。`, `，`, or `　`, end the path in CJK prose.
++        /(?<![\da-z])(https?:\/\/|www(?=\.))([\w-]*\.[\w\-.]*)((?:[!-~]|(?![\p{P}\p{S}\s])[^\t\n\r ])*)/giu,
+         findUrl
+       ],
+       [

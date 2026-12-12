@@ -1308,7 +1308,6 @@ function clientConfig(
     // cleaning this invocation would wipe the independently emitted Node entry.
     outDir: "lib",
     format: "cjs",
-    platform: "browser",
     // Types ship from lib/types (tsc); dts here would wrap the banner/footer into .d.cts and break parsing.
     dts: false,
     // Plugin code is fetched outside Vite's module graph, so its own bundle
@@ -1335,6 +1334,7 @@ function clientConfig(
     // a CJS bundle cannot carry) resolve their static flavor matching the
     // NODE_ENV the defines below bake in.
     inputOptions: {
+      platform: "browser",
       resolve: {
         conditionNames: [
           (process.env.NODE_ENV ?? "production") === "development" ? "development" : "production",

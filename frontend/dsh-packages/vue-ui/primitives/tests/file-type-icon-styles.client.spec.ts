@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** FileTypeIcon's default per-category palette as CSS text. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

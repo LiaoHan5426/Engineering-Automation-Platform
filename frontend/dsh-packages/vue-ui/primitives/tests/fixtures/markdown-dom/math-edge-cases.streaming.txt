@@ -1,9 +1,9 @@
-<div class="_markdown_5317f3">
+<div class="_markdown_bdfe69">
   <p>
     #text "Trusted commands stay off: $\\href{javascript:alert(1)}{unsafe}$."
   <p>
     #text "Unbalanced errors render the error arm: $\\frac{$"
-  <div class="_tableScroll_5317f3 _tableFill_5317f3">
+  <div class="_tableScroll_bdfe69 _tableFill_bdfe69">
     <table>
       <thead>
         <tr>
@@ -17,15 +17,15 @@
             #text "$\\theta$"
           <td>
             #text "(\\frac{1}{5})"
-  <div class="_block_d08c1f md-code-block">
-    <div class="_bannerWrap_d08c1f">
-      <div class="_banner_d08c1f" data-code-block-banner="true">
-        <div class="_infostring_d08c1f" data-text-interaction-exclude="">
+  <div class="_block_24e674 md-code-block">
+    <div class="_bannerWrap_24e674">
+      <div class="_banner_24e674" data-code-block-banner="true">
+        <div class="_infostring_24e674" data-text-interaction-exclude="">
           #text "math"
-        <div class="_action_d08c1f">
-          <button class="_copyButton_d08c1f" type="button">
+        <div class="_action_24e674">
+          <button class="_copyButton_24e674" type="button">
             #text "复制"
-    <div class="_content_d08c1f" data-code-block-content="true">
-      <pre class="_plain_d08c1f">
+    <div class="_content_24e674" data-code-block-content="true">
+      <pre class="_plain_24e674">
         <code>
           #text "\\sqrt{2}"

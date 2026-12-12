@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Shell base styles stay independent from the dynamically loaded theme bundle,
  * and the shell sheet is where the darwin window drag surface is declared.

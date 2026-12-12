@@ -21,10 +21,11 @@
   "scripts": {
     "dev": "tsx ./internal/dsh-pack/dev-web.ts",
     "dev:desktop": "tsx ./internal/dsh-pack/dev-desktop.ts",
+    "desktop:sync-harness": "node build-overrides/scripts/sync-desktop-harness.mjs",
     "build": "vp run -r stub && vp run --filter @deepseek-ai/dsh-web-frontend build",
     "build:web": "vp run --filter @deepseek-ai/dsh-web-frontend build",
     "postinstall": "vp run -r stub",
-    "typecheck": "vue-tsc -b tsconfig.json && pnpm --filter @eap/ui --filter @eap/layout typecheck",
+    "typecheck": "vue-tsc -b tsconfig.json",
     "test:unit": "vp test run --config vitest.config.ts",
     "test": "vp run test:unit",
     "format": "vp fmt",

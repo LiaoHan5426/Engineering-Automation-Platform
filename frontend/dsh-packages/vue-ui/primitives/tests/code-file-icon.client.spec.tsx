@@ -115,7 +115,7 @@ describe("full-color code-file artwork", () => {
     }
   });
   it("records the design exports that supply the closed artwork set", () => {
-    const path = resolve("packages/vue-ui/primitives/src/code-file-icon-artwork.manifest.json");
+    const path = resolve("dsh-packages/vue-ui/primitives/src/code-file-icon-artwork.manifest.json");
     const manifest = JSON.parse(readFileSync(path, "utf8")) as {
       owner: string;
       sources: Array<{

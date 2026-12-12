@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** Terminal status positioning relative to the command's first visual line. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

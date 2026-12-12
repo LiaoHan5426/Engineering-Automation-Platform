@@ -1,4 +1,4 @@
-<div class="_markdown_5317f3">
+<div class="_markdown_bdfe69">
   <p>
     #text "Trusted commands stay off: "
     <span class="katex">
@@ -22,7 +22,7 @@
     #text "Unbalanced errors render the error arm: "
     <span class="katex-error" style="color: rgb(204, 0, 0);" title="ParseError: KaTeX parse error: Unexpected end of input in a macro argument, expected '}' at end of input: \\frac{">
       #text "\\frac{"
-  <div class="_tableScroll_5317f3 _tableFill_5317f3">
+  <div class="_tableScroll_bdfe69 _tableFill_bdfe69">
     <table>
       <thead>
         <tr>

@@ -7,8 +7,25 @@ import * as ClientStore from '@deepseek-ai/dsh-client-store'
 import * as UiSlots from '@deepseek-ai/dsh-client-ui-slots'
 import * as UiPrimitives from '@deepseek-ai/dsh-client-ui-primitives'
 import * as UiDockkit from '@deepseek-ai/dsh-client-ui-dockkit'
-import type { DshClientModuleManifest } from '@deepseek-ai/dsh-package-manifest'
 import { STATIC_MODULE_MANIFEST_EXPORT, type PlatformModule } from './platform.ts'
+
+// `@deepseek-ai/dsh-package-manifest@0.2.2-rc.5` omits `client-module.ts` in the tarball; keep the contract locally.
+interface ClientBundleRequire {
+  (specifier: string): unknown
+  async(specifier: string): Promise<unknown>
+  asset(reference: string): string
+}
+
+interface ClientModuleMeta {
+  readonly stylesheets?: Readonly<Record<string, { readonly text: (context: { asset(reference: string): string }) => string }>>
+}
+
+interface DshClientModuleManifest {
+  readonly id: string
+  readonly chunk?: string
+  readonly factory: (require: ClientBundleRequire) => Record<string, unknown>
+  readonly meta?: () => ClientModuleMeta
+}
 
 /** Read the manifest a `staticLinked` library exports beside its ordinary exports. */
 function compiledModule(id: string, namespace: object): DshClientModuleManifest {

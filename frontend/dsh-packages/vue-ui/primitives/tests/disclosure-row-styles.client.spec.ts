@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * DisclosureRow's font-size-axis adoption as CSS text. jsdom has no layout,
  * so these read the declarations that make every flow row (tool calls, think,

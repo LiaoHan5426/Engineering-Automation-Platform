@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook } from "./context-menu-hook.ts";
 import { h } from "vue";
 import { fireEvent, screen, waitFor } from "@testing-library/dom";
 import { renderVue as render, cleanupVue as cleanup, flushVue as act } from "./vue-render.ts";

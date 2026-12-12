@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** Shared Button geometry and inset stroke declarations. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

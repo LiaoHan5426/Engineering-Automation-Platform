@@ -11,7 +11,17 @@ import {
   shallowRef,
 } from "vue";
 import type { HostObservable } from "@deepseek-ai/dsh-client-ui-slots";
-import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
+import { getQueriesForElement } from "@testing-library/dom";
+import {
+  flushVue as act,
+  cleanupVue as cleanup,
+  renderVue as renderNode,
+} from "../../../vue-ui/primitives/tests/vue-render.ts";
+
+const render = (node: Parameters<typeof renderNode>[0]) => {
+  const mounted = renderNode(node);
+  return { ...mounted, ...getQueriesForElement(mounted.container) };
+};
 import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives";
 import { keyedSeat } from "../src/client/vue/seats.ts";
 
