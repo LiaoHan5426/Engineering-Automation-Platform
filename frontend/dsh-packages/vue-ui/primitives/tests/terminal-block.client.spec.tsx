@@ -11,7 +11,7 @@ type ComponentProps<
 import {
   DEFAULT_TERMINAL_MAX_LINES,
   TerminalBlock as LocalizedTerminalBlock,
-} from "../src/index.ts";
+} from "../src/client/index.ts";
 import { writeClipboard } from "../src/clipboard.ts";
 import { terminalBlockLabels } from "./labels.client.ts";
 function TerminalBlock(props: Omit<ComponentProps<typeof LocalizedTerminalBlock>, "labels">) {

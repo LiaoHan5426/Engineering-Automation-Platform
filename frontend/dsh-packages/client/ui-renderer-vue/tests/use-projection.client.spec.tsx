@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { defineComponent, h as vueH, Fragment, type VNodeChild } from "vue";
 
-import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives";
+import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives/client";
 const identity = <T,>(value: T): T => value;
 // @vitest-environment jsdom
 /**
@@ -23,7 +23,7 @@ function render(node: Parameters<typeof renderVue>[0]) {
 }
 import { Context } from "@deepseek-ai/cordis";
 import type { SessionReference } from "@deepseek-ai/dsh-api-session-controller/client";
-import type { SessionProviderComponent, StoredEntry } from "@deepseek-ai/dsh-client-ui-slots";
+import type { SessionProviderComponent, StoredEntry } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type {} from "@deepseek-ai/dsh-client-ui-session/client";
 import type {
   ScopedStandardSourceBinding,

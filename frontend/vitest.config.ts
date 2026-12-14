@@ -9,6 +9,14 @@ export default defineConfig({
         import.meta.dirname,
         "internal/dsh-pack/vitest-client-modules-shim.ts",
       ),
+      "@deepseek-ai/dsh-client-ui-slots/client": resolve(
+        import.meta.dirname,
+        "dsh-packages/client/ui-slots/src/client/index.ts",
+      ),
+      "@deepseek-ai/dsh-client-ui-primitives/client": resolve(
+        import.meta.dirname,
+        "dsh-packages/vue-ui/primitives/src/client/index.ts",
+      ),
     },
   },
   test: {

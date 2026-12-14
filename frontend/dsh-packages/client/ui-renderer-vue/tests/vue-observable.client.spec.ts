@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { effectScope, isReadonly, isReactive, reactive, shallowRef, watchEffect } from "vue";
-import type { HostObservable } from "@deepseek-ai/dsh-client-ui-slots";
-import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { HostObservable } from "@deepseek-ai/dsh-client-ui-slots/client";
+import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives/client";
 
 function makeSource<T>(initial: T) {
   let snapshot = initial;

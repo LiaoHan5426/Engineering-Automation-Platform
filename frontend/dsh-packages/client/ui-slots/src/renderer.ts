@@ -10,7 +10,7 @@ import type {
   StoredEntry,
   StoredFactory,
   Translate,
-} from './index.ts'
+} from './client/index.ts'
 
 /**
  * The locale face the render machinery consumes: namespace binding plus an

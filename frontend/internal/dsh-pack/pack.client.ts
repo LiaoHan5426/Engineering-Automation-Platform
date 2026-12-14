@@ -125,7 +125,7 @@ function compiledClientStyle(
  * (external) or a leak the purity gate rejects.
  */
 export const INLINE_SAFE =
-  /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-plugin-manager\/registry$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-spill-policy\/notice$)/;
+  /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|client-ui-vue|util-code-language|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-plugin-manager\/registry$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-spill-policy\/notice$)/;
 
 /**
  * Vendored framework libraries: rescoped into @deepseek-ai, so the gate below
@@ -1279,6 +1279,20 @@ function nodeClientConfig(manifest: PackageManifest, entry: string): UserConfig 
   });
 }
 
+const CLIENT_CHUNK_FILE = /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/;
+
+function localImports(chunk: { readonly imports: readonly string[] }): string[] {
+  return chunk.imports.filter((file) => CLIENT_CHUNK_FILE.test(file));
+}
+
+function stripClientSuffix(specifier: string): string {
+  return specifier.endsWith("/client") ? specifier.slice(0, -"/client".length) : specifier;
+}
+
+function coversRequest(requested: ReadonlySet<string>, specifier: string): boolean {
+  return requested.has(specifier) || requested.has(stripClientSuffix(specifier));
+}
+
 function clientConfig(
   manifest: PackageManifest,
   packageDir: string,
@@ -1289,7 +1303,7 @@ function clientConfig(
   const id = manifest.name;
   let requested: ReadonlySet<string> | undefined;
   const isRequested = (specifier: string): boolean =>
-    (requested ??= clientExternals(manifest)).has(specifier);
+    coversRequest((requested ??= clientExternals(manifest)), specifier);
   const isolation = clientInputIsolation(id);
   const assets = packageAssets(manifest, packageDir);
   const styles = new Map<string, CompiledClientStyle>();
@@ -1529,8 +1543,14 @@ function clientConfig(
         isolation.sourcePath(source, mapPath);
         return browserSourcePath(source, mapPath);
       },
-      banner: (chunk) =>
-        `window.__ModuleLoader__.load({ id: ${JSON.stringify(id)}, ${chunk.isEntry ? "" : `chunk: ${JSON.stringify(chunk.fileName)}, `}factory: (require) => {`,
+      banner: (chunk) => {
+        const deps = localImports(chunk).map((file) => `./${file}`);
+        return (
+          `window.__ModuleLoader__.load({ id: ${JSON.stringify(id)}, ` +
+          `${chunk.isEntry ? "" : `chunk: ${JSON.stringify(chunk.fileName)}, `}` +
+          `${deps.length === 0 ? "" : `deps: ${JSON.stringify(deps)}, `}factory: (require) => {`
+        );
+      },
       postBanner: (chunk) => {
         const prefix = clientBanner?.(chunk.fileName);
         return prefix === undefined ? "" : `${prefix}\n`;

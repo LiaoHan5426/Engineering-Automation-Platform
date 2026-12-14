@@ -3,12 +3,12 @@ import { h } from "vue";
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen } from "./content-render.ts";
-import { DEFAULT_SEARCH_MAX_LINES, SearchBlock as LocalizedSearchBlock } from "../src/index.ts";
+import { DEFAULT_SEARCH_MAX_LINES, SearchBlock as LocalizedSearchBlock } from "../src/client/index.ts";
 import type {
   SearchFileGroup,
   SearchMatchesBlockProps,
   SearchPathsBlockProps,
-} from "../src/index.ts";
+} from "../src/client/index.ts";
 import { searchBlockLabels } from "./labels.client.ts";
 type SearchBlockProps =
   | Omit<SearchMatchesBlockProps, "labels">

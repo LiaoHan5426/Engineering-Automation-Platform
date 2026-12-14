@@ -22,9 +22,9 @@ import {
   type SlotRendererHost,
   type SlotScopeAdapter,
   type StandardSourceBinding,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
   interface SlotMap {
     // No 'root' merge: the aggregate client program already carries runtime's
     // authoritative 'root' declaration (a private merge would TS2717-collide);

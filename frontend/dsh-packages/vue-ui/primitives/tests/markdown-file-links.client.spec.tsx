@@ -4,7 +4,7 @@ import { h } from "vue";
 import { contextMenuHook } from "./context-menu-hook.ts";
 import { cleanup, fireEvent, render } from "./content-render.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { MarkdownDelegateProvider } from "../src/index.ts";
+import { MarkdownDelegateProvider } from "../src/client/index.ts";
 import { parseGfm, parseGfmWithMath } from "../src/markdown/parse.ts";
 import { MarkdownText } from "./markdown-test-components.tsx";
 afterEach(cleanup);

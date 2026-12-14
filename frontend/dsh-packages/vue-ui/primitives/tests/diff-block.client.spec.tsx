@@ -12,7 +12,7 @@ import {
   DEFAULT_DIFF_MAX_LINES,
   DiffBlock as LocalizedDiffBlock,
   type DiffHunk,
-} from "../src/index.ts";
+} from "../src/client/index.ts";
 import { diffBlockLabels } from "./labels.client.ts";
 import { diffTotals } from "../src/DiffBlock.tsx";
 function DiffBlock(props: Omit<ComponentProps<typeof LocalizedDiffBlock>, "labels">) {

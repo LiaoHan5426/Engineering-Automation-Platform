@@ -4,7 +4,7 @@
 
 官方仓库：<https://github.com/deepseek-ai/deepseek-harness>。
 
-当前产品基线已对齐官方发布 tag `dsh-v0.2.2-rc.5`（`9c2670d3bce5275e0d1610272958121af87787bb`）。早期导入曾沿用历史 `dsh-personal` 的待接受候选 `ca33fd6843b205e279c7ccb6cb73a472c78f5760`（属于 `master` 分支，其中设置页“内置插件”已改为跳转“插件管理”）；现已升级对齐 `dsh-v0.2.2-rc.5`，保留 `@deepseek-ai/dsh-client-ui-settings-plugins` 与 `@deepseek-ai/dsh-client-ui-settings-plugin-inventory` 的 Vue 混合覆盖包，并同步 `ui-settings-web-search` 的 `searchAutoHint` 与 8 语种文案。
+当前产品基线已对齐官方发布 tag `dsh-v0.3.0-rc.1`（`bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`，此前基线为 `dsh-v0.2.2-rc.5` / `9c2670d3bce5275e0d1610272958121af87787bb`）。本轮升级同步了 `@deepseek-ai/cordis`（`4.2.0`）、`cordis-plugin-loader` / `cordis-plugin-group`（`1.2.0`）与全部 84 个覆盖 tarball（移除上游已下线的 `ui-settings-plugins` 与 `ui-settings-plugin-inventory`），将 `ui-slots` 与 `ui-primitives` 拆分为 Host 空入口与 `./client` 浏览器产物，修复 `ui-dockkit` Host 入口、`pack.client.ts` 分包 `deps` 声明，并将 `ui-model-selection` / `ui-settings-models` / `ui-settings-subagent`（`remote.models.catalog()`）及 `ui-directory-picker-browse` / `ui-directory-picker-native`（`directory.browser.*` Factory）对齐 `0.3.0-rc.1` 契约。
 
 历史参考中 `acceptedUpstreamCommit` 为 `39163dd30f703a79079e2d2446545cff3c453738`，其生产工作树已经整合候选与 Vue 改动。不能用历史验证记录替代新 frontend 的验证。
 

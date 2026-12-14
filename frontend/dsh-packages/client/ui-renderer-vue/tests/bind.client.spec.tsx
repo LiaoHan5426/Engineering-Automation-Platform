@@ -8,8 +8,8 @@ function render(node: Parameters<typeof renderVue>[0]) {
   const view = renderVue(node);
   return { ...view, ...within(document.body) };
 }
-import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives";
-import type { HostObservable as ObservableSnapshot } from "@deepseek-ai/dsh-client-ui-slots";
+import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives/client";
+import type { HostObservable as ObservableSnapshot } from "@deepseek-ai/dsh-client-ui-slots/client";
 // Keep equality local: this suite asserts the eq parameter contract without
 // adding a reverse dependency from the UI renderer to runtime.
 const shallowEqual = (a: Record<string, unknown>, b: Record<string, unknown>): boolean =>

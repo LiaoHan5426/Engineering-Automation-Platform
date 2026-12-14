@@ -7,7 +7,7 @@ import { defineStore } from "@deepseek-ai/dsh-client-store";
 import {
   StaleAuthorizationError,
   type StandardSourceBinding,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import { SlotRegistry } from "../src/client/registry.ts";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";
 import { defineSlotComponent } from "../src/client/vue/components.ts";

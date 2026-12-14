@@ -9,7 +9,7 @@ function render(node: Parameters<typeof renderVue>[0]) {
   return { ...view, ...queriesWithin(document.body) };
 }
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import { ConnectionIndicator } from "@deepseek-ai/dsh-client-ui-primitives";
+import { ConnectionIndicator } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { focusWithoutRing } from "../src/focus.ts";
 afterEach(cleanup);
 describe("isMobileDevice", () => {

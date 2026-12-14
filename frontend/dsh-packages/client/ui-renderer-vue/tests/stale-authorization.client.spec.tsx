@@ -17,7 +17,7 @@ import {
   type SlotEntryDef,
   type SlotSpec,
   type StoredEntry,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import type {
   RenderOpts,
   SlotRendererHost,

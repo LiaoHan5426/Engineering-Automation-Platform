@@ -101,6 +101,12 @@ function buildOverridesBlock(tarballFiles) {
     '  "vite@*": "catalog:"',
     '  "vitest@*": "catalog:"',
     '  "extract-zip>yauzl": "3.4.0"',
+    // TypeScript 6 satisfies peers still declared for TypeScript 5.
+    '  "typescript:peer": ">=5 <7"',
+    // Keep Vitest peers on the catalog pin. Replaces peerDependencyRules.allowAny.
+    '  "vitest:peer": "catalog:"',
+    // SDK 2.11 peers require @opentelemetry/api <1.10; ^1.9.1 otherwise floats to 1.10.0.
+    '  "@opentelemetry/api": "1.9.1"',
   ];
   const wsLines = [...WORKSPACE_OVERRIDES].sort().map((name) => `  "${name}": "workspace:*"`);
   const tgzLines = [...tarballFiles].sort().map((file) => {
@@ -113,14 +119,15 @@ function buildOverridesBlock(tarballFiles) {
 function splitWorkspaceYaml(text) {
   const normalized = text.replace(/\r\n/g, "\n");
   const ovIdx = normalized.indexOf("\noverrides:\n");
-  const peerIdx = normalized.indexOf("\npeerDependencyRules:\n");
-  if (ovIdx === -1 || peerIdx === -1 || peerIdx <= ovIdx) {
-    throw new Error("sync-tarballs: pnpm-workspace.yaml must contain overrides: before peerDependencyRules:");
+  const endMarker = "\n# pnpm 10+ blocks";
+  const endIdx = normalized.indexOf(endMarker);
+  if (ovIdx === -1 || endIdx === -1 || endIdx <= ovIdx) {
+    throw new Error("sync-tarballs: pnpm-workspace.yaml must contain overrides: before the allowBuilds comment");
   }
   return {
     head: normalized.slice(0, ovIdx + "\noverrides:\n".length),
-    overridesBody: normalized.slice(ovIdx + "\noverrides:\n".length, peerIdx).trimEnd(),
-    tail: normalized.slice(peerIdx + 1),
+    overridesBody: normalized.slice(ovIdx + "\noverrides:\n".length, endIdx).trimEnd(),
+    tail: normalized.slice(endIdx + 1),
   };
 }
 

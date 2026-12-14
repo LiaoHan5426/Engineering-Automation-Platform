@@ -6,10 +6,10 @@ import {
   type FactoryComponentPropsOf,
   type SessionProviderComponent,
   type HocShare,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import { defineSlotComponent } from "../src/client/vue/components.ts";
 
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
   interface SlotMap {
     "native.typed": { kind: "single"; scope: "root"; owner: { label: string } };
   }

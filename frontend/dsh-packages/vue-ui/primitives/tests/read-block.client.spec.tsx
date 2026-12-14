@@ -12,7 +12,7 @@ import {
   DEFAULT_READ_MAX_LINES,
   ReadBlock as LocalizedReadBlock,
   type ReadBlockLine,
-} from "../src/index.ts";
+} from "../src/client/index.ts";
 import {
   grammarLoadCount,
   highlightLines,

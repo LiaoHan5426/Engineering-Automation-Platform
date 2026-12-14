@@ -15,9 +15,9 @@ import {
   standardHookPropName,
   type HostObservable,
   type KeyedStandardSource,
-} from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-slots/client'
 import { SlotAssemblyError } from '../errors.ts'
-import { useObservableSelector } from '@deepseek-ai/dsh-client-ui-primitives'
+import { useObservableSelector } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Named values supplied to a component or contextual hook. */
 export type Face = Record<string, unknown>

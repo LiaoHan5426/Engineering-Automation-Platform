@@ -4,7 +4,7 @@
 
 main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、原生 Vue Slot Renderer 和单一 Custom UI。`backend/`、`py-backend/` 已移出仓库，用户已完成手工产品验收。
 
-官方输入已对齐发布 tag `dsh-v0.2.2-rc.5`（`9c2670d3bce5275e0d1610272958121af87787bb`，此前曾对齐 `dsh-v0.2.2-rc.4` / `3f321d32bfe382212a8ed8785c1d47a5a300aa23`）。保留官方包名与路径、Store 实现、RPC、Cordis 和启动协议；Vue/构建适配的来源见 frontend 的 `source-ownership.json`、`reviewed-adaptations.json` 和 `migration-manifest.json`。
+官方输入已对齐发布 tag `dsh-v0.3.0-rc.1`（`bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`，此前曾对齐 `dsh-v0.2.2-rc.5` / `9c2670d3bce5275e0d1610272958121af87787bb`）。保留官方包名与路径、Store 实现、RPC、Cordis 和启动协议；Vue/构建适配的来源见 frontend 的 `source-ownership.json`、`reviewed-adaptations.json` 和 `migration-manifest.json`。
 
 ## 本轮实际执行
 
@@ -27,6 +27,7 @@ main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、
 | passed | `dsh-v0.2.2-rc.5` 基线升级与实端启动复验 | 检出 `deepseek-harness` `dsh-v0.2.2-rc.5`（`9c2670d3`），迁移全部 86 个混合 tarball 并向 `ui-settings-web-search` 移植 `searchAuto` 与 8 语种文案；`tarballs:check`、`verify:overrides`、`check:code`、`typecheck`、`build` 与真实 `dev-web.ts` + Edge Playwright 启动验证通过（`Page errors count: 0`）；`test:unit` 仍存在既有的 48 项 markdown CSS hash 快照失配及 0-test tsx 套件 |
 | passed | `dsh-v0.2.2-rc.4` 基线对齐与设置“内置插件”复验 | 检出 `deepseek-harness` `dsh-v0.2.2-rc.4`（`3f321d32`），移植 `ui-settings-plugins` 与 `ui-settings-plugin-inventory` 为 Vue 混合 tarball 并更新 `ui-plugin-manager`；`tarballs:check`（86 tarball）、`verify:overrides`、`vue-tsc -b tsconfig.json`、`build` 与真实 `dev-web.ts` + Edge Playwright 设置弹窗验证通过（显示“内置插件”并渲染 `preset`/`global` 列表，无 `插件管理`，`PAGE_ERRORS: []`） |
 | passed | `vite-plus@1.10.0` 升级、全量单测与桌面端启动对齐复验 | 升级 `vite-plus` 至 `1.10.0`（精简 `minimumReleaseAgeExclude` 通配符）、修正 `dsh-pack` CJS `inputOptions.platform`、补齐 `dsh-package-manifest` 本地类型契约与 GFM autolink 非 ASCII 标点补丁、移除 5 个遗留 React/monorepo 测试、对齐 `deepseek-harness` 至 `9c2670d3`（`0.2.2-rc.5`）并新增 `desktop:sync-harness`；`check:fast`（`tarballs:check`、`verify:overrides`、`check:code`、`typecheck`）全部通过，`test:unit`（`vitest.config.ts`）123/123 文件、2417/2417 用例全部通过，`vpr dev:desktop` 正常启动并进入界面 |
+| passed | `dsh-v0.3.0-rc.1` 基线升级与实端启动复验 | 检出 `deepseek-harness` `dsh-v0.3.0-rc.1`（`bb6cdc38`），同步 `cordis@4.2.0`、`cordis-plugin-loader@1.2.0`、`cordis-plugin-group@1.2.0` 与 84 个覆盖 tarball（移除上游已下线的 `ui-settings-plugins` 与 `ui-settings-plugin-inventory`）；将 `ui-slots` 与 `ui-primitives` 拆分为 Host 空入口与 `./client` 浏览器产物，修复 `ui-dockkit` Host 入口、`pack.client.ts` 分包 `deps` 与 `/client` 匹配，并对齐 `ui-model-selection` / `ui-settings-models` / `ui-settings-subagent`（`remote.models.catalog()`）与 `ui-directory-picker-*`（`directory.browser.*`）；`reinstall`、`build`、`check:fast`、`test:unit`（123/123 文件、2417/2417 用例）与真实 `dsh web` + Playwright 烟雾启动（0 Host 警告、`Page errors: []`、`Console errors: []`）全部通过 |
 
 浏览器合并运行最初为 32 通过/1 失败：过期 blank-cache 场景在 HTML load 后、Host 创建响应前就检查派生选中状态。增加真实响应等待及成功断言、保留原状态与 golden 断言后，工作区整套 17/17 通过。上表按各文件最新结果归并，不冒称一次 33/33 的完整运行。
 

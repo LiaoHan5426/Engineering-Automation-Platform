@@ -32,9 +32,9 @@ import {
   type StoredFactory,
   type SlotScope,
   type SessionAreaProps,
-} from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-slots/client'
 import { SlotAssemblyError } from '../errors.ts'
-import { useObservableSelector } from '@deepseek-ai/dsh-client-ui-primitives'
+import { useObservableSelector } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { defineSlotComponent } from './components.ts'
 import { bindSources, contextualSeat, keyedSeat, selectorSeat } from './seats.ts'
 

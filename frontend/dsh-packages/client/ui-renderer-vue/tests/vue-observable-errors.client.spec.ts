@@ -10,7 +10,7 @@ import {
   onErrorCaptured,
   shallowRef,
 } from "vue";
-import type { HostObservable } from "@deepseek-ai/dsh-client-ui-slots";
+import type { HostObservable } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { getQueriesForElement } from "@testing-library/dom";
 import {
   flushVue as act,
@@ -22,7 +22,7 @@ const render = (node: Parameters<typeof renderNode>[0]) => {
   const mounted = renderNode(node);
   return { ...mounted, ...getQueriesForElement(mounted.container) };
 };
-import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives";
+import { useObservableSelector } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { keyedSeat } from "../src/client/vue/seats.ts";
 
 function sourceOf<T>(initial: T) {

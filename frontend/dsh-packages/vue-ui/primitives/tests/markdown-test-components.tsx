@@ -2,7 +2,7 @@ import { h } from 'vue'
 type ComponentProps<T extends abstract new (...args: never[]) => {
   $props: unknown
 }> = InstanceType<T>['$props']
-import { JsonBlock as LocalizedJsonBlock, MarkdownText as LocalizedMarkdownText, type MarkdownCodeLabels, type MarkdownLabels } from '../src/index.ts'
+import { JsonBlock as LocalizedJsonBlock, MarkdownText as LocalizedMarkdownText, type MarkdownCodeLabels, type MarkdownLabels } from '../src/client/index.ts'
 import { markdownLabels as defaultMarkdownLabels } from './labels.client.ts'
 type MarkdownTextProps = Omit<ComponentProps<typeof LocalizedMarkdownText>, 'labels'> & {
   labels?: MarkdownLabels

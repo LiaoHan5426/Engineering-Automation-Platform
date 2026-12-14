@@ -22,7 +22,7 @@ export type {
   SlotScopeAdapter,
   StandardSourceBinding,
   StoreInstanceLike,
-} from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /** Mount operation exposed to the framework-free boot kernel. */
 export interface UiRendererService {
@@ -75,4 +75,4 @@ export function apply(ctx: Context): void {
 }
 
 /** Bind an external snapshot selector once in a native Vue setup scope. */
-export { useObservableSelector } from '@deepseek-ai/dsh-client-ui-primitives'
+export { useObservableSelector } from '@deepseek-ai/dsh-client-ui-primitives/client'

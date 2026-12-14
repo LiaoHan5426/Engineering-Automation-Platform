@@ -38,9 +38,9 @@ import {
   type SlotRendererHost,
   type SlotScopeAdapter,
   type StandardSourceBinding,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
   interface SlotMap {
     "spec.hoc": {
       kind: "hoc";

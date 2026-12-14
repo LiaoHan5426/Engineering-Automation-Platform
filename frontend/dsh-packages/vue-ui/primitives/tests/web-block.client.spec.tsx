@@ -3,8 +3,8 @@ import { h } from "vue";
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { cleanup, render } from "./content-render.ts";
-import { LinkIconMedium, WebBlock as LocalizedWebBlock } from "../src/index.ts";
-import type { WebFetchBlockProps, WebSearchBlockProps, WebSourceView } from "../src/index.ts";
+import { LinkIconMedium, WebBlock as LocalizedWebBlock } from "../src/client/index.ts";
+import type { WebFetchBlockProps, WebSearchBlockProps, WebSourceView } from "../src/client/index.ts";
 import { webBlockLabels } from "./labels.client.ts";
 type WebBlockProps = Omit<WebSearchBlockProps, "labels"> | Omit<WebFetchBlockProps, "labels">;
 function WebSearchBlock(props: Omit<WebSearchBlockProps, "labels">) {

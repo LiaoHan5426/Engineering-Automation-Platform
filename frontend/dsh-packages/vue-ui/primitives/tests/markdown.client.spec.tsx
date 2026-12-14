@@ -4,7 +4,7 @@ import { h } from "vue";
 import { cleanup, fireEvent, render, screen } from "./content-render.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { JsonBlock, MarkdownText } from "./markdown-test-components.tsx";
-import { LinkIconMedium, MarkdownDelegateProvider } from "../src/index.ts";
+import { LinkIconMedium, MarkdownDelegateProvider } from "../src/client/index.ts";
 import { cjkFriendlyStrong } from "../src/markdown/cjkFriendlyStrong.ts";
 import { mathCompatibility } from "../src/markdown/mathCompatibility.ts";
 afterEach(cleanup);

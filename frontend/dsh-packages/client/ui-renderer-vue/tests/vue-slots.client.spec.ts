@@ -7,7 +7,7 @@ import type {
   ScopedStandardSourceBinding,
   SessionProviderComponent,
   HostObservable,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import { defineStore } from "@deepseek-ai/dsh-client-store";
 import { SlotRegistry } from "../src/client/registry.ts";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";

@@ -14,7 +14,7 @@ import {
   type VNodeChild,
 } from "vue";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import type { StandardSourceBinding } from "@deepseek-ai/dsh-client-ui-slots";
+import type { StandardSourceBinding } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { SlotRegistry } from "../src/client/registry.ts";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";
 import { defineSlotComponent } from "../src/client/vue/components.ts";
