@@ -1,13 +1,13 @@
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
     alias: {
-      "@deepseek-ai/dsh-client-modules/client": resolve(
-        import.meta.dirname,
-        "internal/dsh-pack/vitest-client-modules-shim.ts",
+      "@deepseek-ai/dsh-client-modules/client": fileURLToPath(
+        import.meta.resolve("@eap/dsh-pack/vitest-client-modules-shim"),
       ),
       "@deepseek-ai/dsh-client-ui-slots/client": resolve(
         import.meta.dirname,
@@ -21,7 +21,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    setupFiles: ["./internal/dsh-pack/test-dom-environment.ts"],
+    setupFiles: ["@eap/dsh-pack/test-dom-environment"],
     include: ["dsh-packages/*/*/tests/**/*.spec.{ts,tsx}", "packages/*/tests/**/*.spec.{ts,tsx}"],
     exclude: ["**/node_modules/**", "**/dist/**", "**/lib/**"],
   },

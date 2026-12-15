@@ -1,0 +1,10 @@
+{
+  "extends": "@eap/tsconfig/browser.json",
+  "compilerOptions": {
+    "rootDir": "src/client",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src/client"
+  ]
+}

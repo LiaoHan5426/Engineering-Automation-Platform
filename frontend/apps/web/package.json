@@ -23,7 +23,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp build",
     "dev": "vp dev",
     "watch": "vp build --watch --no-emptyOutDir",
     "build:preview": "pnpm --filter @deepseek-ai/dsh-experimental-webworker-runtime exec vp pack && pnpm --filter @deepseek-ai/dsh-experimental-webworker-packer exec vp pack && vp build && dsh-pack-vfs-image --out dist/preview/vfs-image.tar.gz",

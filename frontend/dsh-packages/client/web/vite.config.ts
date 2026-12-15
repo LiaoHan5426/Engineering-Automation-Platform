@@ -5,5 +5,13 @@ export default defineConfig({
   pack: clientShell(
     import.meta.dirname,
     ['lib/types/index.js', 'lib/types/apply-injections.js'],
-  )({ env: process.env })
+  )({ env: process.env }),
+  run: {
+    tasks: {
+      stub: {
+        command: 'vp pack',
+        cache: true,
+      },
+    },
+  },
 })

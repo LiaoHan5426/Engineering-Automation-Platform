@@ -50,7 +50,6 @@
     "@deepseek-ai/cordis": "catalog:dsh"
   },
   "scripts": {
-    "stub": "vp pack",
     "test:unit": "vp test run"
   }
 }

@@ -8,4 +8,10 @@ export default defineConfig({
   staged: {
     "*.{ts,tsx,vue,js,mjs}": "vp check --fix",
   },
+  run: {
+    cache: {
+      scripts: false,
+      tasks: true,
+    },
+  },
 });

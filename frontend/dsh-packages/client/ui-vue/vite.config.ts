@@ -6,4 +6,12 @@ export default defineConfig({
     import.meta.dirname,
     ['lib/types/index.js'],
   )({ env: process.env }),
+  run: {
+    tasks: {
+      stub: {
+        command: 'vp pack',
+        cache: true,
+      },
+    },
+  },
 })

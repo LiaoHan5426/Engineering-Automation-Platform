@@ -460,4 +460,12 @@ export default defineConfig({
     // vendored loader index.ts: envData falls to its default branch.
     "process.env.CORDIS_SHARED": "undefined",
   },
+  run: {
+    tasks: {
+      build: {
+        command: "vp build",
+        cache: true,
+      },
+    },
+  },
 });

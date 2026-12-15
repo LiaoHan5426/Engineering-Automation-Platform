@@ -55,7 +55,6 @@
     "src"
   ],
   "scripts": {
-    "stub": "vp pack",
     "test:unit": "vp test run"
   }
 }

@@ -38,7 +38,6 @@
   "scripts": {
     "bundle": "vp pack",
     "watch": "vp pack --watch",
-    "stub": "vp pack",
     "test:unit": "vp test run"
   },
   "license": "MIT",

@@ -3,13 +3,33 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "dsh-pack": "./bin/dsh-pack.mjs"
+  },
   "exports": {
-    "./pack.client": "./pack.client.ts",
-    "./client-build-environment": "./client-build-environment.ts",
-    "./web-product-bundle-isolation": "./web-product-bundle-isolation.ts",
-    "./bundle-input-isolation": "./bundle-input-isolation.ts",
-    "./experimental-package-policy": "./experimental-package-policy.ts",
-    "./test-dom-environment": "./test-dom-environment.ts",
-    "./dev-web": "./dev-web.ts"
+    "./pack.client": "./src/pack.client.ts",
+    "./client-build-environment": "./src/client-build-environment.ts",
+    "./web-product-bundle-isolation": "./src/web-product-bundle-isolation.ts",
+    "./bundle-input-isolation": "./src/bundle-input-isolation.ts",
+    "./experimental-package-policy": "./src/experimental-package-policy.ts",
+    "./test-dom-environment": "./src/test-dom-environment.ts",
+    "./vitest-client-modules-shim": "./src/vitest-client-modules-shim.ts"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "node ./dist/cli.mjs dev",
+    "dev:desktop": "node ./dist/cli.mjs dev-desktop"
+  },
+  "dependencies": {
+    "@eap/node-utils": "workspace:*",
+    "@vue/compiler-sfc": "3.5.45",
+    "execa": "^10.0.1",
+    "lightningcss": "^1.33.0",
+    "vite-plus": "catalog:"
+  },
+  "devDependencies": {
+    "@eap/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "name": "@eap/dsh-overrides",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "dsh-overrides": "./bin/dsh-overrides.mjs"
+  },
+  "exports": {
+    "./verify-overrides": "./src/verify-overrides.ts",
+    "./sync-tarballs": "./src/sync-tarballs.ts"
+  },
+  "scripts": {
+    "build": "vp pack"
+  },
+  "dependencies": {
+    "@eap/node-utils": "workspace:*",
+    "tar": "^7.5.22"
+  },
+  "devDependencies": {
+    "@eap/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -19,9 +19,9 @@
     "internal/lint-configs/*"
   ],
   "scripts": {
-    "dev": "tsx ./internal/dsh-pack/dev-web.ts",
-    "dev:desktop": "tsx ./internal/dsh-pack/dev-desktop.ts",
-    "desktop:sync-harness": "node build-overrides/scripts/sync-desktop-harness.mjs",
+    "dev": "dsh-pack dev",
+    "dev:desktop": "dsh-pack dev-desktop",
+    "desktop:sync-harness": "dsh-overrides sync-desktop-harness",
     "build": "vp run -r stub && vp run --filter @deepseek-ai/dsh-web-frontend build",
     "build:web": "vp run --filter @deepseek-ai/dsh-web-frontend build",
     "postinstall": "vp run -r stub",
@@ -30,16 +30,16 @@
     "test": "vp run test:unit",
     "format": "vp fmt",
     "check:code": "vp check",
-    "check:fast": "node build-overrides/scripts/run-parallel.mjs \"vp run tarballs:check\" \"vp run verify:overrides\" \"vp run check:code\" \"vp run typecheck\"",
-    "upstream:prepare": "node build-overrides/scripts/prepare-upstream.mjs",
-    "tarballs:sync": "node build-overrides/scripts/sync-tarballs.mjs --write",
-    "tarballs:refresh": "node build-overrides/scripts/prepare-upstream.mjs --selective --skip-install --sync",
-    "tarballs:pack-only": "node build-overrides/scripts/prepare-upstream.mjs --selective --skip-install --pack-only --sync",
-    "tarballs:check": "node build-overrides/scripts/sync-tarballs.mjs --check",
-    "verify:overrides": "node build-overrides/scripts/verify-overrides.mjs",
-    "baseline:upgrade": "node build-overrides/scripts/upgrade-baseline.mjs",
-    "clean": "node build-overrides/scripts/clean.mjs",
-    "reinstall": "node build-overrides/scripts/clean.mjs --del-lock && vp install"
+    "check:fast": "dsh-overrides run-parallel \"vp run tarballs:check\" \"vp run verify:overrides\" \"vp run check:code\" \"vp run typecheck\"",
+    "upstream:prepare": "dsh-overrides prepare-upstream",
+    "tarballs:sync": "dsh-overrides sync-tarballs --write",
+    "tarballs:refresh": "dsh-overrides prepare-upstream --selective --skip-install --sync",
+    "tarballs:pack-only": "dsh-overrides prepare-upstream --selective --skip-install --pack-only --sync",
+    "tarballs:check": "dsh-overrides sync-tarballs --check",
+    "verify:overrides": "dsh-overrides verify-overrides",
+    "baseline:upgrade": "dsh-overrides upgrade-baseline",
+    "clean": "dsh-overrides clean && pnpm store prune",
+    "reinstall": "dsh-overrides clean --del-lock && vp install"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.0.0",
@@ -94,6 +94,7 @@
     "@eap/oxlint-config": "workspace:*",
     "@eap/commitlint-config": "workspace:*",
     "@eap/tsconfig": "workspace:*",
-    "@eap/dsh-pack": "workspace:*"
+    "@eap/dsh-pack": "workspace:*",
+    "@eap/dsh-overrides": "workspace:*"
   }
 }
