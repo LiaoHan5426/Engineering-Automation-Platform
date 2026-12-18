@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-client-test-runtime",
-  "version": "0.3.0-rc.1",
+  "version": "0.3.0-rc.3",
   "description": "Browser test runtimes: a jsdom slot bench with test-owned Session and Workspace doubles, and a whole-client tier that boots the web roster through the production bootClient over an endpoint-named Remote mock (Vue 3)",
   "license": "MIT",
   "repository": {

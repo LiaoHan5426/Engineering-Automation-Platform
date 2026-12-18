@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-connectors",
   "description": "Plugins page tab that lists, installs, and opens the official connectors and manages custom MCP servers (Vue 3)",
-  "version": "0.3.0-rc.1",
+  "version": "0.3.0-rc.3",
   "publishConfig": {
     "access": "public"
   },
@@ -59,8 +59,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-mcp-manager": "0.3.0-rc.1"
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-mcp-manager": "0.3.0-rc.3"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "catalog:dsh",

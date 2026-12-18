@@ -1,8 +1,8 @@
 # DSH Vue 3 完整覆盖实施交付报告
 
-- **官方基线版本**：`dsh-v0.3.0-rc.1`
+- **官方基线版本**：`dsh-v0.3.0-rc.3`（已从 `dsh-v0.3.0-rc.1` 升级）
 - **官方仓库**：https://github.com/deepseek-ai/deepseek-harness
-- **基线提交**：`bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`
+- **基线提交**：`181d6850adc0aee018af2e4d66def7f42f23e3be`
 
 ## 1. 四层覆盖架构与收敛结果
 
@@ -31,7 +31,8 @@
   - 将 `@deepseek-ai/dsh-bundle-web-app-vue` 接入 profile bundle 层（位于 `cordis.patch.yml` 之前），`vue-client.patch.yml` 使用工作区包名并保持 `effective` 中 Row ID 唯一，同步修复 `ui-settings-models` 8 语种预览版说明文案（`0.2` → `0.3`）与客户端设置命名空间。
   - 实测启动 `vpr dev`（`dsh-pack dev`）：Host 启动 **0 警告**，浏览器 **0 Console Errors**、**0 HTTP 4xx/5xx**。
   - 交互验证全部通过：预览版说明显示 `0.3` 并点击「继续」成功持久化关闭（`POST /api/settings/mutate` `ok: true`）；「插件」页正常加载内置插件配置与实验性插件；「设置」弹窗正常渲染通用设置、模型与「插件管理」入口并可跳转；「新会话」与侧边栏折叠/展开正常。
-- **Desktop 准备验证**：
+- **桌面端 / 依赖与基线升级验证**：
+  - 已升级至官方 `dsh-v0.3.0-rc.3`（`181d6850ad`），同步 9 个核心 tarball、移植 `ui-approval`（自动拒绝倒计时）、`ui-plugin-manager`（`plugins.item.control` 与 `openItem`）、`ui-session-panel` 与 `ui-user-questions`（`autoReject` / `watchTimeout`）源码变更，完成 Vite+ `1.11.0`（`vp migrate`）升级；`pnpm peers check` 0 问题，`vp run check:fast` 与 `vp run build`（94/94）全绿通过。
   - `vp run dev:desktop -- --prepare-only`：**passed**（已同步全量 `vue-client.patch.yml` 至 `profiles/desktop/cordis.patch.yml`）。
 
 ## 4. 单元测试与类型检查现状（未解决问题清单）

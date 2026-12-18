@@ -1,4 +1,3 @@
-import { runClean } from "./clean.ts";
 import { runPrepareUpstream } from "./prepare-upstream.ts";
 import { runParallel } from "./run-parallel.ts";
 import { runSyncDesktopHarness } from "./sync-desktop-harness.ts";
@@ -13,7 +12,6 @@ Usage:
   dsh-overrides <command> [options]
 
 Commands:
-  clean                 Clean workspace node_modules and build/test artifacts
   prepare-upstream      Build and pack deepseek-harness packages into dist/npm
   run-parallel          Run commands in parallel with prefixed output
   sync-desktop-harness  Align deepseek-harness checkout and rebuild host/desktop libs
@@ -31,9 +29,6 @@ async function main(): Promise<void> {
   }
 
   switch (command) {
-    case "clean":
-      await runClean(rest);
-      return;
     case "prepare-upstream":
       await runPrepareUpstream(rest);
       return;

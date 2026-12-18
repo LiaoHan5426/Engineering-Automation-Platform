@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-file-actions-vue",
   "description": "Original-file saving and image clipboard actions for Web and Desktop (Vue 3)",
-  "version": "0.3.0-rc.1",
+  "version": "0.3.0-rc.3",
   "publishConfig": {
     "access": "public"
   },

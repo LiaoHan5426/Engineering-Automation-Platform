@@ -56,8 +56,14 @@ const ApprovalFlow = defineComponent(
       answer(event.key === 'Enter' ? currentAllow() : currentReject())
     }
     return () => {
-      const { requestKey, title, description, subject, warning, allowLabel, remember, t, useDocumentPortal } = props
+      const { requestKey, title, description, subject, warning, allowLabel, remember, rejectCountdown, t, useDocumentPortal } = props
       const detail = props.callId === undefined ? null : props.renderSlot('conversation.approval.detail', { callId: props.callId })
+      const clearCountdown = answered.value ? undefined : rejectCountdown?.onClear
+      let rejectLabel = t('reject')
+      if (rejectCountdown !== undefined) {
+        const seconds = Math.max(0, Math.ceil(rejectCountdown.remainingMs / 1000))
+        rejectLabel = t('rejectCountdown', { seconds })
+      }
       return h(
         'div',
         {
@@ -83,6 +89,9 @@ const ApprovalFlow = defineComponent(
               class: [css.card, subject !== undefined && css.withSubject, remember !== undefined && css.withRemember]
                 .filter(Boolean)
                 .join(' '),
+              onMousemove: clearCountdown,
+              onFocusinCapture: clearCountdown,
+              onKeydownCapture: clearCountdown,
             },
             [
               h('div', { class: css.strip }, [h(StateDot, { state: answered.value ? 'ongoing' : 'warning' }), t('waiting')]),
@@ -132,7 +141,7 @@ const ApprovalFlow = defineComponent(
                       answer(currentReject())
                     },
                   },
-                  { default: () => [t('reject')] },
+                  { default: () => [rejectLabel] },
                 ),
                 h(
                   Button,
@@ -166,6 +175,7 @@ const ApprovalFlow = defineComponent(
       'onAllow',
       'onReject',
       'remember',
+      'rejectCountdown',
       't',
       'callId',
       'renderSlot',

@@ -1,6 +1,6 @@
 /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
 import {
-  defineComponent, Fragment, h, ref, shallowRef, watch, watchEffect,
+  computed, defineComponent, Fragment, h, ref, shallowRef, watch, watchEffect,
 } from 'vue'
 import {
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragHandleOutlineRegular,
@@ -58,9 +58,17 @@ function motionAfter(
 export const SessionPanel = defineComponent((props: SessionPanelProps) => {
   const probe = useIdFallback()
   const probeRefFn = props.createProbeRef(props.sessionId, probe)
+  let attachedProbeEl: HTMLSpanElement | null = null
+  const onProbeRef = (el: unknown): void => {
+    const next = (el as HTMLSpanElement | null) ?? null
+    if (next === attachedProbeEl) return
+    attachedProbeEl = next
+    probeRefFn(next)
+  }
   const fits = props.useProbes(probes => probes.get(probe) === true)
-  const presentation = props.useVisibility(visibility => presentationOf(fits.value, visibility, props.sessionId))
-  const docks = props.useVisibility(visibility => visibility.pinned)
+  const visibility = props.useVisibility(v => v)
+  const presentation = computed(() => presentationOf(fits.value, visibility.value, props.sessionId))
+  const docks = computed(() => visibility.value.pinned)
   const sections = props.useSections(entries => entries)
   const itemsByActivity = props.useActivityItems(bySession => bySession.get(props.sessionId))
   const reducedMotion = props.useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -163,22 +171,20 @@ export const SessionPanel = defineComponent((props: SessionPanelProps) => {
       : { presentation: rendered, dismissOverlay }
 
     const activityEntries: { readonly id: string; readonly items: readonly SessionPanelActivityItem[] }[] = []
-    let budgetItems = 0
     const byActivity = itemsByActivity.value
     for (const section of sections.value) {
       if (section.kind !== 'activity') continue
-      if (collapsedSections.value[section.id] === true || expandedSections.value[section.id] === true) continue
+      if (collapsedSections.value[section.id] === true) continue
       const items = byActivity?.get(section.id) ?? EMPTY_ITEMS
       if (items.length > 0) {
         activityEntries.push({ id: section.id, items })
-        budgetItems += items.length
       }
     }
     const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
 
     return h(Fragment, null, [
       h('span', {
-        ref: (el) => { probeRefFn(el as HTMLSpanElement | null) },
+        ref: onProbeRef,
         class: css.dockProbe,
         'data-session-panel-probe': '',
         'data-session-panel-reserve': docks.value ? '' : undefined,
@@ -291,8 +297,7 @@ export const SessionPanel = defineComponent((props: SessionPanelProps) => {
                       items,
                       dismissOverlay: owner.dismissOverlay,
                       canHover,
-                      fold: autoCollapsed.has(section.id)
-                        || (expandedSections.value[section.id] === true && budgetItems + items.length > ACTIVITY_PANEL_FOLD_THRESHOLD),
+                      fold: autoCollapsed.has(section.id),
                       expanded: expandedSections.value[section.id] ?? false,
                       onExpandedChange: setSectionExpanded,
                       renderSlot: props.renderSlot,

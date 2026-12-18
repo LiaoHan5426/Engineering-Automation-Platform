@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-experimental-inspector",
   "description": "Experimental cross-realm CDP hub for Host debugging and Client Runtime inspection (Vue 3)",
-  "version": "0.3.0-rc.1",
+  "version": "0.3.0-rc.3",
   "publishConfig": {
     "access": "public"
   },
@@ -40,7 +40,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-error": "0.3.0-rc.1"
+    "@deepseek-ai/dsh-error": "0.3.0-rc.3"
   },
   "devDependencies": {
     "chrome-devtools-frontend": "1.0.1638082",

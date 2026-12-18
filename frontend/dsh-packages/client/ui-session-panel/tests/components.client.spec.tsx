@@ -48,21 +48,36 @@ async function tooltipAfterHover(anchor: Element): Promise<{
     return { early, at500: screen.queryByRole('tooltip', { hidden: true }) !== null };
 }
 describe('SessionPanelToggle', () => {
-    function toggleProps(dockable: boolean | undefined, visibility: SessionPanelVisibility, toggle = vi.fn()) {
-        const renderSlot = vi.fn(() => h("span", null, ["\u9700\u8981\u5904\u7406"]));
+    function toggleProps(
+        dockable: boolean | undefined,
+        visibility: SessionPanelVisibility,
+        toggle = vi.fn(),
+        parts: readonly { readonly id: string; readonly title: string; readonly count?: number }[] = [],
+    ) {
+        const renderSlot = vi.fn((_slot: string, _input: object, opts?: { entryKey?: string }) =>
+            h('svg', { 'data-glyph': opts?.entryKey }),
+        );
         const entries: SessionPanelDockable = new Map(dockable === undefined ? [] : [[SID, dockable]]);
+        const island = new Map(parts.length === 0 ? [] : [[SID, parts]]);
         const props = {
-            sessionId: SID, useDockable: selectorOf(entries), useVisibility: selectorOf(visibility), toggle, renderSlot, t,
+            sessionId: SID,
+            useDockable: selectorOf(entries),
+            useVisibility: selectorOf(visibility),
+            useIsland: selectorOf(island),
+            watchIsland: () => () => {},
+            useMediaQuery: () => computed(() => false),
+            toggle,
+            renderSlot,
+            t,
         } as SessionPanelToggleProps;
         return { props, toggle, renderSlot };
     }
     it('names the panel together with its indicators and reports the docked panel as expanded', async () => {
-        const { props, renderSlot } = toggleProps(true, DOCKED);
+        const { props } = toggleProps(true, DOCKED, vi.fn(), [{ id: 'jobs', title: '后台任务', count: 2 }]);
         render(h(SessionPanelToggle, { ...props }));
-        const button = screen.getByRole('button', { name: '会话面板 需要处理' });
+        const button = screen.getByRole('button', { name: '会话面板' });
         expect(button.getAttribute('aria-expanded')).toBe('true');
         expect(button.getAttribute('aria-controls')).toBe(`dsh-session-panel-${SID}`);
-        expect(renderSlot).toHaveBeenCalledWith('conversation.session.panel.indicator', { panelShown: true });
     });
     it('flips docking with room to dock and opens the overlay without it', async () => {
         const wide = toggleProps(true, DOCKED);
@@ -83,10 +98,14 @@ describe('SessionPanelToggle', () => {
         render(h(SessionPanelToggle, { ...props }));
         expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('true');
     });
-    it('tells its indicators whether the panel shows', async () => {
-        const { props, renderSlot } = toggleProps(false, DOCKED);
+    it('renders ongoing island parts and their activity icons when hidden', async () => {
+        const { props, renderSlot } = toggleProps(false, { pinned: false, overlay: null }, vi.fn(), [
+            { id: 'subagents', title: '子智能体', count: 3 },
+        ]);
         render(h(SessionPanelToggle, { ...props }));
-        expect(renderSlot).toHaveBeenCalledWith('conversation.session.panel.indicator', { panelShown: false });
+        const button = screen.getByRole('button', { name: '会话面板 子智能体 3' });
+        expect(button.hasAttribute('data-running')).toBe(true);
+        expect(renderSlot).toHaveBeenCalledWith('conversation.session.panel.activity.icon', {}, { entryKey: 'subagents' });
     });
     it('shows its tooltip after 500ms of hover', async () => {
         const { props } = toggleProps(true, DOCKED);
@@ -144,6 +163,7 @@ describe('SessionPanel', () => {
             createProbeRef,
             closeOverlay,
             renderSlot,
+            useMediaQuery: () => computed(() => false),
             t,
         } as SessionPanelProps;
         return { props, owners, closeOverlay, createProbeRef, attached };

@@ -1324,7 +1324,7 @@ describe("PluginManagerPage", () => {
           "@deepseek-ai/dsh-sdk-app",
           "@deepseek-ai/dsh-acp-app",
           "@deepseek-ai/dsh-sdk-minimal",
-          "@deepseek-ai/dsh-experimental-terminal-bundle",
+          "@deepseek-ai/dsh-experimental-tool-worktree",
         ].map((name) => pkg({ name })),
         pkg({ name: "@acme/dsh-base", readOnlyReason: "management-required" }),
         pkg({ name: "dsh-better-sidebar" }),
@@ -1348,7 +1348,7 @@ describe("PluginManagerPage", () => {
   it.each([false, true])(
     "hides persistent terminals from both lists and direct navigation without changing enabled=%s",
     async (enabled) => {
-      const name = "@deepseek-ai/dsh-experimental-terminal-bundle";
+      const name = "@deepseek-ai/dsh-experimental-tool-worktree";
       const b = renderTab({
         packages: [
           pkg({ name, official: true, enabled, rows: [row()] }),
@@ -1470,7 +1470,7 @@ describe("PluginManagerPage", () => {
         packages: [
           "@deepseek-ai/dsh-base",
           "@deepseek-ai/dsh-web-app",
-          "@deepseek-ai/dsh-experimental-terminal-bundle",
+          "@deepseek-ai/dsh-experimental-tool-worktree",
         ].map((name) =>
           pkg({
             name,
@@ -1640,35 +1640,10 @@ describe("PluginManagerPage", () => {
         .filter((item) => item.hasAttribute("data-plugin-row")),
     ).toHaveLength(1);
   });
-  it("shows Computer Use permission guidance on the experimental plugins page", async () => {
-    const description = "Review application access before use.";
-    const { actions } = renderTab({
-      packages: [
-        pkg({
-          name: "@deepseek-ai/dsh-cua-bundle",
-          enabled: false,
-          optional: true,
-          installed: false,
-          meta: { title: "Computer Use", description },
-        }),
-      ],
-    });
-    await act(() => {});
-    await act(() => fireEvent.click(screen.getByRole("button", { name: en.moreAction })));
-    expect(screen.getByText(en.statusBeta)).toBeTruthy();
-    expect(screen.getByText(description)).toBeTruthy();
-    await act(() =>
-      fireEvent.click(
-        screen.getByRole("switch", { name: en.enableToggle.replace("{name}", "Computer Use") }),
-      ),
-    );
-    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith("@deepseek-ai/dsh-cua-bundle", true);
-  });
   it.each([
     ["@deepseek-ai/dsh-experimental-voice-input-bundle", true],
     ["@deepseek-ai/dsh-experimental-auto-review", true],
     ["@deepseek-ai/dsh-experimental-fixture-input", false],
-    ["@deepseek-ai/dsh-cua-bundle", true],
     ["@acme/dsh-local-tools", false],
   ] as const)(
     "localizes Host metadata for %s across cards, details, switches, and uninstall confirmation",
@@ -2347,123 +2322,8 @@ describe("PluginManagerPage", () => {
         expect(card()).not.toBeNull();
       },
     );
-    it.each([en, zh])(
-      "hides unsupported CUA by default and retains installed or selected entries for management",
-      async (dict) => {
-        const name = "@deepseek-ai/dsh-cua-bundle";
-        const entry = pkg({
-          name,
-          installed: false,
-          enabled: false,
-          optional: true,
-          listedByDefault: false,
-          error: { code: "unsupported-platform" },
-        });
-        const other = pkg({
-          name: "@deepseek-ai/dsh-experimental-session-titles-bundle",
-          installed: false,
-          optional: true,
-          enabled: false,
-        });
-        const { actions, set, setLanguage } = renderTab({ packages: [other, entry] });
-        await act(() => {});
-        await setLanguage(dict);
-        const card = () => document.querySelector(`[data-plugin-package="${name}"]`);
-        expect(card()).toBeNull();
-        await act(() => fireEvent.click(screen.getByRole("button", { name: dict.moreAction })));
-        expect(card()).toBeNull();
-        for (const availability of ["profile", "missing"] as const) {
-          const installed = {
-            ...entry,
-            installed: true,
-            availability,
-            installTarget: { spec: `${name}@1.0.0`, version: "1.0.0" },
-          };
-          await set({ packages: [other, installed] });
-          expect(card()).not.toBeNull();
-          expect(screen.getByText(dict.reasonUnsupportedPlatform)).toBeTruthy();
-          expect(
-            screen.getByRole("switch", { name: dict.enableToggle.replace("{name}", name) }),
-          ).toHaveProperty("disabled", true);
-        }
-        await set({ packages: [other, { ...entry, enabled: true }] });
-        await act(() =>
-          fireEvent.click(
-            screen.getByRole("button", { name: dict.openDetail.replace("{name}", name) }),
-          ),
-        );
-        const toggle = screen.getByRole("switch", {
-          name: dict.enableToggle.replace("{name}", name),
-        });
-        expect(toggle).toHaveProperty("disabled", false);
-        expect(
-          screen.getByText(`${dict.reasonLabel}: ${dict.reasonUnsupportedPlatform}`),
-        ).toBeTruthy();
-        await act(() => fireEvent.click(toggle));
-        expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, false);
-      },
-    );
-    it.each([en, zh])(
-      "keeps disabled CUA on the secondary page with experimental labels",
-      async (dict) => {
-        const name = "@deepseek-ai/dsh-cua-bundle";
-        const entry = (enabled: boolean) =>
-          pkg({ name, official: true, enabled, meta: { title: "Computer Use" } });
-        const b = renderTab({ packages: [entry(false)] });
-        await act(() => {});
-        await b.setLanguage(dict);
-        expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeNull();
-        await act(() => fireEvent.click(screen.getByRole("button", { name: dict.moreAction })));
-        const card = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement;
-        expect(within(card).getByText(dict.statusBeta)).toBeTruthy();
-        await act(() =>
-          fireEvent.click(
-            within(card).getByRole("button", {
-              name: dict.openDetail.replace("{name}", "Computer Use"),
-            }),
-          ),
-        );
-        const detail = document.querySelector("[data-plugin-detail]") as HTMLElement;
-        expect(within(detail).getByText(dict.statusBeta)).toBeTruthy();
-        await act(() =>
-          fireEvent.click(
-            within(detail).getByRole("switch", {
-              name: dict.enableToggle.replace("{name}", "Computer Use"),
-            }),
-          ),
-        );
-        expect(b.actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, true);
-        await b.set({ packages: [entry(true)] });
-        await act(() =>
-          fireEvent.click(
-            screen.getByRole("button", {
-              name: dict.backToPackage.replace("{name}", dict.moreTitle),
-            }),
-          ),
-        );
-        expect(screen.getByRole("heading", { name: dict.moreTitle, level: 1 })).toBeTruthy();
-        await act(() => fireEvent.click(screen.getByRole("button", { name: dict.backToList })));
-        const enabledCard = document.querySelector(
-          `[data-plugin-package="${name}"]`,
-        ) as HTMLElement;
-        expect(within(enabledCard).getByText(dict.statusBeta)).toBeTruthy();
-        await act(() =>
-          fireEvent.click(
-            within(enabledCard).getByRole("switch", {
-              name: dict.enableToggle.replace("{name}", "Computer Use"),
-            }),
-          ),
-        );
-        expect(b.actions.setEnabled).toHaveBeenLastCalledWith(name, false);
-        await b.set({ packages: [entry(false)] });
-        expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeNull();
-        await act(() => fireEvent.click(screen.getByRole("button", { name: dict.moreAction })));
-        expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeTruthy();
-      },
-    );
     it.each([
       "@deepseek-ai/dsh-experimental-session-titles-bundle",
-      "@deepseek-ai/dsh-personalized-recommendations",
     ])(
       "returns %s details to the secondary page and retains it across Vue remounts",
       async (name) => {
@@ -2492,7 +2352,6 @@ describe("PluginManagerPage", () => {
     );
     it.each([
       "@deepseek-ai/dsh-experimental-inspector-profile",
-      "@deepseek-ai/dsh-personalized-recommendations",
     ])("pins enabled %s onto the main list and removes it when disabled", async (first) => {
       const team = "@deepseek-ai/dsh-experimental-voice-input-bundle";
       const second = "@deepseek-ai/dsh-experimental-cot-translation-bundle";
@@ -3839,7 +3698,7 @@ describe("PluginManagerPage", () => {
         open: true,
         spec: "x",
         phase: "failed",
-        failure: { reason: "", code: "not-bundle" },
+        failure: { reason: "", error: { code: "not-bundle" } },
       },
     });
     expect(screen.getByText(en.reasonNotBundle)).toBeTruthy();
@@ -3862,8 +3721,7 @@ describe("PluginManagerPage", () => {
         phase: "failed",
         failure: {
           reason: "",
-          code: "incompatible-version",
-          incompatible: [INCOMPATIBLE],
+          error: { code: "incompatible-version", incompatible: [INCOMPATIBLE] },
           kind: "unknown",
         },
       },
@@ -3875,7 +3733,7 @@ describe("PluginManagerPage", () => {
         open: true,
         spec: "x",
         phase: "failed",
-        failure: { reason: "", code: "incompatible-version" },
+        failure: { reason: "", error: { code: "incompatible-version" } },
       },
     });
     expect(
@@ -4751,7 +4609,7 @@ describe("PluginManagerPage", () => {
         notice: {
           kind: "failed",
           action: "uninstall",
-          code: "bundle-in-use",
+          error: { code: "bundle-in-use" },
           reason: "",
           packageName: "pkg-1",
           seq: 5,
@@ -4764,8 +4622,7 @@ describe("PluginManagerPage", () => {
         notice: {
           kind: "failed",
           action: "enable",
-          code: "incompatible-version",
-          incompatible: [INCOMPATIBLE],
+          error: { code: "incompatible-version", incompatible: [INCOMPATIBLE] },
           reason: "",
           packageName: "pkg-1",
           seq: 5,
