@@ -1,5 +1,6 @@
 /** Ordered module styles owned by one renderer presentation destination. */
 import type { ClientModuleLoader, ClientModuleRecord } from '@deepseek-ai/dsh-client-modules/client'
+import { scopeStylesheet } from './style-scope.ts'
 
 // `@deepseek-ai/dsh-package-manifest@0.2.2-rc.5` omits `client-module.ts` in the tarball; keep the contract locally.
 interface ClientModuleStyleContext {
@@ -99,7 +100,8 @@ export class DocumentStyles {
     }
     for (const [path, descriptor] of Object.entries(stylesheets)) {
       try {
-        styles.set(path, descriptor.text({ asset: reference => this.modules.resolveAsset(reference) }))
+        const css = descriptor.text({ asset: reference => this.modules.resolveAsset(reference) })
+        styles.set(path, record.isolation?.style === true ? scopeStylesheet(this.container.ownerDocument, record.ownerId, css) : css)
       } catch (error) {
         console.error(`module styles: ${JSON.stringify(path)} of ${JSON.stringify(record.id)} failed and is not installed`, error)
       }

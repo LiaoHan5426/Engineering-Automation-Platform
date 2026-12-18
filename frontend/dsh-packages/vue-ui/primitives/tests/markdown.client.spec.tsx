@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { JsonBlock, MarkdownText } from "./markdown-test-components.tsx";
 import { LinkIconMedium, MarkdownDelegateProvider } from "../src/client/index.ts";
 import { cjkFriendlyStrong } from "../src/markdown/cjkFriendlyStrong.ts";
-import { mathCompatibility } from "../src/markdown/mathCompatibility.ts";
 afterEach(cleanup);
 describe("MarkdownText", () => {
   it("renders CommonMark and GFM elements as semantic DOM", async () => {
@@ -728,13 +727,13 @@ describe("MarkdownText", () => {
   it("keeps ordinary dollar blocks and incomplete delimiter candidates parseable", async () => {
     const cases = [
       { source: "$$\n\\theta\n$$", math: 1, display: 1 },
-      { source: "$$$\\theta$$$", math: 1, display: 0 },
+      { source: "$$$\\theta$$$", math: 0, display: 0 },
       { source: "$$a$b\nc", math: 0, display: 0 },
       { source: "  \\[\n  \\theta\n  \\]", math: 1, display: 1 },
       { source: "\\(\\theta", math: 0, display: 0 },
       { source: String.raw`\(a\\)`, math: 0, display: 0 },
       { source: "\\[\n\\[", math: 0, display: 0 },
-      { source: "> \\[\nnot a quoted continuation\n\\]", math: 0, display: 0 },
+      { source: "> \\[\nnot a quoted continuation\n\\]", math: 1, display: 1 },
     ];
     for (const item of cases) {
       const rendered = render(h(MarkdownText, { text: item.source }));
@@ -802,13 +801,6 @@ describe("MarkdownText", () => {
     expect(container.querySelector("pre code")?.textContent).toContain("\\[\\frac{1}{5}\\]");
     await nextTick();
     expect(container.querySelector("pre code")?.textContent).toContain("$$x \\tag{1}$$");
-  });
-  it("exposes the compatibility syntax as a micromark extension", async () => {
-    const extension = mathCompatibility();
-    await nextTick();
-    expect(Object.keys(extension)).toEqual(["flow", "text"]);
-    await nextTick();
-    expect(mathCompatibility()).toBe(extension);
   });
   it("defers TeX rendering while streaming so incomplete formulas never flash KaTeX errors", async () => {
     const partial = "$$\n\\frac{\\partial \\mathbf{u}}{\\partial";

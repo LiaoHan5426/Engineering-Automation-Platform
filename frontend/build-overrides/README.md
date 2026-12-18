@@ -9,7 +9,9 @@ S2 混合产物区（不进入 pnpm workspace）：
   - `upgrade-baseline.mjs`：一键基线升级（检出 tag、提示上游 `src/client/` 变更、并发迁移 tarball、更新 `upstream-lock.json`、清理 `.pnpm` 缓存并运行 `check:fast`）
   - `run-parallel.mjs`：并行执行多条命令并流式聚合输出
   - `clean.mjs`：并发清理 `node_modules`、构建/测试产物与可选 `pnpm-lock.yaml`（`--del-lock`），支持 Windows `EBUSY` 锁回退与 `--dry-run`
-  - `verify-overrides.mjs`：校验 `frontend/package.json`、`upstream-lock.json` 与 `tarballs/` 对齐状态
+  - `verify-overrides.mjs`：校验 `frontend/package.json`、`upstream-lock.json` 与 `tarballs/` 对齐状态，并扫描所有 S2 tarball 的 `lib/client.js`，禁止与 `dsh-api-remotes` 等包重复挂载同一 Typert remote endpoint（`ctx.remote.$mount(...)`）
+
+> 规则：当上游将某个插件的 remote 挂载收口到 `@deepseek-ai/dsh-api-remotes` 后，S2 tarball 中保留的旧版 Vue `lib/client.js` 必须同步移除 `ctx.remote.$mount(...)` 并改为在 `inject` 中声明对应的 `remote.<namespace>`，修改后运行 `vp install` 与 `vp run check:fast`。
 
 常用命令（在 `frontend/` 下执行）：
 - `vp run tarballs:refresh` / `vp run tarballs:pack-only`：一键选择性构建（或仅重打包）并同步 overrides

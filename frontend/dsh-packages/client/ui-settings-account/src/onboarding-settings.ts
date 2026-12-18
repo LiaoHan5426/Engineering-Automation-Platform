@@ -2,7 +2,7 @@
 import z from '@deepseek-ai/schemastery'
 
 /** Account feature's durable onboarding namespace. */
-export const DESKTOP_ONBOARDING_NAMESPACE = 'ui-settings-account'
+export const DESKTOP_ONBOARDING_NAMESPACE = 'ui-settings-account-vue'
 
 /** Persisted steps; a native top-up page leaves the durable step at credit. */
 export type OnboardingStep = 'welcome' | 'credit' | 'purpose' | 'process' | 'done'

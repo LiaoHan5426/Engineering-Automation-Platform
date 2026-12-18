@@ -1,0 +1,75 @@
+{
+  "name": "@deepseek-ai/dsh-client-ui-agent-team-vue",
+  "description": "Web shared task board for a subagent tree (Vue 3)",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation-vue",
+        "@deepseek-ai/dsh-client-ui-chat-vue",
+        "@deepseek-ai/dsh-client-ui-layout-vue",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-session-panel-vue"
+      ],
+      "platform": "web"
+    }
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-brand": "catalog:dsh",
+    "@deepseek-ai/dsh-api-session-controller": "catalog:dsh",
+    "@deepseek-ai/dsh-client-locale": "catalog:dsh",
+    "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-commands": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-chat-vue": "workspace:*",
+    "@deepseek-ai/dsh-util-values": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@deepseek-ai/dsh-agent-team": "catalog:dsh",
+    "@deepseek-ai/dsh-session": "catalog:dsh",
+    "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-model-selection-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
+    "@deepseek-ai/dsh-api-remotes": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-session-panel-vue": "workspace:*",
+    "@deepseek-ai/dsh-agent": "catalog:dsh",
+    "@eap/dsh-pack": "workspace:*",
+    "vue": "catalog:",
+    "clsx": "catalog:"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

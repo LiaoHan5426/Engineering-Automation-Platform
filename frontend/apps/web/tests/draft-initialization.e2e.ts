@@ -69,7 +69,7 @@ async function observeDraftApi(page: Page): Promise<void> {
         let load = target.load.bind(target);
         const observeLoad: ClientModuleLoaderTarget["load"] = (registration) => {
           if (
-            registration.id !== "@deepseek-ai/dsh-client-ui-workspace" ||
+            registration.id !== "@deepseek-ai/dsh-client-ui-workspace-vue" ||
             registration.chunk !== undefined
           ) {
             load(registration);

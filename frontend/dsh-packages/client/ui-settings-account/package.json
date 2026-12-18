@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-settings-account",
+  "name": "@deepseek-ai/dsh-client-ui-settings-account-vue",
   "description": "Manage DeepSeek login and open Platform billing pages",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -32,8 +32,8 @@
       "inject": [
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-chat",
-        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-chat-vue",
+        "@deepseek-ai/dsh-client-ui-layout-vue",
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-theme",
         "@deepseek-ai/dsh-client-ui-responsive"
@@ -46,7 +46,7 @@
     "@deepseek-ai/schemastery": "catalog:dsh"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "catalog:dsh"
+    "@deepseek-ai/cordis": "^4.2.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "catalog:dsh",
@@ -55,18 +55,20 @@
     "@deepseek-ai/dsh-client-locale": "catalog:dsh",
     "@deepseek-ai/dsh-client-product-analytics": "catalog:dsh",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
-    "@deepseek-ai/dsh-client-ui-chat": "catalog:dsh",
-    "@deepseek-ai/dsh-client-ui-layout": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-chat-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-responsive": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-settings": "catalog:dsh",
-    "@deepseek-ai/dsh-client-ui-settings-models": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-settings-models-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
     "@deepseek-ai/dsh-client-ui-theme": "catalog:dsh",
     "@deepseek-ai/dsh-deepseek-account": "catalog:dsh",
     "@deepseek-ai/dsh-host-webserver": "catalog:dsh",
     "@deepseek-ai/dsh-settings": "catalog:dsh",
+    "@types/big.js": "^6.2.2",
+    "big.js": "^7.0.1",
     "vue": "catalog:"
   },
   "files": [

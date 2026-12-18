@@ -42,7 +42,7 @@ export class AppWebEntry {
 
   /**
    * Load and activate every client entry, audit activation, then hand the
-   * mount point to the UI renderer. A required-entry failure or missing renderer remains visible
+   * mount point to the UI renderer. A required-entry failure remains visible
    * on the boot page; optional-entry failures are reported to the console and
    * the application mounts without them.
    * @param onFailure - Optional carrier-owned fatal presentation; keeps the boot page visible.
@@ -94,9 +94,6 @@ export class AppWebEntry {
           if (state !== 'failed') this.page.setState(name, state)
         },
       })
-      if (ctx.get('uiRenderer') === undefined) {
-        throw new Error('web boot: required uiRenderer service is missing after plugin activation; configure a UI renderer plugin')
-      }
       // The shell owns the one watcher that keeps Electron's window drag rects in
       // step with the rows that own them (electron#32341), so no chrome row has to
       // know that trap. It installs before the first mount, so the surface the

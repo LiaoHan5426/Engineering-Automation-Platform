@@ -1,6 +1,6 @@
 /** The `shell.overlay` entry that renders the account feature's shared native Platform page. */
 import { defineComponent, h, type DefineComponent } from 'vue'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type {} from '@deepseek-ai/dsh-client-ui-layout-vue/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PlatformPageClaim } from './platform-pages.ts'
 import { PlatformOverlay, type PlatformBridge } from './PlatformOverlay.ts'

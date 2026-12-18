@@ -5,8 +5,9 @@
  * sprite that ui-theme maintains, so a theme can replace the artwork without
  * touching callers and the artwork inherits `currentColor` and CSS variables.
  */
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, type DefineComponent } from 'vue'
 import { ICON_ARTWORK, iconSymbolId, type IconGlyph, type IconWeight } from './artwork.ts'
+import type { IconProps } from './props.ts'
 
 export type { IconProps } from './props.ts'
 export { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE, ICON_SYMBOLS, type IconSymbolId } from './artwork.ts'
@@ -14,7 +15,7 @@ export { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE, ICON_SYMBOLS, type IconSymbolI
 /** Shared shield contour used by composite icons outside this module. */
 export const SHIELD_OUTLINE_PATH = 'M6.80132 2.14853C7.70663 1.80917 8.70422 1.80919 9.60952 2.14859L14.1296 3.84317V7.11961C14.1296 11.6089 10.7615 13.5975 8.20543 14.5779C5.64931 13.5975 2.28052 11.6089 2.28052 7.11961V3.84317L6.80132 2.14853Z'
 
-function productIcon(glyph: IconGlyph, weight: IconWeight) {
+function productIcon(glyph: IconGlyph, weight: IconWeight): DefineComponent<IconProps> {
   const { size: defaultSize, aspect: [width, height] = [1, 1] }: { size: number; aspect?: readonly [number, number] } = ICON_ARTWORK[glyph]
   const id = iconSymbolId(glyph, weight)
   return defineComponent({
@@ -27,7 +28,7 @@ function productIcon(glyph: IconGlyph, weight: IconWeight) {
         class: [props.className, attrs.class], 'data-icon': id, 'aria-hidden': 'true',
       }, [h('use', { href: `#${id}` })])
     },
-  })
+  }) as unknown as DefineComponent<IconProps>
 }
 
 /** Regular one-pixel IconLayersOutline artwork. */
@@ -668,3 +669,68 @@ export const IconSaveOutlineMedium = productIcon('save-outline', 'medium')
 export const IconFilesDiffOutlineRegular = productIcon('files-diff-outline', 'regular')
 /** Medium files diff artwork with a fixed 1.3px stroke. */
 export const IconFilesDiffOutlineMedium = productIcon('files-diff-outline', 'medium')
+
+/** Regular one-pixel IconHubOutline artwork: a central node wired to three satellite nodes. */
+export const IconHubOutlineRegular = productIcon('hub-outline', 'regular')
+/** Medium IconHubOutline artwork with a 1.3px stroke. */
+export const IconHubOutlineMedium = productIcon('hub-outline', 'medium')
+
+/** Regular one-pixel IconSpeakerOutline artwork. */
+export const IconSpeakerOutlineRegular = productIcon('speaker-outline', 'regular')
+/** Medium IconSpeakerOutline artwork with a 1.3px stroke. */
+export const IconSpeakerOutlineMedium = productIcon('speaker-outline', 'medium')
+
+/** Regular IconDragDotsFill artwork: six filled dots, the same in both weights. */
+export const IconDragDotsFillRegular = productIcon('drag-dots-fill', 'regular')
+/** Medium IconDragDotsFill artwork: six filled dots, the same in both weights. */
+export const IconDragDotsFillMedium = productIcon('drag-dots-fill', 'medium')
+
+/** Desktop pointer arrowhead with one-pixel strokes, for pointer actions. */
+export const IconCursorOutlineRegular = productIcon('cursor-outline', 'regular')
+/** Desktop pointer arrowhead with 1.3px strokes, for pointer actions. */
+export const IconCursorOutlineMedium = productIcon('cursor-outline', 'medium')
+
+/** Keyboard with a key row and a space bar in one-pixel strokes, for typed input. */
+export const IconKeyboardOutlineRegular = productIcon('keyboard-outline', 'regular')
+/** Keyboard with a key row and a space bar in 1.3px strokes, for typed input. */
+export const IconKeyboardOutlineMedium = productIcon('keyboard-outline', 'medium')
+
+/** Viewfinder corners around a lens with one-pixel strokes, for screen captures. */
+export const IconScreenshotOutlineRegular = productIcon('screenshot-outline', 'regular')
+/** Viewfinder corners around a lens with 1.3px strokes, for screen captures. */
+export const IconScreenshotOutlineMedium = productIcon('screenshot-outline', 'medium')
+
+/** Application window with a title bar in one-pixel strokes. */
+export const IconWindowOutlineRegular = productIcon('window-outline', 'regular')
+/** Application window with a title bar in 1.3px strokes. */
+export const IconWindowOutlineMedium = productIcon('window-outline', 'medium')
+
+/** Framed terminal window with a command prompt in one-pixel strokes. */
+export const IconTerminalOutlineRegular = productIcon('terminal-outline', 'regular')
+/** Framed terminal window with a command prompt in 1.3px strokes. */
+export const IconTerminalOutlineMedium = productIcon('terminal-outline', 'medium')
+
+/** Lead bot with a secondary bot silhouette behind it in one-pixel strokes. */
+export const IconAgentsOutlineRegular = productIcon('agents-outline', 'regular')
+/** Lead bot with a secondary bot silhouette behind it in 1.3px strokes. */
+export const IconAgentsOutlineMedium = productIcon('agents-outline', 'medium')
+
+/** Opening double quotation mark beside two short text lines above two full-width text lines in one-pixel strokes. */
+export const IconQuoteOutlineRegular = productIcon('quote-outline', 'regular')
+/** Opening double quotation mark beside two short text lines above two full-width text lines in 1.3px strokes. */
+export const IconQuoteOutlineMedium = productIcon('quote-outline', 'medium')
+
+/** Regular one-pixel IconWifiOutline artwork. */
+export const IconWifiOutlineRegular = productIcon('wifi-outline', 'regular')
+/** Medium IconWifiOutline artwork with a 1.3px stroke. */
+export const IconWifiOutlineMedium = productIcon('wifi-outline', 'medium')
+
+/** Regular one-pixel IconWifiOffOutline artwork: Wi-Fi arcs crossed by a slash. */
+export const IconWifiOffOutlineRegular = productIcon('wifi-off-outline', 'regular')
+/** Medium IconWifiOffOutline artwork with a 1.3px stroke. */
+export const IconWifiOffOutlineMedium = productIcon('wifi-off-outline', 'medium')
+
+/** Regular remote connection phone artwork; both weights preserve its filled contours. */
+export const IconRemoteConnectionOutlineRegular = productIcon('remote-connection-outline', 'regular')
+/** Medium remote connection phone artwork; both weights preserve its filled contours. */
+export const IconRemoteConnectionOutlineMedium = productIcon('remote-connection-outline', 'medium')

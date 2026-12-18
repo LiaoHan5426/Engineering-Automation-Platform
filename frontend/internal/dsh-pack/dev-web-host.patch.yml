@@ -1,4 +1,5 @@
 # Source overlay for `vpr dev` (`dsh web` backend in Vite dev mode).
+# Vue 3 client rows are provided by the `@deepseek-ai/dsh-bundle-web-app-vue` bundle layer.
 - insert:
     - id: dev-web-host-index
       name: "./dev-web-host-plugin.mjs"

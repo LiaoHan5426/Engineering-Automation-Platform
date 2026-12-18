@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile, type FileHandle } from 'node:fs/promises
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vite-plus/test'
 import { windowsRuntimeCode } from '../scripts/windows-runtime-signature.mjs'
 
 const hooks = vi.hoisted(() => ({

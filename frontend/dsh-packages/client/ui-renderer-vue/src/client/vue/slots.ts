@@ -170,6 +170,7 @@ const Boundary = defineSlotComponent<{
     failed.value
       ? props.crashed === undefined
         ? h(props.inline ? 'span' : 'div', {
+          'data-plugin': '',
           [props.factory ? 'data-factory-error' : 'data-slot-error']: props.name,
         })
         : props.crashed()
@@ -295,7 +296,7 @@ function sourcesKit(value: Tree, optional = false): Readonly<Ref<Face>> {
   })
 }
 
-function renderingKit(value: Tree, owner: Owner): Face {
+function renderingKit(value: Tree, owner: Owner, supplier: Owner = owner): Face {
   const { host } = value
   if (
     Object.values(owner.children ?? {}).some(spec => spec.scope !== 'root') &&
@@ -303,6 +304,7 @@ function renderingKit(value: Tree, owner: Owner): Face {
   ) {
     throw new SlotAssemblyError("scope 'session' adapter does not provide its area renderer")
   }
+  const moduleName = supplier.module ?? ''
   const renderSlot = (key: string, input: object, options?: Options): VNodeChild => {
     if (!live(host, owner))
       throw new StaleAuthorizationError(
@@ -318,6 +320,7 @@ function renderingKit(value: Tree, owner: Owner): Face {
       input,
       ...(options === undefined ? {} : { options }),
       inline: declaration.inline === true,
+      moduleName,
     })
   }
   return {
@@ -336,20 +339,21 @@ function renderingKit(value: Tree, owner: Owner): Face {
             input,
             ...(options === undefined ? {} : { options }),
             inline: owner.children[key].inline === true,
+            moduleName,
           })
         },
       }
       : {}),
     renderFactorySlot: (name: string, input: object, options?: FactoryOptions) => {
-      if (!live(host, owner))
+      if (!live(host, supplier))
         throw new StaleAuthorizationError(
-          `renderFactorySlot('${name}') from a disposed ${'scope' in owner ? 'Factory' : 'registration'}`,
+          `renderFactorySlot('${name}') from a disposed ${'scope' in supplier ? 'Factory' : 'registration'}`,
         )
       return h(FactoryOutlet, {
         name,
         input,
         ...(options === undefined ? {} : { options }),
-        caller: owner,
+        caller: supplier,
       })
     },
     ...(Object.values(owner.children ?? {}).some(spec => spec.scope !== 'root')
@@ -558,9 +562,11 @@ function useFactorySlot(name: string, fallback: Component): Component {
       declaration.scope === 'root' ? { ...local, scope: computed(() => undefined) } : local,
       declaration.scope === 'session-maybe',
     )
-    const fallbackFactory = renderingKit(local, active.definition)['renderFactorySlot']
-    const selectedFactory = renderingKit(local, active.caller)['renderFactorySlot']
+    const fallbackRenderKit = renderingKit(local, active.definition, active.definition)
+    const selectedRenderKit = renderingKit(local, active.definition, active.caller)
     const epoch = incarnation(local.scope)
+    const localSlotKey = `${active.definition.name}:${name}`
+    const localInline = declaration.inline === true
     return () => {
       if (!value.host.isFactoryLive(active.definition))
         throw new StaleAuthorizationError(`local slot '${name}' from disposed Factory`)
@@ -576,15 +582,16 @@ function useFactorySlot(name: string, fallback: Component): Component {
       const selected = active.selected.value[name]
       const provided = {
         ...active.registration.value,
-        renderFactorySlot: selected === undefined ? fallbackFactory : selectedFactory,
+        ...(selected === undefined ? fallbackRenderKit : selectedRenderKit),
       }
       const standard = { ...local.root.value?.props, ...binding?.props, ...localSeats.value }
       assertNoOverlap(provided, standard)
       const combined = { ...provided, ...standard }
       assertNoOverlap(combined, attrs)
-      return h(Boundary, {
-        name: `${active.definition.name}:${name}`,
+      const content = h(Boundary, {
+        name: localSlotKey,
         factory: true,
+        inline: localInline,
         key: `${value.keyOf(identity ?? active.definition)}:${value.keyOf(selected ?? fallback)}`,
         report: (error) =>
         { value.host.reportFactoryError(
@@ -594,6 +601,16 @@ function useFactorySlot(name: string, fallback: Component): Component {
         ) },
         body: () => h(selected ?? fallback, pickInput(selected ?? fallback, combined, attrs)),
       })
+      if (selected === undefined) return content
+      return h(
+        localInline ? 'span' : 'div',
+        {
+          'data-plugin': active.caller.module ?? '',
+          'data-slot-factory-children': localSlotKey,
+          style: { display: 'contents' },
+        },
+        [content],
+      )
     }
   })
 }
@@ -623,7 +640,8 @@ const Outlet = defineSlotComponent<{
   input: object
   options?: Options
   inline?: boolean
-}>(['name', 'input', 'options', 'inline'], (props) => {
+  moduleName?: string
+}>(['name', 'input', 'options', 'inline', 'moduleName'], (props) => {
   const value = tree()
   const version = useObservableSelector(
     () => ({
@@ -638,154 +656,221 @@ const Outlet = defineSlotComponent<{
     const { host } = value
     const spec = host.specOf(props.name)
     const anchor = (spec?.inline ?? props.inline) ? 'span' : 'div'
+    if (spec === undefined) {
+      return h(anchor, { 'data-slot': props.name, style: { display: 'contents' } })
+    }
+    const ownerModule = props.moduleName ?? ''
+    let rootPlugin: string | undefined = ownerModule
     let content: VNodeChild = null
-    if (spec !== undefined) {
-      if (
-        spec.scope === 'session' &&
-        value.scope.value?.key === undefined &&
-        !(spec.kind === 'chain' && props.options?.fallbackOnly)
-      ) {
-        throw new SlotAssemblyError(
-          `strict session slot '${props.name}' rendered without a scope binding`,
-        )
+    if (
+      spec.scope === 'session' &&
+      value.scope.value?.key === undefined &&
+      !(spec.kind === 'chain' && props.options?.fallbackOnly)
+    ) {
+      throw new SlotAssemblyError(
+        `strict session slot '${props.name}' rendered without a scope binding`,
+      )
+    }
+    const entries = host.entriesOf(props.name)
+    if (props.name === 'root' && entries.length === 0)
+      throw new SlotAssemblyError(
+        "renderSlot('root') before any 'root' registration (boot order)",
+      )
+    const winners = host.entriesOfSlot(props.name)
+    const dead = (key?: string) =>
+      h(anchor, { 'data-plugin': '', 'data-slot-error': props.name, ...(key === undefined ? {} : { key }) })
+    const guarded = (
+      entry: StoredEntry,
+      input = props.input,
+      inner?: () => VNodeChild,
+    ): VNodeChild => {
+      const scopeIdentity =
+        spec.scope === 'root'
+          ? entry
+          : spec.scope === 'session'
+            ? scoped(value.scope.value)?.ctx
+            : epoch()
+      return h(Boundary, {
+        key: `${value.keyOf(entry)}:${scopeIdentity === undefined ? 'absent' : value.keyOf(scopeIdentity)}`,
+        name: props.name,
+        inline: spec.inline === true,
+        hoc: spec.kind === 'hoc',
+        ...(inner === undefined ? {} : { crashed: inner }),
+        report: (error) =>
+        { host.reportEntryError(props.name, entry, error, {
+          abdicate: spec.kind !== 'chain' && spec.kind !== 'hoc',
+        }) },
+        body: () =>
+          h(Entry, {
+            owner: entry,
+            input: inner === undefined ? input : { ...input, children: inner() },
+            ...(inner === undefined ? {} : { hocContent: inner }),
+            scope: spec.scope,
+            slotName: props.name,
+            ...(props.options === undefined ? {} : { options: props.options }),
+          }),
+      })
+    }
+    if (spec.kind === 'single') {
+      const winner = winners[0]
+      if (winner === undefined) {
+        if (entries.length > 0) {
+          if (props.name === 'root') return dead()
+          rootPlugin = undefined
+          content = dead()
+        } else {
+          content = props.options?.fallback ?? null
+        }
+      } else {
+        rootPlugin = winner.module ?? ''
+        content = guarded(winner)
       }
-      const entries = host.entriesOf(props.name)
-      if (props.name === 'root' && entries.length === 0)
-        throw new SlotAssemblyError(
-          "renderSlot('root') before any 'root' registration (boot order)",
-        )
-      const winners = host.entriesOfSlot(props.name)
-      const dead = (key?: string) =>
-        h(anchor, { 'data-slot-error': props.name, ...(key === undefined ? {} : { key }) })
-      const guarded = (
-        entry: StoredEntry,
-        input = props.input,
-        inner?: () => VNodeChild,
-      ): VNodeChild => {
-        const scopeIdentity =
-          spec.scope === 'root'
-            ? entry
-            : spec.scope === 'session'
-              ? scoped(value.scope.value)?.ctx
-              : epoch()
-        return h(Boundary, {
-          key: `${value.keyOf(entry)}:${scopeIdentity === undefined ? 'absent' : value.keyOf(scopeIdentity)}`,
-          name: props.name,
-          inline: spec.inline === true,
-          hoc: spec.kind === 'hoc',
-          ...(inner === undefined ? {} : { crashed: inner }),
-          report: (error) =>
-          { host.reportEntryError(props.name, entry, error, {
-            abdicate: spec.kind !== 'chain' && spec.kind !== 'hoc',
-          }) },
-          body: () =>
-            h(Entry, {
-              owner: entry,
-              input: inner === undefined ? input : { ...input, children: inner() },
-              ...(inner === undefined ? {} : { hocContent: inner }),
-              scope: spec.scope,
-              slotName: props.name,
-              ...(props.options === undefined ? {} : { options: props.options }),
-            }),
-        })
+    } else if (spec.kind === 'keyed') {
+      const winner = winners.find(entry => entry.options.key === props.options?.entryKey)
+      if (winner === undefined) {
+        if (entries.some(entry => entry.options.key === props.options?.entryKey)) {
+          rootPlugin = undefined
+          content = dead()
+        } else {
+          content = props.options?.fallback ?? null
+        }
+      } else {
+        rootPlugin = winner.module ?? ''
+        content = guarded(winner)
       }
-      if (spec.kind === 'single') {
-        const winner = winners[0]
-        content =
-          winner === undefined
-            ? entries.length > 0
-              ? dead()
-              : (props.options?.fallback ?? null)
-            : guarded(winner)
-      } else if (spec.kind === 'keyed') {
-        const winner = winners.find(entry => entry.options.key === props.options?.entryKey)
-        content =
-          winner === undefined
-            ? entries.some(entry => entry.options.key === props.options?.entryKey)
-              ? dead()
-              : (props.options?.fallback ?? null)
-            : guarded(winner)
-      } else if (spec.kind === 'chain') {
-        let elected: VNodeChild = null
-        if (!props.options?.fallbackOnly) {
-          for (const entry of entries) {
-            let matched: unknown
-            try {
-              matched = entry.select?.(props.input as never)
-            } catch (error) {
-              console.error(
-                `chain selector crashed in '${props.name}', treating as declined:`,
-                error,
-              )
-              continue
-            }
-            if (matched !== null) {
-              elected = guarded(entry, { ...props.input, matched })
-              break
-            }
+    } else if (spec.kind === 'chain') {
+      let elected: VNodeChild = null
+      if (!props.options?.fallbackOnly) {
+        for (const entry of entries) {
+          let matched: unknown
+          try {
+            matched = entry.select?.(props.input as never)
+          } catch (error) {
+            console.error(
+              `chain selector crashed in '${props.name}', treating as declined:`,
+              error,
+            )
+            continue
+          }
+          if (matched !== null) {
+            rootPlugin = entry.module ?? ''
+            elected = guarded(entry, { ...props.input, matched })
+            break
           }
         }
-        content = props.options?.overlay
-          ? [
-            h(
+      }
+      content = props.options?.overlay
+        ? [
+          h(
+            anchor,
+            {
+              key: 'fallback',
+              'data-plugin': ownerModule,
+              'data-chain-overlay-fallback': props.name,
+              style: { display: elected === null ? 'contents' : 'none' },
+            },
+            [props.options.fallback ?? null],
+          ),
+          elected,
+        ]
+        : (elected ?? props.options?.fallback ?? null)
+    } else if (spec.kind === 'hoc') {
+      const exactIds = new Set(
+        winners
+          .filter(
+            entry =>
+              props.options?.entryKey !== undefined &&
+              entry.options.key === props.options.entryKey,
+          )
+          .map(entry => entry.options.id),
+      )
+      const layers = winners
+        .filter(entry =>
+          entry.options.key === undefined
+            ? !exactIds.has(entry.options.id)
+            : entry.options.key === props.options?.entryKey,
+        )
+        .sort((a, b) => (a.options.order ?? 0) - (b.options.order ?? 0))
+      const outer = layers[0]
+      rootPlugin = outer === undefined ? ownerModule : (outer.module ?? '')
+      let inner = (): VNodeChild =>
+        h(HocContent, {
+          body:
+            outer === undefined
+              ? (props.options?.children ?? null)
+              : h(
+                anchor,
+                {
+                  'data-plugin': ownerModule,
+                  'data-slot-children': props.name,
+                  style: { display: 'contents' },
+                },
+                [props.options?.children ?? null],
+              ),
+        })
+      for (let i = layers.length - 1; i >= 0; i -= 1) {
+        const entry = layers[i]!
+        const index = i
+        const next = inner
+        inner = () => {
+          const body = guarded(entry, props.input, next)
+          return index === 0
+            ? body
+            : h(
               anchor,
               {
-                key: 'fallback',
-                'data-chain-overlay-fallback': props.name,
-                style: { display: elected === null ? 'contents' : 'none' },
+                'data-plugin': entry.module ?? '',
+                'data-slot-children': props.name,
+                style: { display: 'contents' },
               },
-              [props.options.fallback ?? null],
-            ),
-            elected,
-          ]
-          : (elected ?? props.options?.fallback ?? null)
-      } else if (spec.kind === 'hoc') {
-        const exactIds = new Set(
-          winners
-            .filter(
-              entry =>
-                props.options?.entryKey !== undefined &&
-                entry.options.key === props.options.entryKey,
+              [body],
             )
-            .map(entry => entry.options.id),
-        )
-        const layers = winners
-          .filter(entry =>
-            entry.options.key === undefined
-              ? !exactIds.has(entry.options.id)
-              : entry.options.key === props.options?.entryKey,
-          )
-          .sort((a, b) => (a.options.order ?? 0) - (b.options.order ?? 0))
-        let inner = (): VNodeChild => h(HocContent, { body: props.options?.children ?? null })
-        for (const entry of layers.toReversed()) {
-          const next = inner
-          inner = () => guarded(entry, props.input, next)
         }
-        content = inner()
-      } else {
-        const rows = winners.map(entry => ({
-          entry: entry as StoredEntry | undefined,
-          id: entry.options.id,
-          order: entry.options.order ?? 0,
-        }))
-        const seen = new Set(rows.map(row => row.id))
-        for (const entry of entries) {
-          if (seen.has(entry.options.id)) continue
-          seen.add(entry.options.id)
-          rows.push({ entry: undefined, id: entry.options.id, order: entry.options.order ?? 0 })
-        }
-        const visible = rows
-          .sort((a, b) => a.order - b.order)
-          .filter(row => props.options?.only === undefined || row.id === props.options.only)
-        content =
-          visible.length === 0
-            ? (props.options?.fallback ?? null)
-            : visible.map(row =>
-              row.entry === undefined ? dead(`dry:${row.id}`) : guarded(row.entry),
-            )
       }
+      content = inner()
+    } else {
+      const rows = winners.map(entry => ({
+        entry: entry as StoredEntry | undefined,
+        id: entry.options.id,
+        order: entry.options.order ?? 0,
+      }))
+      const seen = new Set(rows.map(row => row.id))
+      for (const entry of entries) {
+        if (seen.has(entry.options.id)) continue
+        seen.add(entry.options.id)
+        rows.push({ entry: undefined, id: entry.options.id, order: entry.options.order ?? 0 })
+      }
+      const visible = rows
+        .sort((a, b) => a.order - b.order)
+        .filter(row => props.options?.only === undefined || row.id === props.options.only)
+      rootPlugin = visible.length === 0 ? ownerModule : undefined
+      content =
+        visible.length === 0
+          ? (props.options?.fallback ?? null)
+          : visible.map(row =>
+            row.entry === undefined
+              ? dead(`dry:${row.id}`)
+              : h(
+                anchor,
+                {
+                  key: `item:${value.keyOf(row.entry)}`,
+                  'data-plugin': row.entry.module ?? '',
+                  'data-slot-item': '',
+                  style: { display: 'contents' },
+                },
+                [guarded(row.entry)],
+              ),
+          )
     }
-    return h(anchor, { 'data-slot': props.name, style: { display: 'contents' } }, [content])
+    return h(
+      anchor,
+      {
+        ...(rootPlugin === undefined ? {} : { 'data-plugin': rootPlugin }),
+        'data-slot': props.name,
+        style: { display: 'contents' },
+      },
+      [content],
+    )
   }
 })
 
@@ -828,21 +913,33 @@ const FactoryOutlet = defineSlotComponent<{
         : definition.scope === 'session'
           ? scoped(value.scope.value)?.ctx
           : epoch()
-    return h(Boundary, {
-      name: props.name,
-      factory: true,
-      key: `${value.keyOf(definition)}:${identity === undefined ? 'absent' : value.keyOf(identity)}`,
-      report: (error) => { value.host.reportFactoryError(props.name, definition, error) },
-      body: () =>
-        h(Entry, {
-          owner: definition,
-          input: props.input,
-          scope: definition.scope,
+    const factoryInline = definition.inline === true
+    return h(
+      factoryInline ? 'span' : 'div',
+      {
+        'data-plugin': definition.module ?? '',
+        'data-slot-factory': props.name,
+        style: { display: 'contents' },
+      },
+      [
+        h(Boundary, {
+          name: props.name,
           factory: true,
-          caller: props.caller,
-          ...(props.options?.slots === undefined ? {} : { selected: props.options.slots }),
+          inline: factoryInline,
+          key: `${value.keyOf(definition)}:${identity === undefined ? 'absent' : value.keyOf(identity)}`,
+          report: (error) => { value.host.reportFactoryError(props.name, definition, error) },
+          body: () =>
+            h(Entry, {
+              owner: definition,
+              input: props.input,
+              scope: definition.scope,
+              factory: true,
+              caller: props.caller,
+              ...(props.options?.slots === undefined ? {} : { selected: props.options.slots }),
+            }),
         }),
-    })
+      ],
+    )
   }
 })
 

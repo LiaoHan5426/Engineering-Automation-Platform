@@ -2,7 +2,7 @@
 import { defineComponent, h, onBeforeUnmount, shallowRef, watch, type DefineComponent, type PropType } from 'vue'
 import { Button, Modal, Toast, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, HostObservable, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { QuotaNoticeOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client'
+import type { QuotaNoticeOwnerProps } from '@deepseek-ai/dsh-client-ui-chat-vue/client'
 import type { AccountSnapshot } from './AccountSection.ts'
 import type { PlatformPageClaim, PlatformPages } from './platform-pages.ts'
 import { asRef } from './vue-hook.ts'

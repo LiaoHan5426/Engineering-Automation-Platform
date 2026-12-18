@@ -1,0 +1,109 @@
+{
+  "name": "@deepseek-ai/dsh-client-ui-chat-vue",
+  "description": "Chat Conversation target, node definitions, renderers, and details surface (Vue 3)",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./assets/*": "./lib/assets/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation-vue",
+        "@deepseek-ai/dsh-client-ui-input-trigger-vue",
+        "@deepseek-ai/dsh-client-ui-layout-vue",
+        "@deepseek-ai/dsh-client-ui-renderer-vue",
+        "@deepseek-ai/dsh-client-ui-session-vue",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-sidebar-right-vue",
+        "@deepseek-ai/dsh-client-ui-workspace-vue",
+        "@deepseek-ai/dsh-client-ui-file-drag-vue",
+        "@deepseek-ai/dsh-client-ui-context-menu-vue"
+      ],
+      "platform": "web"
+    }
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/schemastery": "catalog:dsh",
+    "@tanstack/vue-virtual": "catalog:"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/dsh-agent": "catalog:dsh",
+    "@deepseek-ai/dsh-api-remotes": "catalog:dsh",
+    "@deepseek-ai/dsh-api-session-controller": "catalog:dsh",
+    "@deepseek-ai/dsh-api-workspace-controller": "catalog:dsh",
+    "@deepseek-ai/dsh-api-workspace-files": "catalog:dsh",
+    "@deepseek-ai/dsh-attachment": "catalog:dsh",
+    "@deepseek-ai/dsh-brand": "catalog:dsh",
+    "@deepseek-ai/dsh-client-connection": "catalog:dsh",
+    "@deepseek-ai/dsh-client-locale": "catalog:dsh",
+    "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-approval-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-input-trigger-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-session-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-session-status": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-settings": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-sidebar-browser-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-sidebar-right-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-workspace-vue": "workspace:*",
+    "@deepseek-ai/dsh-commands": "catalog:dsh",
+    "@deepseek-ai/dsh-compaction": "catalog:dsh",
+    "@deepseek-ai/dsh-llm": "catalog:dsh",
+    "@deepseek-ai/dsh-llm-retry": "catalog:dsh",
+    "@deepseek-ai/dsh-session": "catalog:dsh",
+    "@deepseek-ai/dsh-session-stats": "catalog:dsh",
+    "@deepseek-ai/dsh-session-turn-outline": "catalog:dsh",
+    "@deepseek-ai/dsh-subagent": "catalog:dsh",
+    "@deepseek-ai/dsh-token-meter": "catalog:dsh",
+    "@deepseek-ai/dsh-util-workspace-path": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-registry-ptc": "catalog:dsh",
+    "@deepseek-ai/dsh-util-values": "catalog:dsh",
+    "@deepseek-ai/dsh-settings": "catalog:dsh",
+    "@deepseek-ai/dsh-client-product-analytics": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-file-drag-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",
+    "@eap/dsh-pack": "workspace:*",
+    "vue": "catalog:",
+    "clsx": "catalog:"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/assets",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

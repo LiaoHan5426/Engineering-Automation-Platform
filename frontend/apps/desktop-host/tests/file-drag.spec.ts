@@ -7,7 +7,7 @@ import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
 import SessionStore from '@deepseek-ai/dsh-session'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
-import { expect, it, onTestFinished, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vite-plus/test'
 import { localDragResource } from '../src/file-drag.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 

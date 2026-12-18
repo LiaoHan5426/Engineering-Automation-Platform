@@ -5,7 +5,7 @@ import { closeSync, openSync, rmSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { resolveDragFileName } from '@deepseek-ai/dsh-util-file-drag'
 import { randomUUID } from 'node:crypto'
-import type { FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/types'
+import type { FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions-vue/types'
 import { DESKTOP_IPC } from './ipc.ts'
 import { resolveDurationMs } from './duration-env.ts'
 

@@ -4,6 +4,7 @@
  * waits for it to listen, then launches `vp dev` in `apps/web` with `DSH_WEB_DEV_HOST`.
  */
 import { loadFrontendEnv, resolveFrontendPaths } from "@eap/node-utils";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createConnection, createServer as createNetServer } from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,6 +67,17 @@ export async function runDevWeb(
   loadFrontendEnv(FRONTEND_ROOT, "dev");
   if (process.env.DSH_HOME) {
     process.stdout.write(`dev-web: DSH_HOME=${process.env.DSH_HOME}\n`);
+    const webProfilePkg = resolve(process.env.DSH_HOME, "profiles/web/package.json");
+    if (existsSync(webProfilePkg)) {
+      const pkg = JSON.parse(readFileSync(webProfilePkg, "utf8")) as {
+        dsh?: { profile?: { bundles?: string[] } };
+      };
+      const bundles = pkg.dsh?.profile?.bundles;
+      if (Array.isArray(bundles) && !bundles.includes("@deepseek-ai/dsh-bundle-web-app-vue")) {
+        bundles.push("@deepseek-ai/dsh-bundle-web-app-vue");
+        writeFileSync(webProfilePkg, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
+      }
+    }
   }
   const vitePort = resolveVitePort(passthroughArgs);
   let hostOrigin = process.env.DSH_WEB_DEV_HOST?.trim();

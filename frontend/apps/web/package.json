@@ -30,7 +30,7 @@
     "render:app-icons": "tsx scripts/render-app-icons.ts"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-message-quotes": "catalog:dsh"
+    "@deepseek-ai/dsh-message-quotes-vue": "workspace:*"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "catalog:dsh",
@@ -40,7 +40,7 @@
     "@deepseek-ai/dsh-client-modules": "catalog:dsh",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
     "@deepseek-ai/dsh-client-test-runtime": "catalog:dsh",
-    "@deepseek-ai/dsh-client-ui-deliverables": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-deliverables-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-dockkit": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",

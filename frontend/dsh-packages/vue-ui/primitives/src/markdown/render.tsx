@@ -18,7 +18,7 @@ import { h, Fragment, defineComponent, shallowRef, type VNodeChild, type HTMLAtt
  */
 import clsx from 'clsx'
 import type * as Md from 'mdast'
-import type {} from 'mdast-util-math'
+import type {} from './math.ts'
 import { normalizeUri } from 'micromark-util-sanitize-uri'
 import type { CodeToolbarLabels } from '../CodeToolbar.tsx'
 import { FenceCodeBlock, FenceMathBlock } from './FenceBlocks.tsx'

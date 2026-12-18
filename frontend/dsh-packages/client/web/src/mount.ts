@@ -4,7 +4,7 @@
  * @module @deepseek-ai/dsh-client-web/src/mount
  */
 import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer-vue/client'
 
 /**
  * Mount the UI renderer into `container` through a dependency fiber on

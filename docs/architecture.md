@@ -10,14 +10,32 @@
 
 | 层 | 实际路径 | 策略 |
 | --- | --- | --- |
-| 官方运行时 | `frontend/packages/core/`、`api/`、`host/`、`boot/`、其余服务与 `vendor/` | 固定官方 SHA 导入；业务实现尽量逐字节保持 |
-| 数据与通信 | `frontend/packages/client/connection/`、`store/`、`modules/` | 保留数据来源、RPC 与模块加载语义；不得替换为 UI 私有 Store |
-| Vue Adapter | `frontend/packages/client/ui-slots/`、`ui-renderer-vue/`、`packages/vue-ui/primitives/src/vue-observable.ts` | 保留官方注册/选择协议，替换组件类型、订阅绑定和生命周期 |
-| Custom UI | `frontend/packages/vue-ui/`（`primitives/`、`theme/`、`layout/`、`chat/`、`workspace/`、`settings/`、`plugins/`）及跨领域插件的 `src/client/` | 选择性移植已核对的原生 Vue 实现；后续自主维护 |
-| Web Shell | `frontend/apps/web/`、`packages/client/web/` | 官方启动顺序，Vue 共享模块身份 |
-| 工程工具 | `frontend/scripts/`、各包 `vite.config.ts` | 保留 Vite+ CLI 和 Pack；构建改动单独登记 |
+| 官方运行时与 S2 基线 | `frontend/build-overrides/tarballs/`（`upstream-lock.json` 固定 SHA） | 保留官方 Core、Cordis、Host、RPC 与非 UI 业务实现；S2 Vue `lib/client.js` 必须与 `dsh-api-remotes` 等中心化服务保持契约一致 |
+| 数据与通信（原样复用） | `dsh-client-connection`、`dsh-client-store`、`dsh-client-modules`、`dsh-client-locale`、`dsh-api-remotes` | 保留数据来源、RPC、`staticLinked` 与模块加载语义；不得在 `dsh-packages/` 重建第二套 Store 或连接层 |
+| Vue Adapter | `frontend/dsh-packages/client/ui-slots/`、`ui-renderer-vue/`、`vue-ui/primitives/src/vue-observable.ts` | 保留官方注册/选择协议，替换组件类型、订阅绑定和生命周期 |
+| S3 Vue 包 | `frontend/dsh-packages/client/`、`frontend/dsh-packages/vue-ui/primitives/` | 承载 Vue Runtime（`ui-vue`）、共享组件身份与已迁出的功能 UI 源码 |
+| Web Shell | `frontend/apps/web/`、`frontend/dsh-packages/client/web/` | 官方启动顺序，Vue 共享模块身份（`PLATFORM_MODULES`） |
+| 工程工具 | `frontend/internal/`、各包 `vite.config.ts` | 保留 Vite+ CLI（`vp`）、`dsh-pack` 与 `dsh-overrides` 校验 |
 
-参照架构方案 06 组织仓库：`packages/client/ui-renderer-vue` 与 `packages/client/ui-slots` 承担 Vue Adapter，`packages/vue-ui/` 按领域分组承载唯一正式 Vue UI（`primitives`、`theme`、`layout`、`chat/*`、`workspace/*`、`settings/*`、`plugins/*`），非 UI 官方包保持原路径以支持上游同步。包名继续沿用 `@deepseek-ai/dsh-*` 公开接口，避免引入全仓 import 差异；`.tsx` 内使用 Vue render function，不代表 React。
+## 分层覆盖规范（dsh-v0.3.0-rc.1）
+
+基于 `dsh-v0.3.0-rc.1`（`bb6cdc38`），Vue 3 迁移的覆盖清单分为四类（`staticLinked` 仅保留 `client-store`；`ui-slots`、`ui-primitives`、`ui-dockkit` 均为 `immediately: true` 的动态客户端插件）：
+
+1. **一、同名包覆盖清单（P0，共享模块身份）**
+   - 适用：`ui-slots`（`@deepseek-ai/dsh-client-ui-slots`）、`ui-primitives`（`@deepseek-ai/dsh-client-ui-primitives`）、`ui-dockkit`（`@deepseek-ai/dsh-client-ui-dockkit`）。
+   - 机制：保持官方 npm 包名、Row ID 与 `PLATFORM_MODULES` 模块身份，内部替换为 Vue 3 实现；必须保留 `dsh.client` manifest（`immediately: true`）、`lib/client.js` 构建产物与样式元数据。
+2. **二、同 Row ID 覆盖清单（P0–P2，Profile / Patch 替换）**
+   - 适用：`ui-react`（由 `ui-vue` 替换）、`ui-renderer`（`ui-renderer-vue`）、`ui-layout`（`ui-layout-vue`）及各纯界面功能插件（`ui-responsive`、`ui-session`、`ui-session-status`、`ui-conversation`、`ui-chat`、`ui-sidebar*`、`ui-context-menu`、`ui-approval`、`ui-settings*`、`ui-account-notifications`、`ui-connector-account`、`ui-session-panel`、`ui-file-actions`、`ui-open-in-app`、`ui-action-cards`、`ui-plugin-recommendations` 等）。
+   - 机制：在 Profile / Patch 层保持官方 Row `id`，使用独立 Vue 包（建议 `*-vue` 命名）替换；包含 Host 与 Client 双端实现的插件，保留 Host 端，仅迁移 Client 端框架相关代码。
+   - 过渡说明：`ui-renderer-vue`、`ui-settings-account`、`ui-action-cards`、`ui-plugin-recommendations` 等当前在 `dsh-packages/client/` 中暂沿用原包名以兼容 `bundle/web-app` 的 `cordis.patch.yml`；后续随 `bundle/web-app` Patch 适配逐步收口为独立 `*-vue` 包名。
+3. **三、保留同名包，最小化适配清单**
+   - 适用：`client/web`（含 `platform.ts` 与 `seed.ts`）、`dsh-pack`（Vue SFC 编译与 external 支持）、`client/ui-theme`、`client/ui-shortcuts`、`client/resources`、`bundle/web-app`、`apps/web`、`apps/desktop`、`test-support/client-runtime`、`scripts/verify-client-packages`。
+   - 机制：不新增替代插件、不改变包身份，仅做 Vue 共享模块基线与构建适配。
+4. **四、不覆盖、直接复用清单**
+   - 适用：`client/modules`、`client/store`（`staticLinked`）、`client/config`、`client/connection`、`client/hmr`、`client/script-realm`、`client/script-realm-iframe`、`api-remotes`、`boot/app-boot`、`apps/desktop-host`、`apps/cli` 及 Cordis / Core / Session / Host / Agent / Plugin SDK / Package Manifest / RPC / Typert。
+   - 约束：禁止在 `dsh-packages/` 中覆盖上述非 UI 核心服务（由 `vp run verify:overrides` 自动校验阻断）。（注：`remote-connection` 当前仅因 Client 端配对/扫码 UI 暂留 `dsh-packages/client/`。）
+
+包名与源码约定：`.tsx` 内使用 Vue render function 或 `defineComponent`，不代表 React。
 
 ## 唯一权威状态源
 

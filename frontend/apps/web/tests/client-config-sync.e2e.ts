@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FiberState } from "@deepseek-ai/cordis";
 import { chromium } from "playwright";
-import { expect, it, onTestFailed, onTestFinished } from "vitest";
+import { expect, it, onTestFailed, onTestFinished } from "vite-plus/test";
 import { launchWebScaffold, watchConsole } from "./scaffold.ts";
 import { ZH_BROWSER_LOCALE, saveFailureShot } from "./support.ts";
 

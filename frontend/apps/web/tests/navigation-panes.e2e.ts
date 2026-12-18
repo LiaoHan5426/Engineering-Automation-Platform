@@ -25,7 +25,7 @@ import {
 } from "vite-plus/test";
 import { brandString } from "@deepseek-ai/dsh-brand";
 import { type ToolCallId, createToolResultMessage } from "@deepseek-ai/dsh-llm";
-import type SessionToolResults from "@deepseek-ai/dsh-client-ui-trajectory";
+import type SessionToolResults from "@deepseek-ai/dsh-client-ui-trajectory-vue";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { parseSessionLog } from "@deepseek-ai/dsh-llm-replay";
 import {

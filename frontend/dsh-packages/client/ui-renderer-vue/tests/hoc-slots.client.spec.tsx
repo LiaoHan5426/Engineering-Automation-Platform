@@ -200,6 +200,10 @@ function mount(core: SlotCore, body?: (renderSlot: Frame["renderSlot"]) => VNode
   );
   return render(vueH(Fragment, null, [createVueSlotRenderer().renderRoot(hostOver(core), {})]));
 }
+function layerContent(...ids: string[]): string {
+  return ids.map((id) => `section[data-layer="${id}"] > [data-slot-children]`).join(" > ");
+}
+
 describe("hoc slots", () => {
   it("renders the content unchanged without layers, then nests layers lowest order outermost", async () => {
     const core = new SlotCore();
@@ -210,8 +214,8 @@ describe("hoc slots", () => {
     core.register({ name: "spec.hoc", id: "outer" }, layer("outer") as never);
     await flush();
     const outer = view.container.querySelector('section[data-layer="outer"]');
-    const inner = outer?.querySelector(':scope > section[data-layer="inner"]');
-    expect(inner?.querySelector(":scope > p")?.textContent).toBe("content");
+    const inner = outer?.querySelector(':scope > [data-slot-children="spec.hoc"] > section[data-layer="inner"]');
+    expect(inner?.querySelector(':scope > [data-slot-children="spec.hoc"] > p')?.textContent).toBe("content");
     expect(outer?.getAttribute("data-tone")).toBe("calm");
     expect(inner?.getAttribute("data-tone")).toBe("calm");
   });
@@ -305,11 +309,13 @@ describe("hoc slots", () => {
     await flush();
     await flush();
     const loud = view.getByTestId("loud-outlet");
-    expect(loud.querySelector('section[data-layer="outer"] > p')?.textContent).toBe("loud-content");
+    expect(
+      loud.querySelector(`${layerContent("outer")} > [data-slot-children="spec.hoc"] > p`)?.textContent,
+    ).toBe("loud-content");
     expect(loud.querySelector('section[data-layer="fragile"]')).toBeNull();
     const calm = view.getByTestId("calm-outlet");
     expect(
-      calm.querySelector('section[data-layer="outer"] > section[data-layer="fragile"] > p')
+      calm.querySelector(`${layerContent("outer", "fragile")} > p`)
         ?.textContent,
     ).toBe("calm-content");
     expect(view.container.querySelector("[data-slot-error]")).toBeNull();
@@ -386,7 +392,7 @@ describe("hoc slots", () => {
       setTone("remounted");
     });
     expect(calls).toHaveBeenCalledWith("calm");
-    expect(view.container.querySelector('section[data-layer="fragile"] > p')?.textContent).toBe(
+    expect(view.container.querySelector(`${layerContent("fragile")} > p`)?.textContent).toBe(
       "retry-content",
     );
   });
@@ -445,13 +451,15 @@ describe("hoc slots", () => {
       "inner",
     ]);
   });
-  it("renders its layers around nothing when the owner omits children", async () => {
+  it("keeps a forwarded children outlet empty when the owner omits children", async () => {
     const core = new SlotCore();
     const view = mount(core, (renderSlot) => renderSlot("spec.hoc", { tone: "calm" }));
     core.register({ name: "spec.hoc", id: "outer" }, layer("outer") as never);
     await flush();
-    expect(view.container.querySelector('section[data-layer="outer"]')?.children).toHaveLength(0);
-    expect(view.container.querySelector('section[data-layer="outer"]')?.textContent).toBe("");
+    const outer = view.container.querySelector('section[data-layer="outer"]')!;
+    expect(outer.children).toHaveLength(1);
+    expect(outer.firstElementChild?.matches('div[data-slot-children="spec.hoc"]:empty')).toBe(true);
+    expect(outer.textContent).toBe("");
   });
   it("wraps content in session-maybe and strict session layers", async () => {
     const core = new SlotCore();
@@ -522,10 +530,10 @@ describe("keyed hoc slots", () => {
     await flush();
     const ts = view.getByTestId("ts-content-outlet");
     expect(
-      ts.querySelector('section[data-layer="w"] > section[data-layer="ts"] > p')?.textContent,
+      ts.querySelector(`${layerContent("w", "ts")} > p`)?.textContent,
     ).toBe("ts-content");
     const md = view.getByTestId("md-content-outlet");
-    expect(md.querySelector('section[data-layer="w"] > p')?.textContent).toBe("md-content");
+    expect(md.querySelector(`${layerContent("w")} > p`)?.textContent).toBe("md-content");
     expect(md.querySelector('section[data-layer="ts"]')).toBeNull();
   });
   it("omitted entryKey applies only wildcard layers", async () => {
@@ -544,7 +552,7 @@ describe("keyed hoc slots", () => {
     core.register({ name: "spec.hoc.keyed", id: "w" }, layer("w") as never);
     core.register({ name: "spec.hoc.keyed", id: "ts", key: "ts", order: 1 }, layer("ts") as never);
     await flush();
-    expect(view.container.querySelector('section[data-layer="w"] > p')?.textContent).toBe(
+    expect(view.container.querySelector(`${layerContent("w")} > p`)?.textContent).toBe(
       "wild-content",
     );
     expect(view.container.querySelector('section[data-layer="ts"]')).toBeNull();
@@ -561,10 +569,10 @@ describe("keyed hoc slots", () => {
     core.register({ name: "spec.hoc.keyed", id: "x", key: "ts" }, layer("exact") as never);
     await flush();
     const ts = view.getByTestId("ts-content-outlet");
-    expect(ts.querySelector('section[data-layer="exact"] > p')?.textContent).toBe("ts-content");
+    expect(ts.querySelector(`${layerContent("exact")} > p`)?.textContent).toBe("ts-content");
     expect(ts.querySelector('section[data-layer="wild"]')).toBeNull();
     const md = view.getByTestId("md-content-outlet");
-    expect(md.querySelector('section[data-layer="wild"] > p')?.textContent).toBe("md-content");
+    expect(md.querySelector(`${layerContent("wild")} > p`)?.textContent).toBe("md-content");
     expect(md.querySelector('section[data-layer="exact"]')).toBeNull();
   });
   it("a layer may skip its children, so the content never mounts", async () => {
@@ -636,7 +644,7 @@ describe("keyed hoc slots", () => {
       view.getByTestId("ts-content-outlet").querySelector('section[data-layer="fragile"]'),
     ).toBeNull();
     expect(
-      view.getByTestId("calm-outlet").querySelector('section[data-layer="fragile"] > p')
+      view.getByTestId("calm-outlet").querySelector(`${layerContent("fragile")} > p`)
         ?.textContent,
     ).toBe("calm-content");
     expect(
@@ -657,13 +665,11 @@ describe("keyed hoc slots", () => {
     await flush();
     const ts = view.getByTestId("ts-content-outlet");
     expect(
-      ts.querySelector(
-        'section[data-layer="w0"] > section[data-layer="e1"] > section[data-layer="w2"] > p',
-      )?.textContent,
+      ts.querySelector(`${layerContent("w0", "e1", "w2")} > p`)?.textContent,
     ).toBe("ts-content");
     const md = view.getByTestId("md-content-outlet");
     expect(
-      md.querySelector('section[data-layer="w0"] > section[data-layer="w2"] > p')?.textContent,
+      md.querySelector(`${layerContent("w0", "w2")} > p`)?.textContent,
     ).toBe("md-content");
     expect(md.querySelector('section[data-layer="e1"]')).toBeNull();
   });
@@ -680,13 +686,13 @@ describe("keyed hoc slots", () => {
     await flush();
     const ts = view.getByTestId("ts-content-outlet");
     expect(
-      ts.querySelector('section[data-layer="w0"] > section[data-layer="shadow"] > p')?.textContent,
+      ts.querySelector(`${layerContent("w0", "shadow")} > p`)?.textContent,
     ).toBe("ts-content");
     expect(ts.querySelector('section[data-layer="e1"]')).toBeNull();
     dispose();
     await flush();
     expect(
-      ts.querySelector('section[data-layer="w0"] > section[data-layer="e1"] > p')?.textContent,
+      ts.querySelector(`${layerContent("w0", "e1")} > p`)?.textContent,
     ).toBe("ts-content");
     expect(ts.querySelector('section[data-layer="shadow"]')).toBeNull();
   });
@@ -702,7 +708,7 @@ describe("keyed hoc slots", () => {
     core.register({ name: "spec.hoc.keyed", id: "w2", order: 2 }, layer("w2") as never);
     await flush();
     const ts = view.getByTestId("ts-content-outlet");
-    expect(ts.querySelector('section[data-layer="w0"] > i[data-testid="replaced"]')).not.toBeNull();
+    expect(ts.querySelector(`${layerContent("w0")} > i[data-testid="replaced"]`)).not.toBeNull();
     expect(ts.querySelector('section[data-layer="w2"]')).toBeNull();
     expect(view.queryByTestId("ts-content")).toBeNull();
     expect(mounts).not.toHaveBeenCalledWith("ts-content");
@@ -724,7 +730,7 @@ describe("keyed hoc slots", () => {
     });
     await flush();
     expect(mounts).toHaveBeenCalledTimes(before + 1);
-    expect(view.container.querySelector('section[data-layer="ts2"] > p')?.textContent).toBe(
+    expect(view.container.querySelector(`${layerContent("ts2")} > p`)?.textContent).toBe(
       "ts-content",
     );
   });
@@ -746,11 +752,11 @@ describe("keyed hoc slots", () => {
     await flush();
     expect(mounts).toHaveBeenCalledTimes(before);
     expect(
-      view.getByTestId("first-content-outlet").querySelector('section[data-layer="w"] > p')
+      view.getByTestId("first-content-outlet").querySelector(`${layerContent("w")} > p`)
         ?.textContent,
     ).toBe("first-content");
     expect(
-      view.getByTestId("second-content-outlet").querySelector('section[data-layer="w"] > p')
+      view.getByTestId("second-content-outlet").querySelector(`${layerContent("w")} > p`)
         ?.textContent,
     ).toBe("second-content");
   });
@@ -772,7 +778,7 @@ describe("keyed hoc slots", () => {
     );
     core.register({ name: "spec.hoc.keyed", id: "first", key: "ts" }, layer("first") as never);
     await flush();
-    expect(view.container.querySelector('section[data-layer="first"] > p')?.textContent).toBe(
+    expect(view.container.querySelector(`${layerContent("first")} > p`)?.textContent).toBe(
       "ts-content",
     );
     await act(() => {
@@ -781,7 +787,7 @@ describe("keyed hoc slots", () => {
       core.register({ name: "spec.hoc.keyed", id: "second", key: "ts" }, layer("second") as never);
     });
     await flush();
-    expect(view.container.querySelector('section[data-layer="second"] > p')?.textContent).toBe(
+    expect(view.container.querySelector(`${layerContent("second")} > p`)?.textContent).toBe(
       "ts-content",
     );
     expect(view.container.querySelector('section[data-layer="first"]')).toBeNull();

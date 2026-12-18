@@ -1,6 +1,6 @@
 /** Native model reordering accepts the midpoint between adjacent rows. */
 import { chromium } from "playwright";
-import { expect, it, onTestFinished } from "vitest";
+import { expect, it, onTestFinished } from "vite-plus/test";
 import { launchWebScaffold } from "./scaffold.ts";
 import { openSettings, ZH_BROWSER_LOCALE } from "./support.ts";
 

@@ -453,8 +453,12 @@ function ensureGrammar(resolved: string): boolean {
 // boot) instead; the lazy path above stays as the correctness fallback for a
 // fence that renders before the timer fires. `unref` (Node-only) keeps a
 // non-browser import from pinning the event loop.
-const warmupTimer = setTimeout(() => { highlighter() }, 0)
-;(warmupTimer as { unref?: () => void }).unref?.()
+if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(() => { highlighter() })
+} else {
+  const warmupTimer = setTimeout(() => { highlighter() }, 0)
+  ;(warmupTimer as { unref?: () => void }).unref?.()
+}
 
 /**
  * Highlight `code` into shiki's HTML (a single `<pre class="shiki">` tree)

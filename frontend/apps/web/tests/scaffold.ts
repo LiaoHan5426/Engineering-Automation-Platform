@@ -126,7 +126,7 @@ function appBoot(): AppBoot {
 // import {
 //   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE,
 //   WELCOME_NOTICE_VERSION, WELCOME_NOTICE_COPY,
-// } from '@deepseek-ai/dsh-client-ui-settings-models'
+// } from '@deepseek-ai/dsh-client-ui-settings-models-vue'
 export const WELCOME_NOTICE_SETTINGS_NAMESPACE = "ui-settings-general";
 /** The installed bundle carrying the scaffold's deployment defaults; the plugin manager lists it beside fixture bundles. */
 export const SCAFFOLD_DEFAULTS_BUNDLE = "dsh-web-scaffold-defaults";
@@ -776,7 +776,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
         { id: "directory-picker-browse", name: "@deepseek-ai/dsh-host-directory-picker-browse" },
         {
           id: "ui-directory-picker-browse",
-          name: "@deepseek-ai/dsh-client-ui-directory-picker-browse",
+          name: "@deepseek-ai/dsh-client-ui-directory-picker-browse-vue",
         },
       ],
     },

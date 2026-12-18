@@ -15,7 +15,22 @@ import { h, type VNodeChild, type CSSProperties } from 'vue'
  * span tree; the MathML arm serves assistive technology, which reads it by
  * tag name regardless of namespace.
  */
-import katex from 'katex'
+import katex, { type KatexOptions } from 'katex'
+
+interface ParsingKatex {
+  __parse(tex: string, options: KatexOptions): object
+}
+
+const parsingKatex = katex as typeof katex & ParsingKatex
+
+export function texParses(value: string, displayMode: boolean): boolean {
+  try {
+    parsingKatex.__parse(value, { displayMode, strict: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
 /**
  * Convert one inline `style` attribute string into Vue's style object.
  * KaTeX emits only plain kebab-case declarations (no custom properties and no

@@ -26,12 +26,12 @@ export type EntryStateLabel = (typeof STATE_LABELS)[keyof typeof STATE_LABELS] |
 const requiredClientEntryNames = new Set<string>([
   '@deepseek-ai/dsh-client-modules',
   '@deepseek-ai/dsh-api-session-controller',
-  '@deepseek-ai/dsh-client-ui-renderer',
-  '@deepseek-ai/dsh-client-ui-layout',
-  '@deepseek-ai/dsh-client-ui-session',
+  '@deepseek-ai/dsh-client-ui-renderer-vue',
+  '@deepseek-ai/dsh-client-ui-layout-vue',
+  '@deepseek-ai/dsh-client-ui-session-vue',
   '@deepseek-ai/dsh-client-ui-session-status',
-  '@deepseek-ai/dsh-client-ui-chat',
-  '@deepseek-ai/dsh-client-ui-sidebar',
+  '@deepseek-ai/dsh-client-ui-chat-vue',
+  '@deepseek-ai/dsh-client-ui-sidebar-vue',
 ])
 
 /** Inputs of {@link bootClient}. */

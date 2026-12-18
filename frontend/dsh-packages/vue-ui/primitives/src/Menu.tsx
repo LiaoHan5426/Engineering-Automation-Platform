@@ -8,7 +8,9 @@ import { usePointerGrace } from './pointer-grace.ts'
 import { isBehindModal } from './useModalLayer.ts'
 import { observeComposition } from './keyboard-composition.ts'
 import { focusWithoutRing } from './focus.ts'
+import { touchModality } from './input-modality.ts'
 import { MenuSurface } from './MenuSurface.tsx'
+import { SearchField } from './SearchField.tsx'
 import css from './Menu.module.css'
 /** Selectable row (optionally with a nested submenu). */
 export interface MenuItem {
@@ -87,6 +89,10 @@ export interface MenuItemButtonProps {
  * @returns one menu-item row.
  */
 export const MenuItemButton = defineComponent({ name: 'MenuItemButton', inheritAttrs: false, props: { onSelect: { type: Function as PropType<() => void>, required: true } }, setup(props, { attrs, slots }) { return () => h(MenuRow, { ...attrs, decorativeIcon: false, onClick: props.onSelect }, slots) } })
+/** Buttons reachable by keyboard within a menu row group. */
+function menuButtons(container: HTMLElement | null): HTMLButtonElement[] {
+  return Array.from(container?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])
+}
 /**
  * Render an anchored dropdown menu. While the list is open its keys mirror the
  * composer's: Tab settles the focused row — from the trigger, Tab enters the
@@ -145,12 +151,20 @@ export const MenuItemButton = defineComponent({ name: 'MenuItemButton', inheritA
  * document.body outside the owner's DOM subtree.
  * @returns anchor wrapper with the conditional list.
  */
-export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boolean, required: true }, items: { type: Array as PropType<readonly MenuEntry[]>, default: () => [] }, footer: Array as PropType<readonly MenuEntry[]>, submenuBackLabel: String, selectedId: String, selectedIds: Array as PropType<readonly string[]>, onSelect: Function as PropType<(id: string) => void>, onClose: { type: Function as PropType<() => void>, required: true }, align: { type: String as PropType<'start' | 'end'>, default: 'start' }, side: { type: String as PropType<'bottom' | 'top' | 'right'>, default: 'bottom' }, portal: Boolean, closeOnPointerLeave: Boolean, dense: Boolean, compact: Boolean, autoFocus: Boolean, selection: { type: String as PropType<'check' | 'fill'>, default: 'check' }, anchorRef: Object as PropType<Readonly<Ref<HTMLElement | null>>>, anchorPoint: Object as PropType<{
+export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boolean, required: true }, items: { type: Array as PropType<readonly MenuEntry[]>, default: () => [] }, footer: Array as PropType<readonly MenuEntry[]>, search: Object as PropType<{ label: string; clearLabel?: string | undefined; value: string; onChange: (value: string) => void; emptyMessage?: string | undefined; skipAutoFocusOnTouch?: boolean }>, maxVisibleRows: Number, submenuBackLabel: String, selectedId: String, selectedIds: Array as PropType<readonly string[]>, onSelect: Function as PropType<(id: string) => void>, onClose: { type: Function as PropType<() => void>, required: true }, align: { type: String as PropType<'start' | 'end'>, default: 'start' }, side: { type: String as PropType<'bottom' | 'top' | 'right'>, default: 'bottom' }, portal: Boolean, closeOnPointerLeave: Boolean, dense: Boolean, compact: Boolean, autoFocus: Boolean, selection: { type: String as PropType<'check' | 'fill'>, default: 'check' }, anchorRef: Object as PropType<Readonly<Ref<HTMLElement | null>>>, anchorPoint: Object as PropType<{
   readonly x: number
   readonly y: number
 }>, minWidthFromAnchor: Boolean, className: String, listClassName: String, contextual: Boolean, exiting: String as PropType<'dismiss' | 'replace'>, returnFocus: Function as PropType<() => HTMLElement | null>, isExternalTrigger: Function as PropType<(node: Node) => boolean> }, setup(props, { slots }) {
   const rootRef = shallowRef<HTMLSpanElement | null>(null)
   const listRef = shallowRef<HTMLDivElement | null>(null)
+  const searchRowsRef = shallowRef<HTMLDivElement | null>(null)
+  const viewportRef = shallowRef<HTMLDivElement | null>(null)
+  const searchFieldRef = shallowRef<HTMLDivElement | null>(null)
+  const searchRef = shallowRef<HTMLInputElement | null>(null)
+  const openedByTouch = shallowRef(false)
+  const hasSearch = computed(() => props.search !== undefined)
+  const hasSearchClear = computed(() => props.search?.clearLabel !== undefined)
+  const skipAutoFocusOnTouch = computed(() => props.search?.skipAutoFocusOnTouch === true)
   const menuId = useId()
   const pointX = computed(() => props.anchorPoint?.x)
   const pointY = computed(() => props.anchorPoint?.y)
@@ -168,7 +182,7 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
     props.anchorRef?.value, () => rootRef.value, () => listRef.value], (_v, _p, onCleanup) => {
     const dispose = (() => {
       const trigger = props.returnFocus?.() ?? props.anchorRef?.value ?? rootRef.value?.querySelector<HTMLElement>('button:not([role="menuitem"])')
-      if (!props.open || (!props.contextual && !props.portal) || trigger == null)
+      if (!props.open || !props.contextual || trigger == null)
         return
       const previous = trigger.getAttribute('aria-controls')
       trigger.setAttribute('aria-controls', [previous, menuId].filter(Boolean).join(' '))
@@ -229,10 +243,10 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
     })
   }
   const submenu = useMenuSubmenu(() => ({ open: props.open && props.exiting === undefined, items: props.items,
-    footer: props.footer, listRef, refocusAnchor }))
+    footer: props.footer, listRef, searchRowsRef, refocusAnchor }))
   const submenuEvents = shallowRef<Pick<typeof submenu, 'contains' | 'activeList' | 'returnToParent'>>(submenu)
   submenuEvents.value = submenu
-  const anchorName = `--dsh-menu-trigger-${menuId.replaceAll(':', '')}`
+  const anchorName = `--dsh-menu-trigger-${menuId.replace(/[^\w-]/g, '')}`
   const externalAnchor = shallowRef<HTMLElement | null>(null)
   const positioned = computed(() => !props.portal || props.anchorRef === undefined || externalAnchor.value !== null)
   // External refs can attach after this component or replace their element
@@ -296,25 +310,33 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
     (() => {
       if (!props.open)
         return
+      openedByTouch.value = touchModality()
       const active = document.activeElement
       if (listRef.value?.contains(active) === true || submenu.contains(active)) return
       triggerRef.value = active instanceof HTMLElement && active !== document.body && (
         props.anchorRef !== undefined || props.anchorPoint !== undefined || rootRef.value?.contains(active) === true) ? active : null
     })()
   }, { immediate: true, flush: 'post' })
-  watch([() => props.open, () => props.autoFocus, () => props.items.length, () => props.footer?.length, () =>
+  watch([() => props.open, () => positioned.value, () => props.exiting, () => hasSearch.value, () => skipAutoFocusOnTouch.value], () => {
+    if (props.open && positioned.value && props.exiting === undefined && hasSearch.value
+      && !(skipAutoFocusOnTouch.value && openedByTouch.value)
+      && !isBehindModal(triggerRef.value ?? rootRef.value)) {
+      searchRef.value?.focus({ preventScroll: true })
+    }
+  }, { immediate: true, flush: 'post' })
+  watch([() => props.open, () => props.autoFocus, () => hasSearch.value, () => props.items.length, () => props.footer?.length, () =>
     positioned.value, () => props.exiting, () => listRef.value], (_v, _p) => {
     (() => {
-      if (!props.open || !positioned.value || props.exiting !== undefined || !props.autoFocus ||
+      if (!props.open || !positioned.value || props.exiting !== undefined || !props.autoFocus || hasSearch.value ||
         listRef.value?.contains(document.activeElement) || submenu.contains(document.activeElement))
         return
-      const first = listRef.value?.querySelector<HTMLButtonElement>('button:not(:disabled)')
-      walkIndex.value = first === undefined || first === null ? null : 0
-      if (first != null)
+      const first = menuButtons(listRef.value)[0]
+      walkIndex.value = first === undefined ? null : 0
+      if (first !== undefined)
         focusWithoutRing(first)
     })()
   }, { immediate: true, flush: 'post' })
-  watch([() => props.open, () => props.onClose, () => props.autoFocus, () => props.contextual, () =>
+  watch([() => props.open, () => props.onClose, () => props.autoFocus, () => hasSearch.value, () => hasSearchClear.value, () => props.contextual, () =>
     props.exiting, () => props.anchorRef, () => props.returnFocus, () => props.isExternalTrigger], (_v, _p, onCleanup) => {
     const dispose = (() => {
       if (!props.open || props.exiting !== undefined) {
@@ -338,9 +360,17 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
           e.ctrlKey || e.altKey || e.metaKey)
           return
         const focused = document.activeElement
+        const inSearch = focused !== null && focused === searchRef.value
+        const onClearSearch = !inSearch && searchFieldRef.value?.contains(focused) === true
         const insideList = listRef.value?.contains(focused) === true || submenuEvents.value.contains(focused)
         const anchored = focused === props.returnFocus?.() || props.anchorRef?.value?.contains(
-          focused) === true || rootRef.value?.contains(focused) === true || insideList
+          focused) === true || rootRef.value?.contains(focused) === true || insideList || (hasSearch.value && focused === triggerRef.value)
+        if (inSearch && e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault()
+          if (!e.repeat) menuButtons(viewportRef.value).find(button =>
+            button.getAttribute('role') === 'menuitem' && button.getAttribute('aria-disabled') !== 'true')?.click()
+          return
+        }
         if (e.key === 'Escape' && !e.shiftKey) {
           e.preventDefault()
           if (e.repeat)
@@ -364,13 +394,14 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
           const list = submenuEvents.value.activeList(focused)
           if (list === null || !anchored)
             return
+          if ((!e.shiftKey && inSearch && hasSearchClear.value) || (e.shiftKey && onClearSearch)) return
           if (e.shiftKey) {
             e.preventDefault()
             props.onClose()
             refocusAnchor(true)
             return
           }
-          if (insideList) {
+          if (insideList && !inSearch && !onClearSearch) {
             if (focused instanceof Element && focused.getAttribute('role') === 'menuitem') {
               e.preventDefault()
               if (focused.getAttribute('aria-disabled') === 'true') {
@@ -388,9 +419,14 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
             }
             return
           }
-          const row = list.querySelector<HTMLButtonElement>('button:not(:disabled)')
-          if (row === null)
+          const row = menuButtons(list)[0]
+          if (row === undefined) {
+            if (inSearch || onClearSearch) {
+              e.preventDefault()
+              searchRef.value?.focus()
+            }
             return
+          }
           e.preventDefault()
           row.focus()
           walkIndex.value = 0
@@ -398,14 +434,15 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
         }
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key))
           return
+        if (inSearch && (e.key === 'Home' || e.key === 'End')) return
         const list = submenuEvents.value.activeList(focused)
         if (list === null || !anchored)
           return
-        const buttons = Array.from(list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+        const buttons = menuButtons(list)
         if (buttons.length === 0)
           return
         const index = buttons.indexOf(focused as HTMLButtonElement)
-        const from = index >= 0 ? index : walkIndex.value
+        const from = index >= 0 ? index : inSearch || onClearSearch ? null : walkIndex.value
         const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : from === null ? (e.key === 'ArrowDown' ? 0 : buttons.length - 1) : (from + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
         e.preventDefault()
         walkIndex.value = next
@@ -488,8 +525,33 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
         props.onSelect?.(entry.id)
     } }, { default: () => [entry.label] })
   }
+  const updateSearch = (value: string): void => {
+    if (viewportRef.value !== null) viewportRef.value.scrollTop = 0
+    props.search?.onChange(value)
+  }
+  const clearSearch = (): void => {
+    updateSearch('')
+    searchRef.value?.focus({ preventScroll: true })
+  }
   return () => {
-    const list = props.open && positioned.value && (h(MenuSurface, { 'compact': props.compact, 'id': menuId, 'elementRef': (element) => { listRef.value = element }, 'className': clsx(css.list, props.listClassName, props.dense && css.denseList, props.compact && css.compactList, css.scrollable, submenu.page && css.parentPage, props.portal && css.portal, props.side === 'top' && !props.portal && css.sideTop, props.align === 'end' && !props.portal && css.alignEnd), ...(props.portal ? { style: { positionAnchor:anchorName } } : {}), 'data-anchor-side': props.portal ? props.side : undefined, 'data-anchor-align': props.portal ? props.align : undefined, 'data-match-anchor-width': props.portal && props.minWidthFromAnchor ? '' : undefined, 'role': props.exiting === undefined && !submenu.page ? 'menu' : undefined, 'aria-hidden': props.exiting === undefined && !submenu.page ? undefined : true, 'data-context-menu': props.contextual ? '' : undefined, ...(props.contextual ? { phase: props.exiting ?? 'enter' } : {}), 'onClick': (e: MouseEvent) => {
+    const visible = props.exiting === undefined && !submenu.page
+    const defaultSlot = slots.default?.()
+    const hasSlotRows = defaultSlot !== undefined && defaultSlot.length > 0
+    const searchRowsRole = visible && (props.items.length > 0 || hasSlotRows || !!props.footer?.length) ? 'menu' : undefined
+    const cardStyle = {
+      ...(props.portal ? { positionAnchor: anchorName } : {}),
+      ...(props.maxVisibleRows === undefined ? {} : { '--dsh-menu-visible-rows': props.maxVisibleRows }),
+    }
+    const rows = [
+      h('div', { ref: viewportRef, class: css.viewport, role: 'presentation' }, [
+        props.items.map(entry => renderEntry(entry, itemColumns.value)),
+        defaultSlot,
+      ]),
+      props.footer !== undefined && props.footer.length > 0
+        ? h('div', { class: css.footer, role: 'presentation' }, [props.footer.map(entry => renderEntry(entry, footerColumns.value))])
+        : null,
+    ]
+    const list = props.open && positioned.value && (h(MenuSurface, { 'compact': props.compact, 'id': props.contextual ? menuId : undefined, 'elementRef': (element) => { listRef.value = element }, 'className': clsx(css.list, props.listClassName, props.dense && css.denseList, props.compact && css.compactList, css.scrollable, submenu.page && css.parentPage, props.portal && css.portal, props.side === 'top' && !props.portal && css.sideTop, props.align === 'end' && !props.portal && css.alignEnd), ...(Object.keys(cardStyle).length > 0 ? { style: cardStyle } : {}), 'data-anchor-side': props.portal ? props.side : undefined, 'data-anchor-align': props.portal ? props.align : undefined, 'data-match-anchor-width': props.portal && props.minWidthFromAnchor ? '' : undefined, 'data-menu-popup': visible && hasSearch.value ? '' : undefined, 'role': visible && !hasSearch.value ? 'menu' : undefined, 'aria-hidden': visible ? undefined : true, 'data-context-menu': props.contextual ? '' : undefined, ...(props.contextual ? { phase: props.exiting ?? 'enter' } : {}), 'onClick': (e: MouseEvent) => {
       e.stopPropagation()
       const row = e.target instanceof Element ? e.target.closest('button[role="menuitem"]') : null
       if (row !== null && row.getAttribute('aria-haspopup') !== 'menu')
@@ -501,7 +563,29 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
     } : undefined, 'onPointerover': (event: PointerEvent) => {
       if (menuHoverAllowed(event))
         submenu.collapseFrom(event)
-    }, 'onFocusin': submenu.collapseFrom }, { default: () => [submenu.entry !== undefined && h('span', { 'aria-hidden': 'true', 'class': css.submenuAnchor, 'style': { anchorName: submenu.parentAnchor } }, undefined), h('div', { 'class': css.viewport, 'role': 'presentation' }, [props.items.map(entry => renderEntry(entry, itemColumns.value)), slots.default?.()]), props.footer !== undefined && props.footer.length > 0 && (h('div', { 'class': css.footer, 'role': 'presentation' }, [props.footer.map(entry => renderEntry(entry, footerColumns.value))]))] }))
+    }, 'onFocusin': submenu.collapseFrom }, { default: () => [
+      submenu.entry !== undefined && h('span', { 'aria-hidden': 'true', 'class': css.submenuAnchor, 'style': { anchorName: submenu.parentAnchor } }, undefined),
+      props.search === undefined
+        ? rows
+        : [
+            h(SearchField as never, {
+              inputRef: searchRef,
+              rootRef: searchFieldRef,
+              className: css.search,
+              role: 'searchbox',
+              ariaLabel: props.search.label,
+              placeholder: props.search.label,
+              value: props.search.value,
+              onChange: updateSearch,
+              clearLabel: props.search.clearLabel,
+              onClear: clearSearch,
+            }),
+            props.search.emptyMessage !== undefined && props.items.length === 0
+              ? h('div', { role: 'status', class: css.searchStatus }, [props.search.emptyMessage])
+              : null,
+            h('div', { ref: searchRowsRef, class: css.searchRows, role: searchRowsRole }, rows),
+          ],
+    ] }))
     // Pointer grace lets the pointer cross the gap to the portaled list before dismissal.
     return (h('span', { 'ref': rootRef, 'class': clsx(css.root, props.className), 'style': { anchorName: props.anchorRef === undefined ? anchorName : undefined, ...(point.value === undefined ? {} : {
       position: 'fixed', left: `${point.value.x}px`, top: `${point.value.y}px`, width: 0, height: 0,

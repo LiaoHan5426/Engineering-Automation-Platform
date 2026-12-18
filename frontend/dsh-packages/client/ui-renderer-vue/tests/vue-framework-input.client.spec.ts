@@ -333,7 +333,9 @@ it("forwards HOC default slots while keeping undeclared capabilities out of wrap
   );
   b.ledger.register({ name: "input.hoc", id: "wrapper" }, Wrapper);
   await b.mount();
-  expect(b.container.querySelector("section > strong")?.textContent).toBe("content");
+  expect(
+    b.container.querySelector('section > [data-slot-children="input.hoc"] > strong')?.textContent,
+  ).toBe("content");
   expect(attrs).toEqual({});
 });
 

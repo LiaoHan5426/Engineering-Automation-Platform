@@ -195,23 +195,25 @@ it("boots the built plugin graph and renders a fixture session end to end", asyn
     style.getAttribute("data-plugin"),
   );
   for (const plugin of [
-    "@deepseek-ai/dsh-client-ui-layout",
-    "@deepseek-ai/dsh-client-ui-sidebar",
-    "@deepseek-ai/dsh-client-ui-conversation",
-    "@deepseek-ai/dsh-client-ui-tool",
+    "@deepseek-ai/dsh-client-ui-layout-vue",
+    "@deepseek-ai/dsh-client-ui-sidebar-vue",
+    "@deepseek-ai/dsh-client-ui-conversation-vue",
+    "@deepseek-ai/dsh-client-ui-tool-vue",
   ]) {
     expect(styleOwners).toContain(plugin);
   }
 });
 
 it("boots without ui-chat and does not select another conversation view implicitly", async () => {
-  mountAssembledApp({ exclude: ["@deepseek-ai/dsh-client-ui-chat"] });
+  mountAssembledApp({ exclude: ["@deepseek-ai/dsh-client-ui-chat-vue"] });
 
   const tree = await screen.findByRole("tree", { name: "Sessions" }, { timeout: 10_000 });
   const boot = Reflect.get(window, "__DSH_BOOT__") as
     | { entries: Array<{ id: string }> }
     | undefined;
-  expect(boot?.entries.some((entry) => entry.id === "@deepseek-ai/dsh-client-ui-chat")).toBe(false);
+  expect(boot?.entries.some((entry) => entry.id === "@deepseek-ai/dsh-client-ui-chat-vue")).toBe(
+    false,
+  );
   const sessionTitle = await within(tree).findByText("Fixture 历史会话");
   fireEvent.click(sessionTitle);
   await waitFor(

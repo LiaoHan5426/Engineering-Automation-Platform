@@ -17,6 +17,7 @@ import {
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -25,7 +26,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execa } from "execa";
 
@@ -41,21 +42,36 @@ const FRONTEND_DSH = join(FRONTEND_ROOT, "node_modules/@deepseek-ai/dsh");
 const DEV_BUILD_ROOT = join(FRONTEND_ROOT, "apps/desktop/.desktop-build/development-vue");
 const PROJECT_DIR = join(DEV_BUILD_ROOT, "project");
 
-const S3_WORKSPACE_PACKAGES: Record<string, string> = {
-  "@deepseek-ai/dsh-web-frontend": join(FRONTEND_ROOT, "apps/web"),
-  "@deepseek-ai/dsh-client-remote-connection": join(
-    FRONTEND_ROOT,
-    "dsh-packages/client/remote-connection",
-  ),
-  "@deepseek-ai/dsh-client-ui-primitives": join(FRONTEND_ROOT, "dsh-packages/vue-ui/primitives"),
-  "@deepseek-ai/dsh-client-ui-renderer": join(FRONTEND_ROOT, "dsh-packages/client/ui-renderer-vue"),
-  "@deepseek-ai/dsh-client-ui-settings-account": join(
-    FRONTEND_ROOT,
-    "dsh-packages/client/ui-settings-account",
-  ),
-  "@deepseek-ai/dsh-client-ui-slots": join(FRONTEND_ROOT, "dsh-packages/client/ui-slots"),
-  "@deepseek-ai/dsh-client-web": join(FRONTEND_ROOT, "dsh-packages/client/web"),
-};
+const DSH_PACKAGES_CATEGORIES = [
+  "bundle",
+  "client",
+  "vue-ui",
+  "extensions",
+  "experimental",
+  "host",
+  "test-support",
+] as const;
+
+function discoverS3WorkspacePackages(): Record<string, string> {
+  const map: Record<string, string> = {
+    "@deepseek-ai/dsh-web-frontend": join(FRONTEND_ROOT, "apps/web"),
+  };
+  for (const category of DSH_PACKAGES_CATEGORIES) {
+    const baseDir = join(FRONTEND_ROOT, "dsh-packages", category);
+    if (!existsSync(baseDir)) continue;
+    for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const pkgDir = join(baseDir, entry.name);
+      const pkgPath = join(pkgDir, "package.json");
+      if (!existsSync(pkgPath)) continue;
+      const pkg = readJSON<{ name?: string }>(pkgPath);
+      if (pkg.name?.startsWith("@deepseek-ai/")) {
+        map[pkg.name] = pkgDir;
+      }
+    }
+  }
+  return map;
+}
 
 function mirrorDeps(sourceRoot: string, destRoot: string): string[] {
   const names: string[] = [];
@@ -78,6 +94,21 @@ function mirrorDeps(sourceRoot: string, destRoot: string): string[] {
     }
   }
   return names;
+}
+
+/**
+ * Copy a workspace package into `dest` without its `node_modules` directory so
+ * Node ESM resolves its dependencies from the projected `PROJECT_DIR/node_modules`
+ * (using frontend's overlaid packages) instead of the source workspace's own `node_modules`.
+ */
+function copyPackageWithoutNodeModules(source: string, dest: string): void {
+  const realSource = realpathSync(source);
+  removePath(dest);
+  ensureDir(dirname(dest));
+  cpSync(realSource, dest, {
+    recursive: true,
+    filter: (src) => basename(src) !== "node_modules",
+  });
 }
 
 function hasLowIntegrityLabel(targetPath: string): boolean {
@@ -308,8 +339,17 @@ export async function runDevDesktop(
   const names = new Set<string>(
     mirrorDeps(join(HARNESS_ROOT, "node_modules/.pnpm/node_modules"), destModules),
   );
-  linkDir(HARNESS_HOST, join(destModules, "@deepseek-ai/dsh-desktop-host"));
+  copyPackageWithoutNodeModules(HARNESS_HOST, join(destModules, "@deepseek-ai/dsh-desktop-host"));
   names.add("@deepseek-ai/dsh-desktop-host");
+  for (const harnessOnlyPkg of [
+    "@deepseek-ai/dsh-host-authentication-desktop",
+    "@deepseek-ai/dsh-remote-config",
+  ]) {
+    const destPkg = join(destModules, harnessOnlyPkg);
+    if (existsSync(destPkg)) {
+      copyPackageWithoutNodeModules(destPkg, destPkg);
+    }
+  }
 
   // 2. Overlay frontend's S2 hybrid tarballs + dsh + dsh-web-app (resolves Vue overrides)
   const frontendWebAppEntry = readdirSync(join(FRONTEND_ROOT, "node_modules/.pnpm"), {
@@ -341,7 +381,7 @@ export async function runDevDesktop(
   names.add("@deepseek-ai/dsh");
 
   // 3. Overlay frontend's S3 Vue workspace packages (apps/web + dsh-packages)
-  for (const [pkgName, pkgDir] of Object.entries(S3_WORKSPACE_PACKAGES)) {
+  for (const [pkgName, pkgDir] of Object.entries(discoverS3WorkspacePackages())) {
     linkDir(pkgDir, join(destModules, ...pkgName.split("/")));
     names.add(pkgName);
   }
@@ -381,23 +421,21 @@ export async function runDevDesktop(
 
   const home = resolve(process.env.DSH_HOME ?? join(DEV_BUILD_ROOT, "home"));
   const desktopProfilePatch = join(home, "profiles/desktop/cordis.patch.yml");
-  if (existsSync(sessionStatusPkgDir)) {
-    const sessionStatusEntry = realpathSync(join(sessionStatusPkgDir, "lib/index.js")).replaceAll(
-      "\\",
-      "/",
-    );
-    const expectedPatch = `- insert:\n    - id: ui-session-status\n      name: '${sessionStatusEntry}'\n`;
-    const shouldWrite =
-      !existsSync(desktopProfilePatch) ||
-      (() => {
-        const current = readFileSync(desktopProfilePatch, "utf8");
-        const match = /name:\s*'([^']*dsh-client-ui-session-status\/lib\/index\.js)'/.exec(current);
-        return match !== null && !existsSync(match[1]);
-      })();
-    if (shouldWrite) {
-      ensureDir(dirname(desktopProfilePatch));
-      writeFileSync(desktopProfilePatch, expectedPatch, "utf8");
-    }
+  const vuePatchPath = join(FRONTEND_ROOT, "dsh-packages/bundle/web-app/vue-client.patch.yml");
+  const dshPackagesRoot = join(FRONTEND_ROOT, "dsh-packages").replaceAll("\\", "/");
+  const rowOverrides = readFileSync(vuePatchPath, "utf8")
+    .trimEnd()
+    .replaceAll('name: "../../', `name: "${dshPackagesRoot}/`);
+  const sessionInsert = existsSync(sessionStatusPkgDir)
+    ? `- insert:\n    - id: ui-session-status\n      name: '${realpathSync(join(sessionStatusPkgDir, "lib/index.js")).replaceAll("\\", "/")}'\n`
+    : "";
+  const nextPatch = `${rowOverrides}\n${sessionInsert}`;
+  const existingPatch = existsSync(desktopProfilePatch)
+    ? readFileSync(desktopProfilePatch, "utf8")
+    : "";
+  if (existingPatch !== nextPatch) {
+    ensureDir(dirname(desktopProfilePatch));
+    writeFileSync(desktopProfilePatch, nextPatch, "utf8");
   }
   const userData = resolve(
     process.env.DSH_DESKTOP_USER_DATA_DIR ?? join(DEV_BUILD_ROOT, "electron-user-data"),

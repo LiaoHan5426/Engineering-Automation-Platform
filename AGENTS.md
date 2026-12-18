@@ -13,9 +13,16 @@
 ## 模块归属
 
 - 官方 Core、Cordis、Host、RPC、Store 引擎尽量原样。以 `frontend/upstream-lock.json` 和 `migration-manifest.json` 为来源依据；越界修改必须有具体消费者、理由和测试。
+- 分层覆盖原则（`dsh-v0.3.0-rc.1`，详见 `docs/architecture.md`）：
+  1. 同名包覆盖：仅限 `PLATFORM_MODULES` 共享模块（`ui-slots`、`ui-primitives`、`ui-dockkit`，均为 `immediately: true` 动态插件，非 `staticLinked`）；
+  2. 同 Row ID 覆盖：`ui-react`（`ui-vue`）、`ui-renderer`（`ui-renderer-vue`）、`ui-layout` 及功能 UI 插件优先保持 Row ID + 独立 `*-vue` 包名在 Profile/Patch 层替换（双端插件保留 Host 端）；
+  3. 最小化适配：`client/web`（`platform.ts`、`seed.ts`）、`dsh-pack`、`ui-theme`、`ui-shortcuts`、`resources`、`bundle/web-app`、`apps/{web,desktop}` 等仅做必要 Vue 兼容调整；
+  4. 不覆盖复用：`client/modules`、`client/store`（唯一 `staticLinked`）、`client/config`、`client/connection`、`client/hmr`、`client/script-realm*`、`api-remotes`、`boot/app-boot` 及 Host/Cordis/Session 原样复用，不得加入 `dsh-packages/` 覆盖。
 - 订阅、Slot / Factory 类型与生命周期差异只放 Vue Adapter。保留所有 Slot kind、scope、授权、优先级、动态卸载及错误隔离语义。
 - Vue UI 通过派生 props、官方 Store 与服务交互；不要重建 Session、Workspace 或 RPC 的第二状态源。
 - 初版保留官方 CSS Modules、token、locale 和主要交互；后续直接演进正式 Vue 源码，不持续生成第二套 UI。
+- S2 混合 tarball（`frontend/build-overrides/tarballs/`）保留的 Vue `lib/client.js` 在上游基线升级后必须与 `@deepseek-ai/dsh-api-remotes` 等中心化服务保持一致，禁止重复 `ctx.remote.$mount(...)`；修改 S2 tarball 后需运行 `vp install` 与 `vp run verify:overrides`（已纳入 `check:fast`）校验跨包 Typert remote 挂载无冲突。
+- `dev:desktop` 投影 `deepseek-harness` 独有运行时包（如 `dsh-desktop-host`、`dsh-host-authentication-desktop`、`dsh-remote-config`）时必须剔除其自带 `node_modules`，避免 Node ESM 沿 `realpath` 加载双份 `@deepseek-ai/dsh-app-boot` 或 `@deepseek-ai/cordis`。
 - 上游同步按[固定 SHA、分类审查与变更台账](docs/upstream.md)执行。网络 Git 命令使用 `git -c http.proxy=http://127.0.0.1:10809 ...`，不更改全局代理。
 
 ## 工作与验证

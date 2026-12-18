@@ -1,0 +1,137 @@
+{
+  "name": "@deepseek-ai/dsh-experimental-client-ui-forge",
+  "description": "Session panel entries for a Session's change requests, with a worktree option for new Sessions and its Host Remote (Vue 3)",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./types": {
+      "types": "./lib/types/types.d.ts"
+    }
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-remote-access",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation-vue",
+        "@deepseek-ai/dsh-client-ui-layout-vue",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-responsive",
+        "@deepseek-ai/dsh-client-ui-session-panel-vue",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-sidebar-right-vue",
+        "@deepseek-ai/dsh-client-ui-workspace-vue"
+      ],
+      "platform": "web"
+    }
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/schemastery": "catalog:dsh",
+    "@deepseek-ai/dsh-util-values": "catalog:dsh",
+    "diff": "^9.0.0",
+    "zod": "4.6.6",
+    "@deepseek-ai/dsh-typert-protocol": "catalog:dsh",
+    "@deepseek-ai/dsh-storage-domain": "catalog:dsh",
+    "picomatch": "^4.0.7"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.0",
+    "@deepseek-ai/dsh-experimental-worktree": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-timeout": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-experimental-forge": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-fs": "0.3.0-rc.1"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/dsh-agent": "catalog:dsh",
+    "@deepseek-ai/dsh-agent-loop-testkit": "catalog:dsh",
+    "@deepseek-ai/dsh-api-remote-access": "catalog:dsh",
+    "@deepseek-ai/dsh-api-remotes": "catalog:dsh",
+    "@deepseek-ai/dsh-api-session-controller": "catalog:dsh",
+    "@deepseek-ai/dsh-api-workspace-controller": "catalog:dsh",
+    "@deepseek-ai/dsh-brand": "catalog:dsh",
+    "@deepseek-ai/dsh-client-locale": "workspace:*",
+    "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-responsive": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-session-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-session-panel-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-settings": "catalog:dsh",
+    "@deepseek-ai/dsh-client-ui-sidebar-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-sidebar-right-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-workspace-vue": "workspace:*",
+    "@deepseek-ai/dsh-experimental-forge": "catalog:dsh",
+    "@deepseek-ai/dsh-experimental-forge-github": "catalog:dsh",
+    "@deepseek-ai/dsh-experimental-forge-session": "catalog:dsh",
+    "@deepseek-ai/dsh-experimental-worktree": "catalog:dsh",
+    "@deepseek-ai/dsh-fs": "catalog:dsh",
+    "@deepseek-ai/dsh-fs-local": "catalog:dsh",
+    "@deepseek-ai/dsh-llm": "catalog:dsh",
+    "@deepseek-ai/dsh-sandbox": "catalog:dsh",
+    "@deepseek-ai/dsh-sandbox-local": "catalog:dsh",
+    "@deepseek-ai/dsh-sandbox-policy": "catalog:dsh",
+    "@deepseek-ai/dsh-session": "catalog:dsh",
+    "@deepseek-ai/dsh-session-store": "catalog:dsh",
+    "@deepseek-ai/dsh-session-projection": "catalog:dsh",
+    "@deepseek-ai/dsh-session-query": "catalog:dsh",
+    "@deepseek-ai/dsh-subprocess": "catalog:dsh",
+    "@deepseek-ai/dsh-subprocess-local": "catalog:dsh",
+    "@deepseek-ai/dsh-system-prompt": "catalog:dsh",
+    "@deepseek-ai/dsh-timeout": "catalog:dsh",
+    "@deepseek-ai/dsh-util-text-search": "catalog:dsh",
+    "@deepseek-ai/dsh-util-workspace-path": "catalog:dsh",
+    "@deepseek-ai/dsh-working-directory": "catalog:dsh",
+    "@types/picomatch": "^4.0.3",
+    "clsx": "catalog:",
+    "@deepseek-ai/dsh-session-data-persisted": "catalog:dsh",
+    "@eap/dsh-pack": "workspace:*",
+    "vue": "catalog:"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ]
+}

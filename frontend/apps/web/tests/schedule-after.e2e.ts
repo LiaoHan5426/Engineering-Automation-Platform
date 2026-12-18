@@ -1246,7 +1246,7 @@ describe.skipIf(MODE === "record")("web e2e: active Schedule catalog", () => {
     // the clock stays preset-level, so no Host row declares it.
     for (const row of [
       { id: "schedule", name: "@deepseek-ai/dsh-schedule" },
-      { id: "ui-schedule", name: "@deepseek-ai/dsh-client-ui-schedule" },
+      { id: "ui-schedule", name: "@deepseek-ai/dsh-client-ui-schedule-vue" },
     ]) {
       expect(
         shipped.filter(

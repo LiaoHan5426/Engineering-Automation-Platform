@@ -90,7 +90,7 @@ it("boots native Vue factories and releases effects, components and styles acros
   try {
     const renderer = await clientPackage(
       join(root, "renderer"),
-      "@deepseek-ai/dsh-client-ui-renderer",
+      "@deepseek-ai/dsh-client-ui-renderer-vue",
       `export { apply, inject } from ${JSON.stringify(join(fixture, "renderer.ts"))}\n`,
     );
     const sfc = join(root, "fixture/Smoke.vue");

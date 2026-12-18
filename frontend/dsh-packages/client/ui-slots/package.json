@@ -23,6 +23,7 @@
       "default": "./lib/client.js"
     },
     "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "dsh": {
@@ -39,6 +40,7 @@
     "vue": "catalog:"
   },
   "files": [
+    "locale/*.json",
     "lib/index.js",
     "lib/client.js",
     "lib/types/**/*.d.ts",
@@ -47,7 +49,7 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "catalog:dsh"
+    "@deepseek-ai/cordis": "^4.2.0"
   },
   "scripts": {
     "test:unit": "vp test run"

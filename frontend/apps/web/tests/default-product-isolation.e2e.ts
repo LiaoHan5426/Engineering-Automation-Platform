@@ -132,7 +132,7 @@ it("activates the actual default Client registry without experimental packages",
       expect(roster.plugins.length).toBeGreaterThan(roster.entries.length);
       expect(
         roster.plugins.some((plugin) =>
-          plugin.modules.includes("@deepseek-ai/dsh-client-ui-layout"),
+          plugin.modules.includes("@deepseek-ai/dsh-client-ui-layout-vue"),
         ),
       ).toBe(true);
       expect(experimentalClientReferences(roster)).toEqual([]);

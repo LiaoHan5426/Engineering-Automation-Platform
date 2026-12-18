@@ -39,7 +39,7 @@ const COMMAND = `/goal ${PROMPT}`;
 const PACKAGE_FILES: Readonly<Record<string, string>> = {
   "packages/vue-ui/chat/ui-conversation/README.md": "# UI conversation\n",
   "packages/vue-ui/chat/ui-conversation/package.json":
-    '{"name":"@deepseek-ai/dsh-client-ui-conversation"}\n',
+    '{"name":"@deepseek-ai/dsh-client-ui-conversation-vue"}\n',
   "packages/vue-ui/chat/ui-conversation/src/client.ts": "export {}\n",
   "packages/vue-ui/chat/ui-chat/tests/chat-view.client.spec.tsx": "export {}\n",
   "packages/context/session-reference/README.md": "# Session reference\n",

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
 import type {} from "@deepseek-ai/dsh-workspace-changes";
-import type { ChangesSummary } from "@deepseek-ai/dsh-client-ui-deliverables/src/changes.ts";
+import type { ChangesSummary } from "@deepseek-ai/dsh-client-ui-deliverables-vue/src/changes.ts";
 import { deriveReplayScript, parseSessionLog } from "@deepseek-ai/dsh-llm-replay";
 import { PartialArguments } from "@deepseek-ai/dsh-util-values";
 import {

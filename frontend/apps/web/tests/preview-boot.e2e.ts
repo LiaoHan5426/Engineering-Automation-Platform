@@ -92,7 +92,7 @@ const INSPECTOR_MODULE = "@deepseek-ai/dsh-experimental-inspector";
 const SESSION_INSPECTOR_MODULE = "@deepseek-ai/dsh-experimental-session-inspector";
 
 /** Package whose terminal chunk the page requests through `require.async`. */
-const TERMINAL_PACKAGE = "@deepseek-ai/dsh-client-ui-sidebar-terminal";
+const TERMINAL_PACKAGE = "@deepseek-ai/dsh-client-ui-sidebar-terminal-vue";
 const TERMINAL_CHUNK = `node_modules/${TERMINAL_PACKAGE}/lib/client.terminal.js`;
 
 /** Stable labels authored by the deterministic VFS example fixture. */
@@ -776,12 +776,12 @@ async function toggleOptionalBundles(page: Page): Promise<void> {
   // Package assets resolve from the Worker image: ui-chat's injected mask is a Blob URL that decodes.
   const mask = await page.evaluate(async () => {
     const styles = [
-      ...document.querySelectorAll('style[data-plugin="@deepseek-ai/dsh-client-ui-chat"]'),
+      ...document.querySelectorAll('style[data-plugin="@deepseek-ai/dsh-client-ui-chat-vue"]'),
     ]
       .map((style) => style.textContent)
       .join("\n");
     const url = /url\((blob:[^)]+)\)/u.exec(styles)?.[1];
-    const unresolved = styles.includes("plugins/@deepseek-ai/dsh-client-ui-chat/assets/");
+    const unresolved = styles.includes("plugins/@deepseek-ai/dsh-client-ui-chat-vue/assets/");
     if (url === undefined) return { url: null, width: 0, unresolved };
     const image = new Image();
     image.src = url;

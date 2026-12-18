@@ -203,7 +203,7 @@ describe("Menu submenus", () => {
   it("links a portaled named anchor to its menu and restores existing controls after closing", async () => {
     const anchor = () => h("button", { "aria-controls": "existing-panel" }, "Linked anchor");
     const view = render(
-      h(Menu, { open: true, portal: true, items: entries, onClose: () => {} }, { anchor }),
+      h(Menu, { open: true, portal: true, contextual: true, items: entries, onClose: () => {} }, { anchor }),
     );
     await act(() => {});
     const trigger = screen.getByRole("button", { name: "Linked anchor" });
@@ -212,7 +212,7 @@ describe("Menu submenus", () => {
     expect(menu.id).not.toBe("");
     await act(() => {
       view.rerender(
-        h(Menu, { open: false, portal: true, items: entries, onClose: () => {} }, { anchor }),
+        h(Menu, { open: false, portal: true, contextual: true, items: entries, onClose: () => {} }, { anchor }),
       );
     });
     expect(trigger.getAttribute("aria-controls")).toBe("existing-panel");

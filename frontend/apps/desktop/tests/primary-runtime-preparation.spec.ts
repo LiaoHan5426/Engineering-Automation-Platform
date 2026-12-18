@@ -3,7 +3,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { smokePrimaryRuntime } from '../scripts/prepare-primary-runtime.ts'
 
 it('rejects a Python-only native Desktop payload before executing interpreters', async () => {

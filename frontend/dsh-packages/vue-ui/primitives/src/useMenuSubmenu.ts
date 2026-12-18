@@ -4,6 +4,7 @@ import type { Ref } from 'vue'
 import type { MenuEntry, MenuItem } from './Menu.tsx'
 import { submenuNeedsPage } from './menu-submenu-position.ts'
 import { usePointerGrace } from './pointer-grace.ts'
+import { menuPopupSelector } from './useModalLayer.ts'
 
 /** Whether a pointer event can request hover interactions.
  * @param event - current pointer, including mixed-input touch events.
@@ -42,6 +43,7 @@ export function useMenuSubmenu(read: () => {
   items: readonly MenuEntry[]
   footer: readonly MenuEntry[] | undefined
   listRef: Ref<HTMLDivElement | null>
+  searchRowsRef?: Ref<HTMLDivElement | null>
   refocusAnchor: () => void
 }): MenuSubmenu {
   const props = computed(read)
@@ -58,7 +60,7 @@ export function useMenuSubmenu(read: () => {
   } => !('type' in item) && item.id === expanded.value?.id && item.disabled !== true
     && item.submenu !== undefined && item.submenu.length > 0))
   const trigger = computed(() => expanded.value?.trigger ?? null)
-  const anchorId = useId().replaceAll(':', '')
+  const anchorId = useId().replace(/[^\w-]/g, '')
   const parentAnchor = `--dsh-submenu-parent-${anchorId}`
   // Null until the active child has been measured against the layout viewport.
   const needsPage = shallowRef<boolean | null>(null)
@@ -189,7 +191,8 @@ export function useMenuSubmenu(read: () => {
     const row = target?.closest('button[role="menuitem"]') ?? null
     if (row === null || row.getAttribute('aria-haspopup') === 'menu')
       return
-    if (row.closest('[role="menu"]') === event.currentTarget)
+    const rootRows = props.value.searchRowsRef?.value ?? props.value.listRef.value
+    if (rootRows !== null && row.closest(menuPopupSelector) === rootRows)
       collapse()
   }
   return {
@@ -199,7 +202,7 @@ export function useMenuSubmenu(read: () => {
     get page() { return page.value },
     get hidden() { return hidden.value },
     contains,
-    activeList: (focused: Node | null) => page.value || contains(focused) ? panelRef.value : props.value.listRef.value,
+    activeList: (focused: Node | null) => page.value || contains(focused) ? panelRef.value : props.value.searchRowsRef?.value ?? props.value.listRef.value,
     returnToParent: (): boolean => {
       if (entry.value === undefined || hidden.value)
         return false

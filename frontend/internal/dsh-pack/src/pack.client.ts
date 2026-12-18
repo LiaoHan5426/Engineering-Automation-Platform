@@ -125,7 +125,7 @@ function compiledClientStyle(
  * (external) or a leak the purity gate rejects.
  */
 export const INLINE_SAFE =
-  /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|client-ui-vue|util-code-language|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-plugin-manager\/registry$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-spill-policy\/notice$)/;
+  /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|client-ui-vue|util-code-language|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-manager\/(?:grammar|registry)$|@deepseek-ai\/dsh-session-reference\/grammar$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-api-session-controller\/client\/directories$|@deepseek-ai\/dsh-spill-policy\/notice$)/;
 
 /**
  * Vendored framework libraries: rescoped into @deepseek-ai, so the gate below
@@ -337,6 +337,34 @@ function clientSourceConfig(packageDir: string, config: UserConfig): UserConfig 
   };
 }
 
+import ts from "typescript";
+
+const decoratorSyntax = /^\s*@[A-Za-z_$][\w$]*/m;
+
+function standardDecoratorPlugin() {
+  return {
+    name: "dsh-standard-decorators",
+    enforce: "pre" as const,
+    transform(code: string, id: string) {
+      const file = id.split("?", 1)[0]!;
+      if (!/\.[cm]?tsx?$/.test(file) || !decoratorSyntax.test(code)) return null;
+      const result = ts.transpileModule(code, {
+        fileName: file,
+        compilerOptions: {
+          target: ts.ScriptTarget.ES2024,
+          module: ts.ModuleKind.ESNext,
+          jsx: file.endsWith("x") ? ts.JsxEmit.ReactJSX : undefined,
+          sourceMap: true,
+        },
+      });
+      return {
+        code: result.outputText.replace(/\n?\/\/# sourceMappingURL=.*$/u, "\n"),
+        map: result.sourceMapText,
+      };
+    },
+  };
+}
+
 function clientLibraryConfig(
   manifest: PackageManifest,
   libEntry: readonly string[],
@@ -352,6 +380,7 @@ function clientLibraryConfig(
     format: ["esm"],
     platform: "node",
     target: "es2024",
+    plugins: [standardDecoratorPlugin()],
     fixedExtension: false,
     dts: false,
     clean: false,
@@ -1304,7 +1333,7 @@ function clientConfig(
   let requested: ReadonlySet<string> | undefined;
   const isRequested = (specifier: string): boolean =>
     coversRequest((requested ??= clientExternals(manifest)), specifier);
-  const isolation = clientInputIsolation(id);
+  const isolation = clientInputIsolation(id, packageDir);
   const assets = packageAssets(manifest, packageDir);
   const styles = new Map<string, CompiledClientStyle>();
   const packageRequire = createRequire(resolvePath(packageDir, "package.json"));
@@ -1376,6 +1405,7 @@ function clientConfig(
       "import.meta.env": JSON.stringify({ MODE: process.env.NODE_ENV ?? "production" }),
     },
     plugins: [
+      standardDecoratorPlugin(),
       clientVuePlugin(id, packageDir, styles, assets),
       {
         // Bundle purity gate (build-time mirror of the module-edge rules): the
@@ -1562,11 +1592,16 @@ function clientConfig(
 }
 
 /** Check browser bundle inputs before their original package identity is folded into an artifact. */
-function clientInputIsolation(id: string): {
+function clientInputIsolation(
+  id: string,
+  packageDir?: string,
+): {
   plugin: TsdownPlugin;
   sourcePath: (source: string, mapPath: string) => string;
 } {
-  const experimental = isExperimentalPackageName(id);
+  const experimental =
+    isExperimentalPackageName(id) ||
+    packageDir?.replace(/\\/g, "/").includes("/experimental/") === true;
   const inputs = new BundleInputIsolation(REPOSITORY_ROOT, `client bundle isolation (${id})`);
   return {
     plugin: {

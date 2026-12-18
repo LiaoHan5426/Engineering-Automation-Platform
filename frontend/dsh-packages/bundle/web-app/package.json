@@ -1,0 +1,14 @@
+{
+  "name": "@deepseek-ai/dsh-bundle-web-app-vue",
+  "version": "0.3.0-rc.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./vue-client.patch.yml": "./vue-client.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./vue-client.patch.yml"
+    }
+  }
+}

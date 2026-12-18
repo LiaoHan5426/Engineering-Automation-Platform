@@ -23,7 +23,7 @@ import type {
   SlotRendererHost,
   SlotScopeAdapter,
   StandardSourceBinding,
-} from "@deepseek-ai/dsh-client-ui-renderer/client";
+} from "@deepseek-ai/dsh-client-ui-renderer-vue/client";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";
 type RenderSlotFn = (key: string, owner: object, opts?: RenderOpts) => VNodeChild;
 type DeclaredSpec = SlotSpec<SlotEntryDef>;

@@ -3,10 +3,13 @@ import { createApp, createSSRApp, h, onMounted, shallowRef, type App } from 'vue
 import type { Context } from '@deepseek-ai/cordis'
 import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 import type { SlotRegistry } from './registry.ts'
+import { createDocumentPortal } from './document-portal.ts'
+import { bindDocumentViewport } from './document-viewport.ts'
 import { DocumentStyles } from './styles/document-styles.ts'
 
 interface Mount {
   readonly styles: DocumentStyles
+  releaseDocumentProps?: () => void
   app?: App
   releasing: boolean
 }
@@ -28,13 +31,21 @@ export class UiRenderer {
   mount(container: HTMLElement): () => void {
     if (this.disposed) throw new Error('renderer: cannot mount a disposed renderer')
     if (this.current !== undefined) throw new Error('renderer: application is already mounted')
+    const page = container.ownerDocument
     const mount: Mount = {
-      styles: new DocumentStyles(container.ownerDocument.head, this.ctx.modules),
+      styles: new DocumentStyles(page.head, this.ctx.modules),
       releasing: false,
     }
     this.current = mount
     try {
       mount.styles.mount()
+      const Portal = createDocumentPortal(page)
+      mount.releaseDocumentProps = this.ctx.slots.provideRoot({
+        props: {
+          useDocumentPortal: () => Portal,
+          useDocumentViewport: bindDocumentViewport(page),
+        },
+      })
       const renderApp = () => this.ctx.slots.renderSlot('root', {})
       const boot = container.querySelector<HTMLElement>(':scope > [data-dsh-boot]')
       const snapshot =
@@ -108,7 +119,11 @@ export class UiRenderer {
       failures.push(error)
     }
     try {
-      mount.styles.dispose()
+      try {
+        mount.releaseDocumentProps?.()
+      } finally {
+        mount.styles.dispose()
+      }
     } catch (error) {
       failures.push(error)
     } finally {

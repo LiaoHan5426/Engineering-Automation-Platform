@@ -1,0 +1,252 @@
+# Layer-2 Vue 3 client composition patch over @deepseek-ai/dsh-web-app (dsh-v0.3.0-rc.1).
+# Disables upstream React/S2 rows and inserts Vue 3 workspace replacements under the official Row IDs.
+- id: client-ui-action-cards
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true
+- id: client-ui-plugin-recommendations
+  disabled: true
+- id: cordis-client-runner
+  disabled: true
+- id: deepseek-chat-import
+  disabled: true
+- id: entry-customization
+  disabled: true
+- id: message-quotes
+  disabled: true
+- id: session-log-download
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+- id: ui-agent-preset
+  disabled: true
+- id: ui-agent-team
+  disabled: true
+- id: ui-approval
+  disabled: true
+- id: ui-attachment
+  disabled: true
+- id: ui-brand-official
+  disabled: true
+- id: ui-chat
+  disabled: true
+- id: ui-commands
+  disabled: true
+- id: ui-connector-account
+  disabled: true
+- id: ui-context-menu
+  disabled: true
+- id: ui-conversation
+  disabled: true
+- id: ui-cordis
+  disabled: true
+- id: ui-deliverables
+  disabled: true
+- id: ui-directory-picker-browse
+  disabled: true
+- id: ui-directory-picker-native
+  disabled: true
+- id: ui-file-actions
+  disabled: true
+- id: ui-file-drag
+  disabled: true
+- id: ui-goal
+  disabled: true
+- id: ui-input-trigger
+  disabled: true
+- id: ui-jobs
+  disabled: true
+- id: ui-layout
+  disabled: true
+- id: ui-message-feedback
+  disabled: true
+- id: ui-model-selection
+  disabled: true
+- id: ui-open-in-app
+  disabled: true
+- id: ui-permission
+  disabled: true
+- id: ui-plan
+  disabled: true
+- id: ui-react
+  disabled: true
+- id: ui-reference
+  disabled: true
+- id: ui-renderer
+  disabled: true
+- id: ui-schedule
+  disabled: true
+- id: ui-secret-mask
+  disabled: true
+- id: ui-session
+  disabled: true
+- id: ui-session-panel
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: ui-settings-agent-loop
+  disabled: true
+- id: ui-settings-general
+  disabled: true
+- id: ui-settings-models
+  disabled: true
+- id: ui-settings-session-log
+  disabled: true
+- id: ui-settings-shell
+  disabled: true
+- id: ui-settings-subagent
+  disabled: true
+- id: ui-settings-web-search
+  disabled: true
+- id: ui-sidebar
+  disabled: true
+- id: ui-sidebar-browser
+  disabled: true
+- id: ui-sidebar-documentpreview
+  disabled: true
+- id: ui-sidebar-files
+  disabled: true
+- id: ui-sidebar-right
+  disabled: true
+- id: ui-sidebar-terminal
+  disabled: true
+- id: ui-skill
+  disabled: true
+- id: ui-subagent
+  disabled: true
+- id: ui-tool
+  disabled: true
+- id: ui-trajectory
+  disabled: true
+- id: ui-user-questions
+  disabled: true
+- id: ui-workflow-run
+  disabled: true
+- id: ui-workspace
+  disabled: true
+- insert:
+    - id: client-ui-action-cards-vue
+      name: "@deepseek-ai/dsh-client-ui-action-cards-vue"
+    - id: client-ui-creation-recommendations-vue
+      name: "@deepseek-ai/dsh-client-ui-creation-recommendations-vue"
+    - id: client-ui-plugin-recommendations-vue
+      name: "@deepseek-ai/dsh-client-ui-plugin-recommendations-vue"
+    - id: cordis-client-runner-vue
+      name: "@deepseek-ai/dsh-cordis-client-runner-vue"
+    - id: deepseek-chat-import-vue
+      name: "@deepseek-ai/dsh-deepseek-chat-import-vue"
+    - id: entry-customization-vue
+      name: "@deepseek-ai/dsh-client-ui-entry-customization-vue"
+    - id: message-quotes-vue
+      name: "@deepseek-ai/dsh-message-quotes-vue"
+    - id: session-log-download-vue
+      name: "@deepseek-ai/dsh-session-log-export-vue"
+    - id: ui-account-notifications-vue
+      name: "@deepseek-ai/dsh-client-ui-account-notifications-vue"
+    - id: ui-agent-preset-vue
+      name: "@deepseek-ai/dsh-client-ui-agent-preset-vue"
+    - id: ui-agent-team-vue
+      name: "@deepseek-ai/dsh-client-ui-agent-team-vue"
+    - id: ui-approval-vue
+      name: "@deepseek-ai/dsh-client-ui-approval-vue"
+    - id: ui-attachment-vue
+      name: "@deepseek-ai/dsh-client-ui-attachment-vue"
+    - id: ui-brand-official-vue
+      name: "@deepseek-ai/dsh-client-ui-brand-official-vue"
+    - id: ui-chat-vue
+      name: "@deepseek-ai/dsh-client-ui-chat-vue"
+    - id: ui-commands-vue
+      name: "@deepseek-ai/dsh-client-ui-commands-vue"
+    - id: ui-connector-account-vue
+      name: "@deepseek-ai/dsh-client-ui-connector-account-vue"
+    - id: ui-context-menu-vue
+      name: "@deepseek-ai/dsh-client-ui-context-menu-vue"
+    - id: ui-conversation-vue
+      name: "@deepseek-ai/dsh-client-ui-conversation-vue"
+    - id: ui-cordis-vue
+      name: "@deepseek-ai/dsh-client-ui-cordis-vue"
+    - id: ui-deliverables-vue
+      name: "@deepseek-ai/dsh-client-ui-deliverables-vue"
+    - id: ui-directory-picker-browse-vue
+      name: "@deepseek-ai/dsh-client-ui-directory-picker-browse-vue"
+    - id: ui-directory-picker-native-vue
+      name: "@deepseek-ai/dsh-client-ui-directory-picker-native-vue"
+    - id: ui-file-actions-vue
+      name: "@deepseek-ai/dsh-client-ui-file-actions-vue"
+    - id: ui-file-drag-vue
+      name: "@deepseek-ai/dsh-client-ui-file-drag-vue"
+    - id: ui-goal-vue
+      name: "@deepseek-ai/dsh-client-ui-goal-vue"
+    - id: ui-input-trigger-vue
+      name: "@deepseek-ai/dsh-client-ui-input-trigger-vue"
+    - id: ui-jobs-vue
+      name: "@deepseek-ai/dsh-client-ui-jobs-vue"
+    - id: ui-layout-vue
+      name: "@deepseek-ai/dsh-client-ui-layout-vue"
+    - id: ui-message-feedback-vue
+      name: "@deepseek-ai/dsh-client-ui-message-feedback-vue"
+    - id: ui-model-selection-vue
+      name: "@deepseek-ai/dsh-client-ui-model-selection-vue"
+    - id: ui-open-in-app-vue
+      name: "@deepseek-ai/dsh-client-ui-open-in-app-vue"
+    - id: ui-permission-vue
+      name: "@deepseek-ai/dsh-client-ui-permission-presets-vue"
+    - id: ui-plan-vue
+      name: "@deepseek-ai/dsh-client-ui-plan-vue"
+    - id: ui-react-vue
+      name: "@deepseek-ai/dsh-client-ui-vue"
+    - id: ui-reference-vue
+      name: "@deepseek-ai/dsh-client-ui-reference-vue"
+    - id: ui-renderer-vue
+      name: "@deepseek-ai/dsh-client-ui-renderer-vue"
+    - id: ui-schedule-vue
+      name: "@deepseek-ai/dsh-client-ui-schedule-vue"
+    - id: ui-secret-mask-vue
+      name: "@deepseek-ai/dsh-client-ui-secret-mask-vue"
+    - id: ui-session-vue
+      name: "@deepseek-ai/dsh-client-ui-session-vue"
+    - id: ui-session-panel-vue
+      name: "@deepseek-ai/dsh-client-ui-session-panel-vue"
+    - id: ui-settings-account-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-account-vue"
+    - id: ui-settings-agent-loop-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-agent-loop-vue"
+    - id: ui-settings-general-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-general-vue"
+    - id: ui-settings-models-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-models-vue"
+    - id: ui-settings-session-log-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-session-log-vue"
+    - id: ui-settings-shell-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-shell-vue"
+    - id: ui-settings-subagent-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-subagent-vue"
+    - id: ui-settings-web-search-vue
+      name: "@deepseek-ai/dsh-client-ui-settings-web-search-vue"
+    - id: ui-sidebar-vue
+      name: "@deepseek-ai/dsh-client-ui-sidebar-vue"
+    - id: ui-sidebar-browser-vue
+      name: "@deepseek-ai/dsh-client-ui-sidebar-browser-vue"
+      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+    - id: ui-sidebar-documentpreview-vue
+      name: "@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue"
+    - id: ui-sidebar-files-vue
+      name: "@deepseek-ai/dsh-client-ui-sidebar-files-vue"
+    - id: ui-sidebar-right-vue
+      name: "@deepseek-ai/dsh-client-ui-sidebar-right-vue"
+    - id: ui-sidebar-terminal-vue
+      name: "@deepseek-ai/dsh-client-ui-sidebar-terminal-vue"
+    - id: ui-skill-vue
+      name: "@deepseek-ai/dsh-client-ui-skill-vue"
+    - id: ui-subagent-vue
+      name: "@deepseek-ai/dsh-client-ui-subagent-vue"
+    - id: ui-tool-vue
+      name: "@deepseek-ai/dsh-client-ui-tool-vue"
+    - id: ui-trajectory-vue
+      name: "@deepseek-ai/dsh-client-ui-trajectory-vue"
+    - id: ui-user-questions-vue
+      name: "@deepseek-ai/dsh-client-ui-user-questions-vue"
+    - id: ui-workflow-run-vue
+      name: "@deepseek-ai/dsh-client-ui-workflow-run-vue"
+    - id: ui-workspace-vue
+      name: "@deepseek-ai/dsh-client-ui-workspace-vue"

@@ -1,7 +1,7 @@
 import { Context } from '@deepseek-ai/cordis'
 import type { PluginOperation } from '@deepseek-ai/dsh-plugin-manager/types'
 import type { PluginOperationRunId } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
-import { expect, it, onTestFinished, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vite-plus/test'
 import { installOperationDiagnostics } from '../src/operation-diagnostics.ts'
 
 const operation: PluginOperation = {

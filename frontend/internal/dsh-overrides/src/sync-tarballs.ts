@@ -13,15 +13,35 @@ import { join } from "node:path";
 import * as tar from "tar";
 import { FRONTEND_ROOT, HARNESS_DIST_NPM, TARBALLS_DIR, WORKSPACE_YAML } from "./paths.ts";
 
-const WORKSPACE_OVERRIDES = [
-  "@deepseek-ai/dsh-client-remote-connection",
-  "@deepseek-ai/dsh-client-ui-primitives",
-  "@deepseek-ai/dsh-client-ui-renderer",
-  "@deepseek-ai/dsh-client-ui-settings-account",
-  "@deepseek-ai/dsh-client-ui-slots",
-  "@deepseek-ai/dsh-client-web",
-  "@deepseek-ai/dsh-web-frontend",
-];
+const DSH_PACKAGES_CATEGORIES = [
+  "bundle",
+  "client",
+  "vue-ui",
+  "extensions",
+  "experimental",
+  "host",
+  "test-support",
+] as const;
+
+function discoverWorkspaceOverrides(): string[] {
+  const names = new Set<string>(["@deepseek-ai/dsh-web-frontend"]);
+  for (const category of DSH_PACKAGES_CATEGORIES) {
+    const baseDir = join(FRONTEND_ROOT, "dsh-packages", category);
+    if (!existsSync(baseDir)) continue;
+    for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const pkgPath = join(baseDir, entry.name, "package.json");
+      if (!existsSync(pkgPath)) continue;
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { name?: string };
+      // Same-name overrides (Layer 1 & Layer 3) override upstream transitive dependencies;
+      // independent *-vue packages (Layer 2) are referenced directly by dsh-web-app / patch.
+      if (pkg.name && pkg.name.startsWith("@deepseek-ai/") && !pkg.name.endsWith("-vue")) {
+        names.add(pkg.name);
+      }
+    }
+  }
+  return [...names].toSorted();
+}
 
 /** Minimal runtime packages from `deepseek-harness/dist/npm/` needed to align with S2/S3. */
 const RUNTIME_ALIGNMENT_PACKAGES = [
@@ -108,7 +128,8 @@ function buildOverridesBlock(tarballFiles: readonly string[], version: string): 
     // SDK 2.11 peers require @opentelemetry/api <1.10; ^1.9.1 otherwise floats to 1.10.0.
     '  "@opentelemetry/api": "1.9.1"',
   ];
-  const wsLines = WORKSPACE_OVERRIDES.toSorted().map((name) => `  "${name}": "workspace:*"`);
+  const workspaceOverrides = discoverWorkspaceOverrides();
+  const wsLines = workspaceOverrides.map((name) => `  "${name}": "workspace:*"`);
   const tgzLines = tarballFiles.toSorted().map((file) => {
     const name = packageNameFromTarball(file, version);
     return `  "${name}": "file:build-overrides/tarballs/${file}"`;
@@ -229,7 +250,7 @@ async function runWrite(forceRuntime: boolean): Promise<void> {
         mode: "write",
         version,
         tarballCount: tarballs.length,
-        workspaceOverrides: WORKSPACE_OVERRIDES.length,
+        workspaceOverrides: discoverWorkspaceOverrides().length,
         fixedHybridIndexCount: fixedHybrid.length,
         fixedHybrid,
       },
@@ -285,7 +306,7 @@ async function runCheck(): Promise<void> {
         status: "ok",
         version,
         tarballCount: tarballs.length,
-        workspaceOverrides: WORKSPACE_OVERRIDES.length,
+        workspaceOverrides: discoverWorkspaceOverrides().length,
       },
       null,
       2,

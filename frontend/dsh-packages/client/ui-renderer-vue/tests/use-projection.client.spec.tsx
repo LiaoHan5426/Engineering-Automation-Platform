@@ -24,13 +24,13 @@ function render(node: Parameters<typeof renderVue>[0]) {
 import { Context } from "@deepseek-ai/cordis";
 import type { SessionReference } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { SessionProviderComponent, StoredEntry } from "@deepseek-ai/dsh-client-ui-slots/client";
-import type {} from "@deepseek-ai/dsh-client-ui-session/client";
+import type {} from "@deepseek-ai/dsh-client-ui-session-vue/client";
 import type {
   ScopedStandardSourceBinding,
   SlotRendererHost,
   SlotScopeAdapter,
   StandardSourceBinding,
-} from "@deepseek-ai/dsh-client-ui-renderer/client";
+} from "@deepseek-ai/dsh-client-ui-renderer-vue/client";
 import { createVueSlotRenderer } from "../src/client/vue/slots.ts";
 type SessionBinding = ScopedStandardSourceBinding;
 function observable<T>(initial: T) {

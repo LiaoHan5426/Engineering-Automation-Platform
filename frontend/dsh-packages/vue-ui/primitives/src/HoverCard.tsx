@@ -50,9 +50,11 @@ const ANCHORED: CardPosition = {}
  * @param props.copiedLabel - localized visible success label.
  * @returns anchor wrapper with the conditional portaled card.
  */
-export const HoverCard = defineComponent({ name: 'HoverCard', props: { openDelayMs: { type: Number, default: 500 }, disabled: Boolean, grouped: Boolean, copyText: String, copyLabel: String, copiedLabel: String, variant: { type: String as PropType<'compact' | 'preview'>, default: 'compact' }, widthAnchorRef: Object as PropType<Readonly<Ref<HTMLElement | null>>>, inline: Boolean, fitContent: Boolean }, setup(props, { slots }) {
+export const HoverCard = defineComponent({ name: 'HoverCard', props: { openDelayMs: { type: Number, default: 500 }, disabled: Boolean, grouped: Boolean, copyText: String, copyLabel: String, copiedLabel: String, variant: { type: String as PropType<'compact' | 'preview'>, default: 'compact' }, widthAnchorRef: Object as PropType<Readonly<Ref<HTMLElement | null>>>, inline: Boolean, fitContent: Boolean, side: { type: String as PropType<'end' | 'start'>, default: 'end' }, gap: Number, surface: { type: String as PropType<'dark' | 'theme'>, default: 'dark' } }, setup(props, { slots }) {
   const compact = computed(() => props.variant !== 'preview' && !props.inline)
-  const anchorName = `--dsh-hover-card-${useId().replaceAll(':', '')}`
+  const anchorName = `--dsh-hover-card-${useId().replace(/[^\w-]/g, '')}`
+  const hoveredRef = shallowRef(false)
+  const prevDisabledRef = shallowRef(props.disabled)
   const rootRef = shallowRef<HTMLSpanElement | null>(null)
   const cardRef = shallowRef<HTMLDivElement | null>(null)
   const portalRef = shallowRef<HTMLSpanElement | null>(null)
@@ -124,12 +126,20 @@ export const HoverCard = defineComponent({ name: 'HoverCard', props: { openDelay
       onCleanup(dispose)
   }, { immediate: true, flush: 'post' })
   // Owner disabling mid-hover (menu opened, drag started) starts dismissal.
-  watch([() => props.disabled, () => cancelClose, () => close], () => {
-    if (!props.disabled)
+  watch([() => props.disabled, () => props.openDelayMs], () => {
+    const wasDisabled = prevDisabledRef.value
+    prevDisabledRef.value = props.disabled
+    if (props.disabled) {
+      clearTimer()
+      cancelClose()
+      close()
       return
-    clearTimer()
-    cancelClose()
-    close()
+    }
+    if (wasDisabled && hoveredRef.value) {
+      cancelClose()
+      clearTimer()
+      timerRef.value = setTimeout(() => { phase.value = 'open' }, props.openDelayMs)
+    }
   }, { immediate: true, flush: 'post' })
   watch([], (_values, _previous, onCleanup) => {
     const dispose: (() => void) | void = (() => {
@@ -277,17 +287,19 @@ export const HoverCard = defineComponent({ name: 'HoverCard', props: { openDelay
     // Card interactions preserve the anchor's open state.
     if (portalRef.value?.contains(event.target as Node))
       return
+    hoveredRef.value = false
     clearTimer()
     cancelClose()
     close()
   }
   return () => {
-    const card = open.value && pos.value !== null && (h('div', { 'ref': cardRef, 'class': clsx(css.card, compact.value && css.compact, props.variant === 'preview' && css.preview, props.inline && css.media, props.inline && props.fitContent && css.fitContent, copyable.value && css.copyable, copied.value && css.feedback), 'data-closing': closing.value || undefined, 'style': {
+    const card = open.value && pos.value !== null && (h('div', { 'ref': cardRef, 'class': clsx(css.card, compact.value && (props.side === 'start' ? css.compactStart : css.compact), compact.value && props.surface === 'theme' && css.surfaceTheme, props.variant === 'preview' && css.preview, props.inline && css.media, props.inline && props.fitContent && css.fitContent, copyable.value && css.copyable, copied.value && css.feedback), 'data-closing': closing.value || undefined, 'style': {
       positionAnchor: compact.value ? anchorName : undefined,
       left: pos.value.left === undefined ? undefined : `${pos.value.left}px`, top: pos.value.top === undefined ? undefined : `${pos.value.top}px`, width: pos.value.width === undefined ? undefined : `${pos.value.width}px`, maxWidth: pos.value.maxWidth === undefined ? undefined : `${pos.value.maxWidth}px`, maxHeight: pos.value.maxHeight === undefined ? undefined : `${pos.value.maxHeight}px`,
       minHeight: copied.value && copyHeightRef.value !== null ? `${copyHeightRef.value}px` : undefined,
       '--dsh-hover-preview-fade': `${PREVIEW_FADE_MS}ms`,
-    } satisfies CSSProperties, 'role': copyable.value ? 'button' : undefined, 'tabIndex': copyable.value ? 0 : undefined, 'aria-label': copyable.value ? `${props.copyLabel}: ${props.copyText}` : undefined, 'onClick': copyable.value ? (e: MouseEvent) => {
+      ...(compact.value && props.gap !== undefined ? { '--dsh-hover-card-gap': `${props.gap}px` } : {}),
+    } as CSSProperties, 'role': copyable.value ? 'button' : undefined, 'tabIndex': copyable.value ? 0 : undefined, 'aria-label': copyable.value ? `${props.copyLabel}: ${props.copyText}` : undefined, 'onClick': copyable.value ? (e: MouseEvent) => {
       const selection = window.getSelection()
       if (selection !== null && !selection.isCollapsed) {
         for (let i = 0; i < selection.rangeCount; i += 1) {
@@ -316,9 +328,12 @@ export const HoverCard = defineComponent({ name: 'HoverCard', props: { openDelay
         close()
       }
     } : undefined, 'onPointerenter': (event: PointerEvent) => {
-      if (props.disabled || event.pointerType === 'touch')
+      if (event.pointerType === 'touch')
         return
       if (event.pointerType === 'mouse' && !window.matchMedia('(any-hover: hover)').matches)
+        return
+      hoveredRef.value = true
+      if (props.disabled)
         return
       // Coming back inside during the grace (the gap, or the card itself)
       // keeps the current card rather than restarting the dwell.
@@ -333,6 +348,7 @@ export const HoverCard = defineComponent({ name: 'HoverCard', props: { openDelay
       else
         timerRef.value = setTimeout(() => { phase.value = 'open' }, props.openDelayMs)
     }, 'onPointerleave': () => {
+      hoveredRef.value = false
       clearTimer()
       // Leaving a closed card schedules a no-op close; only arm while
       // open, matching Menu's shape.

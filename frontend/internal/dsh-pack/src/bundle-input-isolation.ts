@@ -46,12 +46,14 @@ export class BundleInputIsolation {
     }
     const file = physicalBundleInput(id);
     if (file === undefined) return;
-    const lexical = relative(resolve(this.repository, "packages/experimental"), file);
-    if (
-      lexical === "" ||
-      (lexical !== ".." && !lexical.startsWith(`..${sep}`) && !isAbsolute(lexical))
-    ) {
-      throw new Error(`${this.label}: experimental input ${id}`);
+    for (const expDir of ["packages/experimental", "dsh-packages/experimental"]) {
+      const lexical = relative(resolve(this.repository, expDir), file);
+      if (
+        lexical === "" ||
+        (lexical !== ".." && !lexical.startsWith(`..${sep}`) && !isAbsolute(lexical))
+      ) {
+        throw new Error(`${this.label}: experimental input ${id}`);
+      }
     }
     let existing = file;
     if (!allowMissing && !existsSync(file))

@@ -31,7 +31,7 @@ export const DisclosureRow = defineComponent((props: DisclosureRowProps, { slots
   const collapsedLeading = (props.previewChevron ?? props.expandable)
     ? [h('span', { class: css.iconIdle }, [props.icon]), h(IconChevronDownOutlineRegular, { className: clsx(props.chevronClassName, css.chevronHover) })]
     : props.icon
-  const leading = props.open ? h(IconChevronUpOutlineRegular, { className: props.chevronClassName ?? '' }) : collapsedLeading
+  const leading = props.open && props.expandable ? h(IconChevronUpOutlineRegular, { className: props.chevronClassName ?? '' }) : collapsedLeading
   const toggleFromKeyboard = (event: KeyboardEvent): void => {
     if (!rowExpands || (event.key !== 'Enter' && event.key !== ' ')) return
     event.preventDefault()

@@ -1,7 +1,7 @@
 /** Account choice inside the model credential onboarding step. */
 import { defineComponent, h, onBeforeUnmount, onMounted, watch, type DefineComponent } from 'vue'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings-models/client'
+import type {} from '@deepseek-ai/dsh-client-ui-settings-models-vue/client'
 import type { AccountSectionInjected } from './AccountSection.ts'
 import { SignInDialog } from './SignInDialog.ts'
 import { asRef } from './vue-hook.ts'

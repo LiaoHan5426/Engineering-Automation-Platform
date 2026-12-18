@@ -1,7 +1,7 @@
 /** Framework-hook projection into the desktop introduction's pure view. */
 import { defineComponent, h, shallowRef, Teleport, watch, type DefineComponent } from 'vue'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type {} from '@deepseek-ai/dsh-client-ui-layout-vue/client'
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { AccountSnapshot } from './AccountSection.ts'
 import type { DesktopOnboardingProps, DesktopOnboardingState } from './onboarding-contract.ts'
