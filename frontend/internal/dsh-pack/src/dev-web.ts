@@ -20,6 +20,26 @@ const DSH_BIN = resolve(
 );
 const PATCH_PATH = resolve(PACKAGE_ROOT, "dev-web-host.patch.yml");
 
+const REQUIRED_WEB_ARTIFACTS = [
+  "dsh-packages/client/web/lib/index.js",
+  "dsh-packages/client/ui-theme/lib/styles/brand-font.css",
+  "dsh-packages/client/ui-plugin-manager/lib/typert.host.js",
+  "dsh-packages/client/remote-connection/lib/typert.host.js",
+] as const;
+
+async function ensureWebArtifactsReady(): Promise<void> {
+  const missing = REQUIRED_WEB_ARTIFACTS.filter((rel) => !existsSync(resolve(FRONTEND_ROOT, rel)));
+  if (missing.length === 0) return;
+  process.stdout.write(
+    `dev-web: missing workspace artifacts (${missing.join(", ")}), running \`vp run -r stub\`...\n`,
+  );
+  await execa("vp", ["run", "-r", "stub"], {
+    cwd: FRONTEND_ROOT,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+}
+
 async function freePort(): Promise<number> {
   const srv = createNetServer();
   await new Promise<void>((res, rej) => {
@@ -65,6 +85,7 @@ export async function runDevWeb(
   passthroughArgs: readonly string[] = process.argv.slice(2),
 ): Promise<void> {
   loadFrontendEnv(FRONTEND_ROOT, "dev");
+  await ensureWebArtifactsReady();
   if (process.env.DSH_HOME) {
     process.stdout.write(`dev-web: DSH_HOME=${process.env.DSH_HOME}\n`);
     const webProfilePkg = resolve(process.env.DSH_HOME, "profiles/web/package.json");

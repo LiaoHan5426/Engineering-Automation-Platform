@@ -31,11 +31,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { execa } from "execa";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const {
-  frontendRoot: FRONTEND_ROOT,
-  repoRoot: REPO_ROOT,
-  harnessDir: HARNESS_ROOT,
-} = resolveFrontendPaths(HERE);
+const { frontendRoot: FRONTEND_ROOT, harnessDir: HARNESS_ROOT } = resolveFrontendPaths(HERE);
 const HARNESS_DESKTOP = join(HARNESS_ROOT, "apps/desktop");
 const HARNESS_HOST = join(HARNESS_ROOT, "apps/desktop-host");
 const FRONTEND_DSH = join(FRONTEND_ROOT, "node_modules/@deepseek-ai/dsh");
@@ -219,35 +215,44 @@ export async function runDevDesktop(
     });
   }
 
-  if (
-    !existsSync(join(HARNESS_DESKTOP, "lib/main.js")) ||
-    !existsSync(join(HARNESS_HOST, "lib/index.js"))
-  ) {
-    await execa(
-      "pnpm",
-      [
-        "--dir",
-        HARNESS_ROOT,
-        "--filter",
-        "@deepseek-ai/dsh-desktop",
-        "--filter",
-        "@deepseek-ai/dsh-desktop-host",
-        "build",
-      ],
-      {
-        cwd: REPO_ROOT,
-        stdio: "inherit",
-        shell: process.platform === "win32",
-      },
+  const workspaceLinkReady = existsSync(
+    join(
+      HARNESS_ROOT,
+      "packages/skill/tool-workspace-dependencies/node_modules/@deepseek-ai/dsh-error/lib/index.js",
+    ),
+  );
+  if (!workspaceLinkReady) {
+    process.stdout.write(
+      "dev-desktop: deepseek-harness workspace dependencies are out of sync, running `pnpm install --frozen-lockfile --ignore-scripts`...\n",
     );
+    await execa("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts"], {
+      cwd: HARNESS_ROOT,
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    });
   }
 
-  const desktopPkg = readJSON<{ version: string }>(join(HARNESS_DESKTOP, "package.json"));
+  let desktopPkg = readJSON<{ version: string }>(join(HARNESS_DESKTOP, "package.json"));
   const frontendDshPkg = readJSON<{ version: string }>(join(FRONTEND_DSH, "package.json"));
-  if (desktopPkg.version !== frontendDshPkg.version) {
-    throw new Error(
-      `dev-desktop: deepseek-harness desktop (${desktopPkg.version}) != frontend @deepseek-ai/dsh (${frontendDshPkg.version}). Run \`vp run desktop:sync-harness\` first.`,
+  const harnessArtifactsReady =
+    existsSync(join(HARNESS_DESKTOP, "lib/main.js")) &&
+    existsSync(join(HARNESS_HOST, "lib/index.js")) &&
+    existsSync(join(HARNESS_ROOT, "packages/util/error/lib/index.js"));
+  if (!harnessArtifactsReady || desktopPkg.version !== frontendDshPkg.version) {
+    process.stdout.write(
+      "dev-desktop: deepseek-harness host/desktop artifacts need sync, running `vp run desktop:sync-harness`...\n",
     );
+    await execa("vp", ["run", "desktop:sync-harness"], {
+      cwd: FRONTEND_ROOT,
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    });
+    desktopPkg = readJSON<{ version: string }>(join(HARNESS_DESKTOP, "package.json"));
+    if (desktopPkg.version !== frontendDshPkg.version) {
+      throw new Error(
+        `dev-desktop: deepseek-harness desktop (${desktopPkg.version}) != frontend @deepseek-ai/dsh (${frontendDshPkg.version}) even after desktop:sync-harness.`,
+      );
+    }
   }
   const harnessRequire = createRequire(join(HARNESS_DESKTOP, "package.json"));
   const frontendDesktopElectron = join(

@@ -1,3 +1,4 @@
+import { runDiffBaseline } from "./diff-baseline.ts";
 import { runPrepareUpstream } from "./prepare-upstream.ts";
 import { runParallel } from "./run-parallel.ts";
 import { runSyncDesktopHarness } from "./sync-desktop-harness.ts";
@@ -12,6 +13,7 @@ Usage:
   dsh-overrides <command> [options]
 
 Commands:
+  diff-baseline         Show upstream diff between current lock and a target tag
   prepare-upstream      Build and pack deepseek-harness packages into dist/npm
   run-parallel          Run commands in parallel with prefixed output
   sync-desktop-harness  Align deepseek-harness checkout and rebuild host/desktop libs
@@ -29,6 +31,9 @@ async function main(): Promise<void> {
   }
 
   switch (command) {
+    case "diff-baseline":
+      runDiffBaseline(rest);
+      return;
     case "prepare-upstream":
       await runPrepareUpstream(rest);
       return;

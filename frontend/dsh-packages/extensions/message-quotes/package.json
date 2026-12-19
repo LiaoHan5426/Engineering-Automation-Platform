@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-message-quotes-vue",
   "description": "Selected-text quotation and Markdown blockquote presentation (Vue 3)",
-  "version": "0.3.0-rc.3",
+  "version": "0.3.0-rc.4",
   "publishConfig": {
     "access": "public"
   },

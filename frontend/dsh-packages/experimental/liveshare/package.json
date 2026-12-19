@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-experimental-liveshare",
   "description": "Opt-in LiveShare host bundle: share a Session through a separate Relay at the view or bounded-write tier, with forking and attachment uploads as independent switches (Vue 3)",
-  "version": "0.3.0-rc.3",
+  "version": "0.3.0-rc.4",
   "publishConfig": {
     "access": "public"
   },
@@ -66,10 +66,10 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-scope": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-fs": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-error": "0.3.0-rc.3"
+    "@deepseek-ai/dsh-scope": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-fs": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.4"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-session": "catalog:dsh",

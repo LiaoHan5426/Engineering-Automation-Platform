@@ -47,9 +47,11 @@ function discoverWorkspaceOverrides(): string[] {
 const RUNTIME_ALIGNMENT_PACKAGES = [
   "@deepseek-ai/dsh-api-gateway",
   "@deepseek-ai/dsh-api-remotes",
+  "@deepseek-ai/dsh-client-locale",
   "@deepseek-ai/dsh-client-modules",
   "@deepseek-ai/dsh-client-store",
   "@deepseek-ai/dsh-package-manifest",
+  "@deepseek-ai/dsh-typert-registry",
 ];
 
 const VENDOR_TARBALLS: Record<string, string> = {};
@@ -154,13 +156,21 @@ function splitWorkspaceYaml(text: string): { head: string; overridesBody: string
   };
 }
 
+const PURE_UPSTREAM_RUNTIME_PACKAGES = new Set([
+  "@deepseek-ai/dsh-api-gateway",
+  "@deepseek-ai/dsh-api-remotes",
+  "@deepseek-ai/dsh-client-store",
+  "@deepseek-ai/dsh-package-manifest",
+  "@deepseek-ai/dsh-typert-registry",
+]);
+
 async function syncRuntimeTarball(
   pkg: string,
   src: string,
   dest: string,
   forceRuntime: boolean,
 ): Promise<void> {
-  if (forceRuntime || !existsSync(dest)) {
+  if (forceRuntime || PURE_UPSTREAM_RUNTIME_PACKAGES.has(pkg) || !existsSync(dest)) {
     copyFileSync(src, dest);
     return;
   }

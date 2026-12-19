@@ -25,27 +25,27 @@
     },
     "chat": {
       "upstream": "packages/client/ui-chat/src/client/",
-      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-chat-0.2.2-rc.4.tgz",
-      "syncStrategy": "s2-hybrid-override"
+      "local": "dsh-packages/client/ui-chat/src/client/",
+      "syncStrategy": "contract"
     },
     "workspace": {
       "upstream": "packages/client/ui-workspace/src/client/",
-      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-workspace-0.2.2-rc.4.tgz",
-      "syncStrategy": "s2-hybrid-override"
+      "local": "dsh-packages/client/ui-workspace/src/client/",
+      "syncStrategy": "contract"
     },
     "settings": {
       "upstream": "packages/client/ui-settings/src/client/",
-      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.2.2-rc.4.tgz",
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.3.0-rc.4.tgz",
       "syncStrategy": "s2-hybrid-override"
     },
     "layout": {
       "upstream": "packages/client/ui-layout/src/client/AppFrame.tsx",
-      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-layout-0.2.2-rc.4.tgz",
-      "syncStrategy": "s2-hybrid-override"
+      "local": "dsh-packages/client/ui-layout/src/client/AppFrame.tsx",
+      "syncStrategy": "contract"
     },
     "store.engine": {
       "upstream": "packages/client/store/src/index.ts",
-      "local": "@deepseek-ai/dsh-client-store@0.2.2-rc.4",
+      "local": "@deepseek-ai/dsh-client-store@0.3.0-rc.4",
       "syncStrategy": "s1-npm-dependency"
     },
     "transport.control-plane": {

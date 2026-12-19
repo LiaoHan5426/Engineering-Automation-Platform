@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-root",
-  "version": "0.3.0-rc.3",
+  "version": "0.3.0-rc.4",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -42,6 +42,7 @@
     "tarballs:pack-only": "dsh-overrides prepare-upstream --selective --skip-install --pack-only --sync",
     "tarballs:check": "dsh-overrides sync-tarballs --check",
     "verify:overrides": "dsh-overrides verify-overrides",
+    "baseline:diff": "dsh-overrides diff-baseline",
     "baseline:upgrade": "dsh-overrides upgrade-baseline",
     "clean": "node scripts/clean.mjs && pnpm store prune",
     "reinstall": "node scripts/clean.mjs --del-lock --install"

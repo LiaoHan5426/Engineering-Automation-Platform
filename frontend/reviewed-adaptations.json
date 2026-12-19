@@ -2003,11 +2003,6 @@
       "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "build-overrides/scripts/verify-overrides.mjs",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "8f95e334b233b9b7385cd1693b58348a4b80afb5ae8ea838129d08384ebcbc74"
-    },
-    {
       "path": "cspell.json",
       "reason": "Stage 5 converged workspace, Vite+ CLI, or build adaptation.",
       "output_sha256": "89b54cbed3b8f96908815a43b945d3df70f26cfbfdd4948960366bc497921e02"
@@ -2123,29 +2118,14 @@
       "output_sha256": "650c95e1bff0cfdd2c00e4eaa29e5cb1d9103845500c3d244c04603a3b6bd2f6"
     },
     {
-      "path": "dsh-packages/client/ui-renderer-vue/tests/app.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "423ee0a7ff40da68640efeb730ce9be608fa15f47451092b1adc7cac0878414d"
-    },
-    {
       "path": "dsh-packages/client/ui-renderer-vue/tests/bind.client.spec.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "c742fff8cd10833619c7c95ac2c217c694d269f6ea6f0bf0d896a2dfec0885c7"
     },
     {
-      "path": "dsh-packages/client/ui-renderer-vue/tests/factory-slots.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "2365d708049999e2a5b072efda44911adf9b9fbec5bda40314102ae9ea24d789"
-    },
-    {
       "path": "dsh-packages/client/ui-renderer-vue/tests/hoc-slots.client.spec.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "36ad8785eee4ba58ae9a9ea32c4a53f06619cb62de36b1d2ee693d5db3f97565"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/tests/inline-slots.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "2213cdaa54693e3583b971502db3f3ba8075e34da51b7255233186abbf2f67ed"
     },
     {
       "path": "dsh-packages/client/ui-renderer-vue/tests/keyed-hook-member.client.spec.tsx",
@@ -2163,11 +2143,6 @@
       "output_sha256": "c3c7956e76c7d032e29d2a07b34f5e48f814d258ef0aa49118112e80cb9b41dd"
     },
     {
-      "path": "dsh-packages/client/ui-renderer-vue/tests/reconnect.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "f6e495c816ad3168fde546501260f6d5d565000c0704b85f820550a9d8d7ab2a"
-    },
-    {
       "path": "dsh-packages/client/ui-renderer-vue/tests/registry.client.spec.ts",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "33200abc43bc288ea0e6cbdaaecbcf1897d360581dd1064063944ff12e090db8"
@@ -2181,11 +2156,6 @@
       "path": "dsh-packages/client/ui-renderer-vue/tests/scoped-slots.client.spec.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "f5a6fdb4dbd4700d07279046a52e37d7b6e5182dde3d34c161f0a1e073676732"
-    },
-    {
-      "path": "dsh-packages/client/ui-renderer-vue/tests/session-provider.client.spec.tsx",
-      "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
-      "output_sha256": "8b04935247d6da68ec8c3d39929d6d4e2132b13ca8b2f423609df19936af49bd"
     },
     {
       "path": "dsh-packages/client/ui-renderer-vue/tests/stale-authorization.client.spec.tsx",
@@ -2741,11 +2711,6 @@
       "path": "dsh-packages/vue-ui/primitives/src/markdown/MarkdownText.tsx",
       "reason": "Client UI package presentation, Vue component contracts, assets and browser tests.",
       "output_sha256": "7d4fd746aad473a6031cc514766eb96c9b0a58e69e6c05616009de48b6dc6cba"
-    },
-    {
-      "path": "dsh-packages/vue-ui/primitives/src/markdown/mathCompatibility.ts",
-      "reason": "Pinned official Git blob, unchanged.",
-      "output_sha256": "5f8cec86fd613fd2f67510e22b0a9d661f4173b3d49fb13fef71b25f4abb652b"
     },
     {
       "path": "dsh-packages/vue-ui/primitives/src/markdown/parse.ts",
@@ -3893,59 +3858,9 @@
       "output_sha256": "854fe6e79d6b2440052f6cb7c79187560d58ab1bc23d4f54d116540210660a3f"
     },
     {
-      "path": "internal/dsh-pack/assets.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "ddc314d24bcd2ee98827e8d5bdbe7a207eee8eefda26ea11697a0077900741d2"
-    },
-    {
-      "path": "internal/dsh-pack/bundle-input-isolation.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "03f4221f0afea80f805f45a950182acac0c48da6e52c0b8568dbd9288e240483"
-    },
-    {
-      "path": "internal/dsh-pack/client-build-environment.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "3d1f596f35201d6d46364236b7de52a61df18743e332b86122cc7d66e25ad4b6"
-    },
-    {
-      "path": "internal/dsh-pack/experimental-package-policy.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "9dfb76aee9eb73ca0b08a7bcb8f6d0324aaf290e195d61641f85f875aff43d89"
-    },
-    {
-      "path": "internal/dsh-pack/manifest.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "93edc89cf20996e44fc990720e2100a8a83257ae445433a981c1cb64b7d34a74"
-    },
-    {
-      "path": "internal/dsh-pack/pack.client.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "ae8832dc49d5773e2fbd6ff494c41cfa5ed7087ebe81406db85b1768e9439fae"
-    },
-    {
       "path": "internal/dsh-pack/package.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
       "output_sha256": "789f2a05b0824ad6b9b404ff6c67257c1a0d7ba2b95072ee6914afd0d7f8496e"
-    },
-    {
-      "path": "internal/dsh-pack/platform.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "31b27e07c9cf11c8cdccf4ad945fe2f2c03c10ad02292d24ad18d8a4c38e353a"
-    },
-    {
-      "path": "internal/dsh-pack/test-dom-environment.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "0a86183870d4503025c4f91ea205281582c5f21ce129743b8895bb235448a005"
-    },
-    {
-      "path": "internal/dsh-pack/web-product-bundle-isolation.ts",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "37f75167dc1d9818dccd0f15f6ca86b67cffead65fcfd48a1692031106b56ae0"
-    },
-    {
-      "path": "internal/lint-configs/commitlint-config/index.mjs",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "a89aa36812b8b6dd0298d7de9d0a3f70f35d660ab28502fbe289b07f5dbb2839"
     },
     {
       "path": "internal/lint-configs/commitlint-config/package.json",
@@ -3953,19 +3868,9 @@
       "output_sha256": "d30489f4f7e25c3fca48e6468fe60fb5469ade481981490c04a42dfc76e4ef76"
     },
     {
-      "path": "internal/lint-configs/oxfmt-config/index.mjs",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "5dc546969f055ecd9b8b36b3fbe5ed1f05c7f734ad3bf4725e4e878a986a531b"
-    },
-    {
       "path": "internal/lint-configs/oxfmt-config/package.json",
       "reason": "Stage 2/5 EAP independent or internal package file.",
       "output_sha256": "c5de6a933540c48bf26ae4a6ef4a9680605deeb42ec62167cfd8866e0394d507"
-    },
-    {
-      "path": "internal/lint-configs/oxlint-config/index.mjs",
-      "reason": "Stage 2/5 EAP independent or internal package file.",
-      "output_sha256": "5682e61b11e695b1708e52e36d3d82796b9886ea6348ce38ca82cfe48bf58321"
     },
     {
       "path": "internal/lint-configs/oxlint-config/package.json",

@@ -3,7 +3,7 @@
  * its source's latest event, records it on its source Session, and projects
  * the source's list of them, which the Client half lists in the Session panel.
  */
-import { Context, FiberState, Service, type Fiber } from '@deepseek-ai/cordis'
+import { Context, Service, type Fiber, type FiberState } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
 import type { SessionId } from '@deepseek-ai/dsh-session'
@@ -106,7 +106,7 @@ export default class SidechatController extends TypertRemoteService {
   }
 
   private active(): boolean {
-    return this.ownerFiber.state === FiberState.ACTIVE
+    return this.ownerFiber.state === (2 as FiberState.ACTIVE)
   }
 
   protected async [Service.init](): Promise<void> {

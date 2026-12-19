@@ -13,6 +13,9 @@
       "@deepseek-ai/dsh-client-remote-connection/client": [
         "./dsh-packages/client/remote-connection/src/client/index.ts"
       ],
+      "@deepseek-ai/dsh-client-remote-connection/remote": [
+        "./dsh-packages/client/remote-connection/src/client/remote.d.ts"
+      ],
       "@deepseek-ai/dsh-client-remote-connection/types": [
         "./dsh-packages/client/remote-connection/src/types.ts"
       ],
@@ -496,9 +499,6 @@
     "dsh-packages/client/ui-dockkit/**",
     "dsh-packages/client/ui-theme/**",
     "dsh-packages/client/ui-renderer-vue/**",
-    "dsh-packages/client/ui-layout/**",
-    "dsh-packages/client/ui-plugin-manager/**",
-    "dsh-packages/client/ui-action-cards/**",
     "dsh-packages/client/ui-plugin-recommendations/**",
     "dsh-packages/client/web/**",
     "dsh-packages/client/ui-trajectory/src/index.ts"
@@ -521,15 +521,6 @@
     },
     {
       "path": "./dsh-packages/client/ui-renderer-vue"
-    },
-    {
-      "path": "./dsh-packages/client/ui-layout"
-    },
-    {
-      "path": "./dsh-packages/client/ui-plugin-manager"
-    },
-    {
-      "path": "./dsh-packages/client/ui-action-cards"
     },
     {
       "path": "./dsh-packages/client/ui-plugin-recommendations"

@@ -19,7 +19,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { parse as parseSfc, compileScript, compileStyle } from "@vue/compiler-sfc";
 import { readFile, readdir, rm, rmdir, stat, utimes } from "node:fs/promises";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire, isBuiltin } from "node:module";
 import {
   basename,
@@ -179,6 +186,7 @@ export function clientBundle(
   options: ClientBundleOptions = {},
 ): BuildFaceConfig {
   const manifest = readPackageManifest(packageDir);
+  syncHarnessTypertArtifacts(packageDir, manifest);
   const lib = clientLibraryConfig(manifest, libEntry, options.lib);
   return ({ env }) => {
     const face = buildFace(env?.DSH_BUILD_FACE);
@@ -761,7 +769,74 @@ interface PackageManifest {
   readonly optionalDependencies?: Record<string, string>;
   /** Package exports; the browser face emits assets only while `./assets/*` publishes `lib/assets`. */
   readonly exports?: Readonly<Record<string, unknown>>;
+  readonly repository?: { readonly directory?: string };
   readonly dsh?: { readonly client?: { readonly external?: unknown } };
+}
+
+const TYPERT_ARTIFACT_FILES = [
+  "typert.host.js",
+  "typert.host.d.ts",
+  "typert.remote-client.js",
+  "typert.remote-client.d.ts",
+  "typert.remote-client.d.ts.map",
+] as const;
+
+function findHarnessLibDir(packageDir: string, manifest: PackageManifest): string | undefined {
+  const harnessPackages = resolvePath(REPOSITORY_ROOT, "../deepseek-harness/packages");
+  if (manifest.repository?.directory !== undefined) {
+    const candidate = resolvePath(
+      REPOSITORY_ROOT,
+      "../deepseek-harness",
+      manifest.repository.directory,
+      "lib",
+    );
+    if (existsSync(candidate)) return candidate;
+  }
+  const dshRel = relative(resolvePath(REPOSITORY_ROOT, "dsh-packages"), packageDir)
+    .split(sep)
+    .join("/");
+  if (!dshRel.startsWith("..")) {
+    const direct = resolvePath(harnessPackages, dshRel, "lib");
+    if (existsSync(direct)) return direct;
+    const dirName = basename(packageDir);
+    for (const sub of ["account", "client", "extensions", "experimental", "host"]) {
+      const candidate = resolvePath(harnessPackages, sub, dirName, "lib");
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return undefined;
+}
+
+function syncHarnessTypertArtifacts(packageDir: string, manifest: PackageManifest): void {
+  if (
+    manifest.exports?.["./typert"] === undefined &&
+    manifest.exports?.["./remote"] === undefined
+  ) {
+    return;
+  }
+  const harnessLibDir = findHarnessLibDir(packageDir, manifest);
+  if (harnessLibDir === undefined) return;
+  const targetLibDir = resolvePath(packageDir, "lib");
+  const baseName = manifest.name.endsWith("-vue") ? manifest.name.slice(0, -4) : undefined;
+  let ensured = false;
+  for (const file of TYPERT_ARTIFACT_FILES) {
+    const src = resolvePath(harnessLibDir, file);
+    if (!existsSync(src)) continue;
+    if (!ensured) {
+      mkdirSync(targetLibDir, { recursive: true });
+      ensured = true;
+    }
+    const dest = resolvePath(targetLibDir, file);
+    if (file === "typert.host.js" && baseName !== undefined) {
+      const content = readFileSync(src, "utf8").replaceAll(
+        `package: '${baseName}'`,
+        `package: '${manifest.name}'`,
+      );
+      writeFileSync(dest, content, "utf8");
+    } else {
+      copyFileSync(src, dest);
+    }
+  }
 }
 
 /**

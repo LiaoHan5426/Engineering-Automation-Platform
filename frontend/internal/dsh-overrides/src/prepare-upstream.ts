@@ -13,6 +13,7 @@ const RUNTIME_ALIGNMENT_PACKAGES = [
   "@deepseek-ai/dsh-client-modules",
   "@deepseek-ai/dsh-client-store",
   "@deepseek-ai/dsh-package-manifest",
+  "@deepseek-ai/dsh-typert-registry",
 ];
 
 function listHarnessWorkspacePackages(): Set<string> | undefined {
@@ -83,6 +84,25 @@ export async function runPrepareUpstream(rawArgs: readonly string[] = []): Promi
         cwd: HARNESS_DIR,
         env: { DSH_BUILD_CLIENT_PROFILE: "official" },
       });
+      if (targets.includes("@deepseek-ai/dsh-api-remotes")) {
+        runCommand(
+          "pnpm",
+          [
+            "--filter",
+            "@deepseek-ai/dsh-api-remotes",
+            "exec",
+            "tsdown",
+            "--config-loader",
+            "native",
+            "--env.DSH_BUILD_FACE",
+            "client",
+          ],
+          {
+            cwd: HARNESS_DIR,
+            env: { DSH_BUILD_CLIENT_PROFILE: "official", DSH_BUILD_FACE: "client" },
+          },
+        );
+      }
     }
     ensureDir(HARNESS_DIST_NPM);
     const filterArgs = targets.flatMap((pkg) => ["--filter", pkg]);

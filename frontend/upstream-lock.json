@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/deepseek-ai/deepseek-harness.git",
-  "importedCommit": "181d6850adc0aee018af2e4d66def7f42f23e3be",
-  "acceptedCommit": "181d6850adc0aee018af2e4d66def7f42f23e3be",
-  "validatedCommit": "181d6850adc0aee018af2e4d66def7f42f23e3be",
+  "importedCommit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+  "acceptedCommit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+  "validatedCommit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
   "status": "accepted",
   "reference": {
     "repositoryCommit": "264b57ceb57a1a5d2b22866aff834647d9459b16",
@@ -21,7 +21,7 @@
   "limitations": [
     "Import hashes do not establish product acceptance.",
     "Historical delta analysis is not whole-release upgrade certification; the separate real upgrade drill covers Connection recovery validation only.",
-    "Accepted commit remains unset until explicit product acceptance; the POSIX Bash fixture fails on Windows while portable Chromium/WebKit recovery passes. Complete visual/performance/platform matrices remain unverified.",
+    "Complete visual/performance/platform matrices remain unverified.",
     "React UI plugins require a native Vue port; no React bridge is shipped."
   ]
 }

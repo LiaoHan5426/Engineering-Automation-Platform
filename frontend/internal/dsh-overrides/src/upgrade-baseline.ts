@@ -21,16 +21,17 @@ import {
   TARBALLS_DIR,
   UPSTREAM_LOCK,
 } from "./paths.ts";
+import { ensureHarnessRef, printBaselineDiff } from "./diff-baseline.ts";
 import { runPrepareUpstream } from "./prepare-upstream.ts";
 import { runSyncTarballs } from "./sync-tarballs.ts";
 
 const RUNTIME_SLUGS = new Set([
   "deepseek-ai-dsh-api-gateway",
   "deepseek-ai-dsh-api-remotes",
-  "deepseek-ai-dsh-client-locale",
   "deepseek-ai-dsh-client-modules",
   "deepseek-ai-dsh-client-store",
   "deepseek-ai-dsh-package-manifest",
+  "deepseek-ai-dsh-typert-registry",
 ]);
 
 function parseArgs(argv: readonly string[]): {
@@ -70,7 +71,8 @@ function walkVersionBump(dir: string, oldVersion: string, newVersion: string): s
     } else if (
       name === "package.json" ||
       name === "overrides-manifest.json" ||
-      (dir === FRONTEND_ROOT && name === "pnpm-workspace.yaml")
+      (dir === FRONTEND_ROOT &&
+        (name === "pnpm-workspace.yaml" || name === "migration-manifest.json"))
     ) {
       const raw = readFileSync(full, "utf8");
       if (raw.includes(oldVersion)) {
@@ -186,6 +188,12 @@ export async function runUpgradeBaseline(rawArgs: readonly string[] = []): Promi
   const { version: oldVersion } = readPackageJson<{ version: string }>(FRONTEND_ROOT);
 
   if (tag && !flags.has("--skip-checkout")) {
+    ensureHarnessRef(tag, flags.has("--fetch"));
+    if (flags.has("--dry-run")) {
+      const targetCommit = execGit(HARNESS_DIR, ["rev-parse", "--verify", `${tag}^{commit}`]);
+      printBaselineDiff(oldCommit, targetCommit);
+      return;
+    }
     runCommand("git", ["checkout", tag], { cwd: HARNESS_DIR });
   }
 
@@ -200,24 +208,9 @@ export async function runUpgradeBaseline(rawArgs: readonly string[] = []): Promi
   );
 
   if (oldCommit !== newCommit) {
-    const changedClientFiles = execGit(HARNESS_DIR, [
-      "diff",
-      "--name-only",
-      `${oldCommit}..${newCommit}`,
-      "--",
-      "packages/client",
-    ])
-      .split(/\r?\n/)
-      .filter((f) => f.includes("/src/client/"));
-    if (changedClientFiles.length > 0) {
-      process.stdout.write(
-        "upgrade-baseline: upstream src/client/ changes detected (review for Vue porting):\n",
-      );
-      for (const f of changedClientFiles) process.stdout.write(`  - ${f}\n`);
-    } else {
-      process.stdout.write("upgrade-baseline: 0 upstream src/client/ source changes.\n");
-    }
+    printBaselineDiff(oldCommit, newCommit);
   }
+  if (flags.has("--dry-run")) return;
 
   if (!flags.has("--skip-build")) {
     const prepArgs = ["--selective", "--skip-install"];
@@ -239,6 +232,10 @@ export async function runUpgradeBaseline(rawArgs: readonly string[] = []): Promi
 
   await runSyncTarballs(["--write"]);
   clearStalePnpmVirtualDirs();
+  const lockfilePath = join(FRONTEND_ROOT, "pnpm-lock.yaml");
+  if ((oldVersion !== newVersion || flags.has("--refresh-lock")) && existsSync(lockfilePath)) {
+    unlinkSync(lockfilePath);
+  }
   runCommand("pnpm", ["install", "--no-frozen-lockfile"], { cwd: FRONTEND_ROOT });
   runCommand("pnpm", ["run", "check:fast"], { cwd: FRONTEND_ROOT });
 }
