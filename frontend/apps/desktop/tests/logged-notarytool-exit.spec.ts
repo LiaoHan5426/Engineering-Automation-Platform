@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, it, vi } from 'vite-plus/test'
+import { expect, it, vi } from 'vitest'
 import { runLoggedNotarytool } from '../scripts/logged-notarytool.mjs'
 import { createPackagingRun } from '../scripts/packaging-run.mjs'
 

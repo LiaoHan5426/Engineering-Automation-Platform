@@ -1,4 +1,4 @@
-import type { Rolldown } from 'vite-plus/pack'
+import type { Rolldown } from 'tsdown'
 
 /** Bare specifiers one Desktop bundle may leave for the runtime to resolve. */
 export interface BundleImportPolicy {

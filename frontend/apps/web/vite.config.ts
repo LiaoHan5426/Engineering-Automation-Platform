@@ -270,6 +270,8 @@ function emitPreviewPage(): Plugin {
 const VENDOR_PACKAGES: ReadonlySet<string> = new Set([
   // math
   "katex",
+  // schema validation (shared by shell and dynamic plugins; Vue-free)
+  "zod",
   // syntax highlight (@shikijs/langs is handled separately below —
   // lazy grammars must not land here)
   "shiki",
@@ -446,6 +448,10 @@ export default defineConfig({
           ]
         : []),
       { find: /^node:module$/, replacement: src("./src/node-module-stub.ts") },
+      {
+        find: /^node:(?:path|fs|fs\/promises|url|timers\/promises)$/,
+        replacement: src("./src/node-builtin-stub.ts"),
+      },
     ],
   },
   define: {

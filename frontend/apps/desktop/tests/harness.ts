@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { vi } from 'vite-plus/test'
+import { vi } from 'vitest'
 import { DesktopProjectManager } from '../src/project-manager.ts'
 import { resolveDesktopPaths, type DesktopPaths } from '../src/paths.ts'
 import { DESKTOP_HOST_PROTOCOL_VERSION } from '../src/host-protocol.ts'

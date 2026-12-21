@@ -1,5 +1,5 @@
 import { SHIPPED_LOCALE_IDS } from '../../../scripts/shipped-locales.ts'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import type { NotarizeOptions } from '@electron/notarize'
@@ -91,7 +91,7 @@ describe('desktop macOS release signature', () => {
       publish: [{
         provider: 'generic',
         url: 'https://desktop-updates.example.com/dsh-desk/0123456789abcdef0123456789abcdef/feeds/mac-arm64/',
-        channel: 'nightly',
+        channel: 'stable',
       }],
     })
     expect(typeof config.artifactBuildCompleted).toBe('function')

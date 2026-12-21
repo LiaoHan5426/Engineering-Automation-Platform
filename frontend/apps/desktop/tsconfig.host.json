@@ -1,5 +1,5 @@
 {
-  "extends": "../../internal/tsconfig/base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "lib/types"
@@ -8,6 +8,12 @@
     "src"
   ],
   "references": [
+    {
+      "path": "../desktop-host"
+    },
+    {
+      "path": "../../packages/shared-texture/shared-texture/tsconfig.host.json"
+    },
     {
       "path": "../../packages/boot/app-boot"
     },
@@ -24,7 +30,7 @@
       "path": "../../packages/api/gateway/tsconfig.host.json"
     },
     {
-      "path": "../../packages/vue-ui/workspace/ui-sidebar-browser/tsconfig.host.json"
+      "path": "../../packages/client/ui-sidebar-browser/tsconfig.host.json"
     },
     {
       "path": "../../packages/client/shortcuts/tsconfig.host.json"
@@ -42,10 +48,13 @@
       "path": "../../packages/util/file-drag"
     },
     {
-      "path": "../../packages/vue-ui/settings/ui-settings-general/tsconfig.host.json"
+      "path": "../../packages/client/ui-settings-general/tsconfig.host.json"
     },
     {
-      "path": "../../packages/vue-ui/workspace/ui-file-actions"
+      "path": "../../packages/client/ui-file-actions"
+    },
+    {
+      "path": "../../packages/util/values"
     }
   ],
   "exclude": [

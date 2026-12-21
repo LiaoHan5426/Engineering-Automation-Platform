@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vite-plus/test'
+import { expect, it, vi } from 'vitest'
 import { runSigningExperimentBatch } from './helpers/windows-signing-experiment.ts'
 
 function barrier() {

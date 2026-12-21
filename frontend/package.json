@@ -10,7 +10,6 @@
   },
   "workspaces": [
     "apps/*",
-    "!apps/desktop",
     "!apps/desktop-host",
     "dsh-packages/bundle/*",
     "dsh-packages/client/*",
@@ -114,6 +113,7 @@
     "@deepseek-ai/dsh-cordis-client-runner-vue": "workspace:*",
     "@deepseek-ai/dsh-deepseek-chat-import-vue": "workspace:*",
     "@deepseek-ai/dsh-message-quotes-vue": "workspace:*",
+    "@deepseek-ai/dsh-session-delete-vue": "workspace:*",
     "@deepseek-ai/dsh-session-log-export-vue": "workspace:*",
     "@eap/commitlint-config": "workspace:*",
     "@eap/dsh-overrides": "workspace:*",

@@ -110,7 +110,15 @@ export function connectDesktopWelcome(
         if (typeof key !== 'string') throw new Error('desktop welcome: invalid provider settings path')
         value = record(value) ? value[key] : undefined
       }
-      return record(value) && typeof value.apiKeyEnv === 'string' ? [value.apiKeyEnv] : []
+      if (record(value) && typeof value.apiKeyEnv === 'string') return [value.apiKeyEnv]
+      const nativeEnv = record(provider.nativeAuth) && Array.isArray(provider.nativeAuth.env)
+        ? provider.nativeAuth.env.filter((item: unknown): item is string => typeof item === 'string' && item.length > 0)
+        : []
+      const derived = typeof provider.provider === 'string' && provider.provider.length > 0
+        && provider.provider !== 'deepseek-account'
+        ? [`${provider.provider.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_API_KEY`]
+        : []
+      return [...derived, ...nativeEnv]
     })
     const unique = [...new Set([...(ref === undefined ? [] : [ref]), ...refs])]
     const states: Record<string, unknown> = {}

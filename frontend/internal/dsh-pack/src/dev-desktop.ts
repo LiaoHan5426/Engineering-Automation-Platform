@@ -25,18 +25,20 @@ import {
   realpathSync,
   writeFileSync,
 } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, isBuiltin } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execa } from "execa";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { frontendRoot: FRONTEND_ROOT, harnessDir: HARNESS_ROOT } = resolveFrontendPaths(HERE);
+const FRONTEND_DESKTOP = join(FRONTEND_ROOT, "apps/desktop");
 const HARNESS_DESKTOP = join(HARNESS_ROOT, "apps/desktop");
 const HARNESS_HOST = join(HARNESS_ROOT, "apps/desktop-host");
 const FRONTEND_DSH = join(FRONTEND_ROOT, "node_modules/@deepseek-ai/dsh");
 const DEV_BUILD_ROOT = join(FRONTEND_ROOT, "apps/desktop/.desktop-build/development-vue");
 const PROJECT_DIR = join(DEV_BUILD_ROOT, "project");
+const DESKTOP_APP_DIR = join(DEV_BUILD_ROOT, "desktop-app");
 
 const DSH_PACKAGES_CATEGORIES = [
   "bundle",
@@ -192,6 +194,144 @@ function resolveDesktopElectronExe(
   throw new Error(
     `dev-desktop: ${harnessElectronExe} has Windows Low Mandatory Level (NW) and no clean cached Electron zip was found. Run \`icacls "${dirname(harnessElectronExe)}" /setintegritylevel (OI)(CI)M\` or reinstall Electron in a Medium-integrity directory.`,
   );
+}
+
+/**
+ * Split a YAML sequence document into top-level item blocks (each starting with `- ` at column 0).
+ */
+function splitTopLevelYamlItems(content: string): string[] {
+  const lines = content.replaceAll("\r\n", "\n").split("\n");
+  const items: string[] = [];
+  let current: string[] | undefined;
+  for (const line of lines) {
+    if (line.startsWith("- ")) {
+      if (current !== undefined) items.push(current.join("\n").trimEnd());
+      current = [line];
+    } else if (current !== undefined) {
+      current.push(line);
+    }
+  }
+  if (current !== undefined) items.push(current.join("\n").trimEnd());
+  return items;
+}
+
+/**
+ * Return true when a top-level patch item is managed by dev-desktop (either a pure
+ * `{ id, disabled: true }` row or an `insert` block whose rows are all managed Vue/session IDs).
+ */
+function isManagedDesktopPatchItem(
+  block: string,
+  managedDisabledIds: ReadonlySet<string>,
+  managedInsertIds: ReadonlySet<string>,
+): boolean {
+  const trimmed = block.trim();
+  const disableMatch = /^- id:\s*['"]?([^\s'"]+)['"]?\s*\n\s+disabled:\s*true\s*$/u.exec(trimmed);
+  if (disableMatch !== null) {
+    return managedDisabledIds.has(disableMatch[1]);
+  }
+  if (/^- insert:\s*$/mu.test(trimmed.split("\n")[0] ?? "")) {
+    const nestedIds = [...trimmed.matchAll(/^\s{2,}-\s+id:\s*['"]?([^\s'"]+)['"]?\s*$/gmu)].map(
+      (match) => match[1],
+    );
+    return nestedIds.length > 0 && nestedIds.every((id) => managedInsertIds.has(id));
+  }
+  return false;
+}
+
+export function mergeDesktopProfilePatch(managedContent: string, existingContent: string): string {
+  const managedTrimmed = managedContent.trimEnd();
+  const managedDisabledIds = new Set<string>();
+  const managedInsertIds = new Set<string>();
+  for (const block of splitTopLevelYamlItems(managedTrimmed)) {
+    const disableMatch = /^- id:\s*['"]?([^\s'"]+)['"]?\s*\n\s+disabled:\s*true\s*$/u.exec(
+      block.trim(),
+    );
+    if (disableMatch !== null) {
+      managedDisabledIds.add(disableMatch[1]);
+      continue;
+    }
+    if (/^- insert:\s*$/mu.test(block.trim().split("\n")[0] ?? "")) {
+      for (const match of block.matchAll(/^\s{2,}-\s+id:\s*['"]?([^\s'"]+)['"]?\s*$/gmu)) {
+        managedInsertIds.add(match[1]);
+      }
+    }
+  }
+  const preservedUserBlocks = splitTopLevelYamlItems(existingContent).filter(
+    (block) => !isManagedDesktopPatchItem(block, managedDisabledIds, managedInsertIds),
+  );
+  return preservedUserBlocks.length > 0
+    ? `${managedTrimmed}\n${preservedUserBlocks.join("\n")}\n`
+    : `${managedTrimmed}\n`;
+}
+
+async function prepareDesktopAppDir(
+  desktopPkg: { version: string; dependencies?: Record<string, string> },
+  harnessRequire: NodeJS.Require,
+): Promise<void> {
+  removePath(DESKTOP_APP_DIR);
+  mkdirSync(DESKTOP_APP_DIR, { recursive: true, mode: 0o700 });
+  cpSync(join(FRONTEND_DESKTOP, "package.json"), join(DESKTOP_APP_DIR, "package.json"));
+  cpSync(join(HARNESS_DESKTOP, "lib"), join(DESKTOP_APP_DIR, "lib"), { recursive: true });
+  cpSync(join(FRONTEND_DESKTOP, "resources"), join(DESKTOP_APP_DIR, "resources"), {
+    recursive: true,
+  });
+  cpSync(join(FRONTEND_DESKTOP, "renderer"), join(DESKTOP_APP_DIR, "renderer"), {
+    recursive: true,
+  });
+  linkDir(join(HARNESS_DESKTOP, "node_modules"), join(DESKTOP_APP_DIR, "node_modules"));
+
+  const tsdownEntry = pathToFileURL(harnessRequire.resolve("tsdown")).href;
+  const { build: tsdownBuild } = (await import(tsdownEntry)) as {
+    build: (config: Record<string, unknown>) => Promise<unknown>;
+  };
+  const { packagedImportsPlugin } = await import(
+    pathToFileURL(join(FRONTEND_DESKTOP, "scripts/desktop-bundle-imports.mjs")).href
+  );
+  const mainProcessImports = {
+    packages: new Set(["electron", ...Object.keys(desktopPkg.dependencies ?? {})]),
+    nodeBuiltins: true,
+  };
+  const harnessDesktopRequire = createRequire(join(HARNESS_DESKTOP, "package.json"));
+  const harnessFallbackResolve = {
+    name: "dsh-frontend-desktop-harness-resolve",
+    resolveId(id: string) {
+      if (
+        id.startsWith(".") ||
+        id.startsWith("/") ||
+        id.startsWith("node:") ||
+        isBuiltin(id) ||
+        /^[a-zA-Z]:/.test(id)
+      ) {
+        return null;
+      }
+      if (mainProcessImports.packages.has(id)) {
+        return null;
+      }
+      for (const pkg of mainProcessImports.packages) {
+        if (id.startsWith(`${pkg}/`)) return null;
+      }
+      try {
+        return harnessDesktopRequire.resolve(id);
+      } catch {
+        return null;
+      }
+    },
+  };
+  await tsdownBuild({
+    config: false,
+    cwd: HARNESS_DESKTOP,
+    entry: [join(FRONTEND_DESKTOP, "src/main.ts")],
+    outDir: join(DESKTOP_APP_DIR, "lib"),
+    format: ["esm"],
+    platform: "node",
+    target: "es2024",
+    fixedExtension: false,
+    dts: false,
+    clean: false,
+    define: { "process.env.DSH_CLIENT_VERSION": JSON.stringify(desktopPkg.version) },
+    deps: { neverBundle: ["electron"] },
+    plugins: [harnessFallbackResolve, packagedImportsPlugin(mainProcessImports)],
+  });
 }
 
 export async function runDevDesktop(
@@ -424,6 +564,13 @@ export async function runDevDesktop(
 
   await preparePrimaryRuntime({ deferSmoke: true });
 
+  await prepareDesktopAppDir(
+    readJSON<{ version: string; dependencies?: Record<string, string> }>(
+      join(FRONTEND_DESKTOP, "package.json"),
+    ),
+    harnessRequire,
+  );
+
   const home = resolve(process.env.DSH_HOME ?? join(DEV_BUILD_ROOT, "home"));
   const desktopProfilePatch = join(home, "profiles/desktop/cordis.patch.yml");
   const vuePatchPath = join(FRONTEND_ROOT, "dsh-packages/bundle/web-app/vue-client.patch.yml");
@@ -434,10 +581,11 @@ export async function runDevDesktop(
   const sessionInsert = existsSync(sessionStatusPkgDir)
     ? `- insert:\n    - id: ui-session-status\n      name: '${realpathSync(join(sessionStatusPkgDir, "lib/index.js")).replaceAll("\\", "/")}'\n`
     : "";
-  const nextPatch = `${rowOverrides}\n${sessionInsert}`;
+  const managedPatch = `${rowOverrides}\n${sessionInsert}`;
   const existingPatch = existsSync(desktopProfilePatch)
     ? readFileSync(desktopProfilePatch, "utf8")
     : "";
+  const nextPatch = mergeDesktopProfilePatch(managedPatch, existingPatch);
   if (existingPatch !== nextPatch) {
     ensureDir(dirname(desktopProfilePatch));
     writeFileSync(desktopProfilePatch, nextPatch, "utf8");
@@ -481,7 +629,7 @@ export async function runDevDesktop(
     `--remote-debugging-port=${rendererPort}`,
     `--user-data-dir=${userData}`,
     ...extraElectronArgs,
-    HARNESS_DESKTOP,
+    DESKTOP_APP_DIR,
   ];
 
   await new Promise<void>((resolvePromise, reject) => {

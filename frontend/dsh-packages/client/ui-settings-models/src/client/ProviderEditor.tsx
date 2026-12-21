@@ -654,14 +654,14 @@ export const ProviderEditor = defineComponent(
             : h(
               'details',
               {
-                class: styles['customized'],
+                class: styles['fold'],
                 onToggle: (event: Event) => {
                   setCustomizedOpen((event.currentTarget as HTMLDetailsElement).open)
                 },
               },
               [
                 h('summary', { class: styles['customizedSummary'] }, t('customized')),
-                h('div', { class: styles['customizedBody'] }, [
+                h('div', { class: styles['foldBody'] }, [
                   ownsIdentity
                     ? h('div', { class: styles['field'] }, [
                       h('span', { class: styles['fieldLabel'] }, t('customDisplayName')),

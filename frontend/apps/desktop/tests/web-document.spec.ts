@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { afterEach, expect, it, vi } from 'vitest'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

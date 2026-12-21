@@ -2,7 +2,7 @@ import { SHIPPED_LOCALE_IDS } from '../../../scripts/shipped-locales.ts'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished, vi } from 'vite-plus/test'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { readDesktopLocaleCache, writeDesktopLocaleCache } from '../src/locale-cache.ts'
 import { resolveDesktopLocale, resolveDesktopStartupLocale } from '../src/locale.ts'
 

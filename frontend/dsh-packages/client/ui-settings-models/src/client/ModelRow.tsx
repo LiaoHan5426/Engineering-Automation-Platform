@@ -181,6 +181,7 @@ export const ModelRow = defineComponent(
             },
           ),
           modelField('id'),
+          modelField('name'),
           h(
             'button',
             {
@@ -210,7 +211,6 @@ export const ModelRow = defineComponent(
             },
             h(IconTrashOutlineRegular, { size: 14 }),
           ),
-          modelField('name'),
           props.expanded
             ? h('div', { class: styles['modelAdvanced'] }, [
               (['contextWindow', 'maxTokens'] as const).map(field =>

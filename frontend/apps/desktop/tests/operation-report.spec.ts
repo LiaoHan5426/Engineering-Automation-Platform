@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished } from 'vite-plus/test'
+import { expect, it, onTestFinished } from 'vitest'
 import { appendOperationReport } from '../src/operation-report.ts'
 import { writeCrashReport, type CrashReportInput } from '../src/crash-report.ts'
 

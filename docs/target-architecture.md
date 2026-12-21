@@ -185,7 +185,7 @@ Engineering-Automation-Platform/
 
 | 排除路径 | 排除原因 |
 |---|---|
-| `apps/{cli, desktop, desktop-host, desktop-publisher, plugin-market-generator}` | 产品入口仅 `web`、`prototype`、`console`。注：`desktop`/`desktop-host` 源码暂保留为 Local Host 启动器与兼容基线，待阶段 3 PoC 后裁决，但不进前端 workspace。 |
+| `apps/{cli, desktop, desktop-host, desktop-publisher, plugin-market-generator}` | 产品入口为 `web` 与 `desktop`（`frontend/apps/desktop` 已纳入前端 workspace 作为桌面端维护源码，`deepseek-harness/` 保持只读上游检出）。`desktop-host` 仍保持上游原样复用，不进前端 workspace。 |
 | `snapshots/`、`scripts/`（除 `tools/upstream-sync/`）、`vendor/`、`native/`、`python/`、`benchmarks/`、`website/`、`patches/` | 属引擎、基准测试或官方打包基础设施，不进入前端源码树。 |
 
 **核心边界规则**：

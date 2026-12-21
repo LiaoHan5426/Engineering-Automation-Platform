@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { IpcMainInvokeEvent } from 'electron'
-import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { afterEach, expect, it, vi } from 'vitest'
 import { installFileActions } from '../src/file-actions.ts'
 import { DESKTOP_IPC } from '../src/ipc.ts'
 

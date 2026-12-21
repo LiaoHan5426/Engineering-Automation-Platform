@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
-import { expect, it, onTestFinished } from 'vite-plus/test'
+import { expect, it, onTestFinished } from 'vitest'
 import { DragFiles } from '../src/file-drag-files.ts'
 
 async function files() {

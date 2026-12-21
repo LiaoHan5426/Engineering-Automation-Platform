@@ -209,27 +209,27 @@ export const DeepSeekModelsEditor = defineComponent(
           settleCapacity(index, field)
         },
       })
-      return h('section', { class: styles['modelCatalog'], 'aria-label': props.t('models') }, [
-        h('div', { class: styles['modelListHead'] }, [
-          h('div', { class: styles['modelCatalogHeading'] }, [
-            h('span', { class: styles['modelCatalogTitle'] }, props.t('models')),
-            h(
-              'span',
-              { class: styles['modelCatalogMeta'] },
-              props.overridden ? props.t('modelsCustomized') : props.t('modelsInherited'),
-            ),
-          ]),
+      return h('section', { class: styles['fold'], 'aria-label': props.t('models') }, [
+        h('div', { class: styles['foldHead'] }, [
+          h('span', { class: styles['foldTitle'] }, props.t('models')),
+          h(
+            'span',
+            { class: styles['foldMeta'] },
+            props.overridden ? props.t('modelsCustomized') : props.t('modelsInherited'),
+          ),
           props.overridden
-            ? h(
-              'button',
-              {
-                type: 'button',
-                class: styles['linkButton'],
-                disabled: props.disabled,
-                onClick: reset,
-              },
-              props.t('resetModels'),
-            )
+            ? h('div', { class: styles['foldActions'] }, [
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: styles['textAction'],
+                  disabled: props.disabled,
+                  onClick: reset,
+                },
+                props.t('resetModels'),
+              ),
+            ])
             : null,
         ]),
         h(

@@ -683,7 +683,18 @@
   position: relative;
   border: 0.5px solid var(--dsw-alias-border-l4);
   border-radius: var(--dsw-radius-lg);
-  padding: 6px 6px 6px 12px;
+  padding: 6px 6px 6px 36px;
+}
+
+.modelDragHandle {
+  position: absolute;
+  top: 8px;
+  left: 4px;
+  cursor: grab;
+}
+
+.modelDragHandle:active {
+  cursor: grabbing;
 }
 
 /* A row with a field the last save refused: its head aligns to the top, so the

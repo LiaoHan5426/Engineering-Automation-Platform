@@ -139,6 +139,8 @@
       name: "@deepseek-ai/dsh-client-ui-entry-customization-vue"
     - id: message-quotes-vue
       name: "@deepseek-ai/dsh-message-quotes-vue"
+    - id: session-delete-vue
+      name: "@deepseek-ai/dsh-session-delete-vue"
     - id: session-log-download-vue
       name: "@deepseek-ai/dsh-session-log-export-vue"
     - id: ui-account-notifications-vue

@@ -361,51 +361,51 @@ export const ModelListEditor = defineComponent(
       }
       const askable =
         probe.provider !== undefined || (probe.baseURL !== undefined && probe.baseURL.length > 0)
-      return h('section', { class: styles['modelCatalog'], 'aria-label': t('models') }, [
-        h('div', { class: styles['modelListHead'] }, [
-          h('div', { class: styles['modelCatalogHeading'] }, [
-            h('span', { class: styles['modelCatalogTitle'] }, t('models')),
-            props.overridden === undefined
-              ? null
-              : h(
-                'span',
-                { class: styles['modelCatalogMeta'] },
-                props.overridden ? t('modelsCustomized') : t('modelsInherited'),
-              ),
-          ]),
-          props.overridden === true && props.onReset !== undefined
-            ? h(
+      return h('section', { class: styles['fold'], 'aria-label': t('models') }, [
+        h('div', { class: styles['foldHead'] }, [
+          h('span', { class: styles['foldTitle'] }, t('models')),
+          props.overridden === undefined
+            ? null
+            : h(
+              'span',
+              { class: styles['foldMeta'] },
+              props.overridden ? t('modelsCustomized') : t('modelsInherited'),
+            ),
+          h('div', { class: styles['foldActions'] }, [
+            props.overridden === true && props.onReset !== undefined
+              ? h(
+                'button',
+                {
+                  type: 'button',
+                  class: styles['textAction'],
+                  disabled: disabled,
+                  onClick: () => {
+                    rowState.reset()
+                    props.onReset?.()
+                  },
+                },
+                t('resetModels'),
+              )
+              : null,
+            h(
               'button',
               {
                 type: 'button',
-                class: styles['linkButton'],
-                disabled: disabled,
+                class: styles['textAction'],
+                disabled: disabled || busy || !askable || props.probeBlocked !== undefined,
+                title:
+                  props.probeBlocked !== undefined
+                    ? t(props.probeBlocked)
+                    : askable
+                      ? undefined
+                      : t('fetchNeedsBaseUrl'),
                 onClick: () => {
-                  rowState.reset()
-                  props.onReset?.()
+                  void fetchModels()
                 },
               },
-              t('resetModels'),
-            )
-            : null,
-          h(
-            'button',
-            {
-              type: 'button',
-              class: styles['linkButton'],
-              disabled: disabled || busy || !askable || props.probeBlocked !== undefined,
-              title:
-                props.probeBlocked !== undefined
-                  ? t(props.probeBlocked)
-                  : askable
-                    ? undefined
-                    : t('fetchNeedsBaseUrl'),
-              onClick: () => {
-                void fetchModels()
-              },
-            },
-            busy ? t('fetching') : t('fetchModels'),
-          ),
+              busy ? t('fetching') : t('fetchModels'),
+            ),
+          ]),
         ]),
         models.length === 0 ? h('p', { class: styles['modelEmpty'] }, t('modelsEmpty')) : null,
         h(

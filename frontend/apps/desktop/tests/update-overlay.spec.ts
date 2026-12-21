@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { afterEach, expect, it, vi } from 'vitest'
 import { DesktopUpdateOverlays } from '../src/update-overlay.ts'
 
 const native = vi.hoisted(() => ({ create: vi.fn<(options: object) => object>() }))

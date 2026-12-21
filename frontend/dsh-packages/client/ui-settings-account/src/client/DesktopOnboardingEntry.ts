@@ -7,6 +7,7 @@ import type { AccountSnapshot } from './AccountSection.ts'
 import type { DesktopOnboardingProps, DesktopOnboardingState } from './onboarding-contract.ts'
 import { OnboardingSurface } from './OnboardingSurface.ts'
 import { DesktopOnboarding } from './DesktopOnboarding.ts'
+import css from './DesktopOnboarding.module.css'
 import { asRef } from './vue-hook.ts'
 
 /** Observable sources and actions supplied by the account plugin's apply closure. */
@@ -86,7 +87,7 @@ export const DesktopOnboardingEntry: DefineComponent<DesktopOnboardingEntryProps
     const locale = props.t('onboardingArtworkLocale')
     const colorScheme = colorSchemeRef.value
     const child = displayed === null
-      ? h(OnboardingSurface, null, { default: () => [h('div', { role: 'status' }, [props.t('onboardingLoading')])] })
+      ? h(OnboardingSurface, null, { default: () => [h('div', { class: css.loading, role: 'status' }, [props.t('onboardingLoading')])] })
       : h(DesktopOnboarding, {
         openPlatformPage: props.openPlatformPage,
         update: props.update,

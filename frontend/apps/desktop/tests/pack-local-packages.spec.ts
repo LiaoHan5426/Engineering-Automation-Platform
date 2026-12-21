@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { afterEach, expect, it } from 'vite-plus/test'
+import { afterEach, expect, it } from 'vitest'
 import { resolveClientBuildEnvironment, writeClientBuildRecord } from '../../../scripts/client-build-environment.ts'
 import { runGate } from '../../../scripts/run-gates.ts'
 import { COVERAGE_TEST_TIMEOUT_ENV, coverageTestTimeoutOptions } from '../../../scripts/coverage-partitions.ts'
@@ -113,7 +113,8 @@ it('validates local tarball contents before reporting success', async () => {
   }
   const result = await pack(root)
   expect(result.code).not.toBe(0)
-  expect(result.output).toContain('@deepseek-ai/dsh packed no documentation')
+  expect(result.output).toContain('no build staged it into')
+  expect(result.output).toContain('run pnpm run build:official (or pnpm run build), then pack again')
 }, testTimeout)
 
 it('rejects an invalid local pack concurrency before replacing packages', async () => {

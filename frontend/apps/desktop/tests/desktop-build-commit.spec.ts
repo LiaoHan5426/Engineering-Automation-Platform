@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   DESKTOP_BUILD_COMMIT_ENV,
   DESKTOP_BUILD_DIRTY_ENV,
@@ -71,6 +71,18 @@ describe('desktop toolchain preflight', () => {
     const failures = await probeDesktopToolchain('win32', {})
     expect(failures.map(failure => failure.tool)).toContain('vswhere')
     expect(failures.find(failure => failure.tool === 'vswhere')?.detail).toContain('ProgramFiles(x86)')
+  })
+
+  it('reports missing PowerShell before Windows packaging', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'dsh-no-pwsh-'))
+    directories.push(empty)
+    const failures = await probeDesktopToolchain('win32', { PATH: empty })
+    expect(failures.find(failure => failure.tool === 'pwsh')?.detail).toContain('PowerShell 7')
+  })
+
+  it.skipIf(process.platform !== 'win32')('accepts the Windows Authenticode toolchain', async () => {
+    const failures = await probeDesktopToolchain('win32', process.env)
+    expect(failures.filter(failure => failure.tool === 'pwsh')).toEqual([])
   })
 
   it('writes nothing into the working directory while probing', async () => {

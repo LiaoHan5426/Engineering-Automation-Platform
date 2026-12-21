@@ -43,7 +43,7 @@ export const ApiKeyInput = defineComponent(
       const revealed = canReveal && revealedValue.value === value
       return h(
         'div',
-        { class: `${styles['keyInput']} ${saved === undefined ? '' : styles['savedKeyInput']}` },
+        { class: styles['keyInput'] },
         [
           h('input', {
             ...attrs,
