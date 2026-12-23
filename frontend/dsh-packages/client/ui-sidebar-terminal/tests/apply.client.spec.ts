@@ -24,7 +24,7 @@ import {
   AgentTerminalOpener,
   type AgentTerminalOpenerInjected,
 } from "../src/client/AgentTerminalOpener.tsx";
-import type { TerminalBodyInjected } from "../src/client/face.ts";
+import type { TerminalInjected } from "../src/client/face.ts";
 import { en, ja, zh, es, fr, de, ru, pt } from "../src/client/locales.ts";
 vi.mock("@xterm/xterm", () => ({ Terminal: vi.fn() }));
 const SHORTCUT_CATALOG: readonly never[] = [];
@@ -231,7 +231,14 @@ it("registers terminal views and the agent terminal opener without recovery or c
     expect(h.terminals.launchShells).toHaveBeenCalledWith(sessionId, signal);
     launcher.selectShell("/bin/bash");
     expect(h.terminals.selectShell).toHaveBeenCalledWith("/bin/bash");
-    const face = h.entries[1]!.inject(sessionId) as TerminalBodyInjected;
+    const face = h.entries[1]!.inject(sessionId) as TerminalInjected & {
+      hooks: {
+        theme: {
+          getSnapshot: () => unknown;
+          subscribe: (fn: () => void) => () => void;
+        };
+      };
+    };
     expect(face.hooks.theme.getSnapshot()).toBe(h.theme);
     const changed = vi.fn();
     const unsubscribe = face.hooks.theme.subscribe(changed);

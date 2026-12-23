@@ -1,5 +1,5 @@
 import { defineComponent, computed, shallowRef, watch, h, onUpdated, onMounted } from 'vue'
-import { SegmentedControl, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
+import { SegmentedControl, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { LoadOlderResult } from './stats-contract.ts'
 import { aggregateTotals, turnContext } from './stats-aggregate.ts'
 import { isNumber } from './stats-usage.ts'
@@ -189,7 +189,7 @@ export const StatsView = defineComponent(
         setLoadFailed(true)
         return
       }
-      if (result === 'grew') {
+      if (result === 'prepared') {
         pendingPrepend.value = before
       } else if (result === 'exhausted') {
         pendingPrepend.value = null

@@ -3,7 +3,7 @@
  * settled and it stayed idle, when the cache is full, or at a cleanup, where an import with unsettled frames waits for
  * them.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { IMPORT_CACHE_ENTRIES, IMPORT_IDLE_MS, SharedTextureImportCache } from '../src/shared-texture/import-cache.ts'
 
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!

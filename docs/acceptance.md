@@ -42,6 +42,42 @@ main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、
 - 原 ReviewTab 复合用例拆分为缺失摘要、加载/重试、状态/元数据、完整行数上限四个验收用例；保留全部原断言与 `MAX_RENDERED_LINES + 1` 输入。诊断显示失败来自 jsdom 载体：孤立渲染约 3.1–3.6s（语法高亮约 0.16s），并发争用下可达 6–8s，撞默认 5s；功能截断与 DOM 行数正确，不属于 Vue 语义缺口。对该单测显式使用 15s 载体预算，未改生产 FileDiff、行数上限或断言。
 - **passed**：`vp test run --config vitest.config.ts --maxWorkers=2` 覆盖上述 9 文件，9/9 文件、218/218 项通过；`vp test run --config vitest.expected.config.ts apps/cli/tests/dsh-badge.expected.e2e.ts` 1/1 通过；`python tools/compatibility-check/verify.py` 19943 文件通过。
 
+### React→Vue 迁移遗留测试导入失败清理
+
+根套件此前有 46 个测试文件在导入阶段即失败（0 用例），原因是引用已删除的 `.tsx`、未声明的依赖或上游 monorepo 内部文件。按上游 rc.4（`22a53e17`）逐个核对后分三类处理；未修改生产源码，未削弱保留用例的断言。
+
+- **补依赖与路径（11 文件恢复运行）**：生产源码已在使用但 `package.json` 未声明的依赖补入 `devDependencies`——`session-inspector` 加 `@tanstack/vue-virtual`（`catalog:`），`client-ui-claude-code-mods` 加 `dsh-client-store`、`ui-plugin-market` 加 `dsh-brand`、`ui-trajectory` 加 `dsh-typert-registry`（均 `catalog:dsh`），随后 `vp install`；`client-ui-cot-translation/tests/translation-body.client.spec.tsx` 的 fixture 路径改为上游 rc.4 的 `client/ui-chat/tests/reasoning-component-fixture.tsx`。
+- **按上游 rc.4 对齐（3 文件）**：
+  - `liveshare/tests/client-face.client.spec.ts` 改为从已发布包根 `@deepseek-ai/dsh-experimental-liveshare-protocol` 导入 `installViewerCarrier`。
+  - `ui-subagent/tests/conversation-ui.client.spec.tsx`：已删除的 `SubagentsSection` / `subagents-store` 改为上游的 `CatalogTree` + `deriveCatalogs` + `levelPreparer` 包装；删除对应已移除功能（排序、折叠及其 Session store、失败读取占位、运行圆点、进度）的 9 个用例；3 个依赖 Session panel 悬浮卡的用例改回上游 rc.4 的行内断言；新增上游的 2 个 `subagentActivities` 用例。
+  - `client-ui-forge/tests/components.client.spec.tsx`：删除 `AttentionIndicator` 用例（上游 rc.4 已无该组件与测试）。
+- **删除依赖上游 monorepo 内部文件的测试（32 个用例文件 + 9 个随之孤立的辅助文件）**：这些文件引用的路径只存在于上游 monorepo（脚本、其他包的 `tests/` 辅助或 `src/` 内部、构建产物），本仓库按约定不引入（vendor）这些内部文件。路径均相对 `frontend/dsh-packages/`：
+
+  | 删除文件 | 缺失的上游依赖 |
+  | --- | --- |
+  | `client/ui-sidebar-documentpreview/tests/document-preview-license-bundle.client.spec.ts` | `scripts/release/process.ts` |
+  | `client/ui-tool/tests/spill-policy-terminal.client.spec.ts` | 仅本地存在；`@deepseek-ai/dsh-tool-executor-ptc` 不在任何 catalog |
+  | `client/ui-chat/tests/config.host.spec.ts`、`client/ui-conversation/tests/config.host.spec.ts` | `settings/settings/tests/live-config.ts` 与未安装的 `cordis-plugin-loader` |
+  | `experimental/client-ui-cot-translation/tests/activation.host.spec.ts` | `api/session-controller/tests/test-remote.ts` |
+  | `experimental/client-ui-forge/tests/states-remote.host.spec.ts` | `storage/storage-domain/tests/helpers/memory-backend.ts` |
+  | `experimental/cua/tests/application-access.spec.ts` | `subagent/subagent/tests/manager-internals.ts` |
+  | `experimental/cua/tests/run-code-composition.spec.ts` | `snapshots/session/cua-run-code/native-channel.mjs` |
+  | `experimental/inspector/tests/devtools-selection.host.spec.ts` | 构建产物 `assets/devtools/connect.js` |
+  | `experimental/inspector/tests/devtools-source.host.spec.ts` | `scripts/devtools/inputs.ts` |
+  | `experimental/inspector/tests/{integration,live-config,stall-live,stall-profiling,trace-skill}.host.spec.ts`（5 个） | `scripts/coverage-partitions.ts` |
+  | `experimental/liveshare/tests/host-share-remote.security.spec.ts` | `api/session-controller/tests/test-remote.ts` |
+  | `experimental/liveshare/tests/relay-target-admission.host.spec.ts` | `session-persistence-jsonl/src` 内部 |
+  | `experimental/liveshare/tests/viewer-{cancel,target}-admission.spec.ts`（2 个） | `client/connection/src/rpc-host.ts` 内部 |
+  | `experimental/liveshare/tests/write-current-policy.spec.ts` | `scripts/snapshot-workspace-parent.ts` |
+  | `experimental/liveshare/tests/viewer-{fork,fork-limit-failure,fork-operation-conflict,fork-prepare,fork-refusal,fork-run,global-privacy,share-not-writable,shell,source-write-unavailable,write}-artifact.client.spec.tsx`（11 个） | 辅助 `viewer-remote-faces.ts` 基于 monorepo 工作区运行 `typert/generator/src` 的 `WorkspaceTypertGenerator` |
+  | `extensions/deepseek-chat-import/tests/resume.host.spec.ts` | `core/agent-loop/tests/mock-adapter.ts` |
+
+  随之删除的孤立辅助：`inspector/tests/fixtures/cdp-client.host.ts`，以及 liveshare 的 `viewer-fixture.client.ts`、`viewer-relay.client.ts`、`viewer-input-fixture.client.ts`、`viewer-page.client.ts`、`viewer-page-roster.client.ts`、`viewer-remote-faces.ts`、`viewer-privacy-owner.ts`、`viewer-privacy-bridge.d.ts`。仍被其他用例使用的 `viewer-staging.client.ts`、`viewer-read-peers.ts`、`viewer-plugin-services.client.ts`、`viewer-endpoint-fixture.ts` 保留。`ui-chat` / `ui-conversation` 的 `config.host` 用例如需恢复，可引入上游约 60 行的 `live-config.ts` 辅助并在 catalog 中加入 `cordis-plugin-loader`。
+
+- **测试运行时依赖声明**：约 339 个测试文件导入 `@deepseek-ai/dsh-client-test-runtime`，但迁移时所有消费包都丢失了上游 rc.4 中的 `devDependencies` 声明（上游 84 个包声明为 `workspace:*`），且该包从未产出 `lib/types`。Vitest 经 `dsh-tsconfig-paths` 插件按 `internal/tsconfig/base.json` 的 `paths` 解析到源码，所以运行正常；但测试文件不属于任何 tsconfig 工程，编辑器回退到 `node_modules` 解析，报 `Cannot find module`。处理：为 64 个消费包补 `"@deepseek-ai/dsh-client-test-runtime": "workspace:*"`（`apps/web` 已声明）；为 `dsh-packages/test-support/client-runtime` 增加 `stub` 脚本 `vue-tsc -p tsconfig.json --noCheck`，由根 `postinstall`（`vp run --no-cache -r stub`）在每次安装后产出 `lib/types`。删除 `lib` 后执行 `vp install` 已验证会自动重建；以无 `paths` 的独立工程模拟编辑器检查全部 339 个导入文件，该模块的 TS2307 为 0；IDE 诊断对 forge `components` / `changes-tab` 测试均为 0。该包自身源码仍有 Vue 移植遗留的类型错误（`ui-theme/client`、`ui-responsive/client` 模块路径、`IWorkspaces.archiveAllSessions` 缺失等），因此声明产出使用 `--noCheck`；这些错误不在本次范围，记为待修复。
+- **passed**：上述 14 个恢复运行的文件单独运行时 13 个全部通过（`conversation-ui` 70/70；`ui-trajectory/tests/tool-results.host.spec.ts` 仅在全量并发运行中有 1 项超时），`components.client.spec.tsx` 剩余 1 项失败见下文 forge 包根导入问题；`vp run check:fast`（`tarballs:check`、`verify:overrides` `reactRuntimeLeaks: 0`、`check:code` 479 文件 0 warning/error、`vue-tsc -b` typecheck）通过。
+- **全量 `vp test run --config vitest.config.ts`**：1074 → 1042 文件；导入期失败文件 46 → 0；失败文件 111 → 80；用例 17,209 passed / 630 failed / 26 skipped（此前 17,182 / 492 / 26）。失败用例净增全部位于本次未修改的文件，主要是 forge host 套件（真实 git 操作）的 5s 超时与 liveshare/inspector 时序用例；对其中非超时及最大超时文件单独复跑，除 `inspector/tests/bootstrap-route.host.spec.ts` 维持原有 4 项失败外全部通过，判定为全量并发负载导致，不是回归。
+
 ## failed / unverified / skipped
 
 ### Badge 快照的平台差异修复
@@ -55,6 +91,8 @@ main 工作区已切换为独立 `frontend/`：官方 Node DSH Host / Runtime、
 - **unverified**：新数据目录没有配置模型，本轮未调用真实模型供应商。排队/停止等使用显式 keyless Replay；不能将其称为真实模型验收。
 - **unverified**：全场景逐像素视觉一致、完整性能/内存基准、其他 OS、Desktop 安装包、全量上游测试矩阵与整版本升级兼容。
 - **skipped（设计决定）**：React 专用第三方 UI 插件原样运行；必须另行移植为 Vue，不提供 React Bridge。
+- **passed（已修复）**：`client-ui-forge` 7 个生产源码文件（`ChangesTabTitle`、`EnvironmentRows`、`ChangeRequestOverview`、`RefreshGlyph`、`ReviewThread`、`WorktreeSettings`、`branch-search`）及 `client-ui-stats/src/client/StatsView.tsx` 原从 `@deepseek-ai/dsh-client-ui-primitives` 包根导入 `Button`、图标、`useHoverMarquee` 等；包根是只导出 `apply` 的 Host 加载入口，Vitest 下这些名称为 `undefined`（160 次 `Invalid vnode type ... undefined`）。已按上游与本包其余 40 余个文件改为 `/client`（导出名逐一核对存在；`ReviewThread.tsx` 同时去除 BOM）。forge 客户端测试 46 文件失败用例 87 → 22，`client-ui-stats` 测试通过。产品运行时此前是否被打包映射掩盖未验证（unverified）。
+- **failed / 待逐项排查**：forge 剩余 22 项客户端失败（`changes-tab` 17、`worktree-progress` 4、`panel-entries` 1）为逐条行为差异：创建/恢复步骤列表、评审线程定位与跳转、错误文案拼接、`{forge}` 占位符未替换等，属于 Vue 移植行为缺口，需单独排查；forge host 套件（真实 git）存在随负载波动的 5s 超时。
 
 ## 证据和恢复
 

@@ -46,6 +46,7 @@ const kitBase: Omit<QuestionComposerProps, "matched" | "useStore" | "useQuestion
     session: undefined,
     sessionId: SID,
     pendingInteraction: undefined,
+    appendToDraft: vi.fn(),
     t: seatOver(zh, commonZh),
   };
 let kit: Omit<QuestionComposerProps, "matched" | "useQuestionCard">;

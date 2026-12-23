@@ -1,9 +1,12 @@
-import { h, Fragment, computed, nextTick, type VNodeChild } from "vue";
+import { h, Fragment, nextTick, type VNodeChild } from "vue";
 // @vitest-environment jsdom
 import {
+  allowAllAccess,
   bindSnapshotSelector,
   contextMenuHook,
   makeTranslate,
+  responsiveHooks,
+  themeHooks,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import {
   act,
@@ -24,12 +27,11 @@ const unused = (): never => {
   throw new Error("Root export dialog does not consume Session hooks");
 };
 const standard: GlobalStandardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
+  ...allowAllAccess,
   useSessions: unused,
-  useSessionStatus: unused,
   useSessionRetainInfo: unused,
-  useSessionAccess: () => computed(() => true),
-  useRemoteAccess: () => computed(() => true),
-  useWorkspaceAccess: () => computed(() => true),
   usePanelInfo: unused,
   useContextMenu: contextMenuHook(),
   useResource: unused,

@@ -360,9 +360,9 @@ describe('background summaries through a real agent loop', () => {
             content: [{ type: 'text', text: 'Independent runtime checkpoint.' }],
           }),
         ],
-      })
+      } as never)
       expect(isAgentLoopRequest(request)).toBe(false)
-      for await (const chunk of f.ctx.llm.stream(request)) void chunk
+      for await (const chunk of f.ctx.llm.stream(request as never)) void chunk
       await vi.advanceTimersByTimeAsync(60000)
       await f.waitRecords('plugin:timeline/report')
       const input = JSON.stringify(f.adapter.checks.at(-1)?.messages)
@@ -381,7 +381,7 @@ describe('background summaries through a real agent loop', () => {
       if (previous?.signal === undefined) throw new Error('The main request signal is missing')
       for await (const chunk of f.ctx.llm.stream({
         ...previous,
-        purpose,
+        purpose: purpose as never,
         messages: [
           { role: 'user', content: [{ type: 'text', text: 'Auxiliary context, not the user task.' }] },
         ],

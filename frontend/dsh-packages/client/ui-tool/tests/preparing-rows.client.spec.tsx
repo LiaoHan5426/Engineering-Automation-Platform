@@ -47,7 +47,7 @@ function preparation(
     ...toolSeats,
     getFileTriggerProps: () => ({}),
     useContextMenu: contextMenuHook(),
-    resolveFilePath: (path) => path,
+    resolveFilePath: (path: string) => path,
     phase: "preparing",
     callId: "call",
     toolName: name,
@@ -72,7 +72,7 @@ function preparation(
     useProjection: vi.fn(() => shallowRef(undefined)),
     revealPanel: vi.fn(() => false),
     reviewPanel: vi.fn(() => false),
-  } as Extract<
+  } as unknown as Extract<
     Props,
     {
       phase: "preparing";

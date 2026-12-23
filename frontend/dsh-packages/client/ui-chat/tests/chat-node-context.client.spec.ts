@@ -155,6 +155,7 @@ it("retains disclosure, subscriptions and DOM across settlement, but rebinds cha
         openFile: () => {},
         forkAt: () => {},
         inspectCall: undefined,
+        inspectRequest: undefined,
         loadImage: async () => "",
         deferCollapse: false,
       } satisfies SeatProps),

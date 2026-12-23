@@ -22,11 +22,13 @@ function props(
   disableTeam = vi.fn<TeamDisableConfirmationProps["disableTeam"]>(async () => null),
 ) {
   requestSnapshot.value = request;
-  const useDisableRequest: TeamDisableConfirmationProps["useDisableRequest"] = (select) =>
+  const useDisableRequest = ((
+    select: (value: TeamDisableRequest | null) => unknown = (v) => v,
+  ) =>
     computed(() => {
       void revision.value;
       return select(requestSnapshot.value);
-    });
+    })) as TeamDisableConfirmationProps["useDisableRequest"];
   const cancelDisable = vi.fn<TeamDisableConfirmationProps["cancelDisable"]>();
   return {
     props: {

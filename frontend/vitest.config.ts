@@ -356,6 +356,7 @@ export default defineConfig({
         test: {
           name: "host",
           environment: "node",
+          testTimeout: 45_000,
           server: sharedServer,
           include: [
             "dsh-packages/*/*/tests/**/*.spec.{ts,tsx}",

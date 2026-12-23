@@ -81,8 +81,8 @@ async function bench() {
       h(View, {
         sessionId: SHARED,
         t: locale.bind("liveshare"),
-        useSessions: <Selected,>(selector: (state: SessionListState) => Selected) =>
-          computed(() => selector(state)),
+        useSessions: (<Selected,>(selector: (state: SessionListState) => Selected = ((v: SessionListState) => v) as never) =>
+          computed(() => selector(state))) as never,
       }),
     );
   };

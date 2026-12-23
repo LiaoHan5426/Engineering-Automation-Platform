@@ -17,7 +17,6 @@ import { inject } from '../src/client/index.ts'
 import type { DeveloperToolsRowInjected } from '../src/client/DeveloperToolsRow.tsx'
 import { HostReleasePrompt, type HostReleasePromptInjected } from '../src/client/HostReleasePrompt.tsx'
 import { CloseLabel, HeaderContent, TriggerContent } from '../src/client/chrome.tsx'
-import type { CurrentVersionRowInjected } from '../src/client/CurrentVersionRow.tsx'
 import type { DesktopChannelRowInjected, DesktopChannelToastInjected } from '../src/client/DesktopChannelRow.tsx'
 import type { DesktopChannelBridge } from '../src/types.ts'
 import { GeneralSection } from '../src/client/GeneralSection.tsx'
@@ -234,9 +233,9 @@ describe('ui-settings-general apply', () => {
     onTestFinished(() => { vi.unstubAllGlobals() })
     const { c } = await client(mock, start)
     const versionRow = c.ctx.slots.entries('settings.general.group.updates.item').find(row => row.options.id === 'current-version')!
-    const versionInjected = versionRow.inject!()
-    const versionHooks = versionInjected.hooks as CurrentVersionRowInjected['hooks']
-    const unlock = versionInjected.unlock as CurrentVersionRowInjected['unlock']
+    const versionInjected = versionRow.inject!() as { hooks: { channel: unknown }; unlock?: () => Promise<unknown> }
+    const versionHooks = versionInjected.hooks
+    const unlock = versionInjected.unlock
     expect(versionHooks.channel).toBeDefined()
     expect(unlock).toBeDefined()
     await unlock!()

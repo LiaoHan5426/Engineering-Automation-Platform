@@ -161,7 +161,7 @@ describe("the composer task strip", () => {
       const mounted = render(
         h(TaskDock, {
           ...loading,
-          useSettings: (select) =>
+          useSettings: ((select: (v: unknown) => unknown = (v) => v) =>
             computed(() =>
               select({
                 status: "loading",
@@ -171,7 +171,7 @@ describe("the composer task strip", () => {
                 base: {},
                 user: {},
               }),
-            ),
+            )) as typeof loading.useSettings,
         }),
       );
       await act(() => {});
@@ -198,7 +198,7 @@ describe("the composer task strip", () => {
           h(TaskDock, {
             ...dock,
             actions: store.actions,
-            useStore: (select) => computed(() => select(store.getSnapshot())),
+            useStore: ((select: (v: unknown) => unknown = (v) => v) => computed(() => select(store.getSnapshot()))) as typeof dock.useStore,
           }),
         );
         await act(() => {});
@@ -320,7 +320,7 @@ describe("the composer task strip", () => {
       const mounted = render(
         h(TaskDock, {
           ...props(),
-          useStore: (selector) => computed(() => selector(current.value)),
+          useStore: ((selector: (v: unknown) => unknown = (v) => v) => computed(() => selector(current.value))) as ReturnType<typeof props>["useStore"],
         }),
       );
       await act(() => {});

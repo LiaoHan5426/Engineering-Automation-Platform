@@ -12,6 +12,7 @@ import { bindSnapshotSelector, makeTranslate } from "@deepseek-ai/dsh-client-tes
 import { en } from "../src/client/locales.ts";
 import type { PanelSnapshot } from "../src/client/source.ts";
 import { WorktreeProgress, type WorktreeProgressInjected } from "../src/client/WorktreeProgress.tsx";
+import { createWorktreePrefixChoice } from "../src/client/worktree-prefix-store.ts";
 import css from "../src/client/WorktreeProgress.module.css";
 import type { ForgePanelState } from "../src/types.ts";
 import { created, creation, failure, ready, removed, requested, worktree, } from "./client-fixtures.client.ts";
@@ -35,6 +36,7 @@ function card(state: ForgePanelState | null) {
         request: request,
         restore: restore,
         leave: leave,
+        prefixChoice: createWorktreePrefixChoice(),
         t: t
     }, undefined));
     const root = (): HTMLElement | null => view.container.querySelector<HTMLElement>("[data-forge-creation]");
@@ -51,7 +53,7 @@ function card(state: ForgePanelState | null) {
 }
 /** Glyph a step shows for its state. */
 function glyph(step: Element): string {
-    if (step.querySelector("svg[data-state=\"ongoing\"]") !== null)
+    if (step.querySelector("[data-state=\"ongoing\"]") !== null)
         return "spinner";
     if (step.querySelector(`.${css.done}`) !== null)
         return "check";

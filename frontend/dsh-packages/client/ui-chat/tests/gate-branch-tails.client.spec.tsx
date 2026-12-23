@@ -73,7 +73,8 @@ describe("render branch tails", () => {
     const snap = chatSnapshotFixture({ nodes });
     const source = { getSnapshot: () => snap, subscribe: () => () => {} };
     const pillProps: StatPillProps = {
-      usePerformanceUsage: (selector) => computed(() => selector("detailed")),
+      usePerformanceUsage: ((selector: (value: "detailed") => unknown = (value) => value) =>
+        computed(() => selector("detailed"))) as StatPillProps["usePerformanceUsage"],
       t,
       useChat: bindSnapshotSelector(source),
       useProjection: () => shallowRef(undefined),

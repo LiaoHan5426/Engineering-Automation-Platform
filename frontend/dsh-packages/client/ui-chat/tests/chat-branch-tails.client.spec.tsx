@@ -124,8 +124,11 @@ function MessageItem({ node, t: translate, referenceLabels, skillNames }: Messag
       return h(ContextMessageNodeView, { ...(props as ChatNodeViewProps<"context">) });
     case "compaction":
       return h(CompactionNodeView, {
-        ...(props as ChatNodeViewProps<"compaction">),
-        useCompactionPreview: (select: (value: boolean) => unknown) => computed(() => select(true)),
+        ...(props as unknown as InstanceType<typeof CompactionNodeView>["$props"]),
+        useCompactionPreview: ((select: (value: boolean) => unknown = (value) => value) =>
+          computed(() => select(true))) as InstanceType<
+          typeof CompactionNodeView
+        >["$props"]["useCompactionPreview"],
       });
     case "model-retry":
       return h(RetryNodeView, { ...(props as ChatNodeViewProps<"model-retry">) });
@@ -1104,7 +1107,6 @@ describe("MessageItem arms", () => {
       h(CompactionNodeView, {
         t: t,
         openCompaction,
-        useCompactionPreview: (select) => computed(() => select(true)),
         node: {
           key: "fixture:compaction:5",
           kind: "compaction",
@@ -1117,7 +1119,6 @@ describe("MessageItem arms", () => {
             kind: "compaction",
             seq: 5,
             time: 1000,
-            summary: "## 摘要标题\n\n保留的事实。",
             summaryEventSeq: 4,
             shadowedItemCount: 16,
             shadowedTokenCount: 11309,
@@ -1140,7 +1141,6 @@ describe("MessageItem arms", () => {
           kind: "compaction",
           seq: 5,
           time: 1000,
-          summary: "## 摘要标题\n\n保留的事实。",
           summaryEventSeq: 4,
           shadowedItemCount: 16,
           shadowedTokenCount: 11309,
@@ -1160,7 +1160,6 @@ describe("MessageItem arms", () => {
           kind: "compaction",
           seq: 6,
           time: 1000,
-          summary: null,
           summaryEventSeq: null,
           shadowedItemCount: null,
           shadowedTokenCount: null,
@@ -1388,7 +1387,8 @@ describe("small branch tails", () => {
     const snap = chatSnapshotFixture({ nodes });
     const source = { getSnapshot: () => snap, subscribe: () => () => {} };
     const pillProps: StatPillProps = {
-      usePerformanceUsage: (selector) => computed(() => selector("detailed")),
+      usePerformanceUsage: ((selector: (value: "detailed") => unknown = (value) => value) =>
+        computed(() => selector("detailed"))) as StatPillProps["usePerformanceUsage"],
       t,
       useChat: bindSnapshotSelector(source),
       useProjection: (key: string) =>

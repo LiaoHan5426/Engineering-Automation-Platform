@@ -44,6 +44,7 @@
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/cordis": "catalog:dsh",
     "@deepseek-ai/dsh-client-locale": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-chat-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-trajectory-vue": "workspace:*",
@@ -57,7 +58,8 @@
     "@deepseek-ai/dsh-util-file-drag": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",
     "@eap/dsh-pack": "workspace:*",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "@deepseek-ai/dsh-session": "catalog:dsh"
   },
   "files": [
     "locale/*.json",

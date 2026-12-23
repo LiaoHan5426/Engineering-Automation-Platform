@@ -79,6 +79,7 @@
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/dsh-client-locale": "workspace:*",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",

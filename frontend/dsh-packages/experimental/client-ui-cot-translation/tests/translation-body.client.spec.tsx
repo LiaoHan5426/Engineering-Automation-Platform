@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** Expanded reasoning keeps its original accessible across translation lifetimes. */
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { renderReasoningFactory as renderFactorySlot } from "../../../vue-ui/chat/ui-chat/tests/reasoning-component-fixture.tsx";
+import { renderReasoningFactory as renderFactorySlot } from "../../../client/ui-chat/tests/reasoning-component-fixture.tsx";
 import { fireEvent, within } from "@testing-library/dom";
 import {
   cleanupVue as cleanup,

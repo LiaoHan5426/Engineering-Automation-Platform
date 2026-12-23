@@ -2,6 +2,7 @@ import type { SidebarRightTabInfo } from "@deepseek-ai/dsh-client-ui-sidebar-rig
 import type { PaneId, TabId } from "@deepseek-ai/dsh-client-ui-dockkit/client";
 // @vitest-environment jsdom
 /** HTML iframe ownership follows file identity and bytes, not locale or wrapping changes. */
+import { responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   h as vueH,
@@ -13,6 +14,10 @@ import {
   onScopeDispose,
   nextTick,
 } from "vue";
+function snapshotHook<T>(get: () => T) {
+  return ((select: (value: T) => unknown = (value) => value) => computed(() => select(get()))) as never;
+}
+
 import {
   act as actNative,
   cleanup,
@@ -67,8 +72,8 @@ const HtmlBody = defineComponent(
       },
     );
     const tab = props.useTabInfo();
-    const useInteractivePreview: HtmlBodyProps["useInteractivePreview"] = (select) =>
-      computed(() => select(enabled.value.seat.value));
+    const useInteractivePreview: HtmlBodyProps["useInteractivePreview"] = ((select: (v: boolean) => unknown = (v) => v) =>
+      computed(() => select(enabled.value.seat.value))) as HtmlBodyProps["useInteractivePreview"];
     return () => vueH(NativeHtmlBody, { ...props, useTabInfo: () => tab, useInteractivePreview });
   },
   {
@@ -145,7 +150,6 @@ function props(text = "<p>hello</p>"): HtmlBodyProps {
     useAccess: unexpectedFrameworkRead,
     useConversation: unexpectedFrameworkRead,
     useChat: unexpectedFrameworkRead,
-    useTrajectory: unexpectedFrameworkRead,
     useRemoteAccess: unexpectedFrameworkRead,
     useInput: unexpectedFrameworkRead,
     inputActions: {
@@ -166,8 +170,9 @@ function props(text = "<p>hello</p>"): HtmlBodyProps {
     useContextMenu: unexpectedFrameworkRead,
     useWorkspaces: unexpectedFrameworkRead,
     useWorkspaceAccess: unexpectedFrameworkRead,
-    useSessionStatus: unexpectedFrameworkRead,
-    useInteractivePreview: (select) => computed(() => select(true)),
+    ...responsiveHooks(),
+    ...themeHooks(),
+    useInteractivePreview: snapshotHook(() => (true)),
     resourceAddress: "dsh-resource://file/session/html/index.html",
     content: { kind: "bytes", data: utf8(text) },
     wrap: false,
@@ -177,8 +182,7 @@ function props(text = "<p>hello</p>"): HtmlBodyProps {
     readRelated: vi.fn(),
     addResource: vi.fn(),
     setResources: vi.fn(),
-    useResource: () =>
-      shallowRef({ status: "loading" as const, value: undefined, failure: undefined }),
+    useResource: (() => ({ status: "loading" as const, value: undefined, failure: undefined, reload: () => {} })) as unknown as HtmlBodyProps["useResource"],
     t: (key) => translations.get(key) ?? key,
   };
 }
@@ -239,13 +243,13 @@ describe("HtmlBody", () => {
         vueH(TextPreview, {
           ...previewProps,
           ...face,
-          useDocumentPreviews: (select) => computed(() => select([definition])),
+          useDocumentPreviews: snapshotHook(() => ([definition])),
           renderSlot: documentSlots((_key, owner) =>
             vueH(HtmlBody, {
               ...htmlProps,
               ...(owner as unknown as DocumentBodyOwner),
               useTabInfo: previewProps.useTabInfo,
-              useInteractivePreview: (select) => computed(() => select(interactive.value)),
+              useInteractivePreview: snapshotHook(() => (interactive.value)),
               readRelated: readRelated,
             }),
           ),
@@ -311,7 +315,7 @@ describe("HtmlBody", () => {
     );
     const basic = {
       ...initial,
-      useInteractivePreview: ((select: (enabled: boolean) => unknown) =>
+      useInteractivePreview: ((select: (enabled: boolean) => unknown = (v) => v) =>
         computed(() => select(false))) as HtmlBodyProps["useInteractivePreview"],
     };
     const view = await render(vueH(HtmlBody, { ...basic }));
@@ -466,9 +470,9 @@ describe("HtmlBody", () => {
     };
     const pending = Promise.withResolvers<typeof loaded>();
     const bytes = vi.fn().mockReturnValue(pending.promise);
-    const useResource = vi.fn(() =>
-      shallowRef({ status: "loading" as const, value: undefined, failure: undefined }),
-    );
+    const useResource = vi.fn(() => ({
+      status: "loading" as const, value: undefined, failure: undefined, reload: () => {},
+    })) as unknown as HtmlBodyProps["useResource"];
     const initial: HtmlBodyProps = {
       ...props('<script src="./app.js"></script>'),
       useTabInfo: () => shallowRef(makeTabInfo(TAB_ID, signal)),

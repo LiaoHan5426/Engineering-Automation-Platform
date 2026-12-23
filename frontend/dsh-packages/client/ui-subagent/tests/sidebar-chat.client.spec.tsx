@@ -4,8 +4,18 @@ import type {
   SessionAreaProps,
   GlobalStandardProps,
   SessionStandardProps,
+  SnapshotSelectorHook,
 } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { TabId, PaneId } from "@deepseek-ai/dsh-client-ui-dockkit/client";
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
+  interface SlotMap {
+    "subagent.resource.fixture": {
+      kind: "single";
+      scope: "root";
+      owner: Record<never, never>;
+    };
+  }
+}
 import type { SubagentChatResource } from "../src/client/sidebar-chat/index.tsx";
 // @vitest-environment jsdom
 import { h, computed, ref, shallowRef, defineComponent, watch } from "vue";
@@ -23,7 +33,9 @@ import type { ResourceSnapshot, ResourceProvider } from "@deepseek-ai/dsh-client
 import {
   SlotTestRuntime,
   conversationSnapshot,
+  responsiveHooks,
   sessionSnapshot,
+  themeHooks,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import type { ConversationViewsProps } from "@deepseek-ai/dsh-client-ui-conversation-vue/client";
 import type {
@@ -202,6 +214,8 @@ function unconsumedSeat(): never {
   throw new Error("This sidebar chat fixture does not consume this standard seat");
 }
 const standardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   sessionId: CHILD,
   useSession: unconsumedSeat,
   useProjection: unconsumedSeat,
@@ -214,7 +228,6 @@ const standardProps = {
   useSessions: unconsumedSeat,
   useSessionRetainInfo: unconsumedSeat,
   useSessionAccess: unconsumedSeat,
-  useSessionStatus: unconsumedSeat,
   usePanelInfo: unconsumedSeat,
   useContextMenu: unconsumedSeat,
   useWorkspaces: unconsumedSeat,
@@ -372,17 +385,17 @@ describe("Sidebar chat components", () => {
         h(ConversationSlotPanel, {
           ...standardProps,
           sessionId: CHILD,
-          useSession: (select) =>
+          useSession: ((select: (value: SessionSnapshot) => unknown = (value) => value) =>
             computed(() => {
               void revision.value;
               return select(snapshot);
-            }),
-          useConversation: (select) =>
+            })) as SnapshotSelectorHook<SessionSnapshot>,
+          useConversation: ((select: (value: unknown) => unknown = (value) => value) =>
             computed(() => {
               void revision.value;
               return select(conversationSnapshot({ activeTargets: new Set() }));
-            }),
-          useSessions: (select) =>
+            })) as SidebarChatTabProps["useConversation"],
+          useSessions: ((select: (value: SessionListState) => unknown = (value) => value) =>
             computed(() => {
               void revision.value;
               return select({
@@ -392,8 +405,9 @@ describe("Sidebar chat components", () => {
                 projectionsBySession: {},
                 jobsBySession: {},
               } as unknown as SessionListState);
-            }),
+            })) as SnapshotSelectorHook<SessionListState>,
           renderFactorySlot,
+          openWorkspace: vi.fn(),
         } satisfies InstanceType<typeof ConversationSlotPanel>["$props"]),
       );
       expect(renderFactorySlot).toHaveBeenCalledWith(

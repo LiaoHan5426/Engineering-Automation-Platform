@@ -1,7 +1,7 @@
 /** Cancellable branch search shared by the branch menus. */
 import { h, shallowRef, watch, type ShallowRef, type VNodeChild } from 'vue';
-import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives';
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots';
+import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client';
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client';
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol';
 import type { NS } from './locales.ts';
 const SEARCH_DELAY_MS = 150;

@@ -22,6 +22,7 @@ function file(path: string, previousPath: string | null = null): ForgeDiffFile {
         binary: false,
         oversized: false,
         untracked: false,
+        submodule: false,
         layer: "implementation",
         digest: "digest",
         additions: 1,

@@ -1,6 +1,6 @@
 /** Refresh glyph that turns while a refresh runs. */
 import { defineComponent, h, shallowRef } from 'vue'
-import { IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './RefreshGlyph.module.css'
 /** Props of the refresh glyph. */
 export interface RefreshGlyphProps {

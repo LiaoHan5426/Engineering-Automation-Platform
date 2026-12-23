@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { h as vueH, Fragment, defineComponent, shallowRef, ref } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
-import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
+import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type {
   ShortcutCatalogEntry,
   ShortcutCommandId,
@@ -32,8 +32,13 @@ import { en as commonEn } from "@deepseek-ai/dsh-client-locale/src/locales/en.ts
 const useResource = (() => {
   throw new Error("unused resource hook");
 }) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  shallowRef(selector({ activePanelId: null }));
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+  return ((selector: (value: T) => unknown = (value) => value) =>
+    shallowRef(selector(get()))) as SnapshotSelectorHook<T>;
+}
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = snapshotHook(() => ({
+  activePanelId: null,
+}));
 const t: SidebarRootComponentProps["t"] = makeTranslate({ ...commonEn, ...en });
 afterEach(() => {
   cleanup();
@@ -47,26 +52,22 @@ afterEach(() => {
 const neverHook = (() => {
   throw new Error("shell must not read global hooks");
 }) as never;
-type AttentionSnapshot = Parameters<
-  Parameters<SidebarRootComponentProps["useSessionStatus"]>[0]
->[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: SidebarRootComponentProps["useSessionStatus"] = (selector) =>
-  shallowRef(selector(noAttention));
 function makeHeaderProps(): HeaderLeadingControlsProps {
   return {
+    ...responsiveHooks(),
+          ...themeHooks(),
+    ...themeHooks(),
     useContextMenu: contextMenuHook(),
     useSessions: neverHook,
-    useSessionStatus,
     useSessionRetainInfo: neverHook,
     usePanelInfo,
     useResource,
     useWorkspaces: neverHook,
     ...allowAllAccess,
-    usePanels: (selector) => shallowRef(selector([])),
-    useShortcuts: (selector) => shallowRef(selector([])),
-    useEntryPins: (selector) => shallowRef(selector([])),
-    useEntryActions: (selector) => shallowRef(selector(false)),
+    usePanels: snapshotHook(() => []),
+    useShortcuts: snapshotHook(() => []),
+    useEntryPins: snapshotHook(() => []),
+    useEntryActions: snapshotHook(() => false),
     selectPanel: vi.fn(),
     setPinned: vi.fn(),
     toggleSidebar: vi.fn(),
@@ -130,19 +131,21 @@ async function mountShell({
     vueH(
       SidebarRoot,
       {
+        ...responsiveHooks(),
+          ...themeHooks(),
         drawer: current.drawer,
         collapsed: current.collapsed,
         width: current.width,
+        animating: false,
         useSessions: neverHook,
-        useSessionStatus: useSessionStatus,
         useSessionRetainInfo: neverHook,
         usePanelInfo: usePanelInfo,
         selectPanel: () => {},
-        usePanels: (selector) => shallowRef(selector(panels)),
-        useEntryPins: (selector) => shallowRef(selector([])),
-        useEntryActions: (selector) => shallowRef(selector(false)),
+        usePanels: snapshotHook(() => panels),
+        useEntryPins: snapshotHook(() => []),
+        useEntryActions: snapshotHook(() => false),
         setPinned: vi.fn(),
-        useShortcuts: (selector) => shallowRef(selector(shortcuts)),
+        useShortcuts: snapshotHook(() => shortcuts),
         useContextMenu: contextMenuHook(),
         useResource: useResource,
         useWorkspaces: neverHook,
@@ -292,6 +295,8 @@ describe("SidebarRoot shell", () => {
       vueH(
         HeaderLeadingControls,
         {
+          ...responsiveHooks(),
+          ...themeHooks(),
           toggleSidebar: vi.fn(),
           startSession: vi.fn(),
           selectPanel: vi.fn(),
@@ -299,17 +304,16 @@ describe("SidebarRoot shell", () => {
           t: t,
           usePanelInfo: neverHook,
           useSessions: neverHook,
-          useSessionStatus: neverHook,
           useSessionRetainInfo: neverHook,
           useContextMenu: contextMenuHook(),
           useResource: useResource,
           useWorkspaces: neverHook,
           ...allowAllAccess,
-          usePanels: (select) => shallowRef(select([])),
-          useEntryPins: (select) => shallowRef(select([])),
-          useEntryActions: (select) => shallowRef(select(false)),
+          usePanels: snapshotHook(() => []),
+          useEntryPins: snapshotHook(() => []),
+          useEntryActions: snapshotHook(() => false),
           setPinned: vi.fn(),
-          useShortcuts: (select) => shallowRef(select([shortcut])),
+          useShortcuts: snapshotHook(() => [shortcut]),
         },
         { default: () => [] },
       ),
@@ -363,24 +367,26 @@ describe("SidebarRoot shell", () => {
     const startSession = vi.fn();
     const useRemoteAccess = vi.fn((action: Parameters<GlobalStandardProps["useRemoteAccess"]>[0]) =>
       shallowRef(action !== "session/create"),
-    );
+    ) as unknown as GlobalStandardProps["useRemoteAccess"];
     render(
       vueH(
         SidebarRoot,
         {
+          ...responsiveHooks(),
+          ...themeHooks(),
+          animating: false,
           collapsed: false,
           width: 300,
           drawer: false,
           useSessions: neverHook,
-          useSessionStatus: useSessionStatus,
           useSessionRetainInfo: neverHook,
           usePanelInfo: usePanelInfo,
           selectPanel: () => {},
-          usePanels: (selector) => shallowRef(selector([])),
-          useEntryPins: (selector) => shallowRef(selector([])),
-          useEntryActions: (selector) => shallowRef(selector(false)),
+          usePanels: snapshotHook(() => []),
+          useEntryPins: snapshotHook(() => []),
+          useEntryActions: snapshotHook(() => false),
           setPinned: vi.fn(),
-          useShortcuts: (selector) => shallowRef(selector([])),
+          useShortcuts: snapshotHook(() => []),
           useContextMenu: contextMenuHook(),
           useResource: useResource,
           useWorkspaces: neverHook,
@@ -422,19 +428,21 @@ describe("SidebarRoot shell", () => {
       vueH(
         SidebarRoot,
         {
+          ...responsiveHooks(),
+          ...themeHooks(),
           drawer: false,
           collapsed: false,
           width: 300,
+          animating: false,
           useSessions: neverHook,
-          useSessionStatus: useSessionStatus,
           useSessionRetainInfo: neverHook,
           usePanelInfo: usePanelInfo,
           selectPanel: () => {},
-          usePanels: (selector) => shallowRef(selector([])),
-          useEntryPins: (selector) => shallowRef(selector([])),
-          useEntryActions: (selector) => shallowRef(selector(false)),
+          usePanels: snapshotHook(() => []),
+          useEntryPins: snapshotHook(() => []),
+          useEntryActions: snapshotHook(() => false),
           setPinned: vi.fn(),
-          useShortcuts: (selector) => shallowRef(selector([])),
+          useShortcuts: snapshotHook(() => []),
           useContextMenu: contextMenuHook(),
           useResource: useResource,
           useWorkspaces: neverHook,
@@ -468,19 +476,21 @@ describe("SidebarRoot shell", () => {
       vueH(
         SidebarRoot,
         {
+          ...responsiveHooks(),
+          ...themeHooks(),
           drawer: false,
           collapsed: false,
           width: 300,
+          animating: false,
           useSessions: neverHook,
-          useSessionStatus: useSessionStatus,
           useSessionRetainInfo: neverHook,
           usePanelInfo: usePanelInfo,
           selectPanel: () => {},
-          usePanels: (selector) => shallowRef(selector([])),
-          useEntryPins: (selector) => shallowRef(selector([])),
-          useEntryActions: (selector) => shallowRef(selector(false)),
+          usePanels: snapshotHook(() => []),
+          useEntryPins: snapshotHook(() => []),
+          useEntryActions: snapshotHook(() => false),
           setPinned: vi.fn(),
-          useShortcuts: (selector) => shallowRef(selector([])),
+          useShortcuts: snapshotHook(() => []),
           useContextMenu: contextMenuHook(),
           useResource: useResource,
           useWorkspaces: neverHook,
@@ -523,19 +533,21 @@ describe("SidebarRoot shell", () => {
         vueH(
           SidebarRoot,
           {
+          ...responsiveHooks(),
+          ...themeHooks(),
+          animating: false,
             collapsed: false,
             width: 300,
             drawer: false,
             useSessions: neverHook,
-            useSessionStatus: useSessionStatus,
-            useSessionRetainInfo: neverHook,
+              useSessionRetainInfo: neverHook,
             usePanelInfo: usePanelInfo,
             selectPanel: () => {},
-            usePanels: (selector) => shallowRef(selector([])),
-            useEntryPins: (selector) => shallowRef(selector([])),
-            useEntryActions: (selector) => shallowRef(selector(false)),
+            usePanels: snapshotHook(() => []),
+            useEntryPins: snapshotHook(() => []),
+            useEntryActions: snapshotHook(() => false),
             setPinned: vi.fn(),
-            useShortcuts: (selector) => shallowRef(selector([])),
+            useShortcuts: snapshotHook(() => []),
             useContextMenu: contextMenuHook(),
             useResource: useResource,
             useWorkspaces: neverHook,
@@ -613,19 +625,21 @@ describe("SidebarRoot shell", () => {
       vueH(
         SidebarRoot,
         {
+          ...responsiveHooks(),
+          ...themeHooks(),
           drawer: false,
           collapsed: false,
           width: 300,
+          animating: false,
           useSessions: neverHook,
-          useSessionStatus: useSessionStatus,
           useSessionRetainInfo: neverHook,
           usePanelInfo: usePanelInfo,
           selectPanel: () => {},
-          usePanels: (selector) => shallowRef(selector([])),
-          useEntryPins: (selector) => shallowRef(selector([])),
-          useEntryActions: (selector) => shallowRef(selector(false)),
+          usePanels: snapshotHook(() => []),
+          useEntryPins: snapshotHook(() => []),
+          useEntryActions: snapshotHook(() => false),
           setPinned: vi.fn(),
-          useShortcuts: (selector) => shallowRef(selector([])),
+          useShortcuts: snapshotHook(() => []),
           useContextMenu: contextMenuHook(),
           useResource: useResource,
           useWorkspaces: neverHook,
@@ -706,19 +720,21 @@ describe("SidebarRoot shell", () => {
       vueH(
         SidebarRoot,
         {
+          ...responsiveHooks(),
+          ...themeHooks(),
           drawer: false,
           collapsed: true,
           width: 56,
+          animating: false,
           useSessions: neverHook,
-          useSessionStatus: useSessionStatus,
           useSessionRetainInfo: neverHook,
           usePanelInfo: usePanelInfo,
           selectPanel: () => {},
-          usePanels: (selector) => shallowRef(selector([])),
-          useEntryPins: (selector) => shallowRef(selector([])),
-          useEntryActions: (selector) => shallowRef(selector(false)),
+          usePanels: snapshotHook(() => []),
+          useEntryPins: snapshotHook(() => []),
+          useEntryActions: snapshotHook(() => false),
           setPinned: vi.fn(),
-          useShortcuts: (selector) => shallowRef(selector([])),
+          useShortcuts: snapshotHook(() => []),
           useContextMenu: contextMenuHook(),
           useResource: useResource,
           useWorkspaces: neverHook,
@@ -793,22 +809,19 @@ it("wires the shell.leading controls to the shared sidebar actions", async () =>
     toggleSidebar,
     startSession,
     trackEntryClick,
-    useShortcuts: (select) =>
-      shallowRef(
-        select([
-          {
-            id: "sidebar.left.toggle" as ShortcutCommandId,
-            label: "Toggle sidebar",
-            aliases: [],
-            binding: null,
-            modified: false,
-            conflicts: [],
-            issue: null,
-            keys: ["⌘", "B"],
-            aria: "Meta+B",
-          },
-        ]),
-      ),
+    useShortcuts: snapshotHook(() => [
+      {
+        id: "sidebar.left.toggle" as ShortcutCommandId,
+        label: "Toggle sidebar",
+        aliases: [],
+        binding: null,
+        modified: false,
+        conflicts: [],
+        issue: null,
+        keys: ["⌘", "B"],
+        aria: "Meta+B",
+      },
+    ]),
   };
   render(vueH(HeaderLeadingControls, { ...props }, { default: () => [] }));
   await act(() => {});
@@ -832,7 +845,7 @@ it("wires the shell.leading controls to the shared sidebar actions", async () =>
   render(
     vueH(
       HeaderLeadingControls,
-      { ...props, useRemoteAccess: (action) => shallowRef(action !== "session/create") },
+      { ...props, useRemoteAccess: (action) => action !== "session/create" },
       { default: () => [] },
     ),
   );

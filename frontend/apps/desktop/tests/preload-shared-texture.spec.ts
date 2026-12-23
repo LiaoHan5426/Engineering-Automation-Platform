@@ -1,5 +1,5 @@
 /** `dshDesktop.textures` imports each texture Main sends, lends it to the document's consumer, and reports its lifetime to Main. */
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vite-plus/test'
 import { DESKTOP_IPC } from '../src/ipc.ts'
 import type { SharedTextureLease } from '@deepseek-ai/dsh-shared-texture/types'
 

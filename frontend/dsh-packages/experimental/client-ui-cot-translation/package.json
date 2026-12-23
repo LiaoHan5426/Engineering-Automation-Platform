@@ -57,6 +57,7 @@
   "devDependencies": {
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-settings": "catalog:dsh",
     "@deepseek-ai/dsh-experimental-translator": "catalog:dsh",
     "@deepseek-ai/dsh-api-remotes": "catalog:dsh",

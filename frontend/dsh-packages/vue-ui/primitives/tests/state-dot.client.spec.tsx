@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderVue as render } from "./vue-render.ts";
 import { h, nextTick } from "vue";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { StateDot } from "../src/StateDot.tsx";
 import type { StateDotState } from "../src/StateDot.tsx";
 

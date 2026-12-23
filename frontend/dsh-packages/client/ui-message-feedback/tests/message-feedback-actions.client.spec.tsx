@@ -420,7 +420,7 @@ describe("MessageFeedbackActions", () => {
   });
   it("surfaces a failed list load next to the controls", async () => {
     const ui = mount({ status: "error" });
-    expect(ui.getByText(zh["error.load"])).toBeTruthy();
+    expect(ui.getByText((zh as Record<string, string>)["error.load"]!)).toBeTruthy();
   });
   it("prefers the action failure over the load notice", async () => {
     const ui = mount({
@@ -435,6 +435,6 @@ describe("MessageFeedbackActions", () => {
     await waitFor(() => {
       expect(ui.getByText(zh["error.generic"])).toBeTruthy();
     });
-    expect(ui.queryByText(zh["error.load"])).toBeNull();
+    expect(ui.queryByText((zh as Record<string, string>)["error.load"]!)).toBeNull();
   });
 });

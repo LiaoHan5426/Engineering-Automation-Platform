@@ -347,7 +347,7 @@ function panelProps(
             ...input,
             renderSlot,
             t: (key: string) => messages[key] ?? key,
-            useDocumentPortal: () => Portal,
+            useDocumentPortal: (() => Portal) as never,
           } as FactoryComponentPropsOf<"conversation.approval.card">),
         },
         undefined,
@@ -603,7 +603,7 @@ it.each([
                 rememberChoice: "Remember my choice",
                 rememberChoiceForApp: "Remember my choice for this app",
               })[key] ?? key,
-            useDocumentPortal: () => Portal,
+            useDocumentPortal: (() => Portal) as never,
           } as FactoryComponentPropsOf<"conversation.approval.card">),
         },
         undefined,
@@ -726,7 +726,7 @@ it("keeps risk details readable across the pointer gap and after a touch tap", a
         ApprovalWarning,
         {
           warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-          useDocumentPortal: () => Portal,
+          useDocumentPortal: (() => Portal) as never,
         },
         undefined,
       ),
@@ -770,7 +770,7 @@ it("leaves Escape to composition and dismisses risk details when a modal takes f
     ApprovalWarning,
     {
       warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-      useDocumentPortal: () => Portal,
+      useDocumentPortal: (() => Portal) as never,
     },
     undefined,
   );
@@ -817,7 +817,7 @@ it("keeps risk details open for keyboard focus and closes when focus leaves", as
           ApprovalWarning,
           {
             warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-            useDocumentPortal: () => Portal,
+            useDocumentPortal: (() => Portal) as never,
           },
           undefined,
         ),
@@ -872,7 +872,7 @@ it("dismisses pointer-focused risk details when the pointer leaves", async () =>
         ApprovalWarning,
         {
           warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-          useDocumentPortal: () => Portal,
+          useDocumentPortal: (() => Portal) as never,
         },
         undefined,
       ),
@@ -897,7 +897,7 @@ it("ignores repeated Escape and restores focus when dismissing focused risk deta
         ApprovalWarning,
         {
           warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-          useDocumentPortal: () => Portal,
+          useDocumentPortal: (() => Portal) as never,
         },
         undefined,
       ),
@@ -925,7 +925,7 @@ it("dismisses hover-open risks when focus moves elsewhere without taking focus o
           ApprovalWarning,
           {
             warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-            useDocumentPortal: () => Portal,
+            useDocumentPortal: (() => Portal) as never,
           },
           undefined,
         ),
@@ -956,7 +956,7 @@ it.each(["window blur", "hidden tab"] as const)(
           ApprovalWarning,
           {
             warning: { label: "Risks", title: "Computer use risks", detail: "Background control." },
-            useDocumentPortal: () => Portal,
+            useDocumentPortal: (() => Portal) as never,
           },
           undefined,
         ),

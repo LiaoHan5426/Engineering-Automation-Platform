@@ -109,6 +109,7 @@
     "@deepseek-ai/dsh-agent": "0.3.0-rc.4"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-computer-use": "catalog:dsh",
     "@deepseek-ai/dsh-working-directory": "catalog:dsh",
     "@deepseek-ai/dsh-tool-registry-native": "catalog:dsh",

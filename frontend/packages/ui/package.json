@@ -28,8 +28,8 @@
   },
   "devDependencies": {
     "@eap/tsconfig": "workspace:*",
+    "@eap/vite-config": "workspace:*",
     "@types/node": "catalog:",
-    "@vitejs/plugin-vue": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vue/test-utils": "catalog:",
     "jsdom": "catalog:",

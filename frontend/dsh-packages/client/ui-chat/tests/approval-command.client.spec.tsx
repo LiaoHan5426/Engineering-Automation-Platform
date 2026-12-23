@@ -14,7 +14,7 @@ function props(
   const snapshot = {
     nodes: { values: () => nodes },
   } as unknown as ChatSnapshot;
-  const useChat = ((selector: (value: ChatSnapshot) => unknown) =>
+  const useChat = ((selector: (value: ChatSnapshot) => unknown = (value) => value) =>
     computed(() => selector(snapshot))) as UseChat;
   return { callId, useChat } as PropsRuntime<"conversation.approval.detail">;
 }

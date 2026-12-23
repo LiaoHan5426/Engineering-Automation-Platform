@@ -1,6 +1,6 @@
 import { h, nextTick } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import {
   act,
   cleanup,
@@ -53,11 +53,12 @@ async function view(
     close: vi.fn(),
   };
   const props: AgentPresetSectionProps = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     ...actions,
     ...(startCreatorDraft === undefined ? {} : { startCreatorDraft }),
     usePanelInfo: unusedHook,
     useSessions: unusedHook,
-    useSessionStatus: unusedHook,
     useSessionRetainInfo: unusedHook,
     useWorkspaces: unusedHook,
     useResource: unusedHook,

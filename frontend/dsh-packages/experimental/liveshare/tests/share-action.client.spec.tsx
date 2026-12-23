@@ -63,8 +63,8 @@ function renderAction(shares: OwnerShares, rows: SessionListState = list("Review
       sessionId: SESSION,
       shares: shares,
       t: t,
-      useSessions: <Selected,>(selector: (state: SessionListState) => Selected) =>
-        computed(() => selector(rows)),
+      useSessions: (<Selected,>(selector: (state: SessionListState) => Selected = ((v: SessionListState) => v) as never) =>
+        computed(() => selector(rows))) as never,
     }),
   );
 }

@@ -120,7 +120,7 @@ function props(meta: unknown = { timeline: receipt }, language: "en" | "zh" = "e
         (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
         dict[key],
       ),
-  } as InstanceType<typeof TaskCard>["$props"];
+  } as unknown as InstanceType<typeof TaskCard>["$props"];
 }
 async function expand(label = en.taskUpdate) {
   await act(() => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${label}`) })));
@@ -133,7 +133,7 @@ describe("conversation task cards", () => {
       tasks: receipt.tasks.map((task) => ({ ...task, status: "active", note: "" })),
     };
     const base = props({ timeline: updated });
-    const loading: typeof base.useSettings = (selector) =>
+    const loading: typeof base.useSettings = ((selector: (v: unknown) => unknown = (v) => v) =>
       computed(() =>
         selector({
           status: "loading",
@@ -143,7 +143,7 @@ describe("conversation task cards", () => {
           base: {},
           user: {},
         }),
-      );
+      )) as typeof base.useSettings;
     const view = await (async () => {
       const mounted = render(h(TaskCard, { ...base, useSettings: loading }));
       await act(() => {});

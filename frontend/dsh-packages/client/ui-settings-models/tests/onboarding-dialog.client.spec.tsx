@@ -1,8 +1,8 @@
-import { computed, shallowRef, h as vh } from "vue";
+import { computed, h as vh } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /** First-run DeepSeek prompt behavior over the shared Models join. */
-import type { GlobalStandardProps, OwnerOf } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { GlobalStandardProps, OwnerOf, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { fireEvent, screen, waitFor } from "@testing-library/dom";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -22,10 +22,17 @@ import { createModelsOperations } from "../src/client/operations.ts";
 import { en } from "../src/client/locales.ts";
 import { settingsSchema } from "./settings-schema.client.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource: GlobalStandardProps["useResource"] = () =>
-  shallowRef({ status: "none", value: undefined, failure: undefined, reload: () => {} });
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = ((
+  selector: (value: { activePanelId: null }) => unknown = (value) => value,
+) => computed(() => selector({ activePanelId: null }))) as SnapshotSelectorHook<{
+  activePanelId: null;
+}>;
 afterEach(() => {
   cleanup();
   document.getElementById("root")?.remove();
@@ -51,12 +58,6 @@ const DeepSeekConfig = Schema.object({
     }),
   ),
 });
-type AttentionSnapshot = Parameters<
-  Parameters<DeepSeekOnboardingDialogProps["useSessionStatus"]>[0]
->[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: DeepSeekOnboardingDialogProps["useSessionStatus"] = (selector) =>
-  computed(() => selector(noAttention));
 function deepSeekNamespace(apiKeyEnv: string | null): SettingsNamespaceView {
   const value = apiKeyEnv === null ? {} : { apiKeyEnv };
   return {
@@ -182,8 +183,9 @@ function harness(
     complete,
     openSection,
     renderSlot: (_name, _props, options) => options?.fallback,
+    ...responsiveHooks(),
+    ...themeHooks(),
     useSessions: unusedHook,
-    useSessionStatus,
     usePanelInfo,
     useSessionRetainInfo: () => computed(() => undefined),
     useResource,
@@ -192,6 +194,8 @@ function harness(
     useContextMenu: contextMenuHook(),
     controller,
     useModels: bindSnapshotSelector(controller.store),
+    useAutomatic: ((s: (v: boolean) => unknown = (v) => v) =>
+      computed(() => s(true))) as unknown as DeepSeekOnboardingDialogProps["useAutomatic"],
     operations,
     schema: settingsSchema,
     t: (key) => en[key],

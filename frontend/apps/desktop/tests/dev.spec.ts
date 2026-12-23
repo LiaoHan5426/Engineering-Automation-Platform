@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vite-plus/test'
 import { prepareDevelopmentApp } from '../scripts/development-app.ts'
 import { nativeBuildEnvironment } from '../scripts/native-package-builds.mjs'
 

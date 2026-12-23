@@ -1,6 +1,6 @@
 import { h, computed, ref } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /** Cleanup errors remain reachable after the terminal tab has disappeared. */
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
@@ -16,8 +16,9 @@ const unusedHook = (): never => {
   throw new Error("Terminal cleanup does not consume global hooks");
 };
 const standard: Omit<CleanupProps, "useCloseFailures" | "retryClose" | "t"> = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   useSessions: unusedHook,
-  useSessionStatus: unusedHook,
   useSessionRetainInfo: unusedHook,
   usePanelInfo: unusedHook,
   useWorkspaces: unusedHook,
@@ -28,8 +29,8 @@ const standard: Omit<CleanupProps, "useCloseFailures" | "retryClose" | "t"> = {
 it("stays absent for ordinary closes and offers a retry only after cleanup fails", async () => {
   const failuresRef = ref<readonly TerminalCloseFailure[]>([]);
   const retryClose = vi.fn<CleanupProps["retryClose"]>();
-  const useCloseFailures: CleanupProps["useCloseFailures"] = (selector) =>
-    computed(() => selector(failuresRef.value));
+  const useCloseFailures = ((selector: (value: readonly TerminalCloseFailure[]) => unknown = (v) => v) =>
+    computed(() => selector(failuresRef.value))) as CleanupProps["useCloseFailures"];
   const props: CleanupProps = { ...standard, useCloseFailures, retryClose, t: makeTranslate(en) };
   const view = render(h(TerminalCleanup, { ...props }));
   expect(view.container.childElementCount).toBe(0);
@@ -54,8 +55,8 @@ it("keeps cleanup failures separate and retries the terminal selected by the use
     { id: "tests" as WebTerminalId, title: "Tests", message: "Process did not exit" },
   ];
   const retryClose = vi.fn<CleanupProps["retryClose"]>();
-  const useCloseFailures: CleanupProps["useCloseFailures"] = (selector) =>
-    computed(() => selector(failures));
+  const useCloseFailures = ((selector: (value: readonly TerminalCloseFailure[]) => unknown = (v) => v) =>
+    computed(() => selector(failures))) as CleanupProps["useCloseFailures"];
   const props: CleanupProps = { ...standard, useCloseFailures, retryClose, t: makeTranslate(en) };
   const view = render(h(TerminalCleanup, { ...props }));
   const notices = view.getAllByRole("alert");

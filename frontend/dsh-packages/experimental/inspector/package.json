@@ -43,6 +43,7 @@
     "@deepseek-ai/dsh-error": "0.3.0-rc.4"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "chrome-devtools-frontend": "1.0.1638082",
     "@types/serve-static": "^2.2.0",
     "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
@@ -69,6 +70,7 @@
     "@deepseek-ai/dsh-client-modules": "catalog:dsh",
     "@deepseek-ai/dsh-skill": "catalog:dsh",
     "@deepseek-ai/dsh-error": "catalog:dsh",
+    "@deepseek-ai/dsh-typert-protocol": "catalog:dsh",
     "@eap/dsh-pack": "workspace:*",
     "vue": "catalog:",
     "clsx": "catalog:"

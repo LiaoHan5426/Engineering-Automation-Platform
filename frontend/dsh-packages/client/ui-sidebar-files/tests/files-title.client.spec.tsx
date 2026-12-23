@@ -3,6 +3,7 @@
 import { h as vueH, shallowRef } from "vue";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
+import { responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 
 import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { SidebarRightTabInfo } from "@deepseek-ai/dsh-client-ui-sidebar-right-vue/client";
@@ -34,6 +35,8 @@ function props(title: string): PropsRuntime<"sidebar.right.pane.tab.title"> {
     },
   };
   return {
+    ...responsiveHooks(),
+    ...themeHooks(),
     sessionId: "session:title" as SessionId,
     useTabInfo: () => shallowRef(info),
     useSession: unusedSeat,
@@ -42,12 +45,10 @@ function props(title: string): PropsRuntime<"sidebar.right.pane.tab.title"> {
     useConversation: unusedSeat,
     useInput: unusedSeat,
     useChat: unusedSeat,
-    useTrajectory: unusedSeat,
     useRemoteAccess: unusedSeat,
     useSessions: unusedSeat,
     useSessionRetainInfo: unusedSeat,
     useSessionAccess: unusedSeat,
-    useSessionStatus: unusedSeat,
     usePanelInfo: unusedSeat,
     useContextMenu: unusedSeat,
     useWorkspaces: unusedSeat,

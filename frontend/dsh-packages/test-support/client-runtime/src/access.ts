@@ -37,7 +37,7 @@ export type AccessStandardProps = Pick<
 
 /** Access Hooks that allow every action on every resource, for hand-built component props. */
 export const allowAllAccess: AccessStandardProps = {
-  useRemoteAccess: () => shallowReadonly(shallowRef(true)),
+  useRemoteAccess: () => true,
   useAccess: () => shallowReadonly(shallowRef(true)),
   useSessionAccess: () => shallowReadonly(shallowRef(true)),
   useWorkspaceAccess: () => shallowReadonly(shallowRef(true)),

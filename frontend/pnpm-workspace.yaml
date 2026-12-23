@@ -54,10 +54,14 @@ overrides:
   "@deepseek-ai/dsh-client-locale": "file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz"
   "@deepseek-ai/dsh-client-modules": "file:build-overrides/tarballs/deepseek-ai-dsh-client-modules-0.3.0-rc.4.tgz"
   "@deepseek-ai/dsh-client-store": "file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-client-ui-session-status": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-session-status-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-client-ui-settings": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-package-manifest": "file:build-overrides/tarballs/deepseek-ai-dsh-package-manifest-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-typert-registry": "file:build-overrides/tarballs/deepseek-ai-dsh-typert-registry-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-client-ui-session-status": "file:build-overrides/tarballs/dee\
+    pseek-ai-dsh-client-ui-session-status-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-client-ui-settings": "file:build-overrides/tarballs/deepseek-\
+    ai-dsh-client-ui-settings-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-package-manifest": "file:build-overrides/tarballs/deepseek-ai\
+    -dsh-package-manifest-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-typert-registry": "file:build-overrides/tarballs/deepseek-ai-\
+    dsh-typert-registry-0.3.0-rc.4.tgz"
 
 # pnpm 10+ blocks any dependency shipping an install/build script until it is
 # explicitly reviewed here (strictDepBuilds defaults to true: an unlisted script
@@ -157,9 +161,9 @@ minimumReleaseAgeExclude:
   - tsrs
   - vite-plus
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest: 5.1.2
-  vite-plus: 1.11.0
+  vite-plus: 1.11.1
   "@vitest/coverage-v8": 5.1.2
   "@vitest/spy": 5.1.2
   vue: 3.5.47

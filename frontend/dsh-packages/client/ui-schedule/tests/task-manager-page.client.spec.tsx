@@ -6,7 +6,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, cleanup, fireEvent, isInaccessible, render, screen, within } from "./vue-render.client.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { allowAllAccess, bindSnapshotSelector, makeTranslate, RemoteError } from "@deepseek-ai/dsh-client-test-runtime";
+import { allowAllAccess, bindSnapshotSelector, makeTranslate, RemoteError, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
+
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+    return ((select: (value: T) => unknown = (value) => value) => computed(() => select(get()))) as SnapshotSelectorHook<T>;
+}
 import type { RemoteResult } from "@deepseek-ai/dsh-api-remotes/client";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
@@ -240,15 +245,16 @@ async function mount(initial: Partial<CatalogSnapshot<Entry>> = {}, dictionary: 
         ...initial
     };
     const props: TaskManagerPageProps = {
+        ...responsiveHooks(),
+        ...themeHooks(),
         useStore: bindSnapshotSelector(editor),
         actions: editor.actions,
-        useCatalog: (select) => computed(() => select(snapshot)),
-        useSessions: (select) => computed(() => select(sessions)),
-        useWorkspaces: (select) => computed(() => select(workspaces)),
-        usePanelInfo: (select) => computed(() => select({
+        useCatalog: snapshotHook(() => (snapshot)),
+        useSessions: snapshotHook(() => (sessions)),
+        useWorkspaces: snapshotHook(() => (workspaces)),
+        usePanelInfo: snapshotHook(() => ({
             activePanelId: null
         })),
-        useSessionStatus: (select) => computed(() => select(new Map())),
         useSessionRetainInfo: () => computed(() => undefined),
         useResource: () => {
             throw new Error("The task manager does not load document resources");
@@ -632,8 +638,8 @@ describe.each([
                 ended
             ]
         }, dictionary, {
-            useSessions: (select) => computed(() => select(sessionState)),
-            useWorkspaces: (select) => computed(() => select(workspaceState))
+            useSessions: snapshotHook(() => (sessionState)),
+            useWorkspaces: snapshotHook(() => (workspaceState))
         });
         await fireEvent.click(screen.getByRole("button", {
             name: "Review release"
@@ -659,7 +665,7 @@ describe.each([
                 after
             ]
         }, dictionary, {
-            useSessions: (select) => computed(() => select({
+            useSessions: snapshotHook(() => ({
                 ...sessions, ids: [], byId: {}
             }))
         });
@@ -705,7 +711,7 @@ describe.each([
                 ended
             ]
         }, dictionary, {
-            useSessions: (select) => computed(() => select(sessionsWithTitles({
+            useSessions: snapshotHook(() => (sessionsWithTitles({
                 [alpha]: "Planning chat"
             })))
         });
@@ -746,7 +752,7 @@ it("updates original Session navigation as metadata arrives and archive state ch
             ended
         ]
     }, en, {
-        useWorkspaces: (select) => computed(() => select(state))
+        useWorkspaces: snapshotHook(() => (state))
     });
     await fireEvent.click(screen.getByRole("button", {
         name: "Review release"
@@ -1124,7 +1130,7 @@ describe("Task manager catalog", () => {
                 renamed, every
             ]
         }, en, {
-            useSessions: (select) => computed(() => select(sessionsWithTitles({
+            useSessions: snapshotHook(() => (sessionsWithTitles({
                 [alpha]: "Planning chat"
             })))
         });
@@ -2347,7 +2353,7 @@ describe.each([
                 ended
             ]
         }, dictionary, {
-            useSessions: (select) => computed(() => select({
+            useSessions: snapshotHook(() => ({
                 ...sessions, ids: [], byId: {}
             })),
             onDelete: vi.fn<TaskManagerPageProps["onDelete"]>(() => pending.promise)
@@ -2891,7 +2897,7 @@ describe("Task manager details", () => {
                 at
             ]
         }, en, {
-            useSessions: (select) => computed(() => select(sessionsWithTitles({
+            useSessions: snapshotHook(() => (sessionsWithTitles({
                 [alpha]: title
             })))
         });
@@ -2938,7 +2944,7 @@ describe("Task manager details", () => {
                 at
             ]
         }, en, {
-            useSessions: (select) => computed(() => select({
+            useSessions: snapshotHook(() => ({
                 ...sessions, ids: [], byId: {}
             }))
         });
@@ -3211,6 +3217,8 @@ describe("Task manager details", () => {
             throw new Error("The sidebar icon must not read application state");
         };
         return render(vueH(TaskManagerIcon, {
+            ...responsiveHooks(),
+            ...themeHooks(),
             size: size,
             active: false,
             usePanelInfo: unread,
@@ -3218,7 +3226,6 @@ describe("Task manager details", () => {
             useWorkspaces: unread,
             useContextMenu: contextMenuHook(),
             useResource: unread,
-            useSessionStatus: unread,
             useSessionRetainInfo: unread,
             ...allowAllAccess
         }));
@@ -4359,7 +4366,6 @@ const TaskManagerPage = defineComponent((props: InstanceType<typeof NativeTaskMa
         "useSessionAccess",
         "usePanelInfo",
         "useContextMenu",
-        "useSessionStatus",
         "useWorkspaces",
         "useResource",
         "useWorkspaceAccess",

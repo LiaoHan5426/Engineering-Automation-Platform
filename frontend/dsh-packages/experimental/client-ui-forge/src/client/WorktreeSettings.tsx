@@ -1,7 +1,7 @@
 /** The worktree service's row page on the Plugins page: the archive cleanup switch. */
 import { defineComponent, h, useId } from 'vue'
-import { SettingsForm, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives'
+import { SettingsForm, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { NS } from './locales.ts'

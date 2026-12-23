@@ -110,7 +110,7 @@ async function tooltipAfterHover(anchor: Element): Promise<{
 }
 function file(path: string, overrides: Partial<ForgeDiffFile> = {}): ForgeDiffFile {
     return {
-        path, previousPath: null, status: "modified", binary: false, oversized: false, untracked: false, layer: "implementation", digest: "digest", additions: 0, deletions: 0, hunks: [],
+        path, previousPath: null, status: "modified", binary: false, oversized: false, untracked: false, submodule: false, layer: "implementation", digest: "digest", additions: 0, deletions: 0, hunks: [],
         ...overrides
     };
 }
@@ -459,6 +459,9 @@ function mount(options: MountOptions = {}) {
     const faces: Faces = {
         reconnect: vi.fn<ChangesTabInjected["reconnect"]>(),
         localDiff: vi.fn<ChangesTabInjected["localDiff"]>(async () => ok(LOCAL)),
+        localWrite: vi.fn<ChangesTabInjected["localWrite"]>(async () => ok({
+            undo: null
+        })),
         diffBases: vi.fn<ChangesTabInjected["diffBases"]>(async () => ok(BASES)),
         localText: vi.fn<ChangesTabInjected["localText"]>(async () => ok(APP_TEXT)),
         changeRequestDiff: vi.fn<ChangesTabInjected["changeRequestDiff"]>(async () => ok(CHANGE)),
@@ -988,7 +991,7 @@ describe("ChangesTab local reads", () => {
         expect(m.view.getByRole("button", {
             name: "Base branch: origin/main"
         })).toBeTruthy();
-        expect(m.view.getByText(en["diff.base.uncommitted"])).toBeTruthy();
+        expect(m.view.getByText(en["diff.base.note"])).toBeTruthy();
         expect(m.view.getByRole("status").textContent).toBe("2 more untracked files are not listed");
         expect(m.view.getByRole("button", {
             name: "All 6 files"
@@ -2424,13 +2427,13 @@ describe("ChangesTab change requests", () => {
             en["diff.copyPath"]
         ]);
         expect(await menu("src/app.ts")).toEqual([
-            en["diff.copyPath"], en["diff.openFileInBrowser"]
+            en["diff.copyPath"], en["diff.openFileInBrowser"].replace("{forge}", "GitHub")
         ]);
         await act(() => fireEvent.click(within(m.section("src/app.ts")).getByRole("button", {
             name: "More actions for app.ts"
         })));
         await act(() => fireEvent.click(m.view.getByRole("menuitem", {
-            name: en["diff.openFileInBrowser"]
+            name: en["diff.openFileInBrowser"].replace("{forge}", "GitHub")
         })));
         expect(m.faces.openLink).toHaveBeenLastCalledWith(CHANGE.fileUrls["src/app.ts"]);
     });
@@ -2441,9 +2444,9 @@ describe("ChangesTab change requests", () => {
             }
         });
         await settle();
-        expect(m.view.getByRole("status").textContent).toBe(`${en["diff.error"]}${en.retry}${en["diff.viewInBrowser"]}`);
+        expect(m.view.getByRole("status").textContent).toBe(`${en["diff.error"]}${en.retry}${en["diff.viewInBrowser"].replace("{forge}", "GitHub")}`);
         await act(() => fireEvent.click(m.view.getByRole("button", {
-            name: en["diff.viewInBrowser"]
+            name: en["diff.viewInBrowser"].replace("{forge}", "GitHub")
         })));
         expect(m.faces.openLink).toHaveBeenLastCalledWith(URL7);
         await act(() => fireEvent.click(m.view.getByRole("button", {
@@ -2463,12 +2466,12 @@ describe("ChangesTab change requests", () => {
             }
         });
         await settle();
-        expect(m.view.getByRole("status").textContent).toBe(`${en["diff.tooLarge"]}${en["diff.viewInBrowser"]}`);
+        expect(m.view.getByRole("status").textContent).toBe(`${en["diff.tooLarge"]}${en["diff.viewInBrowser"].replace("{forge}", "GitHub")}`);
         expect(m.view.queryByRole("button", {
             name: en.retry
         })).toBeNull();
         await act(() => fireEvent.click(m.view.getByRole("button", {
-            name: en["diff.viewInBrowser"]
+            name: en["diff.viewInBrowser"].replace("{forge}", "GitHub")
         })));
         expect(m.faces.openLink).toHaveBeenLastCalledWith(URL7);
     });
@@ -2665,7 +2668,7 @@ describe("ChangesTab change requests", () => {
         });
         await settle();
         expect(failed.faces.changeRequestDiff).toHaveBeenCalledOnce();
-        expect(within(failed.view.container).getByRole("status").textContent).toBe(`${en["diff.error"]}${en.retry}${en["diff.viewInBrowser"]}`);
+        expect(within(failed.view.container).getByRole("status").textContent).toBe(`${en["diff.error"]}${en.retry}${en["diff.viewInBrowser"].replace("{forge}", "GitHub")}`);
     });
     it("names a change request without a snapshot by its URL and the number the URL ends in", async () => {
         const m = mount({

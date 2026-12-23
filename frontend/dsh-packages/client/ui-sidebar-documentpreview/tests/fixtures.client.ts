@@ -16,6 +16,10 @@ import type { PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { Mock } from "vite-plus/test";
 import { act } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { h as createElement, computed, shallowRef, defineComponent, type Ref } from "vue";
+function snapshotHook<T>(get: () => T) {
+  return ((select: (value: T) => unknown = (value) => value) => computed(() => select(get()))) as never;
+}
+
 import { TextPreview as NativeTextPreview } from "../src/client/TextPreview.tsx";
 import { bindSnapshotSelector } from "@deepseek-ai/dsh-client-test-runtime";
 import type { RemoteFailure, RemoteResult } from "@deepseek-ai/dsh-api-remotes/client";
@@ -47,8 +51,14 @@ type BodySlot = PropsRenderSlots<"sidebar.right.tab.document">["renderSlot"];
 export const TextPreviewFixture = defineComponent(
   (props: TextPreviewProps) => {
     const tabInfo = computed(() => props.useTabInfo().value);
-    const useDocumentPreviews: TextPreviewProps["useDocumentPreviews"] = (selector) =>
-      computed(() => props.useDocumentPreviews(selector).value);
+    const useDocumentPreviews: TextPreviewProps["useDocumentPreviews"] = ((
+      selector: (
+        v: Parameters<Parameters<TextPreviewProps["useDocumentPreviews"]>[0]>[0],
+      ) => unknown = (v) => v,
+    ) =>
+      computed(() =>
+        props.useDocumentPreviews(selector).value,
+      )) as TextPreviewProps["useDocumentPreviews"];
     return () =>
       createElement(NativeTextPreview, {
         ...props,
@@ -236,7 +246,7 @@ export function harness(
     current.snapshot = meta(current.version, current.failure);
     resource.value = current.snapshot;
   };
-  const useResource = vi.fn(() => resource);
+  const useResource = vi.fn(() => resource.value) as never;
   const controller = new AbortController();
   onTestFinished(() => {
     controller.abort();
@@ -298,7 +308,7 @@ export function harness(
       reloadAll: face.reloadAll,
       addResource: face.addResource,
       setResources: face.setResources,
-      useDocumentPreviews: (selector) => computed(() => selector(definitions)),
+      useDocumentPreviews: snapshotHook(() => (definitions)),
       renderSlot,
       renderFactorySlot: (key: string) => createElement("div", { "data-navigator-factory": key }),
       t,

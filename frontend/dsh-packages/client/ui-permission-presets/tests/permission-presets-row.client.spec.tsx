@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -23,15 +23,14 @@ import { zh } from "../src/client/locales.ts";
 import { SettingsDescribeMirror } from "@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts";
 import { PermissionPresetSettingsController } from "../src/client/settings-store.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  computed(() => ({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-    reload: () => {},
-  }))) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as GlobalStandardProps["useResource"];
+const usePanelInfo = ((selector: (value: unknown) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 const catalog = {
   options: [],
   defaultPreset: "read-only",
@@ -78,15 +77,12 @@ function ok<T>(value: T) {
 }
 const dictionary: Record<string, string> = zh;
 const t: PermissionRowProps["t"] = (key) => dictionary[key] ?? key;
-type AttentionSnapshot = Parameters<Parameters<PermissionRowProps["useSessionStatus"]>[0]>[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: PermissionRowProps["useSessionStatus"] = (selector) =>
-  computed(() => selector(noAttention));
 const runtime = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   useSessions: (() => {
     throw new Error("unused");
   }) as never,
-  useSessionStatus,
   usePanelInfo,
   useSessionRetainInfo: () => undefined,
   useResource,

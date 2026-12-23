@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execa } from 'execa'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished } from 'vite-plus/test'
 
 const job = new URL('../lib/types/operation-report-job.js', import.meta.url)
 const worker = new URL('../lib/operation-report-worker.js', import.meta.url)

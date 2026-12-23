@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { computed, shallowRef } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { Context } from "@deepseek-ai/cordis";
@@ -64,21 +64,19 @@ import {
 import { apply as applyNode } from "../src/index.ts";
 import type {} from "../src/client/index.ts";
 // Every session-scope fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  computed(() => ({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-    reload: () => {},
-  }))) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as GlobalStandardProps["useResource"];
+const usePanelInfo = ((selector: (value: unknown) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 afterEach(cleanup);
 const PARENT_ID = "parent" as SessionId;
 const CHILD_ID = "child-1" as SessionId;
 const SECOND_ID = "child-2" as SessionId;
 const panelSession = sessionSnapshot(PARENT_ID);
-const panelAttention = new Map<SessionId, never>();
 const panelWorkspace = workspaceSnapshot();
 const panelConversation = conversationSnapshot();
 const panelChat = emptyChatSnapshot();
@@ -430,17 +428,19 @@ function panelProps(
 ): WorkflowRunPanelProps {
   panelSessions.value = sessions;
   return {
+    ...responsiveHooks(),
+    ...themeHooks(),
+    inspectRequest: undefined,
     node: node(data),
     sessionId: PARENT_ID,
-    useSessions: (selector) => computed(() => selector(panelSessions.value)),
+    useSessions: ((selector: (value: unknown) => unknown = (v) => v) => computed(() => selector(panelSessions.value))) as WorkflowRunPanelProps["useSessions"],
     usePanelInfo,
     useResource,
-    useSessionStatus: (selector) => computed(() => selector(panelAttention)),
     useSessionRetainInfo: () => computed(() => undefined),
-    useSession: (selector) => computed(() => selector(panelSession)),
+    useSession: ((selector: (value: unknown) => unknown = (v) => v) => computed(() => selector(panelSession))) as WorkflowRunPanelProps["useSession"],
     useProjection: () => computed(() => undefined),
-    useConversation: (selector) => computed(() => selector(panelConversation)),
-    useChat: (selector) => computed(() => selector(panelChat)),
+    useConversation: ((selector: (value: unknown) => unknown = (v) => v) => computed(() => selector(panelConversation))) as WorkflowRunPanelProps["useConversation"],
+    useChat: ((selector: (value: unknown) => unknown = (v) => v) => computed(() => selector(panelChat))) as WorkflowRunPanelProps["useChat"],
     ...{
       useTrajectory: () => {
         throw new Error("unused");
@@ -460,10 +460,11 @@ function panelProps(
       pruneAttachments: () => {},
       submit: () => {},
     },
-    useWorkspaces: (selector) => computed(() => selector(panelWorkspace)),
+    useWorkspaces: ((selector: (value: unknown) => unknown = (v) => v) => computed(() => selector(panelWorkspace))) as WorkflowRunPanelProps["useWorkspaces"],
     ...allowAllAccess,
     useContextMenu: contextMenuHook(),
     useTurnData: () => computed(() => undefined),
+    usePresentation: (() => computed(() => undefined)) as never,
     useDisclosure: () => {
       throw new Error("unused");
     },
@@ -1466,8 +1467,8 @@ describe("WorkflowRunPanel", () => {
     );
     const props: WorkflowRunPanelProps = {
       ...panelProps(data, sessions, openSession),
-      useSessionStatus: (select) => computed(() => select(statuses.value)),
-    };
+      useSessionStatus: ((select: (v: unknown) => unknown = (v) => v) => computed(() => select(statuses.value))),
+    } as WorkflowRunPanelProps;
     const view = render(
       h(WorkflowRunPanel, {
         ...props,

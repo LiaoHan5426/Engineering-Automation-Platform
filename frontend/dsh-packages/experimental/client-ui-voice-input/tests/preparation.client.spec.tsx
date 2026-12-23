@@ -233,7 +233,7 @@ it("persists settings and reports disconnection in the detail card", async () =>
     connected: true,
     error: null,
     catalog: {
-      selection: { providerId: id, language: "auto" },
+      selection: { mode: "explicit", providerId: id, language: "auto" },
       maxAudioBytes: 100,
       maxDurationSeconds: 120,
       providers: [
@@ -278,7 +278,7 @@ it("persists settings and reports disconnection in the detail card", async () =>
       ...current,
       catalog: {
         ...current.catalog!,
-        selection: { providerId: "cloud" as SpeechProviderId, language: "en" },
+        selection: { mode: "explicit", providerId: "cloud" as SpeechProviderId, language: "en" },
       },
     });
   });

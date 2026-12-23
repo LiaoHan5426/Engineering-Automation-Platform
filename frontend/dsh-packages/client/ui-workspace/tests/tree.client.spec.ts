@@ -300,7 +300,7 @@ describe('deriveGroups', () => {
     const sessions = list(awaiting)
     const attention: SessionStatusSnapshot = new Map([[
       awaiting.id,
-      status({ key: 'question:1', kind: 'plan-review', sessionId: awaiting.id } as SessionPendingInteraction, { running: true }),
+      status({ key: 'question:1', kind: 'plan-review', sessionId: awaiting.id } as unknown as SessionPendingInteraction, { running: true }),
     ]])
     const grouped = deriveGroups(
       sessions, [workspace('project', ['awaiting'])], noRows, attention, view(['project']),
@@ -800,7 +800,7 @@ describe('deriveSearchResults', () => {
       'default',
       new Map([[titleHit.id, status({
         key: 'question:1', kind: 'plan-review', sessionId: titleHit.id,
-      } as SessionPendingInteraction)]]),
+      } as unknown as SessionPendingInteraction)]]),
       {
         items: [
           { sessionId: contentHit.id, snippet: 'body needle excerpt' },

@@ -125,9 +125,9 @@ async function harness(services: Readonly<Record<string, unknown>> = { pluginMan
     await ctx.liveshareShares.setCapabilities({ shareId, viewerPlugins, viewerPluginAccess } as never)
   const storedShares = async () => (await ctx.liveshareShares.list()).shares
   const decide = (action: RemoteAccessAction, resource: { kind: 'global' } = GLOBAL) =>
-    ctx.remoteAccess.decide({ principal: shareViewerPrincipal('share', actor), action, resources: [resource] })
+    (ctx.remoteAccess as unknown as RemoteAccessService).decide({ principal: shareViewerPrincipal('share', actor), action, resources: [resource] })
   const grants = (): readonly RemoteAccessGrant[] => {
-    const baseline = ctx.remoteAccess.snapshotFor(shareViewerPrincipal('share', actor))
+    const baseline = (ctx.remoteAccess as unknown as RemoteAccessService).snapshotFor(shareViewerPrincipal('share', actor))
     return baseline.owner ? [] : baseline.grants
   }
   const snapshotted = (action: string): boolean =>
@@ -157,7 +157,7 @@ function readerAccess(ctx: Context) {
     signal: abort.signal,
     uplink: <In>(): AsyncIterable<In> => ({ [Symbol.asyncIterator]: () => ({ next: async () => ({ done: true, value: undefined }) }) }),
   }
-  const frames = ctx.extend({ invocation }).remoteAccess.follow(abort.signal)[Symbol.asyncIterator]()
+  const frames = (ctx.extend({ invocation }).remoteAccess as unknown as RemoteAccessService).follow(abort.signal)[Symbol.asyncIterator]()
   const next = async (): Promise<RemoteAccessFrame> => {
     let timer: ReturnType<typeof setTimeout> | undefined
     try {
@@ -423,7 +423,7 @@ describe('the plugin manager report the offer waits for', () => {
     await host
     await settle()
     expect(listBundles).toHaveBeenCalledTimes(1)
-    const invalidate = vi.spyOn(ctx.remoteAccess, 'invalidate')
+    const invalidate = vi.spyOn(ctx.remoteAccess as unknown as RemoteAccessService, 'invalidate')
     ctx.typert.register(endpointContribution('@fixture/early', ['mekEarly/read']))
     expect(invalidate).toHaveBeenCalled()
 

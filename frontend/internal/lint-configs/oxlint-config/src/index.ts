@@ -13,6 +13,11 @@ const INTERNAL_PACKAGE_GROUPS = [
   },
 ];
 
+const VITE_CONFIG_GROUP = {
+  group: ["@eap/vite-config"],
+  message: "@eap/vite-config 仅允许在 apps/*、packages/* 的 vite.config.ts 中引入。",
+};
+
 export const lintConfig: NonNullable<UserConfig["lint"]> = {
   plugins: ["eslint", "typescript", "unicorn", "import", "vue", "node", "vitest", "oxc"],
   jsPlugins: [
@@ -48,7 +53,7 @@ export const lintConfig: NonNullable<UserConfig["lint"]> = {
     "no-restricted-imports": [
       "error",
       {
-        patterns: INTERNAL_PACKAGE_GROUPS,
+        patterns: [...INTERNAL_PACKAGE_GROUPS, VITE_CONFIG_GROUP],
       },
     ],
     "accessor-pairs": ["error", { enforceForClassMembers: true, setWithoutGet: true }],
@@ -76,6 +81,13 @@ export const lintConfig: NonNullable<UserConfig["lint"]> = {
     ],
   },
   overrides: [
+    {
+      // 应用与包的 vite.config.ts 只放行 @eap/vite-config，其余 internal 包限制不变
+      files: ["apps/*/vite.config.ts", "packages/*/vite.config.ts"],
+      rules: {
+        "no-restricted-imports": ["error", { patterns: INTERNAL_PACKAGE_GROUPS }],
+      },
+    },
     {
       // 仅允许根工程配置、apps/web 构建配置与 internal/ 自身引入 @eap/dsh-pack 等 internal 包
       files: [

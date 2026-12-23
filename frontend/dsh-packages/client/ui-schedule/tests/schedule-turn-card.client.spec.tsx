@@ -10,6 +10,7 @@ import { h as vueH, computed, defineComponent } from "vue";
 import { act, cleanup, fireEvent, render, screen } from "./vue-render.client.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import {
   ConversationNodeAssembler,
   type ConversationLocationDataSource,
@@ -288,8 +289,8 @@ function cardProps(
     openTaskDetail,
     onRetry,
     t,
-    useCatalog: <Selected,>(select: (value: typeof snapshot) => Selected) =>
-      computed(() => select(snapshot)),
+    useCatalog: ((select: (value: typeof snapshot) => unknown = (value) => value) =>
+      computed(() => select(snapshot))) as SnapshotSelectorHook<typeof snapshot>,
   };
   return props as ScheduleTurnCardProps;
 }
@@ -865,7 +866,6 @@ const ScheduleTurnCard = defineComponent(
       "useSessionAccess",
       "usePanelInfo",
       "useContextMenu",
-      "useSessionStatus",
       "useWorkspaces",
       "useResource",
       "useWorkspaceAccess",

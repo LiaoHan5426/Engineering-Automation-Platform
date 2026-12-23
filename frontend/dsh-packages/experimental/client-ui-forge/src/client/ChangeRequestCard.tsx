@@ -8,7 +8,7 @@ import type { PanelDetailsProps } from '@deepseek-ai/dsh-client-ui-session-panel
 
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client';
 
-import type { ChangeRequestSnapshot, CheckState, ChecksRollup, ForgeFailure, MergeMethod, MergeRequest, } from '@deepseek-ai/dsh-experimental-forge/types';
+import type { AutoMergeRequest, ChangeRequestSnapshot, ChangeRequestStateChange, CheckState, ChecksRollup, ForgeFailure, MergeMethod, MergeRequest, } from '@deepseek-ai/dsh-experimental-forge/types';
 
 import type { ForgePanelChangeRequest } from '../types.ts';
 
@@ -43,8 +43,12 @@ export interface ChangeRequestActions extends OverviewActions {
     readonly remove?: ((entry: ForgePanelChangeRequest) => void) | undefined;
     /** Mark a draft ready for review; settles once the outcome is reported. */
     readonly markReady?: ((entry: ForgePanelChangeRequest) => Promise<void>) | undefined;
+    /** Change the state of a change request; settles once the outcome is reported. */
+    readonly changeState?: ((entry: ForgePanelChangeRequest, change: ChangeRequestStateChange) => Promise<void>) | undefined;
     /** Merge the change request as `request` describes; settles once the outcome is reported. */
     readonly merge?: ((entry: ForgePanelChangeRequest, request: MergeRequest) => Promise<void>) | undefined;
+    /** Enable or cancel auto-merge on the change request; settles once the outcome is reported. */
+    readonly autoMerge?: ((entry: ForgePanelChangeRequest, request: AutoMergeRequest) => Promise<void>) | undefined;
     /** Load complete check details independently of polling; cancellation follows the open list. */
     readonly readChecks?: ((url: string, headSha: string, signal: AbortSignal) => Promise<ChangeRequestSnapshot>) | undefined;
     /** Open the changes view of the change request. */
@@ -85,9 +89,11 @@ const REVIEW: Record<ChangeRequestSnapshot['reviewDecision'], ForgePanelKey> = {
 const FAILURE: Record<ForgeFailure['code'], ForgePanelKey> = {
     'not-found': 'change.failure.notFound',
     'unauthenticated': 'change.failure.unauthenticated',
+    'rate-limited': 'change.failure.rateLimited',
     'too-large': 'change.failure.unavailable',
     'stale': 'change.failure.unavailable',
     'unsupported': 'change.failure.unavailable',
+    'tool-missing': 'change.failure.unavailable',
     'unavailable': 'change.failure.unavailable',
 };
 

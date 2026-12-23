@@ -1,7 +1,7 @@
 import type { RequestOptions } from 'node:http'
 import type { AppUpdater } from 'electron-updater'
 import type { ElectronHttpExecutor } from 'electron-updater/out/electronHttpExecutor.js'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import {
   buildDesktopFeedHeaders,
   DesktopUpdateProvider,

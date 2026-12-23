@@ -266,7 +266,9 @@ describe("user Content Factory", () => {
     const textNode = view.getByText("**literal user text** second line");
     expect(textNode.textContent).toBe(text);
     const root = view.container.querySelector('[data-slot="root"]');
-    expect(textNode.closest("div")?.parentElement).toBe(root?.firstElementChild);
+    expect(textNode.closest("[data-message-bubble]")?.parentElement).toBe(
+      root?.firstElementChild?.firstElementChild,
+    );
     expect(root?.children).toHaveLength(1);
     expect(
       view.container.querySelector(
@@ -417,7 +419,7 @@ describe("user Content Factory", () => {
     expect(view.container.textContent).toBe("");
     const root = view.container.querySelector('[data-slot="root"]');
     expect(root?.children).toHaveLength(1);
-    expect(root?.firstElementChild?.children).toHaveLength(0);
+    expect(root?.firstElementChild?.firstElementChild?.children).toHaveLength(0);
     expect(view.container.querySelector("[data-message-attachments]")).toBeNull();
     expect(view.queryAllByRole("button")).toHaveLength(0);
     expect(b.imageCalls).toHaveLength(0);

@@ -4,7 +4,7 @@ import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { windowsPackagingSummary } from '../scripts/windows-packaging-summary.mjs'
 
 it('separates workflow identity, requested source, and resolved build version', () => {

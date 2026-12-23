@@ -3,6 +3,7 @@ import type { PaneId } from "@deepseek-ai/dsh-client-ui-dockkit/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 // @vitest-environment jsdom
 /** PDF controls and stale-completion guards with real tab view state and controlled document loads. */
+import { responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { h as vueH, computed, shallowRef, defineComponent, nextTick } from "vue";
 import {
@@ -176,12 +177,13 @@ function harness() {
       const retainTab = vi.fn();
       return () =>
         vueH(PdfBody, {
+          ...responsiveHooks(),
+          ...themeHooks(),
           useSession: unexpectedFrameworkRead,
           useProjection: unexpectedFrameworkRead,
           useAccess: unexpectedFrameworkRead,
           useConversation: unexpectedFrameworkRead,
           useChat: unexpectedFrameworkRead,
-          useTrajectory: unexpectedFrameworkRead,
           useRemoteAccess: unexpectedFrameworkRead,
           useInput: unexpectedFrameworkRead,
           inputActions: {
@@ -202,7 +204,6 @@ function harness() {
           useContextMenu: unexpectedFrameworkRead,
           useWorkspaces: unexpectedFrameworkRead,
           useWorkspaceAccess: unexpectedFrameworkRead,
-          useSessionStatus: unexpectedFrameworkRead,
           sessionId: "pdf-session" as SessionId,
           addResource: vi.fn(),
           setResources: vi.fn(),

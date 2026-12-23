@@ -207,4 +207,15 @@ export class TestWorkspaces implements IWorkspaces {
       draft.pinnedSessionIds = draft.pinnedSessionIds.filter(id => id !== sessionId)
     })
   }
+
+  /**
+   * Archive all sessions in a workspace (recorded).
+   * @param workspaceId - workspace whose sessions are archived.
+   */
+  async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
+    this.calls.push({ method: 'archiveAllSessions', args: [workspaceId] })
+    const stub = this.stubs.get('archiveAllSessions')
+    if (stub !== undefined) return await (stub(workspaceId) as Promise<readonly SessionId[]>)
+    return []
+  }
 }

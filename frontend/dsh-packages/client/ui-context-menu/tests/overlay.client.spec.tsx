@@ -64,7 +64,7 @@ it("renders legacy Session actions before data contributions and restores More f
         ]),
         h(MenuOverlay, {
             t: (key) => (key === "back" ? "Back" : "Failed"),
-            useCatalog: (select) => computed(() => select([])),
+            useCatalog: ((select: (catalog: never[]) => unknown = (v) => v) => computed(() => select([]))) as never,
             useStore: useStore,
             actions: store.actions,
             close: close,
@@ -151,7 +151,7 @@ it("renders disabled, grouped and nested data actions and keeps feedback after m
     ]);
     const view = render(h(MenuOverlay, {
         t: (key) => (key === "back" ? "Back" : "Failed"),
-        useCatalog: (select) => computed(() => select([])),
+        useCatalog: ((select: (catalog: never[]) => unknown = (v) => v) => computed(() => select([]))) as never,
         useStore: bindSnapshotSelector(store),
         actions: store.actions,
         close: () => {

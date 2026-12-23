@@ -816,7 +816,7 @@ describe("ThreadCard", () => {
         const view = render(h(ThreadCard, {
             thread: outdated(),
             place: {
-                kind: "outdated"
+                kind: "outdated", lost: false
             },
             actions: shared,
             t: t
@@ -876,7 +876,7 @@ describe("ThreadCard", () => {
         await view.rerender(h(ThreadCard, {
             thread: outdated(),
             place: {
-                kind: "outdated"
+                kind: "outdated", lost: false
             },
             actions: failing,
             t: t
@@ -895,7 +895,7 @@ describe("ThreadCard", () => {
                 side: "L", diffHunk: null
             }),
             place: {
-                kind: "outdated"
+                kind: "outdated", lost: false
             },
             actions: actions(),
             t: t
@@ -1013,7 +1013,7 @@ describe("ThreadList", () => {
                     ]
                 }),
                 place: {
-                    kind: "outdated"
+                    kind: "outdated", lost: false
                 } as const
             },
             {

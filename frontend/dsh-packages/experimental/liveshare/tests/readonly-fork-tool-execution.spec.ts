@@ -414,7 +414,7 @@ describe('fork child tool execution', () => {
 
   it('refuses a search root that is a link out of the grant', async () => {
     const linked = join(root, 'linked-out')
-    symlinkSync(outside, linked)
+    symlinkSync(outside, linked, process.platform === 'win32' ? 'junction' : undefined)
     const calls: unknown[] = []
     ctx.tools.register(defineTool({
       name: 'glob',
@@ -884,7 +884,7 @@ describe('fork child tool execution', () => {
     mkdirSync(join(other, 'leaf'), { recursive: true })
     writeFileSync(join(other, 'leaf', 'inside.ts'), 'OUTSIDE-ROOT\n')
     rmSync(join(tree, 'granted'), { recursive: true, force: true })
-    symlinkSync(other, join(tree, 'granted'))
+    symlinkSync(other, join(tree, 'granted'), process.platform === 'win32' ? 'junction' : undefined)
 
     const result = await call('read', { file_path: join(root, 'inside.ts') })
 

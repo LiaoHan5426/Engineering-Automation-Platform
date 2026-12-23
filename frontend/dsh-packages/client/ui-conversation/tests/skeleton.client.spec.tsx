@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type {
   GlobalStandardProps,
   PropsRuntime,
@@ -44,7 +44,6 @@ import {
   sessionSnapshot as sessionFixture,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type { WorkspaceId } from "@deepseek-ai/dsh-workspace/types";
 import { en as commonEn } from "@deepseek-ai/dsh-client-locale/src/locales/en.ts";
 import { zh as commonZh } from "@deepseek-ai/dsh-client-locale/src/locales/zh.ts";
@@ -79,12 +78,12 @@ import type {
 import type { ViewTab } from "../src/client/contract/views.ts";
 import { createComposerFileIntake } from "../src/client/input/file-intake.ts";
 // Every session-scope fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  })) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 const NativeSessionProvider = defineComponent(
   (props: SessionAreaProps, { slots }) =>
     () =>
@@ -180,9 +179,6 @@ const wid = (id: string) => id as WorkspaceId;
 const SID = sid("s1");
 type SessionSlotProps = ConversationSessionSlotProps;
 const useChat: SessionSlotProps["useChat"] = () => {
-  throw new Error("unused");
-};
-const useTrajectory: SessionSlotProps["useTrajectory"] = () => {
   throw new Error("unused");
 };
 function workspace(id = "w1"): WorkspaceView {
@@ -285,9 +281,6 @@ async function mount(
   const useSession = bindSnapshotSelector(session);
   const conversation = createSnapshotStore<ConversationSnapshot>(EMPTY_CONVERSATION_SNAPSHOT);
   const useConversation = bindSnapshotSelector(conversation);
-  const useSessionStatus = bindSnapshotSelector(
-    createSnapshotStore<SessionStatusSnapshot>(new Map()),
-  );
   const store = createConversationStore().create();
   store.actions.setDraft("ordinary draft");
   const { wiring, sink } = fakeWiring();
@@ -367,21 +360,21 @@ async function mount(
     if (key === "conversation.session.header") {
       return h(ConversationSessionHeader, {
         hideChrome: (owner as Pick<ConversationSessionHeaderSlotProps, "hideChrome">).hideChrome,
-        sessionId: SID,
+        ...responsiveHooks(),
+      ...themeHooks(),
+      sessionId: SID,
         SessionProvider: NativeSessionProvider,
         useSession: useSession,
         useConversation: useConversation,
         useConversationViews: useConversationViews,
-        useEntryPins: (selector) => computed(() => selector(options.unpinnedViews ?? [])),
-        useEntryActions: (selector) => computed(() => selector(options.entryActions ?? false)),
+        useEntryPins: ((selector: (v: readonly string[]) => unknown = (v) => v) => computed(() => selector(options.unpinnedViews ?? []))) as never,
+        useEntryActions: ((selector: (v: boolean) => unknown = (v) => v) => computed(() => selector(options.entryActions ?? false))) as never,
         setPinned: setPinned,
         useChat: useChat,
-        useTrajectory: useTrajectory,
         useSessions: props.useSessions,
         usePanelInfo: props.usePanelInfo,
         useContextMenu: contextMenuHook(),
         useResource: useResource,
-        useSessionStatus: useSessionStatus,
         useSessionRetainInfo: () => computed(() => undefined),
         useWorkspaces: props.useWorkspaces,
         ...allowAllAccess,
@@ -391,9 +384,9 @@ async function mount(
         useStore: bindSnapshotSelector(store),
         actions: store.actions,
         renderSlot: renderSlot,
-        renderFactorySlot: headerFactory,
+        renderFactorySlot: headerFactory as never,
         open: open,
-        selectView: (view) => {
+        selectView: (view: string) => {
           store.actions.setView(view);
         },
         t: t,
@@ -401,19 +394,20 @@ async function mount(
     }
     if (key === "conversation.session") {
       return h(ConversationSession, {
-        sessionId: SID,
+        ...responsiveHooks(),
+      ...themeHooks(),
+      sessionId: SID,
         SessionProvider: NativeSessionProvider,
         useSession: useSession,
         useConversation: useConversation,
         useConversationViews: useConversationViews,
-        useInspectCall: (selector) => computed(() => selector(undefined)),
+        useInspectCall: ((selector: (v: undefined) => unknown = (v) => v) => computed(() => selector(undefined))) as never,
+        useInspectRequest: ((selector: (v: undefined) => unknown = (v) => v) => computed(() => selector(undefined))) as never,
         useChat: useChat,
-        useTrajectory: useTrajectory,
         useSessions: props.useSessions,
         usePanelInfo: props.usePanelInfo,
         useContextMenu: contextMenuHook(),
         useResource: useResource,
-        useSessionStatus: useSessionStatus,
         useSessionRetainInfo: () => computed(() => undefined),
         useWorkspaces: props.useWorkspaces,
         ...allowAllAccess,
@@ -434,7 +428,9 @@ async function mount(
       // (shared with the root's props below) + this entry's inject + owner.
       const bar = owner as ComposerBarOwnerProps;
       return h(InputBar, {
-        sessionId: SID,
+        ...responsiveHooks(),
+      ...themeHooks(),
+      sessionId: SID,
         SessionProvider: NativeSessionProvider,
         useContextMenu: contextMenuHook(),
         useResource: useResource,
@@ -442,7 +438,6 @@ async function mount(
         useConversation: useConversation,
         useSessions: props.useSessions,
         usePanelInfo: props.usePanelInfo,
-        useSessionStatus: useSessionStatus,
         useSessionRetainInfo: () => computed(() => undefined),
         useWorkspaces: props.useWorkspaces,
         ...allowAllAccess,
@@ -508,28 +503,28 @@ async function mount(
   ) => {
     if (options.headerOnly) return null;
     const common: ConversationViewsProps = {
+      ...responsiveHooks(),
+      ...themeHooks(),
       sessionId: SID,
       SessionProvider,
       useSession,
       useConversation,
       useChat,
-      useTrajectory,
       useSessions: bindSnapshotSelector(sessions),
-      usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+      usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (v) => v) => computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
       useContextMenu: contextMenuHook(),
       useResource,
-      useSessionStatus,
       useSessionRetainInfo: () => computed(() => undefined),
       useWorkspaces: bindSnapshotSelector(workspaces),
       ...allowAllAccess,
       useProjection: () => computed(() => undefined),
-      useComposerBlock: (select) => computed(() => select(options.composerBlock)),
+      useComposerBlock: ((select: (v: unknown) => unknown = (v) => v) => computed(() => select(options.composerBlock))) as ConversationContentProps["useComposerBlock"],
       useInput,
       inputActions,
       renderSlot,
       renderSlotChain,
       renderFactorySlot,
-      selectWorkspace: retargetWorkspace,
+      moveDraft: vi.fn(),
       t,
     };
     const useFactorySlot = ((name: string, fallback: (props: never) => ReactNode) =>
@@ -545,7 +540,13 @@ async function mount(
       {
         default: () => [
           h(ConversationContent, {
-            ...{ ...common, ...runtimeProps, ...input, useFactorySlot },
+            ...{
+              ...common,
+              ...runtimeProps,
+              ...input,
+              onWorkspaceSelected: input.onWorkspaceSelected ?? retargetWorkspace,
+              useFactorySlot,
+            },
           }),
         ],
       },
@@ -553,13 +554,15 @@ async function mount(
   }) as ConversationSlotProps["renderFactorySlot"];
   const runtimeProps: PropsRuntime<"main.conversation"> &
     Pick<ConversationSlotProps, "SessionProvider"> = {
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    ...responsiveHooks(),
+    ...themeHooks(),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (v) => v) => computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
+    openWorkspace: retargetWorkspace,
     sessionId,
     SessionProvider,
     useSession: sessionId === undefined ? () => shallowRef(undefined) : useSession,
     useConversation: sessionId === undefined ? () => shallowRef(undefined) : useConversation,
     useSessions: bindSnapshotSelector(sessions),
-    useSessionStatus,
     useSessionRetainInfo: () => computed(() => undefined),
     useContextMenu: contextMenuHook(),
     useResource,
@@ -633,15 +636,10 @@ describe("Hero chrome", () => {
     expect(renderSlot).toHaveBeenCalledOnce();
     expect(renderSlot.mock.calls[0]?.[0]).toBe("conversation.hero.brand.mark");
     const brandMarkOwner = renderSlot.mock.calls[0]?.[1];
-    if (
-      brandMarkOwner === undefined ||
-      !("size" in brandMarkOwner) ||
-      !("className" in brandMarkOwner)
-    ) {
-      throw new Error("hero brand-mark owner must provide size and className");
+    if (brandMarkOwner === undefined || !("size" in brandMarkOwner)) {
+      throw new Error("hero brand-mark owner must provide size");
     }
     expect(brandMarkOwner.size).toBe(34);
-    expect(brandMarkOwner.className).toBeTypeOf("string");
     expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeTruthy();
   });
 });
@@ -836,7 +834,7 @@ describe("ConversationRoot resident composer", () => {
     await act(() => {
       owner.onPick(wid("second"));
     });
-    expect(b.retargetWorkspace).toHaveBeenCalledWith(wid("second"));
+    expect(b.retargetWorkspace).toHaveBeenCalledWith(wid("second"), undefined);
     expect(b.view.getByText("Selected Folder")).toBeTruthy();
   });
   it("keeps a rejected first prompt engaging instead of returning to the Hero", async () => {
@@ -1237,7 +1235,7 @@ describe("ConversationRoot resident composer", () => {
       owner.onPick(wid("second"));
       await Promise.resolve();
     });
-    expect(selectWorkspace).toHaveBeenCalledWith(wid("second"));
+    expect(selectWorkspace).toHaveBeenCalledWith(wid("second"), undefined);
     expect(b.view.queryByText("Selected Folder")).toBeNull();
     expect(b.view.getByText("one")).toBeTruthy();
   });

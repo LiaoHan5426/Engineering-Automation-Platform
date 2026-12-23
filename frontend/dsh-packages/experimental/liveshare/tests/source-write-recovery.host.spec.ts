@@ -144,7 +144,7 @@ async function host(options: HostOptions = {}) {
   onTestFinished(stop)
   /** The reader's own snapshot, exactly what the served document and its stream carry. */
   const snapshot = (): readonly string[] => {
-    const baseline = ctx.remoteAccess.snapshotFor(shareViewerPrincipal('share', reader))
+    const baseline = (ctx.remoteAccess as unknown as RemoteAccessService).snapshotFor(shareViewerPrincipal('share', reader))
     return baseline.owner ? [] : baseline.grants.flatMap(grant => [...grant.actions])
   }
   /** Forward one Relay authority frame the way the tunnel does. */

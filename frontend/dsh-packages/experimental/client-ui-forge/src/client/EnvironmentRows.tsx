@@ -1,6 +1,6 @@
 /** Environment section rows: the Session's checkout, its branch changes, and a lost panel stream. */
 import { defineComponent, h, shallowRef, watchEffect, } from 'vue';
-import { Button, IconBranchOutlineRegular, IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconWarningTriangleOutlineRegular, MarqueeText, Menu, StateDot, Tooltip, useHoverMarquee, } from '@deepseek-ai/dsh-client-ui-primitives';
+import { Button, IconBranchOutlineRegular, IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconWarningTriangleOutlineRegular, MarqueeText, Menu, StateDot, Tooltip, useHoverMarquee, } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
 import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client';
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu-vue/client';

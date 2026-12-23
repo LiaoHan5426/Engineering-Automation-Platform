@@ -19,6 +19,7 @@ import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
  * Timeline projection and inclusive focus edge cases ride along.
  */
 import type { GlobalStandardProps, PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   act,
@@ -33,6 +34,8 @@ const render = async (...args: Parameters<typeof renderNative>) => {
 import { fireEvent, screen, waitFor, within } from "@testing-library/dom";
 import {
   allowAllAccess,
+  responsiveHooks,
+  themeHooks,
   bindSnapshotSelector,
   SlotTestRuntime,
   stubConfigForm,
@@ -66,7 +69,6 @@ import type {
 } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import {
   ConversationSession,
   ConversationSessionHeader,
@@ -87,15 +89,14 @@ import type { TrajectorySnapshot } from "../src/client/trajectory-contract.ts";
 import { deriveTrajectoryTimeline } from "../src/client/timeline.ts";
 import { t as tTrajectory, tZh } from "./locale.client.ts";
 // Every session-scope fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-    reload: () => {},
-  })) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = ((selector: (v: { activePanelId: null }) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 function TrajectoryTimeline(
   props: Omit<InstanceType<typeof LocalizedTrajectoryTimeline>["$props"], "t">,
 ) {
@@ -285,7 +286,8 @@ function standaloneProps(nodes: LegacyConversationSlice["nodes"]): StandaloneBas
     useSessions: emptySessions(),
     usePanelInfo,
     useResource,
-    useSessionStatus: bindSnapshotSelector(createSnapshotStore<SessionStatusSnapshot>(new Map())),
+    ...responsiveHooks(),
+    ...themeHooks(),
     useSessionRetainInfo: () => shallowRef(undefined),
     useWorkspaces: emptyWorkspaces(),
     ...allowAllAccess,
@@ -295,6 +297,7 @@ function standaloneProps(nodes: LegacyConversationSlice["nodes"]): StandaloneBas
     inputActions,
     useProjection,
     inspectCall: undefined,
+    inspectRequest: undefined,
     viewRequest: null,
     openView: () => {},
     completeViewRequest: () => {},
@@ -306,7 +309,7 @@ function standaloneProps(nodes: LegacyConversationSlice["nodes"]): StandaloneBas
   };
 }
 const TestSessionProvider = defineComponent(
-  (_props: import("@deepseek-ai/dsh-client-ui-slots").SessionAreaProps, { slots }) =>
+  (_props: import("@deepseek-ai/dsh-client-ui-slots/client").SessionAreaProps, { slots }) =>
     () =>
       slots.default?.(),
   { props: ["session", "children"], inheritAttrs: false },
@@ -346,6 +349,7 @@ async function bench(snapshot = historySnapshot(NODES)) {
   const binding: ConversationBinding = {
     snapshot: conversationStore,
     openTurn: createSnapshotStore<number | undefined>(undefined),
+    setInheritedHistoryFolded: vi.fn(),
     activate: () => {},
     target: (target) => {
       const source = targetSources[target];
@@ -451,6 +455,8 @@ async function mount(fixture: Awaited<ReturnType<typeof bench>>) {
     submit: vi.fn(),
   };
   const standardProps = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     sessionId: SID,
     useSession,
     useTrajectory,
@@ -467,8 +473,10 @@ async function mount(fixture: Awaited<ReturnType<typeof bench>>) {
     useContextMenu: contextMenuHook(),
     useProjection,
     useInput,
-    useInspectCall: (selector: (value: null) => unknown) => computed(() => selector(null)),
-    useInspectRequest: (selector: (value: null) => unknown) => computed(() => selector(null)),
+    useInspectCall: ((selector: (value: null) => unknown = (v) => v) =>
+      computed(() => selector(null))) as never,
+    useInspectRequest: ((selector: (value: null) => unknown = (v) => v) =>
+      computed(() => selector(null))) as never,
     inputActions,
   };
   // Minimal outlet twin: resolve the ring entry by the `only` filter and
@@ -499,6 +507,7 @@ async function mount(fixture: Awaited<ReturnType<typeof bench>>) {
       Pick<PropsRenderSlots<"conversation.trajectory.images">, "renderSlot"> = {
       ...owner,
       ...standardProps,
+      inspectRequest: undefined,
       renderSlot: () => null,
     };
     return h(View, { ...viewProps, ...injectedProps, key: key });
@@ -508,8 +517,8 @@ async function mount(fixture: Awaited<ReturnType<typeof bench>>) {
       h(Fragment, null, [
         h(ConversationSessionHeader, {
           hideChrome: false,
-          useEntryPins: (selector) => computed(() => selector([])),
-          useEntryActions: (selector) => computed(() => selector(false)),
+          useEntryPins: ((selector: (v: readonly string[]) => unknown = (v) => v) => computed(() => selector([]))) as never,
+          useEntryActions: ((selector: (v: boolean) => unknown = (v) => v) => computed(() => selector(false))) as never,
           setPinned: vi.fn(),
           ...standardProps,
           SessionProvider: TestSessionProvider,
@@ -529,7 +538,8 @@ async function mount(fixture: Awaited<ReturnType<typeof bench>>) {
           renderSlot: renderSlot,
           bindDraftPersistence: () => () => {},
           openView: conversation.actions.openView,
-          useInspectCall: (selector) => computed(() => selector(undefined)),
+          useInspectCall: ((selector: (v: undefined) => unknown = (v) => v) => computed(() => selector(undefined))) as never,
+          useInspectRequest: ((selector: (v: undefined) => unknown = (v) => v) => computed(() => selector(undefined))) as never,
         }),
       ]),
     );

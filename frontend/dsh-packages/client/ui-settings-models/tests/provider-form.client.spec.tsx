@@ -1148,7 +1148,10 @@ describe("hand-declared providers", () => {
   }
   it("creates a custom provider without changing the default model", async () => {
     const { face, mutate, set, onClose } = mountCard();
-    const initialize = vi.spyOn(ctxWith(face).remote.session, "initializeDefaultModel");
+    const initialize = vi.spyOn(
+      ctxWith(face).remote.session as unknown as { initializeDefaultModel: () => unknown },
+      "initializeDefaultModel",
+    );
     await act(() =>
       fireEvent.input(screen.getByLabelText(en.customRoute), {
         target: { value: "acme-gateway" },

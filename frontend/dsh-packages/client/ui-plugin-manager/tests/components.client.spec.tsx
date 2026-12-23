@@ -1,6 +1,6 @@
 import type { VNodeChild } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type { ConfigPageForm } from "../src/client/slot-contract.ts";
 import { fireEvent, screen, within } from "@testing-library/dom";
 import {
@@ -146,6 +146,7 @@ const IDLE_INSTALL: InstallState = {
 const READY: PluginManagerState = {
   status: "ready",
   refreshStatus: "idle",
+  refreshProgress: null,
   packages: [],
   busy: [],
   notice: null,
@@ -228,6 +229,7 @@ function renderTab(
     openUpdate: vi.fn(),
     openGitUpdate: vi.fn(),
     runUpdate: vi.fn(),
+    approveUpdateBuildsAndRetry: vi.fn(),
     closeUpdate: vi.fn(),
     toggleUpdateOutput: vi.fn(),
     loadDetail: vi.fn(),
@@ -241,10 +243,11 @@ function renderTab(
     throw new Error("Plugin manager fixture does not provide global state");
   };
   const standard = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     usePanelInfo: unusedStandardHook,
     useWorkspaces: unusedStandardHook,
     useSessions: unusedStandardHook,
-    useSessionStatus: unusedStandardHook,
     useSessionRetainInfo: unusedStandardHook,
     useResource: unusedStandardHook,
     ...allowAllAccess,
@@ -3708,7 +3711,7 @@ describe("PluginManagerPage", () => {
         open: true,
         spec: "x",
         phase: "failed",
-        failure: { reason: "ERR_PNPM_ADDING_TO_ROOT", code: "operation-error" },
+        failure: { reason: "ERR_PNPM_ADDING_TO_ROOT", error: { code: "operation-error" } as never },
       },
     });
     expect(screen.getByText("ERR_PNPM_ADDING_TO_ROOT")).toBeTruthy();
@@ -4638,7 +4641,7 @@ describe("PluginManagerPage", () => {
         notice: {
           kind: "failed",
           action: "rowDisable",
-          code: "operation-error",
+          error: { code: "operation-error" } as never,
           reason: "EACCES",
           packageName: "pkg-1",
           seq: 6,

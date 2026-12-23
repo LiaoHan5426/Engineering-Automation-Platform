@@ -87,7 +87,7 @@ async function runtimeWithFrame(
       (
         props: PropsRenderSlots<keyof typeof CHILDREN> &
           GlobalStandardProps &
-          import('@deepseek-ai/dsh-client-ui-slots').PropsRenderFactories,
+          import('@deepseek-ai/dsh-client-ui-slots/client').PropsRenderFactories,
       ) => {
         const bound = bindSnapshotSelector(reference)(value => value)
         return () => h(Frame, { ...props, reference: bound.value })
@@ -535,7 +535,7 @@ describe('stores', () => {
       defineComponent(
         (
           props: SessionStandardProps & {
-            useStore: import('@deepseek-ai/dsh-client-ui-slots').SnapshotSelectorHook<{
+            useStore: import('@deepseek-ai/dsh-client-ui-slots/client').SnapshotSelectorHook<{
               note: string
             }>
           },
@@ -976,12 +976,14 @@ describe('fixture session face', () => {
       { name: 'trt.chat' },
       defineComponent(
         (props: SessionStandardProps & GlobalStandardProps) => {
-          const running = props.useSessionStatus(status =>
+          const running = (props as unknown as {
+            useSessionStatus: (select: (snapshot: Map<SessionId, { running: boolean }>) => string) => { value: string }
+          }).useSessionStatus(status =>
             String(status.get(props.sessionId)?.running),
           )
           return () => h('span', null, ['running:', running.value])
         },
-        { props: ['useSessionStatus', 'sessionId'] },
+        { props: ['useSessionStatus', 'sessionId'] as unknown as ('sessionId')[] },
       ),
     )
     const view = runtime.renderRoot()

@@ -417,7 +417,7 @@ describe("older history", () => {
   }
   it("prefetches one older page on the first content commit in a real scrollport", async () => {
     vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(800);
-    const loadOlder = vi.fn(async (): Promise<LoadOlderResult> => "grew");
+    const loadOlder = vi.fn(async (): Promise<LoadOlderResult> => "prepared");
     mount(twoTurns(), loadOlder);
     await act(async () => {});
     expect(loadOlder).toHaveBeenCalledTimes(1);
@@ -454,7 +454,7 @@ describe("older history", () => {
     expect(loadOlder).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("status").textContent).toBe(say("loadOlder.loading"));
     await act(async () => {
-      firstPage.resolve("grew");
+      firstPage.resolve("prepared");
     });
     expect(screen.getByRole("button", { name: say("loadOlder") })).toBeTruthy();
     expect(screen.queryByText(say("loadOlder.done"))).toBeNull();
@@ -467,12 +467,12 @@ describe("older history", () => {
     expect(loadOlder).toHaveBeenCalledTimes(2);
   });
   it("ignores a scroll away from the top and keeps an empty snapshot quiet", async () => {
-    const emptyLoad = vi.fn(async (): Promise<LoadOlderResult> => "grew");
+    const emptyLoad = vi.fn(async (): Promise<LoadOlderResult> => "prepared");
     mount({ turns: [], stepCount: 0 }, emptyLoad);
     await act(() => fireEvent.scroll(scrollRegion()));
     expect(emptyLoad).not.toHaveBeenCalled();
     cleanup();
-    const loadOlder = vi.fn(async (): Promise<LoadOlderResult> => "grew");
+    const loadOlder = vi.fn(async (): Promise<LoadOlderResult> => "prepared");
     mount(twoTurns(), loadOlder);
     const scroller = scrollRegion();
     const metrics = scrollDouble(scroller, 1000, 200);
@@ -535,7 +535,7 @@ describe("older history", () => {
     });
     metrics.height = 1500;
     await act(async () => {
-      gate.resolve("grew");
+      gate.resolve("prepared");
     });
     expect(metrics.top).toBe(500);
   });

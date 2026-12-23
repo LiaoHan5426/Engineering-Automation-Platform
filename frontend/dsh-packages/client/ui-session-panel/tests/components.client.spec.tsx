@@ -13,7 +13,7 @@ import { PanelFold } from '../src/client/PanelFold.tsx';
 import { ProjectRow } from '../src/client/ProjectRow.tsx';
 import { SessionPanel } from '../src/client/SessionPanel.tsx';
 import { SessionPanelToggle } from '../src/client/SessionPanelToggle.tsx';
-import type { EnvironmentSectionProps, PanelDetailsProps, ProjectRowProps, SessionPanelDockable, SessionPanelProbes, SessionPanelProps, SessionPanelSectionEntry, SessionPanelSectionOwnerProps, SessionPanelToggleProps, SessionPanelVisibility, } from '../src/client/slots.ts';
+import type { EnvironmentSectionProps, PanelDetailsProps, ProjectRowProps, SessionPanelDockable, SessionPanelProbes, SessionPanelProps, SessionPanelSection, SessionPanelSectionOwnerProps, SessionPanelToggleProps, SessionPanelVisibility, } from '../src/client/slots.ts';
 import { SessionPanelState } from '../src/client/visibility.ts';
 import { en, zh } from '../src/client/locales.ts';
 const SID = 'session-1' as SessionId;
@@ -125,9 +125,9 @@ describe('SessionPanelToggle', () => {
     });
 });
 describe('SessionPanel', () => {
-    const SECTIONS: readonly SessionPanelSectionEntry[] = [
-        { id: 'environment', label: '环境' },
-        { id: 'change-requests', label: '变更请求' },
+    const SECTIONS: readonly SessionPanelSection[] = [
+        { id: 'environment', label: '环境', kind: 'slot' },
+        { id: 'change-requests', label: '变更请求', kind: 'slot' },
     ];
     /** Ids of the probes the rendered panels created, so a later props object answers for the mounted panel. */
     const probeIds = new Set<string>();

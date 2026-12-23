@@ -72,6 +72,7 @@
     "@deepseek-ai/dsh-error": "0.3.0-rc.4"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-session": "catalog:dsh",
     "@deepseek-ai/dsh-session-store": "catalog:dsh",
     "@deepseek-ai/cordis": "catalog:dsh",
@@ -159,7 +160,8 @@
     "@deepseek-ai/dsh-session-data-persisted": "catalog:dsh",
     "@eap/dsh-pack": "workspace:*",
     "vue": "catalog:",
-    "clsx": "catalog:"
+    "clsx": "catalog:",
+    "@deepseek-ai/dsh-loader-smoke": "catalog:dsh"
   },
   "files": [
     "icon.svg",

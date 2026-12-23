@@ -5,7 +5,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { DesktopHostProcess } from '../src/host-process.ts'
 import { createSharedTextureChannel, parseSharedTextureHostRequest } from '../src/shared-texture/channel.ts'
 import type { SharedTextureHostLink } from '../src/shared-texture/presenter.ts'

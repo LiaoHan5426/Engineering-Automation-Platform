@@ -15,7 +15,7 @@ import { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import type { ConnectionFetchRoute } from '@deepseek-ai/dsh-client-connection'
 import * as SessionStore from '@deepseek-ai/dsh-session-store'
 import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { type Session, SessionId } from '@deepseek-ai/dsh-session'
 import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import * as SessionDataPersisted from '@deepseek-ai/dsh-session-data-persisted'
 import * as SessionProjection from '@deepseek-ai/dsh-session-projection'
@@ -162,11 +162,16 @@ async function boot(
     createAgent: () => Promise.reject(new Error('the import creates Agents from data only')),
     resume: () => Promise.reject(new Error('the import creates Agents from data only')),
     createFromData: async (ownerCtx: Context, data: SessionData, options: CreateAgentFromDataOptions): Promise<AgentHandle> => {
-      const session = ctx.sessions.prepare(data, { mode: options.mode })
+      const sessions = ctx.sessions as unknown as {
+        prepare: (data: SessionData, options: { mode: unknown }) => Session;
+        enter: (session: Session) => () => void;
+        announce: (session: Session) => void;
+      };
+      const session = sessions.prepare(data, { mode: options.mode })
       // As the agent loop does: store the seed and markers before the Session enters the store.
       await data.flush()
-      const leave = ctx.sessions.enter(session)
-      ctx.sessions.announce(session)
+      const leave = sessions.enter(session)
+      sessions.announce(session)
       const agent = {} as Agent
       Object.assign(agent, { id: session.id, session, status: 'idle', ctx: ownerCtx })
       await ctx.agents.register(agent)
@@ -252,7 +257,7 @@ it('imports an uploaded archive through the registered route into a chosen Works
     .toEqual([[sessionId, workspacePath, BASE + 1_999]])
   // The Agent created on the imported data announced the Session, so the cache writes its rows and the cold list reads
   // the title. The cache starts that write without the import waiting for it, so the row is read once it has landed.
-  expect(ctx.sessions.get(sessionId)).toBeUndefined()
+  expect((ctx.sessions as unknown as { get: (id: SessionId) => unknown }).get(sessionId)).toBeUndefined()
   const header = stored[0]!.header
   await vi.waitFor(() => {
     expect(ctx.sessionProjectionCache.checkpointRowsForHeader(header)).toBeDefined()

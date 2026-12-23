@@ -47,6 +47,7 @@
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/dsh-client-locale": "catalog:dsh",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-system-prompt": "catalog:dsh",
     "@deepseek-ai/dsh-tool-registry-native": "catalog:dsh",
     "@deepseek-ai/dsh-tools": "catalog:dsh",

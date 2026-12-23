@@ -77,7 +77,7 @@ function fixture(recording?: Recording, navigable = true) {
           preparation: { phase: "ready" },
         },
       ],
-      selection: { providerId: id, language: "auto" },
+      selection: { mode: "explicit", providerId: id, language: "auto" },
       maxAudioBytes: 100,
       maxDurationSeconds: 120,
     },
@@ -187,7 +187,7 @@ it("keeps provider and language fixed and preserves conflicting text for explici
   await act(() => {
     b.readiness.set({
       ...state,
-      catalog: { ...state.catalog!, selection: { providerId: id, language: "en" } },
+      catalog: { ...state.catalog!, selection: { mode: "explicit", providerId: id, language: "en" } },
     });
   });
   await stop();

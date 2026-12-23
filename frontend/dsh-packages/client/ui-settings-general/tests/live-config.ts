@@ -30,7 +30,7 @@ export async function liveConfig(ctx: Context, plugin: Plugin, initial: object =
     fiber.resolveConfig(next)
     await entry.update({ config: next })
     await entry.fiber!.await()
-    ctx.emit('app-boot/config-reload')
+    ;(ctx.emit as (event: string) => void)('app-boot/config-reload')
   }
   return {
     entry,

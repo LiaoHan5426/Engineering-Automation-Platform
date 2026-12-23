@@ -2,6 +2,7 @@
  * Fixed browser Hooks for hand-built component props and the Slot test renderer.
  * @module @deepseek-ai/dsh-client-test-runtime/src/responsive
  */
+import { defineComponent, shallowRef } from 'vue'
 import { Service, type Context } from '@deepseek-ai/cordis'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer-vue/client'
@@ -12,7 +13,9 @@ export type ResponsiveStandardProps = Pick<GlobalStandardProps,
   'useMediaQuery' | 'useMobile' | 'useDocumentPortal' | 'useDocumentViewport'>
 
 type PortalComponent = ReturnType<ResponsiveStandardProps['useDocumentPortal']>
-const InlinePortal: PortalComponent = ({ children }) => children
+const InlinePortal: PortalComponent = defineComponent((_props, { slots }) => () => slots.default?.(), {
+  props: ['container', 'class', 'style'],
+}) as unknown as PortalComponent
 
 /** Fixed answers of {@link responsiveHooks}. */
 export interface ResponsiveHookOptions {
@@ -34,10 +37,10 @@ export interface ResponsiveHookOptions {
 export function responsiveHooks(options: ResponsiveHookOptions = {}): ResponsiveStandardProps {
   const {
     mobile = false, matches = () => false,
-    viewport = { width: 1024, height: 768 }, portal = InlinePortal,
+    viewport = shallowRef({ width: 1024, height: 768 }), portal = InlinePortal,
   } = options
   return {
-    useMediaQuery: query => matches(query),
+    useMediaQuery: (query: string) => matches(query),
     useMobile: () => mobile,
     useDocumentPortal: () => portal,
     useDocumentViewport: () => viewport,

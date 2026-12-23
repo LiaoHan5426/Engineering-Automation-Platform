@@ -139,7 +139,7 @@ describe('ui-sidebar-documentpreview apply', () => {
     const registration = registered.find(entry => entry.component === TextPreview)
     if (registration === undefined) throw new Error('missing preview registration')
     const instance = (registration.store as TextStore).create()
-    const inject = registration.inject as (sessionId: SessionId, actions: typeof instance.actions) => TextPreviewInjected
+    const inject = registration.inject as (sessionId: SessionId, actions: typeof instance.actions) => TextPreviewInjected & { hooks: { directoryPreviews: import('@deepseek-ai/dsh-client-store').ObservableSnapshot<boolean> } }
     const { directoryPreviews } = inject(SESSION, instance.actions).hooks
     // Every panel reads one source, so the renderer binds one hook for all of them.
     expect(inject('s-other' as SessionId, instance.actions).hooks.directoryPreviews).toBe(directoryPreviews)

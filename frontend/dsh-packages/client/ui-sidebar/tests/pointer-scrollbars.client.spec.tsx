@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { h as vueH, shallowRef } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * Pointer-revealed scrollbars, the shell's half: which class state the column
  * carries as the pointer crosses it. The stylesheet rule that state drives is
  * asserted in scrollbar-quiet-styles.spec.ts (node environment — a jsdom spec
  * has no file: module URL to read the sheet through).
  */
-import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { fireEvent } from "@testing-library/dom";
 import { cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
@@ -19,7 +19,10 @@ import { en } from "../src/client/locales.ts";
 const useResource = (() => {
     throw new Error("unused resource hook");
 }) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) => shallowRef(selector({
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+    return ((selector: (value: T) => unknown = (value) => value) => shallowRef(selector(get()))) as SnapshotSelectorHook<T>;
+}
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = snapshotHook(() => ({
     activePanelId: null
 }));
 /** Pinned column box; the shell compares pointer coordinates against it. */
@@ -30,9 +33,6 @@ const t: SidebarRootComponentProps["t"] = (key) => (en as Record<string, string>
 const neverHook = (() => {
     throw new Error("shell must not read global hooks");
 }) as never;
-type AttentionSnapshot = Parameters<Parameters<SidebarRootComponentProps["useSessionStatus"]>[0]>[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: SidebarRootComponentProps["useSessionStatus"] = (selector) => shallowRef(selector(noAttention));
 afterEach(() => {
     cleanup();
 });
@@ -45,20 +45,22 @@ function mountColumn(): {
     quiet: () => boolean;
 } {
     const view = render(vueH(SidebarRoot, {
+        ...responsiveHooks(),
+        ...themeHooks(),
         drawer: false,
         collapsed: false,
         width: 300,
+        animating: false,
         useSessions: neverHook,
-        useSessionStatus: useSessionStatus,
         useSessionRetainInfo: neverHook,
         usePanelInfo: usePanelInfo,
         selectPanel: () => {
         },
-        usePanels: (selector) => shallowRef(selector([])),
-        useEntryPins: (selector) => shallowRef(selector([])),
-        useEntryActions: (selector) => shallowRef(selector(false)),
+        usePanels: snapshotHook(() => []),
+        useEntryPins: snapshotHook(() => []),
+        useEntryActions: snapshotHook(() => false),
         setPinned: vi.fn(),
-        useShortcuts: (selector) => shallowRef(selector([])),
+        useShortcuts: snapshotHook(() => []),
         useContextMenu: contextMenuHook(),
         useResource: useResource,
         useWorkspaces: neverHook,

@@ -1,7 +1,7 @@
 import { h, shallowRef, computed, nextTick } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
-import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
+import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { fireEvent, screen, waitFor } from "@testing-library/dom";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
@@ -23,15 +23,21 @@ import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import { SettingsDescribeMirror } from "@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts";
 import { SettingsDocumentStore } from "../src/client/settings-document-store.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+  return ((selector: (value: T) => unknown = (value) => value) =>
+    computed(() => selector(get()))) as SnapshotSelectorHook<T>;
+}
+
 const useResource = (() =>
   shallowRef({
     status: "none" as const,
     value: undefined,
     failure: undefined,
     reload: () => {},
-  })) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+  })) as unknown as GlobalStandardProps["useResource"];
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = snapshotHook(() => ({
+  activePanelId: null,
+}));
 /** Store over a real mirror derived from the same scripted context. */
 function derivedDocumentStore(remote: object) {
   const ctx = { remote } as never;
@@ -56,13 +62,10 @@ const t: TriggerContentProps["t"] = (key) => (en as Record<string, string>)[key]
 const unusedHook = (() => {
   throw new Error("unused by settings-general components");
 }) as never;
-type AttentionSnapshot = Parameters<Parameters<TriggerContentProps["useSessionStatus"]>[0]>[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: TriggerContentProps["useSessionStatus"] = (selector) =>
-  computed(() => selector(noAttention));
 const kit = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   useSessions: unusedHook,
-  useSessionStatus,
   usePanelInfo,
   useSessionRetainInfo: () => shallowRef(undefined),
   useResource,
@@ -77,12 +80,8 @@ describe("Desktop collapsed update badge", () => {
     const props = {
       ...kit,
       t,
-      useDesktopUpdate: ((select) => computed(() => select(state.value))) as InstanceType<
-        typeof DesktopUpdateBadge
-      >["$props"]["useDesktopUpdate"],
-      useConnectionState: ((select) => computed(() => select(connection.value))) as InstanceType<
-        typeof DesktopUpdateBadge
-      >["$props"]["useConnectionState"],
+      useDesktopUpdate: snapshotHook(() => state.value),
+      useConnectionState: snapshotHook(() => connection.value),
     };
     const view = render(h(DesktopUpdateBadge, { ...props }));
     expect(screen.queryByRole("img")).toBeNull();
@@ -367,7 +366,7 @@ describe("Host release change confirmation", () => {
     const props: HostReleasePromptProps = {
       ...kit,
       t: (key) => dictionary[key] ?? key,
-      useReleaseChange: (select) => computed(() => select(change)),
+      useReleaseChange: snapshotHook(() => change),
       dismissRelease,
       reloadPage,
     };
@@ -451,7 +450,7 @@ it("shows channel load errors and waits for an explicit selection to settle", as
   expect(screen.getByRole("alert").textContent).toBe(en["desktop.channel.readError"]);
   state = {
     failed: false,
-    state: { channel: null, packagedChannel: "nightly", changing: false, error: "format" },
+    state: { channel: null, unlocked: true, changing: false, error: "format" },
   };
   await act(() => {
     store.set(state);
@@ -469,7 +468,7 @@ it("shows channel load errors and waits for an explicit selection to settle", as
   pending.resolve(undefined);
   state = {
     failed: false,
-    state: { channel: "stable", packagedChannel: "nightly", changing: false },
+    state: { channel: "stable", unlocked: true, changing: false },
   };
   await act(() => {
     store.set(state);
@@ -487,7 +486,7 @@ it("shows channel load errors and waits for an explicit selection to settle", as
   });
   state = {
     failed: false,
-    state: { channel: "nightly", packagedChannel: "nightly", changing: true },
+    state: { channel: "nightly", unlocked: true, changing: true },
   };
   await act(() => {
     store.set(state);
@@ -504,13 +503,14 @@ it("shows channel load errors and waits for an explicit selection to settle", as
 it("keeps the failure toast after Settings unmounts and rolls back the remounted selector", async () => {
   const state: DesktopChannelState = {
     channel: "nightly",
-    packagedChannel: "nightly",
+    unlocked: true,
     changing: false,
   };
   const reply = Promise.withResolvers<DesktopChannelChangeResult>();
   const source = new DesktopChannelSource({
     get: async () => state,
     set: () => reply.promise,
+    unlockNightly: () => reply.promise,
     subscribe: () => () => {},
   });
   const useChannel = bindSnapshotSelector(source.store);

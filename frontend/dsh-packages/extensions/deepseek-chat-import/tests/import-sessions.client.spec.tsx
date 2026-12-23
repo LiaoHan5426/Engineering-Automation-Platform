@@ -4,8 +4,11 @@ import {
   allowAllAccess,
   contextMenuHook,
   makeTranslate,
+  responsiveHooks,
+  themeHooks,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import { act, cleanup, fireEvent, render } from "./vue-render.client.ts";
+import { within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type {
   SessionListState,
@@ -15,15 +18,15 @@ import type {
   WorkspaceId,
   WorkspaceSnapshot,
 } from "@deepseek-ai/dsh-api-workspace-controller/client";
-import type { GlobalStandardProps, PropsRenderFactories } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { GlobalStandardProps, PropsRenderFactories, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type { WorkspacePickerInput } from "@deepseek-ai/dsh-client-ui-workspace-vue/client";
-import { ImportSessionsAction } from "../src/client/ImportSessions.tsx";
+import { ImportSessionsRow } from "../src/client/ImportSessions.tsx";
 import type {
   DeepseekChatImportOutcome,
-  ImportSessionsActionProps,
+  ImportSessionsRowProps,
 } from "../src/client/ImportSessions.tsx";
-import type { UploadProgress } from "../src/client/upload.ts";
+import type { ImportProgress } from "../src/client/upload.ts";
 import { en } from "../src/client/locales.ts";
 import type { DeepseekChatImportResult } from "../src/types.ts";
 const unused = (): never => {
@@ -33,10 +36,9 @@ const W1 = "w1" as WorkspaceId;
 const W2 = "w2" as WorkspaceId;
 const sid = (id: string) => id as SessionId;
 /** Selector hook over one fixed snapshot, as the renderer binds a standard source. */
-function hook<T>(snapshot: T) {
-  return function select<S>(selector: (state: T) => S) {
-    return computed(() => selector(snapshot));
-  };
+function hook<T>(snapshot: T): SnapshotSelectorHook<T> {
+  return ((selector: (state: T) => unknown = (state) => state) =>
+    computed(() => selector(snapshot))) as SnapshotSelectorHook<T>;
 }
 const view = (id: string, title: string, sessionIds: SessionId[]) => ({
   workspaceId: id as WorkspaceId,
@@ -78,11 +80,10 @@ const RESULT: DeepseekChatImportResult = {
   omittedByLimit: 1,
   skipped: [{ conversationId: "c4", title: null, reason: "conversation has no messages" }],
 };
-type ImportArchive = ImportSessionsActionProps["importArchive"];
+type ImportArchive = ImportSessionsRowProps["importArchive"];
 function bench(
   options: {
     allowed?: boolean;
-    wide?: boolean;
     current?: string;
     importArchive?: ImportArchive;
   } = {},
@@ -94,35 +95,42 @@ function bench(
     picker = occurrence;
     return occurrence.open ? vueH("div", { role: "menu", "aria-label": "workspace menu" }) : null;
   };
-  const useRemoteAccess = vi.fn<GlobalStandardProps["useRemoteAccess"]>(() =>
-    computed(() => options.allowed ?? true),
-  );
+  const useRemoteAccess = vi.fn(
+    () => ({ value: options.allowed ?? true }),
+  ) as unknown as GlobalStandardProps["useRemoteAccess"];
   const standard: GlobalStandardProps = {
     useSessions: hook(sessions(options.current ?? "s-current")),
-    useSessionStatus: unused,
     useSessionRetainInfo: unused,
     usePanelInfo: unused,
     useResource: unused,
     useContextMenu: contextMenuHook(),
     useWorkspaces: hook(workspaces),
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     useRemoteAccess,
   };
   const importArchive = options.importArchive ?? vi.fn<ImportArchive>();
-  const props: ImportSessionsActionProps = {
+  const reportError = vi.fn<(text: string) => void>();
+  const props: ImportSessionsRowProps = {
     ...standard,
-    wide: options.wide ?? true,
+    readHostLimits: vi.fn(async () => null),
+    loadAccount: vi.fn(async () => null),
+    reportError,
+    signIn: vi.fn(),
+    formatTime: () => "",
+    importAccount: vi.fn(),
     importArchive,
+    useAccountSource: hook({ offered: false, signedIn: false, canSignIn: false, revision: 0 }),
     renderFactorySlot,
     t: makeTranslate(en),
-    // The layer wraps the New-session row content the sidebar owner passes in.
-    children: vueH("span", { "data-testid": "new-session-content" }, ["New session"]),
   };
-  const rendered = render(vueH(ImportSessionsAction, { ...props }));
+  const rendered = render(vueH(ImportSessionsRow, { ...props }));
   return {
     view: rendered,
     useRemoteAccess,
     importArchive,
+    reportError,
     picker: () => {
       if (picker === undefined) throw new Error("workspace picker not rendered");
       return picker;
@@ -130,8 +138,11 @@ function bench(
   };
 }
 async function open(view: ReturnType<typeof render>) {
-  await fireEvent.click(view.getByRole("button", { name: "Import DeepSeek chats" }));
-  return view.getByRole("dialog", { name: "Import DeepSeek chat history" });
+  await fireEvent.click(view.getByRole("button", { name: "Import" }));
+  return await view.findByRole("dialog", { name: "Import DeepSeek chats" });
+}
+function dialogImportButton(dialog: HTMLElement) {
+  return within(dialog).getByRole("button", { name: "Import" });
 }
 async function choose(
   view: ReturnType<typeof render>,
@@ -144,31 +155,29 @@ async function choose(
   return file;
 }
 afterEach(cleanup);
-describe("ImportSessionsAction", () => {
-  it("keeps the New-session row content and adds no trigger for a Peer without import access", () => {
+describe("ImportSessionsRow", () => {
+  it("renders nothing for a Peer without import access", () => {
     const { view, useRemoteAccess } = bench({ allowed: false });
-    expect(view.getByTestId("new-session-content")).toBeTruthy();
-    expect(view.queryByRole("button", { name: "Import DeepSeek chats" })).toBeNull();
+    expect(view.queryByRole("button", { name: "Import" })).toBeNull();
     expect(view.queryByRole("dialog")).toBeNull();
     expect(useRemoteAccess).toHaveBeenCalledWith("deepseekChatImport/limits");
   });
   it("renders the row content before its trigger", () => {
     const { view } = bench();
-    const content = view.getByTestId("new-session-content");
-    expect(content.nextElementSibling).toBe(
-      view.getByRole("button", { name: "Import DeepSeek chats" }),
-    );
+    const title = view.getByText("Import DeepSeek chats");
+    const trigger = view.getByRole("button", { name: "Import" });
+    expect(title.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
   it("uploads the chosen file into the chosen workspace and summarizes the result", async () => {
     const pending = Promise.withResolvers<DeepseekChatImportOutcome>();
-    let report: ((progress: UploadProgress) => void) | undefined;
+    let report: ((progress: ImportProgress) => void) | undefined;
     const importArchive = vi.fn<ImportArchive>((_file, _workspace, onProgress) => {
       report = onProgress;
       return pending.promise;
     });
-    const { view, picker } = bench({ importArchive, wide: false });
+    const { view, picker } = bench({ importArchive });
     const dialog = await open(view);
-    const submit = view.getByRole("button", { name: "Import" });
+    const submit = dialogImportButton(dialog);
     expect(submit).toHaveProperty("disabled", true);
     // The current Session's workspace is preselected.
     expect(view.getByRole("button", { name: /project-one/ })).toBeTruthy();
@@ -186,43 +195,46 @@ describe("ImportSessionsAction", () => {
     });
     expect(picker()).toMatchObject({ open: false, selectedId: W2 });
     expect(view.getByRole("button", { name: /project-two/ })).toBeTruthy();
-    await fireEvent.click(view.getByRole("button", { name: "Import" }));
+    await fireEvent.click(dialogImportButton(dialog));
     expect(importArchive).toHaveBeenCalledWith(
       file,
       W2,
       expect.any(Function),
       expect.any(AbortSignal),
     );
-    expect(view.getByRole("button", { name: "Uploading 0%" })).toHaveProperty("disabled", true);
+    expect(view.getByRole("status").textContent).toBe("Uploading 0%");
     const bar = () => view.getByRole("progressbar");
     await act(() => {
       report?.({ phase: "uploading", fraction: 0.375 });
     });
-    expect(view.getByRole("button", { name: "Uploading 37%" })).toBeTruthy();
+    expect(view.getByRole("status").textContent).toBe("Uploading 37%");
     expect([
-      bar().getAttribute("value"),
-      bar().getAttribute("max"),
+      bar().getAttribute("aria-valuenow"),
+      bar().getAttribute("aria-valuemax"),
       bar().getAttribute("aria-label"),
     ]).toEqual(["0.375", "1", "Uploading 37%"]);
     await act(() => {
       report?.({ phase: "reading" });
     });
-    expect(view.getByRole("button", { name: "Importing…" })).toBeTruthy();
-    expect(bar().hasAttribute("value")).toBe(false);
+    expect(view.getByRole("status").textContent).toBe("Importing…");
+    expect(bar().hasAttribute("aria-valuenow")).toBe(false);
     await act(() => {
       report?.({ phase: "importing", done: 1, total: 3 });
     });
-    expect(view.getByRole("button", { name: "Importing 1/3" })).toBeTruthy();
-    expect([bar().getAttribute("value"), bar().getAttribute("max")]).toEqual(["1", "3"]);
+    expect(view.getByRole("status").textContent).toBe("Importing 1/3");
+    expect([bar().getAttribute("aria-valuenow"), bar().getAttribute("aria-valuemax")]).toEqual([
+      "1",
+      "3",
+    ]);
     await act(async () => {
       pending.resolve({ ok: true, result: RESULT });
     });
     expect(view.queryByRole("progressbar")).toBeNull();
     expect(view.getByRole("status").textContent).toBe(
       [
-        "Imported 2 sessions into the project-two workspace.",
-        "1 older conversation exceeded the import limit and was not imported.",
+        "Imported 2 sessions into project-two.",
         "1 conversation could not be imported.",
+        "1 older conversation exceeded the import limit and was not imported.",
       ].join(""),
     );
     await fireEvent.click(view.getByRole("button", { name: "Done" }));
@@ -237,16 +249,16 @@ describe("ImportSessionsAction", () => {
       }),
     );
     const { view } = bench({ importArchive });
-    await open(view);
+    const dialog = await open(view);
     await choose(view);
     await act(async () => {
-      await fireEvent.click(view.getByRole("button", { name: "Import" }));
+      await fireEvent.click(dialogImportButton(dialog));
     });
     expect(view.getByRole("status").textContent).toBe(
       [
-        "Imported 1 session into the project-one workspace.",
-        "2 older conversations exceeded the import limit and were not imported.",
+        "Imported 1 session into project-one.",
         "2 conversations could not be imported.",
+        "2 older conversations exceeded the import limit and were not imported.",
       ].join(""),
     );
   });
@@ -255,24 +267,25 @@ describe("ImportSessionsAction", () => {
       .fn<ImportArchive>()
       .mockRejectedValueOnce(new Error("limits unavailable"))
       .mockRejectedValueOnce("offline");
-    const { view } = bench({ importArchive });
-    await open(view);
+    const { view, reportError } = bench({ importArchive });
+    const dialog = await open(view);
     await choose(view);
     await act(async () => {
-      await fireEvent.click(view.getByRole("button", { name: "Import" }));
+      await fireEvent.click(dialogImportButton(dialog));
     });
-    expect(view.getByRole("alert").textContent).toBe("Import failed: limits unavailable");
+    expect(reportError).toHaveBeenLastCalledWith("Import failed: limits unavailable");
     await act(async () => {
-      await fireEvent.click(view.getByRole("button", { name: "Import" }));
+      await fireEvent.click(dialogImportButton(dialog));
     });
-    expect(view.getByRole("alert").textContent).toBe("Import failed: offline");
+    expect(reportError).toHaveBeenLastCalledWith("Import failed: offline");
     const pending = Promise.withResolvers<DeepseekChatImportOutcome>();
     importArchive.mockReturnValueOnce(pending.promise);
-    await fireEvent.click(view.getByRole("button", { name: "Import" }));
+    await fireEvent.click(dialogImportButton(dialog));
     await fireEvent.click(view.getByRole("button", { name: "Cancel" }));
     await act(async () => {
       pending.reject(new Error("aborted"));
     });
+    expect(reportError).toHaveBeenCalledTimes(2);
     expect(view.queryByRole("dialog")).toBeNull();
   });
   it("omits empty summary lines and toggles and closes the workspace menu", async () => {
@@ -283,7 +296,7 @@ describe("ImportSessionsAction", () => {
       }),
     );
     const { view, picker } = bench({ importArchive });
-    await open(view);
+    const dialog = await open(view);
     await fireEvent.click(view.getByRole("button", { name: /project-one/ }));
     await fireEvent.click(view.getByRole("button", { name: /project-one/ }));
     expect(picker().open).toBe(false);
@@ -294,30 +307,34 @@ describe("ImportSessionsAction", () => {
     expect(picker().open).toBe(false);
     await choose(view);
     await act(async () => {
-      await fireEvent.click(view.getByRole("button", { name: "Import" }));
+      await fireEvent.click(dialogImportButton(dialog));
     });
     expect(view.getByRole("status").textContent).toBe(
-      "Imported 2 sessions into the project-one workspace.",
+      "Imported 2 sessions into project-one.",
     );
   });
   it("starts without a workspace when the current Session belongs to none", async () => {
     const { view, picker } = bench({ current: "loose" });
-    await open(view);
+    const dialog = await open(view);
     expect(view.getByRole("button", { name: /Choose workspace/ })).toBeTruthy();
     expect(picker().selectedId).toBeUndefined();
     await choose(view);
-    expect(view.getByRole("button", { name: "Import" })).toHaveProperty("disabled", true);
+    expect(dialogImportButton(dialog)).toHaveProperty("disabled", true);
   });
   it("opens the browser file chooser and ignores an empty selection", async () => {
     const { view } = bench();
     await open(view);
     const input = view.getByLabelText("Export file") as HTMLInputElement;
     const click = vi.spyOn(input, "click");
-    await fireEvent.click(view.getByRole("button", { name: "Choose file…" }));
+    await fireEvent.click(
+      view.getByRole("button", { name: /Drop a ZIP file here, or click to choose/ }),
+    );
     expect(click).toHaveBeenCalledOnce();
     expect(input.accept).toBe(".zip,application/zip");
     await fireEvent.change(input, { target: { files: [] } });
-    expect(view.getByRole("button", { name: "Choose file…" })).toBeTruthy();
+    expect(
+      view.getByRole("button", { name: /Drop a ZIP file here, or click to choose/ }),
+    ).toBeTruthy();
   });
   it.each([
     [
@@ -349,35 +366,34 @@ describe("ImportSessionsAction", () => {
         ...failure,
       }),
     );
-    const { view, picker } = bench({ importArchive });
-    await open(view);
+    const { view, picker, reportError } = bench({ importArchive });
+    const dialog = await open(view);
     await choose(view);
     await act(async () => {
-      await fireEvent.click(view.getByRole("button", { name: "Import" }));
+      await fireEvent.click(dialogImportButton(dialog));
     });
-    expect(view.getByRole("alert").textContent).toBe(text);
-    expect(view.getByRole("button", { name: "Import" })).toHaveProperty("disabled", false);
+    expect(reportError).toHaveBeenLastCalledWith(text);
+    expect(dialogImportButton(dialog)).toHaveProperty("disabled", false);
     await choose(view);
-    expect(view.queryByRole("alert")).toBeNull();
     await act(async () => {
-      await fireEvent.click(view.getByRole("button", { name: "Import" }));
+      await fireEvent.click(dialogImportButton(dialog));
     });
     await act(() => {
       picker().onPick(W2);
     });
-    expect(view.queryByRole("alert")).toBeNull();
+    expect(reportError).toHaveBeenCalledTimes(2);
   });
   it("aborts the running import when the dialog closes and ignores its late progress and outcome", async () => {
     const pending = Promise.withResolvers<DeepseekChatImportOutcome>();
-    let report: ((progress: UploadProgress) => void) | undefined;
+    let report: ((progress: ImportProgress) => void) | undefined;
     const importArchive = vi.fn<ImportArchive>((_file, _workspace, onProgress) => {
       report = onProgress;
       return pending.promise;
     });
     const { view } = bench({ importArchive });
-    await open(view);
+    const dialog = await open(view);
     await choose(view);
-    await fireEvent.click(view.getByRole("button", { name: "Import" }));
+    await fireEvent.click(dialogImportButton(dialog));
     await fireEvent.click(view.getByRole("button", { name: "Cancel" }));
     expect(importArchive.mock.calls[0]?.[3].aborted).toBe(true);
     await act(() => {
@@ -391,9 +407,9 @@ describe("ImportSessionsAction", () => {
   it("aborts the running import when the action unmounts", async () => {
     const importArchive = vi.fn<ImportArchive>(() => new Promise(() => {}));
     const { view } = bench({ importArchive });
-    await open(view);
+    const dialog = await open(view);
     await choose(view);
-    await fireEvent.click(view.getByRole("button", { name: "Import" }));
+    await fireEvent.click(dialogImportButton(dialog));
     view.unmount();
     expect(importArchive.mock.calls[0]?.[3].aborted).toBe(true);
   });

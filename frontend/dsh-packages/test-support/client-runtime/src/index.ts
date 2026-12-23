@@ -23,7 +23,6 @@ import {
   Fragment,
   shallowRef,
   nextTick,
-  type ShallowRef,
   type VNodeChild,
 } from 'vue'
 import { within } from '@testing-library/dom'
@@ -115,12 +114,15 @@ export { usePinnedBrowserLanguages } from './locale-env.ts'
  * @returns Typed native selector hook.
  */
 export function bindSnapshotSelector<T>(source: HostObservable<T>): SnapshotSelectorHook<T> {
-  return <S>(select: (snapshot: T) => S, equal?: (left: S, right: S) => boolean) =>
+  return ((
+    select: (snapshot: T) => unknown = (snapshot: T) => snapshot,
+    equal?: (left: unknown, right: unknown) => boolean,
+  ) =>
     useObservableSelector(
       () => source,
       () => select,
       equal,
-    ) as Readonly<ShallowRef<S>>
+    )) as SnapshotSelectorHook<T>
 }
 
 /**

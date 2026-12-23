@@ -35,7 +35,7 @@ describe('viewer forwarded interactions', () => {
     const ownChild: ForkRecord = {
       childSessionId: 'own-child', shareId: 'share', sourceSessionId: 'source', boundary: 1, creator: actor, createdAt: '',
     }
-    ctx.remoteAccess.registerPolicy('share-viewer', createViewerAccessPolicy({
+    ;(ctx.remoteAccess as unknown as RemoteAccessService).registerPolicy('share-viewer', createViewerAccessPolicy({
       share: shareId => shareId === 'share'
         ? { shareId, sessionId: 'source', sessionIds: ['source'], allowsFork: true, viewerAdmitted: true, stopped: false, sessionMode: 'view' }
         : undefined,

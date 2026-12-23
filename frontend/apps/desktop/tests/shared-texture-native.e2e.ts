@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vite-plus/test'
 import { nativeBuildEnvironment } from '../scripts/native-package-builds.mjs'
 import { sharedTextureHopAddonPath, sharedTextureIngressAddonPath } from '../src/shared-texture/ingress.ts'
 

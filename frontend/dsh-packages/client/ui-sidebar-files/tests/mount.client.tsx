@@ -13,7 +13,7 @@ import { render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import type { RenderResult } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { onTestFinished, vi, type Mock } from "vite-plus/test";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
-import { contextMenuHook, makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type {
   SidebarRightTabActions,
@@ -209,8 +209,8 @@ function harness(
           })
         : null,
     sessionId: SESSION,
-    useSessions: <S,>(sel: (s: SessionListState) => S) =>
-      computed(() => sel(sessionsAt(placement.cwd))),
+    useSessions: (<S,>(sel: (s: SessionListState) => S = ((v: SessionListState) => v) as never) =>
+      computed(() => sel(sessionsAt(placement.cwd)))) as never,
     useStore: hookOf(instance),
     actions: instance.actions,
     ...members,
@@ -317,8 +317,9 @@ const unusedFactoryProps = {
   useFactorySlot: unusedFrameworkProp,
   useSession: unusedFrameworkProp,
   useProjection: unusedFrameworkProp,
+  ...responsiveHooks(),
+  ...themeHooks(),
   useAccess: unusedFrameworkProp,
-  useSessionStatus: unusedFrameworkProp,
   useSessionRetainInfo: unusedFrameworkProp,
   useSessionAccess: unusedFrameworkProp,
   useWorkspaces: unusedFrameworkProp,
@@ -329,7 +330,6 @@ const unusedFactoryProps = {
   useConversation: unusedFrameworkProp,
   useInput: unusedFrameworkProp,
   useChat: unusedFrameworkProp,
-  useTrajectory: unusedFrameworkProp,
   inputActions: {
     insertQuote: unusedFrameworkProp,
     captureInsertion: unusedFrameworkProp,

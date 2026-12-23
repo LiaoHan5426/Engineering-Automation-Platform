@@ -19,7 +19,6 @@ import {
   usePinnedBrowserLanguages,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionBehaviorOverrides } from "@deepseek-ai/dsh-client-test-runtime";
-import type { ClientRemote } from "@deepseek-ai/dsh-api-remotes/client";
 import type { ConnectionHandle } from "@deepseek-ai/dsh-client-connection/client";
 import {
   apply as applyConversation,
@@ -100,10 +99,10 @@ async function bench(
   };
   if (withBrowserRegistry) runtime.ctx.provide("sidebarRightTabs", sidebarRightTabs as never);
   runtime.ctx.provide("resources", { register: vi.fn(() => () => {}) } as never);
-  const openWorkspacePath = vi.fn<ClientRemote["session"]["openWorkspacePath"]>(() =>
-    Promise.resolve({ ok: true, value: { opened: true } }),
+  const openWorkspacePath = vi.fn(() =>
+    Promise.resolve({ ok: true as const, value: { opened: true } }),
   );
-  runtime.remote.provideNamespaces({ session: { openWorkspacePath } });
+  runtime.remote.provideNamespaces({ session: { openWorkspacePath } as never });
   const openSession = vi.fn<(id: SessionId) => void>();
   runtime.ctx.provide("uiWorkspace", {
     openWorkspace: vi.fn(async (_workspaceId: WorkspaceId, beforeOpen: (id: SessionId) => void) => {

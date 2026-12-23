@@ -46,7 +46,7 @@ function source() {
       return () => { resets.delete(listener) }
     },
   })
-  return { panel, streams, reset: () => { for (const listener of [...resets]) listener() }, resets }
+  return { panel, streams, reset: () => { for (const listener of resets) listener() }, resets }
 }
 
 /** Let the stream readers run every iteration that is ready. */
@@ -221,7 +221,7 @@ function page(hidden = false) {
     },
     set(next: boolean) {
       hidden = next
-      for (const listener of [...listeners]) listener()
+      for (const listener of listeners) listener()
     },
   }
 }
@@ -246,7 +246,7 @@ describe('a stream source that follows the page visibility', () => {
       },
       visibility: tab.visibility,
     })
-    return { panel, streams, tab, reset: () => { for (const listener of [...resets]) listener() } }
+    return { panel, streams, tab, reset: () => { for (const listener of resets) listener() } }
   }
 
   it('closes its stream once the page has been hidden for 30 seconds, keeps the value, and opens a stream when the page shows', async () => {
@@ -348,7 +348,7 @@ describe('change request states', () => {
     streams[0]?.push({ type: 'baseline', states: [listState(1), listState(2)] })
     streams[0]?.push({ type: 'changed', states: [listState(2, { state: 'merged' })] })
     await vi.waitFor(() => { expect(seen).toHaveLength(2) })
-    for (const listener of [...resets]) listener()
+    for (const listener of resets) listener()
     streams[1]?.push({ type: 'baseline', states: [listState(3)] })
     await vi.waitFor(() => { expect(seen).toHaveLength(3) })
     unsubscribe()

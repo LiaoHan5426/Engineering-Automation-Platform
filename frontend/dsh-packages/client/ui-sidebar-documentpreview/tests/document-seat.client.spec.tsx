@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { h as vueH, computed, defineComponent } from "vue";
+import { h as vueH, defineComponent } from "vue";
 /** Document extension registration and dispatch through the production Sidebar and Slot renderer. */
 import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
 import { byteResult } from "./fixtures.client.ts";
@@ -175,15 +175,15 @@ async function boot() {
             name: "sidebar.right.tab.document", key: id
         }, defineComponent((props: DocumentPreviewProps) => {
             const info = props.useTabInfo();
-            const resource = props.useResource<"file">(computed(() => props.resourceAddress));
+            const resource = props.useResource<"file">(props.resourceAddress);
             expect(resource).not.toHaveProperty("operations");
             expect("ctx" in props).toBe(false);
             expect("useDocumentPreview" in props).toBe(false);
             return () => vueH("div", {
                 "data-renderer": id,
                 "data-renderer-tab": info.value.tab.id,
-                "data-renderer-path": resource.value?.value?.absolutePath,
-                "data-renderer-version": resource.value?.value?.version
+                "data-renderer-path": resource.value?.absolutePath,
+                "data-renderer-version": resource.value?.version
             }, [
                 props.content.kind === "text"
                     ? props.content.text

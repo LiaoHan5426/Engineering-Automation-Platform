@@ -1,0 +1,4 @@
+{
+  "extends": "@eap/tsconfig/tests.json",
+  "include": ["**/*.ts", "**/*.tsx"]
+}

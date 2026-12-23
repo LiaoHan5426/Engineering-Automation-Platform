@@ -80,7 +80,6 @@ export function bundleRoster(
   }).data
   const anchors = layers.map(layer => layer.manifestPath)
   const rows: ClientRosterRow[] = []
-  const rowManifests = new Map<string, string>()
   const seen = new Set<string>()
   for (const { entry, disabled } of flattenGroups(entries)) {
     let name = exactPackageSpecifier(entry.name)

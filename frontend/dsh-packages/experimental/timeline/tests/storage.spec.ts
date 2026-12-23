@@ -108,7 +108,7 @@ describe('public Timeline storage', () => {
         kind: 'share-viewer',
         shareId: 'test-share',
         actor: { providerId: 'test', tenantId: 'test', subjectId: 'reader' },
-      },
+      } as never,
     })
     const handle = vi.fn<(_channel: string, _rpc: ConnectionRpcHandler) => void>()
     f.ctx.provide('connection', { rpc: { handle } } as never)

@@ -1,0 +1,18 @@
+{
+  // Shared editor-only options for each package's tests/tsconfig.json. Package
+  // tsconfigs include only src; tsserver walks up from tests/** to the nearer
+  // tests project. Not referenced by the solution tsconfig.json, so `vue-tsc -b`
+  // and builds never compile tests.
+  "extends": "../../tsconfig.client.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "rootDir": "../..",
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "types": ["node", "client-assets", "client-build-environment", "tests-env"]
+  }
+}

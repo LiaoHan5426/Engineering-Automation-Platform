@@ -212,9 +212,10 @@ async function mount(initial: TerminalViewState | undefined = idle, dictionary =
     });
   }
   const props: TerminalBodyProps = {
-    view: () => model,
+    view: (() => model) as unknown as TerminalBodyProps["view"],
     useTerminal,
-    useTheme: (select) => computed(() => select(themeRef.value)),
+    useTheme: ((select: (v: unknown) => unknown = (v) => v) =>
+      computed(() => select(themeRef.value))) as TerminalBodyProps["useTheme"],
     useTabInfo: () => computed(tab),
     t: makeTranslate(dictionary),
   };

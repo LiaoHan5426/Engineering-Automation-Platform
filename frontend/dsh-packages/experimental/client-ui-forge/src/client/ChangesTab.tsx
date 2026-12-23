@@ -167,8 +167,13 @@ export interface ChangesTabInjected {
     scope: ForgeLocalScope,
     signal: AbortSignal,
   ) => Promise<RemoteResult<ForgeLocalDiff>>
+  /** Apply a local Git write (stage, unstage, discard, restore). */
+  readonly localWrite: (
+    write: import('../types.ts').ForgeLocalWrite,
+  ) => Promise<RemoteResult<import('../types.ts').ForgeLocalWriteResult>>
   /** Read the branches the `branch` scope can compare with, whose names contain `query`; `signal` aborts the read. */
   readonly diffBases: (
+    head: string | null,
     query: string,
     signal: AbortSignal,
   ) => Promise<RemoteResult<ForgeBaseBranches>>
@@ -176,6 +181,7 @@ export interface ChangesTabInjected {
   readonly localText: (scope: ForgeLocalScope, path: string) => Promise<RemoteResult<string>>
   /** List the commits of the `branch` scope compared with `base`, or with the automatic fork point for null; `signal` aborts the read. */
   readonly localCommits: (
+    head: string | null,
     base: string | null,
     signal: AbortSignal,
   ) => Promise<RemoteResult<ForgeLocalCommits>>
@@ -199,6 +205,7 @@ export interface ChangesTabInjected {
   readonly changeRequestViewed: (
     url: string,
     headSha: string,
+    fresh: boolean,
     signal: AbortSignal,
   ) => Promise<RemoteResult<ForgeViewedFiles | null>>
   /** Set or clear the signed-in user's viewed mark on one file of a change request. */
@@ -233,8 +240,15 @@ export interface ChangesTabInjected {
   readonly copyPath: (path: string) => void
   /** Ask the Session's Agent to create a change request for its changes, reporting the outcome. */
   readonly createChangeRequest: () => void
-  /** Show a failure notice. */
-  readonly report: (key: ForgePanelKey, params?: Readonly<Record<string, string>>) => void
+  /** Show a notice. */
+  readonly report: (
+    key: ForgePanelKey,
+    options?: {
+      readonly tone?: 'success' | 'failure'
+      readonly params?: Readonly<Record<string, string>>
+      readonly undo?: () => void
+    },
+  ) => void
 }
 export interface ChangesViewTab {
   readonly id: string
@@ -496,7 +510,7 @@ function badgeOf(file: ForgeDiffFile, data: ChangesData, t: Translate): string {
     parts.push(t('diff.renamed', { from: renamedFrom(file.previousPath, file.path) }))
   if (file.untracked && data.kind === 'local' && data.scope.kind === 'branch')
     parts.push(t('diff.badgeUncommitted'))
-  return parts.join(' 路 ')
+  return parts.join(' \u00B7 ')
 }
 const ChangeHeader = defineComponent(
   (props: {
@@ -707,7 +721,7 @@ const LocalHeader = defineComponent(
                 {
                   class: clsx(css.headerNote, css.headerSuffix),
                 },
-                [props.t('diff.base.uncommitted')],
+                [props.t('diff.base.note')],
               ),
             ])
             : h(Fragment, null, [
@@ -1311,7 +1325,7 @@ export const ChangesView = defineComponent(
       () => review.value,
       () =>
         data.value?.kind === 'change'
-          ? { head: prHead.value ?? '', end: data.value.headSha, commits: data.value.commits }
+          ? { head: prHead.value ?? '', end: data.value.headSha, commits: data.value.commits, gone: new Set<string>() }
           : null,
     )
     const threadList = shallowRef<{

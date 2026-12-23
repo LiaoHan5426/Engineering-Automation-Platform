@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished } from 'vite-plus/test'
 import { readInstallerLocales, renderInstallerStrings } from '../scripts/installer-locales.mjs'
 
 function fixture(): string {

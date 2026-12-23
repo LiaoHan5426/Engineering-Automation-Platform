@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 import { h as vueH, shallowRef, computed } from "vue";
+function snapshotHook<T>(get: () => T) {
+  return ((select: (value: T) => unknown = (value) => value) => computed(() => select(get()))) as never;
+}
+
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { fireEvent, screen } from "@testing-library/dom";
@@ -40,7 +44,7 @@ function codeProps(h: ReturnType<typeof harness>): TextPreviewProps {
   };
   return {
     ...props,
-    useDocumentPreviews: (selector) => computed(() => selector([definition])),
+    useDocumentPreviews: snapshotHook(() => ([definition])),
     renderSlot: documentSlots((_key, owner) =>
       vueH(CodeBody, {
         ...props,
@@ -97,7 +101,7 @@ describe("document toolbar", () => {
             ...info,
             tab: { ...info.tab, contentId: `dsh-resource://file/session/s-1/${path}` },
           }),
-        useDocumentPreviews: (selector) => computed(() => selector(definitions)),
+        useDocumentPreviews: snapshotHook(() => (definitions)),
         renderSlot: () => null,
       }),
     );
@@ -235,7 +239,7 @@ describe("document toolbar", () => {
       renderSlot.mock.calls.filter((call) => call[0] === "sidebar.right.tab.document").length;
     const props: TextPreviewProps = {
       ...h.props(),
-      useDocumentPreviews: (selector) => computed(() => selector([binary])),
+      useDocumentPreviews: snapshotHook(() => ([binary])),
       renderSlot,
     };
     const view = render(
@@ -268,8 +272,7 @@ describe("document toolbar", () => {
     await view.rerender(
       vueH(TextPreview, {
         ...h.props(),
-        useDocumentPreviews: (selector) =>
-          computed(() => selector([{ ...binary, loading: "renderer" }])),
+        useDocumentPreviews: snapshotHook(() => [{ ...binary, loading: "renderer" }]),
         renderSlot: renderSlot,
       }),
     );
@@ -311,7 +314,7 @@ describe("document toolbar", () => {
     });
     const props: TextPreviewProps = {
       ...h.props(),
-      useDocumentPreviews: (selector) => computed(() => selector([binary])),
+      useDocumentPreviews: snapshotHook(() => ([binary])),
     };
     const view = render(
       vueH(TextPreview, {
@@ -402,7 +405,7 @@ describe("document toolbar", () => {
             },
           },
         }),
-      useDocumentPreviews: (selector) => computed(() => selector([image, plain])),
+      useDocumentPreviews: snapshotHook(() => ([image, plain])),
       renderSlot: vi.fn(() => null),
     } as TextPreviewProps;
     const view = render(
@@ -459,7 +462,7 @@ describe("document toolbar", () => {
             },
           },
         }),
-      useDocumentPreviews: (selector) => computed(() => selector([image, plain])),
+      useDocumentPreviews: snapshotHook(() => ([image, plain])),
       renderSlot: vi.fn(() => null),
     } as TextPreviewProps;
     const view = render(
@@ -479,13 +482,10 @@ describe("document toolbar", () => {
     const view = render(
       vueH(TextPreview, {
         ...props,
-        useDocumentPreviews: (selector) =>
-          computed(() =>
-            selector([
-              ...props.useDocumentPreviews((value) => value).value,
-              textBodyDefinition(() => "viewer.text"),
-            ]),
-          ),
+        useDocumentPreviews: snapshotHook(() => [
+          ...props.useDocumentPreviews((value) => value).value,
+          textBodyDefinition(() => "viewer.text"),
+        ]),
       }),
     );
     await settle();

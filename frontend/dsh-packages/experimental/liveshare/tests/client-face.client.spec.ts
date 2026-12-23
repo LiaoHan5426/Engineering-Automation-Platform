@@ -96,7 +96,7 @@ describe('liveshare client face', () => {
 
 describe('Liveshare page constants', () => {
   it('names the same carrier global the protocol package writes', async () => {
-    const protocol = await import('../../liveshare-protocol/src/viewer-carrier.ts')
+    const protocol = await import('@deepseek-ai/dsh-experimental-liveshare-protocol')
     const channel = await import('../src/viewer-channel.ts')
     expect(channel.LIVESHARE_VIEWER_GLOBAL).toBe(protocol.LIVESHARE_VIEWER_GLOBAL)
     protocol.installViewerCarrier({ basePath: '', shareId: 's', sessionId: 'a', readTimeoutMs: 1 })

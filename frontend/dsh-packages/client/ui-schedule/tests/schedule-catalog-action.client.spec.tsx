@@ -6,6 +6,11 @@ import { resolve } from "node:path";
 import { act, cleanup, fireEvent, render, screen, within } from "./vue-render.client.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+  return ((select: (value: T) => unknown = (value) => value) =>
+    computed(() => select(get()))) as SnapshotSelectorHook<T>;
+}
 import type { SessionSnapshot } from "@deepseek-ai/dsh-api-session-controller/client";
 import type {
   ScheduleRecord,
@@ -198,10 +203,10 @@ describe("ScheduleCatalogAction visibility", () => {
   it("renders nothing and reads no catalog while the current Peer may not list this Session's reminders", () => {
     const refused = props([entry("active", START + 60000)], "open", en, false);
     let catalogReads = 0;
-    const useCatalog: ScheduleCatalogActionProps["useCatalog"] = (select) => {
+    const useCatalog: ScheduleCatalogActionProps["useCatalog"] = ((select: (value: CatalogSnapshot<ScheduleCatalogEntry>) => unknown = (value) => value) => {
       catalogReads++;
       return refused.useCatalog(select);
-    };
+    }) as ScheduleCatalogActionProps["useCatalog"];
     const view = render(vueH(ScheduleCatalogAction, { ...refused, useCatalog: useCatalog }));
     expect(view.container.children.length).toBe(0);
     expect(refused.useAccess).toHaveBeenCalledWith("schedule/list");
@@ -235,17 +240,14 @@ describe("ScheduleCatalogAction visibility", () => {
     const view = render(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) =>
-          computed(() =>
-            select({
-              records: [known],
-              status: "loading",
-              deleting: [],
-              settled: true,
-              readRequest: 0,
-              readSettled: 0,
-            }),
-          ),
+        useCatalog: snapshotHook(() => ({
+          records: [known],
+          status: "loading" as const,
+          deleting: [],
+          settled: true,
+          readRequest: 0,
+          readSettled: 0,
+        })),
       }),
     );
     await fireEvent.click(screen.getByRole("button", { name: "1 automation task" }));
@@ -255,17 +257,14 @@ describe("ScheduleCatalogAction visibility", () => {
     await view.rerender(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) =>
-          computed(() =>
-            select({
-              records: [],
-              status: "error",
-              deleting: [],
-              settled: false,
-              readRequest: 0,
-              readSettled: 0,
-            }),
-          ),
+        useCatalog: snapshotHook(() => ({
+          records: [],
+          status: "error" as const,
+          deleting: [],
+          settled: false,
+          readRequest: 0,
+          readSettled: 0,
+        })),
       }),
     );
     expect(screen.getByRole("alert").textContent).toBe(en["list.error"]);
@@ -287,13 +286,13 @@ describe("ScheduleCatalogAction visibility", () => {
     };
     const p = props(undefined);
     const view = render(
-      vueH(ScheduleCatalogAction, { ...p, useCatalog: (select) => computed(() => select(state)) }),
+      vueH(ScheduleCatalogAction, { ...p, useCatalog: snapshotHook(() => state) }),
     );
     expect(screen.getByRole("button", { name: "1 automation task" })).toBeDefined();
     await view.rerender(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) => computed(() => select({ ...state, status: "loading" })),
+        useCatalog: snapshotHook(() => ({ ...state, status: "loading" as const })),
       }),
     );
     const trigger = screen.getByRole("button", { name: "1 automation task" });
@@ -308,17 +307,14 @@ describe("ScheduleCatalogAction visibility", () => {
     await view.rerender(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) =>
-          computed(() =>
-            select({
-              records: [only, second],
-              status: "loading",
-              deleting: [],
-              settled: true,
-              readRequest: 0,
-              readSettled: 0,
-            }),
-          ),
+        useCatalog: snapshotHook(() => ({
+          records: [only, second],
+          status: "loading" as const,
+          deleting: [],
+          settled: true,
+          readRequest: 0,
+          readSettled: 0,
+        })),
       }),
     );
     expect(screen.getByRole("button", { name: "2 automation tasks" })).toBeDefined();
@@ -335,17 +331,14 @@ describe("ScheduleCatalogAction visibility", () => {
     await view.rerender(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) =>
-          computed(() =>
-            select({
-              records: [row],
-              status: "ready",
-              deleting: [],
-              settled: true,
-              readRequest: 0,
-              readSettled: 0,
-            }),
-          ),
+        useCatalog: snapshotHook(() => ({
+          records: [row],
+          status: "ready" as const,
+          deleting: [],
+          settled: true,
+          readRequest: 0,
+          readSettled: 0,
+        })),
       }),
     );
     expect(screen.queryByRole("alert")).toBeNull();
@@ -353,17 +346,14 @@ describe("ScheduleCatalogAction visibility", () => {
     await view.rerender(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) =>
-          computed(() =>
-            select({
-              records: [row],
-              status: "ready",
-              deleting: [row.id],
-              settled: true,
-              readRequest: 0,
-              readSettled: 0,
-            }),
-          ),
+        useCatalog: snapshotHook(() => ({
+          records: [row],
+          status: "ready" as const,
+          deleting: [row.id],
+          settled: true,
+          readRequest: 0,
+          readSettled: 0,
+        })),
       }),
     );
     const pending = screen.getByRole("button", { name: "Delete automation task: selected" });
@@ -392,7 +382,7 @@ describe("ScheduleCatalogAction positioning", () => {
         vueH("section", { style: { width: narrow.value ? "360px" : "900px" } }, [
           vueH(NativeScheduleCatalogAction, {
             ...initial,
-            useCatalog: (select) => computed(() => select(catalog.value)),
+            useCatalog: snapshotHook(() => catalog.value),
           }),
         ]),
     );
@@ -495,17 +485,14 @@ describe("ScheduleCatalogAction task reveal", () => {
     render(
       vueH(ScheduleCatalogAction, {
         ...p,
-        useCatalog: (select) =>
-          computed(() =>
-            select({
-              records: [known],
-              status: "loading",
-              deleting: [],
-              settled: true,
-              readRequest: 0,
-              readSettled: 0,
-            }),
-          ),
+        useCatalog: snapshotHook(() => ({
+          records: [known],
+          status: "loading" as const,
+          deleting: [],
+          settled: true,
+          readRequest: 0,
+          readSettled: 0,
+        })),
       }),
     );
     // The retained record supplies the count, so the icon-only entry names it
@@ -933,7 +920,6 @@ const ScheduleCatalogAction = defineComponent(
       "useSessionAccess",
       "usePanelInfo",
       "useContextMenu",
-      "useSessionStatus",
       "useWorkspaces",
       "useResource",
       "useWorkspaceAccess",

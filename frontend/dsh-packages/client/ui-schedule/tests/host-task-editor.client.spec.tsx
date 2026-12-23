@@ -3,8 +3,13 @@ import { liveFixtureProps } from "./vue-render.client.ts";
 import { h as vueH, computed, defineComponent } from "vue";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "./vue-render.client.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
+import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { ScheduleId, ScheduleCatalogEntry, ScheduleRecord } from "@deepseek-ai/dsh-schedule/client";
+
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+    return ((select: (value: T) => unknown = (value) => value) => computed(() => select(get()))) as SnapshotSelectorHook<T>;
+}
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { WorkspaceId, WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
@@ -105,16 +110,17 @@ function mount(rows: readonly ScheduleCatalogEntry[] = [
         readSettled: 1
     };
     const props: TaskManagerPageProps = {
+        ...responsiveHooks(),
+        ...themeHooks(),
         useStore: bindSnapshotSelector(editor),
         actions: editor.actions,
         ...allowAllAccess,
-        useCatalog: (select) => computed(() => select(snapshot)),
-        useSessions: (select) => computed(() => select(sessions)),
-        useWorkspaces: (select) => computed(() => select(workspaces)),
-        usePanelInfo: (select) => computed(() => select({
+        useCatalog: snapshotHook(() => snapshot),
+        useSessions: snapshotHook(() => sessions),
+        useWorkspaces: snapshotHook(() => workspaces),
+        usePanelInfo: snapshotHook(() => ({
             activePanelId: null
         })),
-        useSessionStatus: (select) => computed(() => select(new Map())),
         useSessionRetainInfo: () => computed(() => undefined),
         useResource: () => {
             throw new Error("Task editor loads no document resources");
@@ -834,7 +840,7 @@ describe("Host task editor on the existing manager", () => {
     ])("offers only new conversation strategies and registered workspaces, starting in the default one", async (dictionary) => {
         await mount([], {
             t: makeTranslate(dictionary),
-            useWorkspaces: (select) => computed(() => select(registered))
+            useWorkspaces: snapshotHook(() => registered)
         });
         await fireEvent.click(screen.getByRole("button", {
             name: dictionary["empty.action"]
@@ -973,7 +979,7 @@ describe("Host task editor on the existing manager", () => {
         const h = await mount([
             current
         ], {
-            useWorkspaces: (select) => computed(() => select(registered))
+            useWorkspaces: snapshotHook(() => registered)
         });
         const detail = await openEdit();
         await fireEvent.change(within(detail).getByRole("textbox", {
@@ -1234,7 +1240,7 @@ describe("Host task editor on the existing manager", () => {
         }
     ])("creates a manual task in $name", async ({ items, cwd }) => {
         const h = await mount([], {
-            useWorkspaces: (select) => computed(() => select({
+            useWorkspaces: snapshotHook(() => ({
                 ...workspaces, items
             }))
         });
@@ -1268,7 +1274,7 @@ describe("Host task editor on the existing manager", () => {
     it("labels a manual draft ungrouped until the workspace list arrives, then starts in the default workspace", async () => {
         let current = workspaces;
         const h = await mount([], {
-            useWorkspaces: (select) => computed(() => select(current))
+            useWorkspaces: snapshotHook(() => current)
         });
         const modal = await openManual();
         const project = (): HTMLElement => within(modal).getByRole("button", {
@@ -1298,7 +1304,7 @@ describe("Host task editor on the existing manager", () => {
                 }
             }
         ], {
-            useWorkspaces: (select) => computed(() => select(registered))
+            useWorkspaces: snapshotHook(() => registered)
         });
         const detail = await openEdit();
         expect(within(detail).queryByRole("button", {
@@ -1351,7 +1357,7 @@ describe("Host task editor on the existing manager", () => {
         const h = await mount([
             stored
         ], {
-            useWorkspaces: (select) => computed(() => select(registered))
+            useWorkspaces: snapshotHook(() => registered)
         });
         const detail = await openEdit();
         const project = within(detail).getByRole("button", {
@@ -2206,7 +2212,7 @@ describe("Host task editor on the existing manager", () => {
                 ...task, target, lastDelivery: receipt
             }
         ], {
-            useWorkspaces: (select) => computed(() => select({
+            useWorkspaces: snapshotHook(() => ({
                 ...workspaces, archivedSessionIds: [
                     targetSession
                 ]
@@ -3817,7 +3823,6 @@ const TaskManagerPage = defineComponent((props: InstanceType<typeof NativeTaskMa
         "useSessionAccess",
         "usePanelInfo",
         "useContextMenu",
-        "useSessionStatus",
         "useWorkspaces",
         "useResource",
         "useWorkspaceAccess",

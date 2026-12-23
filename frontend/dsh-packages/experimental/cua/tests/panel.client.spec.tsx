@@ -27,7 +27,34 @@ import {
   type PermissionPanelProps,
 } from "../src/client/PermissionPanel.tsx";
 import type { PermissionView } from "../src/client/controller.ts";
-import { en, zh } from "../src/client/locales.ts";
+import { en as rawEn, zh as rawZh } from "../src/client/locales.ts";
+type LegacyPanelCopy = Record<
+  | "defaultTitle"
+  | "defaultBody"
+  | "defaultConfirm"
+  | "defaultNotSaved"
+  | "defaultSet"
+  | "defaultReadOnly"
+  | "defaultUnavailable"
+  | "permissionHint"
+  | "persistentTitle"
+  | "persistentBody"
+  | "persistentConfirm"
+  | "persistentUnavailable"
+  | "persistentReadOnly"
+  | "persistentNotSaved"
+  | "persistentSet"
+  | "previewNotice"
+  | "windowsDesktop"
+  | "windowsCapture"
+  | "locked"
+  | "available"
+  | "unavailable"
+  | "elevated",
+  string
+>;
+const en = rawEn as typeof rawEn & LegacyPanelCopy;
+const zh = rawZh as typeof rawZh & LegacyPanelCopy;
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -73,7 +100,7 @@ function fixture() {
     busy: true,
     changing: false,
     toast: null,
-  });
+  } as unknown as PermissionView);
   const preset = createSnapshotStore<
     ConfigFormSnapshot<{
       default: string;
@@ -105,9 +132,9 @@ function fixture() {
     state,
     preset,
     props,
-    async publish(patch: Partial<PermissionView>) {
+    async publish(patch: Partial<PermissionView> & Record<string, unknown>) {
       await act(() => {
-        state.set({ ...state.getSnapshot(), ...patch });
+        state.set({ ...state.getSnapshot(), ...patch } as PermissionView);
       });
     },
   };
@@ -816,7 +843,7 @@ it("retains a known read-only configuration and query failure throughout managem
   await f.publish({
     changing: true,
     busy: true,
-    runtime: { ...f.state.getSnapshot().runtime, busy: true },
+    runtime: { ...(f.state.getSnapshot() as PermissionView & { runtime?: object }).runtime, busy: true },
     applications: { ...f.state.getSnapshot().applications, busy: true },
   });
   expect(screen.getByText(en.persistentReadOnly)).toBe(readonly);

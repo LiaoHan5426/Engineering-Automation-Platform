@@ -723,7 +723,7 @@ export class TestSessions implements ISessions {
     facets: readonly SessionRetainFacet[],
     connected: boolean,
   ): TestSessionReference {
-    const use = { source, facets, connected }
+    const use = { source, facets, connected } as Parameters<typeof shiftRetention>[1]
     generation.retention = shiftRetention(generation.retention, use, 1)
     const reference = new TestSessionReference(id, generation, () => {
       if (!generation.live) return

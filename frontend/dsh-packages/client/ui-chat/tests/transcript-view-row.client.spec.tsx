@@ -1,6 +1,6 @@
 import { h, shallowRef, computed, nextTick } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   act,
@@ -10,7 +10,6 @@ import {
 import { fireEvent as dispatchDom, screen } from "@testing-library/dom";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import {
@@ -54,16 +53,13 @@ function emptyWorkspaces() {
     }),
   );
 }
-function noPendingInteraction() {
-  return bindSnapshotSelector(createSnapshotStore<SessionStatusSnapshot>(new Map()));
-}
 // The resource hook the resources plugin merges into GlobalStandardProps; this row reads no address.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  })) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 async function mount(
   mode: TranscriptViewMode = "standard",
   dictionary: typeof en | typeof zh = en,
@@ -81,9 +77,11 @@ async function mount(
     foldedReplies.set(next);
   });
   const props: TranscriptViewRowProps = {
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    ...responsiveHooks(),
+    ...themeHooks(),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (value) => value) =>
+      computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
     useSessions: emptySessions(),
-    useSessionStatus: noPendingInteraction(),
     useWorkspaces: emptyWorkspaces(),
     useSessionRetainInfo: () => shallowRef(undefined),
     useResource,

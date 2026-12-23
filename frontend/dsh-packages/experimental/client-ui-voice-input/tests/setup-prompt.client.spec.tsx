@@ -47,7 +47,7 @@ function fixture() {
           connected: true,
           error: null,
           catalog: {
-            selection: { providerId, language: "auto" },
+            selection: { mode: "explicit", providerId, language: "auto" },
             maxAudioBytes: 1000,
             maxDurationSeconds: 120,
             providers: [

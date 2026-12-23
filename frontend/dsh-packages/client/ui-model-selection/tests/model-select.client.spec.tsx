@@ -129,7 +129,7 @@ describe("ModelSelect label slot", () => {
               h(
                 ModelSelect,
                 {
-                  locked: false,
+                          locked: false,
                   available: true,
                   useDirectory: bindDirectory(directory),
                   load: vi.fn(),
@@ -312,7 +312,7 @@ describe("ModelSelect catalog badges", () => {
               h(
                 ModelSelect,
                 {
-                  locked: false,
+                          locked: false,
                   available: true,
                   useDirectory: bindDirectory(createSnapshotStore(badged())),
                   load: vi.fn(),
@@ -499,7 +499,7 @@ describe("ModelSelect reasoning effort", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(directory),
@@ -547,7 +547,7 @@ describe("ModelSelect reasoning effort", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(directory),
@@ -602,7 +602,7 @@ describe("ModelSelect reasoning effort", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(directory),
@@ -861,7 +861,7 @@ describe("ModelSelect keyboard walk", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(
@@ -1175,7 +1175,7 @@ describe("ModelSelect catalog size", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(
@@ -1209,7 +1209,7 @@ describe("ModelSelect catalog size", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(directory),
@@ -1378,7 +1378,7 @@ describe("ModelSelect catalog size", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(createSnapshotStore(state({ groups: modelGroups(4) }))),
@@ -1472,7 +1472,7 @@ describe("ModelSelect search", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(createSnapshotStore(state({ groups: modelGroups(5) }))),
@@ -1535,7 +1535,7 @@ describe("ModelSelect search", () => {
         h(
           ModelSelect,
           {
-            renderSlot: renderLabel,
+              renderSlot: renderLabel,
             locked: false,
             available: true,
             useDirectory: bindDirectory(directory),

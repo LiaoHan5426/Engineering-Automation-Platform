@@ -1,6 +1,6 @@
 /** Direct component fixture for the tree's framework seats; integration specs use the real renderer. */
 import { defineComponent, h, type Component } from 'vue'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import type { FactoryComponentPropsOf, FactoryLocalComponent, SlotFactoryMap, FactoryLocalComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { FileTree } from '../src/client/FileTree.tsx'
 import type { FileTreeInput } from '../src/client/FileTree.tsx'
@@ -8,8 +8,8 @@ import { en } from '../src/client/locales.ts'
 
 export type Accessory = FactoryLocalComponent<'sidebar.files.tree', 'accessory'>
 function unused(): never { throw new Error('Unexpected tree framework seat') }
-const seats = { t: makeTranslate(en), renderFactorySlot: unused, useSessions: unused,
-  useSessionStatus: unused, useSessionRetainInfo: unused, useSessionAccess: unused,
+const seats = { ...responsiveHooks(), ...themeHooks(), t: makeTranslate(en), renderFactorySlot: unused, useSessions: unused,
+  useSessionRetainInfo: unused, useSessionAccess: unused,
   useWorkspaces: unused, useWorkspaceAccess: unused, useRemoteAccess: unused,
   usePanelInfo: unused, useResource: unused, useContextMenu: unused }
 

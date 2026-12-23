@@ -866,7 +866,10 @@ describe("native Vue Session integration", () => {
     const key = shallowRef<"title" | undefined>("title");
     const Panel = defineComponent(
       (props: SessionMaybeStandardProps) => {
-        const title = props.useProjection(key, (value) => value?.toUpperCase() ?? "missing");
+        const title = props.useProjection(
+          key as unknown as "title",
+          (value) => (typeof value === "string" ? value.toUpperCase() : "missing"),
+        );
         return () => h("p", title.value ?? "unbound");
       },
       { inheritAttrs: false, props: ["useProjection"] },

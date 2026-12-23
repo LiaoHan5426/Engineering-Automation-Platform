@@ -191,7 +191,7 @@ describe("More menu rows", () => {
     async (browsable) => {
       const b = content({
         region: "conversation",
-        usePluginNavigation: (select) => computed(() => select(browsable)),
+        usePluginNavigation: ((select: (value: boolean) => unknown = (v) => v) => computed(() => select(browsable))) as never,
         entries: [
           { id: "notes", label: "Notes", pinned: true, active: true },
           { id: "tasks", label: "Tasks", pinned: true, active: false },
@@ -227,7 +227,7 @@ describe("More menu rows", () => {
       const b = content({
         region: "conversation",
         entries: [],
-        usePluginNavigation: (select) => computed(() => select(browsable)),
+        usePluginNavigation: ((select: (value: boolean) => unknown = (v) => v) => computed(() => select(browsable))) as never,
       });
       expect(b.view.getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         ...(browsable ? ["Browse other plugins"] : []),
@@ -242,7 +242,7 @@ describe("More menu rows", () => {
       const b = content({
         region,
         entries: [],
-        usePluginNavigation: (select) => computed(() => select(false)),
+        usePluginNavigation: ((select: (value: boolean) => unknown = (v) => v) => computed(() => select(false))) as never,
       });
       expect(b.view.getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         "Create your plugin",

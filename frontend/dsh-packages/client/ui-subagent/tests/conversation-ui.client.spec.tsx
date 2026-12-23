@@ -4,17 +4,15 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, render as nativeRender } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { fireEvent as nativeFireEvent, screen, within } from "@testing-library/dom";
 import { h, Fragment, defineComponent, computed, shallowRef, type Component, type ComputedRef } from "vue";
-import { allowAllAccess, bindSnapshotSelector, makeTranslate, RemoteError, sessionSnapshot } from "@deepseek-ai/dsh-client-test-runtime";
+import { allowAllAccess, makeTranslate, RemoteError, responsiveHooks, sessionSnapshot, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionListState, SessionSummary, SessionSnapshot, } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { SubagentAddress, SubagentCatalogEntry } from "@deepseek-ai/dsh-subagent/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import { SubagentHeaderLineage as NativeSubagentHeaderLineage, type SubagentHeaderLineageProps as NativeSubagentHeaderLineageProps } from "../src/client/SubagentHeaderLineage.tsx";
-import { SubagentsProgress as NativeSubagentsProgress, SubagentsRunningIndicator as NativeSubagentsRunningIndicator, SubagentsSection as NativeSubagentsSection, type SubagentsProgressProps as NativeSubagentsProgressProps, type SubagentsRunningIndicatorProps as NativeSubagentsRunningIndicatorProps, type SubagentsSectionProps as NativeSubagentsSectionProps, } from "../src/client/SubagentsSection.tsx";
+import { CatalogTree, deriveCatalogs, levelPreparer, subagentActivities } from "../src/client/SubagentCatalog.tsx";
 import { SubagentReadOnlyComposer } from "../src/client/SubagentReadOnlyComposer.tsx";
-import { createSubagentsSectionStore } from "../src/client/subagents-store.ts";
 import { en, zh } from "../src/client/locales.ts";
-import type { PanelDetailsProps, PanelFoldProps } from "@deepseek-ai/dsh-client-ui-session-panel-vue/client";
 const fireEvent = {
  ...nativeFireEvent,
  click(...args: Parameters<typeof nativeFireEvent.click>) { if (vi.isFakeTimers()) vi.advanceTimersByTime(1); return nativeFireEvent.click(...args) },
@@ -31,9 +29,6 @@ type RawHooks = {
 };
 type RawProps<P> = Omit<P, keyof RawHooks> & RawHooks;
 type SubagentHeaderLineageProps = RawProps<NativeSubagentHeaderLineageProps>;
-type SubagentsSectionProps = RawProps<NativeSubagentsSectionProps>;
-type SubagentsProgressProps = RawProps<NativeSubagentsProgressProps>;
-type SubagentsRunningIndicatorProps = RawProps<NativeSubagentsRunningIndicatorProps>;
 /** Bind each scenario's snapshots through live native selector seats. */
 function withRawHooks(component: Component) {
     return defineComponent({
@@ -45,9 +40,10 @@ function withRawHooks(component: Component) {
                 "useSessionStatus"
             ].map(name => [
                 name,
-                (select: (state: never) => unknown): ComputedRef<unknown> => computed(() => { fixtureRevision.value; return (current.value[name] as (select: (state: never) => unknown) => unknown)(select) })
+                (select: (state: never) => unknown): ComputedRef<unknown> => computed(() => { void fixtureRevision.value; return (current.value[name] as (select: (state: never) => unknown) => unknown)(select) })
             ]));
             return () => {
+                void fixtureRevision.value;
                 current.value = {
                     ...attrs
                 };
@@ -59,9 +55,6 @@ function withRawHooks(component: Component) {
     });
 }
 const SubagentHeaderLineage = withRawHooks(NativeSubagentHeaderLineage);
-const SubagentsProgress = withRawHooks(NativeSubagentsProgress);
-const SubagentsRunningIndicator = withRawHooks(NativeSubagentsRunningIndicator);
-const SubagentsSection = withRawHooks(NativeSubagentsSection);
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
@@ -72,11 +65,8 @@ const PARENT = "parent" as SessionId;
 const CHILD = "child" as SessionId;
 const GRANDCHILD = "grandchild" as SessionId;
 const t: SubagentHeaderLineageProps["t"] = makeTranslate(zh);
-/** One Session's section store, as the registration mints it. */
-type SectionStore = ReturnType<ReturnType<typeof createSubagentsSectionStore>["create"]>;
 type HeaderCatalogProps = SubagentHeaderLineageProps & {
     dismissOverlay?: () => void;
-    store?: SectionStore | undefined;
 };
 type CatalogFixtureEntry<Entry = SubagentCatalogEntry> = Entry extends SubagentCatalogEntry ? Omit<Entry, "createdAt"> & {
     activity: "running" | "inactive";
@@ -160,6 +150,8 @@ function props(value: CatalogFixture | undefined, nested: Readonly<Record<Sessio
         useWorkspaces: unused,
         useResource: unused,
         ...allowAllAccess,
+        ...responsiveHooks(),
+        ...themeHooks(),
         useContextMenu: contextMenuHook(),
         useProjection: unused,
         useConversation: unused,
@@ -241,132 +233,52 @@ function enableTooltips(): void {
     })));
 }
 /**
- * Rest the pointer on a Session panel row past the hover card's 500ms dwell and
- * read the card's parts in order, then leave it.
- * @param row - the row's treeitem.
- * @returns the card's lines, or null while no card shows.
+ * The two surfaces as the test harness composes them: the breadcrumb switcher
+ * (child sessions, lineage slot) and the shared CatalogTree for direct checks.
  */
-async function hoverDetailsOf(row: HTMLElement): Promise<string[] | null> {
-    vi.stubGlobal("matchMedia", vi.fn((query: string) => ({
-        matches: query === "(any-hover: hover)"
-    })));
-    const anchor = row.parentElement as HTMLElement;
-    await act(() => fireEvent.pointerEnter(anchor, {
-        pointerType: "mouse"
-    }));
-    await act(async () => {
-        await vi.advanceTimersByTimeAsync(500);
-    });
-    const card = document.querySelector("[data-session-panel-details]");
-    const lines = card === null ? null : [
-        ...card.children
-    ].map(child => child.textContent ?? "");
-    await act(() => fireEvent.pointerLeave(anchor, {
-        pointerType: "mouse"
-    }));
-    await act(async () => {
-        await vi.advanceTimersByTimeAsync(400);
-    });
-    return lines;
-}
-/**
- * The two surfaces as the real page composes them: the breadcrumb switcher
- * (child sessions, lineage slot) and the Session panel section listing the
- * Session's own subagents. The section sees the same Session the lineage renders.
- */
-function HeaderCatalog({ store, ...props }: HeaderCatalogProps) {
+function HeaderCatalog(props: HeaderCatalogProps) {
     return (h(Fragment, {}, [
         h(SubagentHeaderLineage, {
             ...props
         }, undefined),
         h(Section, {
             ...props,
-            "sessionId": props.lineageSessionId,
-            "store": store
+            "sessionId": props.lineageSessionId
         }, undefined)
     ]));
 }
-/**
- * The Session panel's Factories as these suites render them: the fold control as a button with its state, name, and
- * label, and a row's details as one element per part in order. ui-session-panel's own suite owns their markup.
- */
-function renderPanelFactory(name: string, input: object) {
-    if (name === "conversation.session.panel.details") {
-        const { title, lines = [], status, facts = [] } = input as PanelDetailsProps;
-        return (h("div", {
-            "data-session-panel-details": ""
-        }, [
-            title !== undefined && h("div", {}, [
-                title
-            ]),
-            lines.map(line => h("div", {
-                "key": line
-            }, [
-                line
-            ])),
-            status !== undefined && h("div", {
-                "data-state": status.state
-            }, [
-                status.label
-            ]),
-            facts.length > 0 && h("div", {}, [
-                facts.map(fact => h("span", {
-                    "key": fact.kind,
-                    "data-fact": fact.kind
-                }, [
-                    fact.label
-                ]))
-            ])
-        ]));
-    }
-    const fold = input as PanelFoldProps;
-    return h("button", {
-        "type": "button",
-        "data-fold": "",
-        "aria-expanded": fold.expanded,
-        "aria-label": fold.name,
-        "onClick": fold.onToggle
-    }, [
-        fold.label
-    ]);
-}
-/** The section with the panel owner values, its Session's store (a fresh one unless given), and the fold control. */
+/** The Session's direct catalog as the shared CatalogTree, or nothing for an empty ready catalog. */
 const Section = defineComponent((input: Omit<HeaderCatalogProps, "lineageSessionId" | "displayTitle">) => {
-    const own = input.store ?? createSubagentsSectionStore().create();
-    const useStore = bindSnapshotSelector(own);
     return () => {
-        const { store: _store, dismissOverlay, ...props } = input;
-        const sectionProps = {
-            ...props, presentation: "docked", dismissOverlay: dismissOverlay ?? vi.fn(), useStore, actions: own.actions, renderFactorySlot: renderPanelFactory
-        } as SubagentsSectionProps;
-        return h(SubagentsSection, {
-            ...sectionProps
-        }, undefined);
+        void fixtureRevision.value;
+        const projections = input.useSessions(state => state.projectionsBySession);
+        const summaries = input.useSessions(state => state.byId);
+        const statuses = input.useSessionStatus(value => value);
+        const catalogs = deriveCatalogs(projections, summaries, statuses);
+        const catalog = catalogs[input.sessionId];
+        if (catalog === undefined || (catalog.state !== "error" && catalog.entries.length === 0)) return null;
+        return h(CatalogTree, {
+            rootSessionId: input.sessionId,
+            catalog,
+            catalogs,
+            summaries,
+            openChild: input.openChild,
+            openChildAside: input.openChildAside,
+            prepareLevel: levelPreparer(input.prepareCatalog),
+            onOpened: input.dismissOverlay ?? vi.fn(),
+            t: input.t
+        });
     };
 }, {
     inheritAttrs: false, props: [
-        "store",
         "dismissOverlay",
         "sessionId",
         "useSessions",
-        "useSession",
         "useSessionStatus",
-        "useResource",
-        "useContextMenu",
         "t",
         "openChild",
         "openChildAside",
-        "prepareCatalog",
-        "useProjection",
-        "useConversation",
-        "useInput",
-        "useChat",
-        "useTrajectory",
-        "inputActions",
-        "usePanelInfo",
-        "useSessionRetainInfo",
-        "useWorkspaces",
-        "useAccess"
+        "prepareCatalog"
     ]
 });
 describe("SubagentHeaderLineage", () => {
@@ -430,14 +342,8 @@ describe("SubagentHeaderLineage", () => {
         const named = screen.getByRole("treeitem", {
             name: /^Review the diff reviewer/
         });
-        // The panel row shows one line; its hover card names the agent as the owner.
-        expect(within(named).queryByText("reviewer")).toBeNull();
+        expect(within(named).getByText("reviewer")).toBeTruthy();
         expect(within(named).queryByText(CHILD)).toBeNull();
-        expect(await hoverDetailsOf(named)).toEqual([
-            "Review the diff",
-            "\u8D1F\u8D23\u4EBA\uFF1Areviewer",
-            "\u6B63\u5728\u8FD0\u884C \u00B7 \u53EF\u7EE7\u7EED"
-        ]);
         const undescribed = screen.getByRole("treeitem", {
             name: /^checker/
         });
@@ -1222,9 +1128,8 @@ describe("SubagentHeaderLineage", () => {
         })).toBeNull();
     });
 });
-describe("SubagentsSection", () => {
-    it("shows the description on one line, the Session id in its hover card, and opens the row without a description toggle", async () => {
-        if (!vi.isFakeTimers()) vi.useFakeTimers();
+describe("CatalogTree", () => {
+    it("shows the description above the Session id and opens the row without a description toggle", async () => {
         const description = "Check the construction and all bounds. ".repeat(20).trim();
         const input = props(catalog({
             entries: [
@@ -1242,10 +1147,7 @@ describe("SubagentsSection", () => {
             name: new RegExp(CHILD)
         });
         const primary = within(row).getByText(description);
-        expect(within(row).queryByText(CHILD)).toBeNull();
-        expect((await hoverDetailsOf(row))?.slice(0, 2)).toEqual([
-            description, `负责人：${CHILD}`
-        ]);
+        expect(within(row).getByText(CHILD)).toBeTruthy();
         expect(row.getAttribute("aria-label")).toMatch(/^Check the construction/);
         expect(primary.tagName).toBe("SPAN");
         expect(primary.getAttribute("aria-expanded")).toBeNull();
@@ -1516,13 +1418,10 @@ describe("SubagentsSection", () => {
         render(h(HeaderCatalog, {
             ...input
         }, undefined));
-        // Nine rows fold to five; this case reads every row's measures.
-        await act(() => fireEvent.click(document.querySelector("[data-fold]") as HTMLElement));
         const runningRow = screen.getByRole("treeitem", {
             name: /running.*4\.6K tok · 1分10秒/
         });
-        // The row keeps only the compact duration; the tokens and exact duration show in its hover card.
-        expect(within(runningRow).queryByText("4.6K tok")).toBeNull();
+        expect(within(runningRow).getByText("4.6K tok")).toBeTruthy();
         expect(within(runningRow).getByText("1\u520610\u79D2")).toBeTruthy();
         const finishedRow = screen.getByRole("treeitem", {
             name: /finished.*已完成.*123 tok · 1小时02分03秒/
@@ -1557,22 +1456,6 @@ describe("SubagentsSection", () => {
         expect(screen.getByRole("treeitem", {
             name: /interrupted.*当前未运行.*123M tok · 6秒/
         })).toBeTruthy();
-        // Hovering lets the clock run, so the running row's card is read last.
-        expect(await hoverDetailsOf(finishedRow)).toEqual([
-            "finished",
-            "\u8D1F\u8D23\u4EBA\uFF1Afinished",
-            "\u5DF2\u5B8C\u6210 \u00B7 \u53EF\u7EE7\u7EED",
-            "123 tok1\u5C0F\u65F602\u520603\u79D2"
-        ]);
-        const live = await hoverDetailsOf(screen.getByRole("treeitem", {
-            name: /^running/
-        }));
-        expect(live?.slice(0, 3)).toEqual([
-            "running",
-            "\u8D1F\u8D23\u4EBA\uFF1Arunning",
-            "\u6B63\u5728\u8FD0\u884C \u00B7 \u53EF\u7EE7\u7EED"
-        ]);
-        expect(live?.[3]).toMatch(/^4\.6K tok1分1\d秒$/);
     });
     it.each([
         false, true
@@ -2265,393 +2148,166 @@ describe("SubagentsSection", () => {
             name: /great/
         })).toBeNull();
     });
-    /** A catalog entry named by its id. */
-    const member = (id: string, activity: "running" | "inactive" = "inactive"): CatalogFixtureEntry => ({
-        id: id as SessionId, mode: "continuable", label: id, activity
-    });
-    /** Summaries that give a running subagent the start of its open turn and another one its last update. */
-    const timed = (rows: Readonly<Record<string, {
-        running?: number;
-        updated?: number;
-    }>>): Record<SessionId, SessionSummary> => Object.fromEntries(Object.entries(rows).map(([id, { running, updated }]) => [
-        id,
-        {
-            ...summary(id as SessionId, updated ?? 0),
-            running: running !== undefined,
-            ...running === undefined
-                ? {} : {
+    it("projects flat direct subagents with live/settled timing, tokens, sortAt, click navigation, and static external rows", () => {
+        const opened: SubagentAddress[] = [];
+        const openHandler = (address: SubagentAddress) => () => { opened.push(address); };
+        const runningId = "run-1" as SessionId;
+        const doneId = "done-1" as SessionId;
+        const idleId = "idle-1" as SessionId;
+        const interruptedId = "interrupted-1" as SessionId;
+        const extId = "ext-1" as SessionId;
+        const projections: SessionListState["projectionsBySession"] = {
+            [PARENT]: {
+                state: "ready",
+                error: null,
+                values: {
+                    subagentCatalog: [
+                        { id: runningId, mode: "continuable", label: "Build feature", name: "builder", createdAt: 10 },
+                        { id: doneId, mode: "one-shot", createdAt: 20 },
+                        { id: idleId, mode: "unknown", label: "Paused", createdAt: 30 },
+                        { id: interruptedId, mode: "continuable", label: "Interrupted", createdAt: 32 },
+                        { id: "missing" as SessionId, mode: "one-shot", createdAt: 35 },
+                        { id: extId, mode: "external", label: "External", createdAt: 40 }
+                    ]
+                }
+            }
+        };
+        const summaries: SessionListState["byId"] = {
+            [runningId]: {
+                ...summary(runningId, 500),
+                running: true,
                 projectionValues: {
-                    subagentTiming: {
-                        settledMs: 0, active: {
-                            since: running, through: running
-                        }
-                    }
+                    subagentTiming: { settledMs: 2_000, active: { since: 1_000, through: 1_500 } },
+                    tokenUsage: { uncachedInputTokens: 2_000, outputTokens: 500, cacheReadTokens: 0, cacheWriteTokens: 0 }
                 }
+            },
+            [doneId]: {
+                ...summary(doneId, 800),
+                title: "Finished scan",
+                running: false,
+                projectionValues: {
+                    subagentTiming: { settledMs: 4_000, lastTurnCompleted: true, lastTurnEndedAt: 2_600 }
+                }
+            },
+            [idleId]: {
+                ...summary(idleId, 0),
+                running: false,
+                projectionValues: { subagentTiming: { settledMs: 2_000, active: { since: 2_000, through: 2_600 } } }
+            },
+            [interruptedId]: {
+                ...summary(interruptedId, 500),
+                running: false,
+                projectionValues: { subagentTiming: { settledMs: 1_500, lastTurnCompleted: false, lastTurnEndedAt: 3_400 } }
             }
-        }
-    ]));
-    /** The rows' names in display order; a row's accessible name starts with its label. */
-    const shownRows = (): string[] => screen.getAllByRole("treeitem").map(row => (row.getAttribute("aria-label") ?? "").split(" ")[0] ?? "");
-    const fold = (): HTMLElement | null => document.querySelector("[data-fold]");
-    it("lists running subagents first by latest start, then the others by latest update, and a subagent without either by its creation", () => {
-        const entries = [
-            member("old-done"), member("early-run", "running"), member("new-done"), member("late-run", "running"), member("unlisted"), member("unknown")
-        ];
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries
-            }), {}, timed({
-                "old-done": {
-                    updated: 10
-                }, "early-run": {
-                    running: 100, updated: 999
-                },
-                "new-done": {
-                    updated: 30
-                }, "late-run": {
-                    running: 200, updated: 5
-                },
-                // The stand-in row of a Session outside the Host list carries no update time.
-                "unlisted": {
-                    updated: 0
-                }
-            }))
-        }, undefined));
-        // `unlisted` has no update time and `unknown` no summary: both sort by the fixture's creation time, 1, in catalog order.
-        expect(shownRows()).toEqual([
-            "late-run",
-            "early-run",
-            "new-done",
-            "old-done",
-            "unlisted",
-            "unknown"
+        };
+        const rows = subagentActivities(projections, summaries, new Map(), PARENT, { openHandler, t: makeTranslate(en) });
+        expect(rows.map(r => [r.id, r.status, r.text, r.time])).toEqual([
+            [runningId, "running", "Build feature", 1_000],
+            [doneId, "done", "Finished scan", 2_600],
+            [idleId, "inactive", "Paused", 30],
+            [interruptedId, "inactive", "Interrupted", 3_400],
+            ["missing", "inactive", "missing", 35],
+            [extId, "inactive", "External", 40]
         ]);
-        expect(fold()).toBeNull();
-    });
-    it("sorts a running subagent whose turn timing is not read yet by its creation", () => {
-        const entries = [
-            member("timed", "running"), member("untimed", "running")
-        ];
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries
-            }), {}, {
-                ...timed({
-                    timed: {
-                        running: 0
-                    }
-                }),
-                ["untimed" as SessionId]: {
-                    ...summary("untimed" as SessionId, 50), running: true
-                }
-            })
-        }, undefined));
-        // `untimed` falls back to the fixture's creation time, 1, which is later than the other row's turn start.
-        expect(shownRows()).toEqual([
-            "untimed",
-            "timed"
-        ]);
-    });
-    it("keeps catalog order among rows that tie", () => {
-        const entries = [
-            member("a"), member("b", "running"), member("c"), member("d", "running")
-        ];
-        const summaries = timed({
-            a: {
-                updated: 7
-            }, b: {
-                running: 3
-            }, c: {
-                updated: 7
-            }, d: {
-                running: 3
-            }
+        expect(rows[5]!.action).toBeUndefined();
+        expect(rows[5]!.details?.statusText).toBe("External task");
+        expect(rows[0]!.details).toEqual({
+            title: "Build feature",
+            statusText: "running \u00B7 continuable",
+            description: ["Name: builder"],
+            usage: { tokens: 2_500, durationMs: undefined }
         });
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries
-            }), {}, summaries)
-        }, undefined));
-        expect(shownRows()).toEqual([
-            "b",
-            "d",
-            "a",
-            "c"
-        ]);
+        expect(rows[1]!.details?.usage).toEqual({ tokens: undefined, durationMs: 4_000 });
+        expect(rows[2]!.details?.usage).toEqual({ tokens: undefined, durationMs: 2_600 });
+        expect(rows[3]!.details?.usage).toEqual({ tokens: undefined, durationMs: 1_500 });
+        if (rows[0]!.action?.kind === "goto") rows[0]!.action.onClick();
+        expect(opened).toEqual([{ parentSessionId: PARENT, childSessionId: runningId, mode: "continuable" }]);
     });
-    it("shows six rows in full and holds two back from seven, behind a fold control that shows them and folds again", async () => {
-        const six = [
-            "a",
-            "b",
-            "c",
-            "d",
-            "e",
-            "f"
-        ].map(id => member(id));
-        const full = render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries: six
-            }))
-        }, undefined));
-        expect(shownRows()).toHaveLength(6);
-        expect(fold()).toBeNull();
-        full.unmount();
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries: [
-                    ...six, member("g")
-                ]
-            }))
-        }, undefined));
-        expect(shownRows()).toEqual([
-            "a",
-            "b",
-            "c",
-            "d",
-            "e"
-        ]);
-        const control = fold() as HTMLElement;
-        expect([
-            control.textContent, control.getAttribute("aria-label"), control.getAttribute("aria-expanded")
-        ])
-            .toEqual([
-            "\u663E\u793A\u5176\u4F59 2 \u4E2A",
-            "\u663E\u793A\u5176\u4F59 2 \u4E2A\uFF08\u5B50\u667A\u80FD\u4F53\uFF09",
-            "false"
-        ]);
-        // The control follows the tree instead of joining it, so the tree holds only its rows.
-        expect(screen.getByRole("tree").contains(control)).toBe(false);
-        await act(() => fireEvent.click(control));
-        expect(shownRows()).toEqual([
-            "a",
-            "b",
-            "c",
-            "d",
-            "e",
-            "f",
-            "g"
-        ]);
-        expect([
-            fold()?.textContent, fold()?.getAttribute("aria-label"), fold()?.getAttribute("aria-expanded")
-        ])
-            .toEqual([
-            "\u6536\u8D77",
-            "\u6536\u8D77\uFF08\u5B50\u667A\u80FD\u4F53\uFF09",
-            "true"
-        ]);
-        await act(() => fireEvent.click(fold() as HTMLElement));
-        expect(shownRows()).toHaveLength(5);
-    });
-    it("holds back running subagents too once more than five run, counting every row behind the control", () => {
-        const entries = [
-            ...Array.from({
-                length: 8
-            }, (_, index) => member(`run-${index}`, "running")), member("done-0"), member("done-1")
-        ];
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries
-            }), {}, timed(Object.fromEntries(entries.map((entry, index) => [
-                entry.id, entry.activity === "running" ? {
-                    running: index
-                } : {
-                    updated: index
+    it("flattens reachable descendants with Name and From hover lines, preserving each immediate parent address and stopping at cycles or migration-required branches", () => {
+        const opened: SubagentAddress[] = [];
+        const openHandler = (address: SubagentAddress) => () => { opened.push(address); };
+        const reviewerId = "rev-1" as SessionId;
+        const checkerId = "chk-1" as SessionId;
+        const leafId = "leaf-1" as SessionId;
+        const unnamedParentId = "unnamed-1" as SessionId;
+        const unnamedChildId = "unnamed-child-1" as SessionId;
+        const migSummaryId = "mig-summary" as SessionId;
+        const migProjId = "mig-proj" as SessionId;
+        const hiddenId = "hidden-1" as SessionId;
+        const projections: SessionListState["projectionsBySession"] = {
+            [PARENT]: {
+                state: "ready",
+                error: null,
+                values: {
+                    subagentCatalog: [
+                        { id: reviewerId, mode: "continuable", label: "Review PR", name: "reviewer", createdAt: 10 },
+                        { id: unnamedParentId, mode: "one-shot", label: "Batch runner", createdAt: 15 },
+                        { id: migSummaryId, mode: "continuable", label: "Legacy A", createdAt: 20 },
+                        { id: migProjId, mode: "continuable", label: "Legacy B", createdAt: 25 }
+                    ]
                 }
-            ]))))
-        }, undefined));
-        expect(shownRows()).toEqual([
-            "run-7",
-            "run-6",
-            "run-5",
-            "run-4",
-            "run-3"
-        ]);
-        expect(fold()?.textContent).toBe("\u663E\u793A\u5176\u4F59 5 \u4E2A");
-    });
-    it("keeps the fold in the Session store while the section is unmounted", async () => {
-        const store = createSubagentsSectionStore().create();
-        const entries = Array.from({
-            length: 9
-        }, (_, index) => member(`s-${index}`));
-        const first = render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries
-            })),
-            "store": store
-        }, undefined));
-        await act(() => fireEvent.click(fold() as HTMLElement));
-        expect(store.getSnapshot()).toEqual({
-            unfolded: true
-        });
-        first.unmount();
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries
-            })),
-            "store": store
-        }, undefined));
-        expect(shownRows()).toHaveLength(9);
-        expect(fold()?.getAttribute("aria-expanded")).toBe("true");
-    });
-    it.each(Object.entries({
-        zh, en
-    }))("names the fold control with its visible text first in %s", (_locale, copy) => {
-        for (const label of [
-            copy["list.more"].replace("{count}", "3"), copy["list.less"]
-        ]) {
-            expect(copy["list.foldName"].replace("{label}", label).startsWith(label)).toBe(true);
-        }
-    });
-    it("renders nothing without subagents or a failed read, and keeps a failed read reachable", () => {
-        const empty = render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries: []
-            }))
-        }, undefined));
-        expect(document.querySelector("[data-subagents-section]")).toBeNull();
-        empty.unmount();
-        const absent = render(h(Section, {
-            ...props(undefined)
-        }, undefined));
-        expect(absent.container.textContent).toBe("");
-        absent.unmount();
-        render(h(HeaderCatalog, {
-            ...props(catalog({
-                entries: [], state: "error", error: new RemoteError("gateway/internal", "read failed", {})
-            }))
-        }, undefined));
-        expect(document.querySelector("[data-subagents-section]")).not.toBeNull();
-    });
-    it("shows a named running dot while direct subagents run and the panel does not show them", () => {
-        const indicator = (over: Parameters<typeof catalog>[0], panelShown: boolean, summaries?: Record<SessionId, SessionSummary>) => {
-            const input = props(catalog(over), {}, summaries);
-            const dotProps = {
-                ...input, sessionId: PARENT, panelShown
-            } as SubagentsRunningIndicatorProps;
-            return render(h(SubagentsRunningIndicator, {
-                ...dotProps
-            }, undefined));
-        };
-        const external = "external" as SessionId;
-        const running = {
-            entries: [
-                {
-                    id: CHILD, mode: "continuable", label: "worker", activity: "running"
-                },
-                {
-                    id: external, mode: "external", label: "external", activity: "running"
+            },
+            [reviewerId]: {
+                state: "ready",
+                error: null,
+                values: {
+                    subagentCatalog: [
+                        { id: checkerId, mode: "continuable", label: "Verify bounds", name: "checker", createdAt: 30 },
+                        // Cycle back to parent must be ignored.
+                        { id: PARENT, mode: "continuable", label: "Cycle", createdAt: 31 }
+                    ]
                 }
-            ]
-        } satisfies Parameters<typeof catalog>[0];
-        const summaries = {
-            [CHILD]: {
-                ...summary(CHILD, 1), running: true
-            }, [external]: {
-                ...summary(external, 1), running: true
+            },
+            [checkerId]: {
+                state: "ready",
+                error: null,
+                values: {
+                    subagentCatalog: [
+                        { id: leafId, mode: "one-shot", label: "Run tests", createdAt: 40 }
+                    ]
+                }
+            },
+            [unnamedParentId]: {
+                state: "ready",
+                error: null,
+                values: {
+                    subagentCatalog: [
+                        { id: unnamedChildId, mode: "one-shot", createdAt: 45 }
+                    ]
+                }
+            },
+            [migSummaryId]: {
+                state: "ready",
+                error: null,
+                values: { subagentCatalog: [{ id: hiddenId, mode: "one-shot", label: "Hidden A", createdAt: 50 }] }
+            },
+            [migProjId]: {
+                state: "migration-required",
+                error: null,
+                values: { subagentCatalog: [{ id: "hidden-2" as SessionId, mode: "one-shot", label: "Hidden B", createdAt: 55 }] }
             }
         };
-        const shown = indicator(running, false, summaries);
-        // External tasks never count as running.
-        expect(shown.container.querySelector("[data-subagents-running]")?.textContent).toBe(zh["indicator.running"].replace("{count}", "1"));
-        shown.unmount();
-        expect(indicator(running, true, summaries).container.textContent).toBe("");
-        cleanup();
-        const idle = {
-            entries: [
-                {
-                    id: CHILD, mode: "continuable", label: "worker", activity: "inactive"
-                }
-            ]
-        } satisfies Parameters<typeof catalog>[0];
-        expect(indicator(idle, false).container.textContent).toBe("");
-        cleanup();
-        const noCatalog = props(undefined);
-        const absent = {
-            ...noCatalog, sessionId: PARENT, panelShown: false
-        } as SubagentsRunningIndicatorProps;
-        expect(render(h(SubagentsRunningIndicator, {
-            ...absent
-        }, undefined)).container.textContent).toBe("");
-    });
-    it("shows direct-member progress beside the section title and omits zero counts", async () => {
-        const finished = "finished" as SessionId;
-        const paused = "paused" as SessionId;
-        const external = "external" as SessionId;
-        const entries: CatalogFixture["entries"] = [
-            {
-                id: CHILD, mode: "continuable", label: "worker", activity: "running"
-            },
-            {
-                id: finished, mode: "continuable", label: "finished", activity: "inactive"
-            },
-            {
-                id: paused, mode: "continuable", label: "paused", activity: "inactive"
-            },
-            {
-                id: external, mode: "external", label: "external", activity: "running"
-            }
-        ];
-        const summaries: Record<SessionId, SessionSummary> = {
-            [CHILD]: {
-                ...summary(CHILD, 1), running: true
-            },
-            [finished]: {
-                ...summary(finished, 1), projectionValues: {
-                    subagentTiming: {
-                        settledMs: 0, lastTurnCompleted: true
-                    }
-                }
-            },
-            [paused]: {
-                ...summary(paused, 1), projectionValues: {
-                    subagentTiming: {
-                        settledMs: 0, lastTurnCompleted: false
-                    }
-                }
-            },
-            [external]: {
-                ...summary(external, 1), running: true
-            }
+        const summaries: SessionListState["byId"] = {
+            [reviewerId]: summary(reviewerId, 100),
+            [checkerId]: { ...summary(checkerId, 200), running: true },
+            [leafId]: summary(leafId, 300),
+            [unnamedParentId]: summary(unnamedParentId, 150),
+            [unnamedChildId]: summary(unnamedChildId, 160),
+            [migSummaryId]: { ...summary(migSummaryId, 170), formatStatus: "migration-required" },
+            [migProjId]: summary(migProjId, 180)
         };
-        const input = props(catalog({
-            entries
-        }), {}, summaries);
-        const progressProps: SubagentsProgressProps = {
-            ...input, sessionId: PARENT
-        };
-        const view = render(h(SubagentsProgress, {
-            ...progressProps
-        }, undefined));
-        expect(view.container.textContent).toBe("1 \u5DF2\u5B8C\u6210\u2002\u00B7\u20021 \u8FDB\u884C\u4E2D\u2002\u00B7\u20021 \u672A\u8FD0\u884C\u2002\u00B7\u20021 \u5916\u90E8\u4EFB\u52A1");
-        await view.rerender(h(SubagentsProgress, {
-            ...progressProps,
-            "t": makeTranslate(en)
-        }, undefined));
-        expect(view.container.textContent).toBe("1 completed\u2002\u00B7\u20021 in progress\u2002\u00B7\u20021 not running\u2002\u00B7\u20021 external");
-        const done = props(catalog({
-            entries: [
-                {
-                    id: finished, mode: "continuable", label: "finished", activity: "inactive"
-                }
-            ]
-        }), {}, summaries);
-        await view.rerender(h(SubagentsProgress, {
-            ...done,
-            "sessionId": PARENT
-        }, undefined));
-        expect(view.container.textContent).toBe("1 \u5DF2\u5B8C\u6210");
-        const running = props(catalog());
-        await view.rerender(h(SubagentsProgress, {
-            ...running,
-            "sessionId": PARENT
-        }, undefined));
-        expect(view.container.textContent).toBe("1 \u8FDB\u884C\u4E2D\u2002\u00B7\u20021 \u672A\u8FD0\u884C");
-        const none = props(undefined);
-        await view.rerender(h(SubagentsProgress, {
-            ...none,
-            "sessionId": PARENT
-        }, undefined));
-        expect(view.container.textContent).toBe("");
+        const rows = subagentActivities(projections, summaries, new Map(), PARENT, { openHandler, t: makeTranslate(en) });
+        expect(rows.map(r => r.id)).toEqual([reviewerId, checkerId, leafId, unnamedParentId, unnamedChildId, migSummaryId, migProjId]);
+        expect(rows[0]!.details?.description).toEqual(["Name: reviewer"]);
+        expect(rows[1]!.details?.description).toEqual(["Name: checker", "From: reviewer"]);
+        expect(rows[2]!.details?.description).toEqual([`Name: ${leafId}`, "From: reviewer / checker"]);
+        expect(rows[4]!.details?.description).toEqual(["From: Batch runner"]);
+        if (rows[1]!.action?.kind === "goto") rows[1]!.action.onClick();
+        if (rows[2]!.action?.kind === "goto") rows[2]!.action.onClick();
+        expect(opened).toEqual([
+            { parentSessionId: reviewerId, childSessionId: checkerId, mode: "continuable" },
+            { parentSessionId: checkerId, childSessionId: leafId, mode: "one-shot" }
+        ]);
     });
 });
 describe("breadcrumb switcher", () => {

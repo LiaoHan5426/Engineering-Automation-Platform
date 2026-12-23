@@ -13,6 +13,8 @@ import {
   bindSnapshotSelector,
   contextMenuHook,
   makeTranslate,
+  responsiveHooks,
+  themeHooks,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import { zh as commonZh } from "@deepseek-ai/dsh-client-locale/src/locales/zh.ts";
 import type { UserTextInput, UserTextNodeOwnerProps } from "../src/client/contract/slots.ts";
@@ -64,8 +66,10 @@ const unusedFrameworkSeat = (): never => {
 };
 /** Complete standard seats for UserText units whose behavior uses only evaluator and node slots. */
 export const userTextFrameworkProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   SessionProvider: defineComponent(
-    (_props: import("@deepseek-ai/dsh-client-ui-slots").SessionAreaProps) => unusedFrameworkSeat,
+    (_props: import("@deepseek-ai/dsh-client-ui-slots/client").SessionAreaProps) => unusedFrameworkSeat,
     { props: ["session"], inheritAttrs: false },
   ),
   sessionId: "user-text-unit" as import("@deepseek-ai/dsh-session/types").SessionId,
@@ -86,7 +90,6 @@ export const userTextFrameworkProps = {
     pruneAttachments: unusedFrameworkSeat,
   },
   useChat: unusedFrameworkSeat,
-  useTrajectory: unusedFrameworkSeat,
   useRemoteAccess: unusedFrameworkSeat,
   useSessions: unusedFrameworkSeat,
   useSessionRetainInfo: unusedFrameworkSeat,

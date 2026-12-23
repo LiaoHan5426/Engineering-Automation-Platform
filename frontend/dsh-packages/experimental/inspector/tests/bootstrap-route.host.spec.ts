@@ -1,6 +1,6 @@
 /** Host bootstrap route availability while the Inspector Worker is still starting. */
 
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, type FiberState } from '@deepseek-ai/cordis'
 import type { Message } from '@deepseek-ai/cordis'
 import type { IndexInjection, WebServer } from '@deepseek-ai/dsh-host-webserver'
 import { ConnectionAuthentication, HostConnectionService } from '@deepseek-ai/dsh-client-connection'
@@ -119,7 +119,7 @@ describe('experimental Inspector Host bootstrap route', () => {
       expect(await settledWithin(early, 50)).toBe(false)
       gate.resolve(undefined)
       await expect(fiber.await()).rejects.toThrow(FAILURES[outcome]().message)
-      expect(fiber.state).toBe(FiberState.FAILED)
+      expect(fiber.state).toBe(3 as FiberState)
       const response = await early
       expect(response.status).toBe(503)
       expect(response.headers.get('cache-control')).toBe('no-store')
@@ -138,7 +138,7 @@ describe('experimental Inspector Host bootstrap route', () => {
     expect(await settledWithin(early, 50)).toBe(false)
     gate.resolve(undefined)
     await fiber.await()
-    expect(fiber.state).toBe(FiberState.ACTIVE)
+    expect(fiber.state).toBe(2 as FiberState)
     for (const response of [await early, await bootstrap()]) {
       expect(response.status).toBe(503)
       expect(response.headers.get('cache-control')).toBe('no-store')

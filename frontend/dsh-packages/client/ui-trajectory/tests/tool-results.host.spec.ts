@@ -27,7 +27,7 @@ async function setup(value: JsonValue = { answer: 42 }, config: Partial<Config> 
   await mountAgentLoopTestHarness(ctx)
   let agent!: Agent
   const owner = ctx.plugin({ inject: ['agentLoop'], async apply(inner: Context) {
-    agent = await inner.agentLoop.create(brandString<SessionId>('live-values'))
+    agent = await (inner as unknown as { agentLoop: { create: (id: SessionId) => Promise<Agent> } }).agentLoop.create(brandString<SessionId>('live-values'))
   } })
   await owner
   const events: SessionEvent[] = []
@@ -83,7 +83,7 @@ it('retains the latest 1000 results and invalidates an inspector when its result
 it('keeps one result per Session with a limit of one, independently of other Sessions', async () => {
   const { ctx, execute, watch } = await setup(null, { maxResultsPerSession: 1 })
   const first = await execute()
-  const other = await ctx.agentLoop.create(brandString<SessionId>('other-values'))
+  const other = await (ctx as unknown as { agentLoop: { create: (id: SessionId) => Promise<Agent> } }).agentLoop.create(brandString<SessionId>('other-values'))
   await ctx.tools.execute({
     agent: other, signal: new AbortController().signal, log: { turn: 1, step: 1 },
     calls: [{ type: 'tool-call', id: brandString<ToolCallId>('other-call'), name: 'value', arguments: '{}' }],
@@ -126,7 +126,7 @@ it('releases values on Session unload and never restores them for a same-id inst
   expect((await first.next()).value).toEqual({ available: true, value: { answer: 42 } })
   const removed = first.next()
   await owner.dispose()
-  expect(ctx.sessions.get(agent.id)).toBeUndefined()
+  expect((ctx.sessions as unknown as { get: (id: SessionId) => unknown }).get(agent.id)).toBeUndefined()
   expect((await removed).value).toEqual({ available: false })
   await createLiveSession(ctx, { id: agent.id })
   expect((await watch(event.seq).next()).value).toEqual({ available: false })
@@ -213,7 +213,7 @@ it('unloads the Trajectory service without retaining values across a remount', a
   await feature.dispose()
   expect((await finished).done).toBe(true)
   expect(ctx.get('sessionToolResults')).toBeUndefined()
-  expect(ctx.sessions.get(agent.id)).toBe(agent.session)
+  expect((ctx.sessions as unknown as { get: (id: SessionId) => unknown }).get(agent.id)).toBe(agent.session)
   const missed = await execute()
   await ctx.plugin(SessionToolResults)
   const abort = new AbortController()

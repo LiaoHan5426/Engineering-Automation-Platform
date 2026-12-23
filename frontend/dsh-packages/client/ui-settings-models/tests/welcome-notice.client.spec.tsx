@@ -1,8 +1,8 @@
 import { waitFor } from "@testing-library/dom";
-import { computed, shallowRef, h as vh } from "vue";
+import { computed, h as vh } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
-import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
+import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { fireEvent, screen } from "@testing-library/dom";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -16,10 +16,17 @@ import { SettingsSchemaService } from "@deepseek-ai/dsh-client-ui-settings/src/c
 import { SettingsDescribeMirror } from "@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts";
 import { ConfigFormController } from "@deepseek-ai/dsh-client-ui-settings/src/client/config-form.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource: GlobalStandardProps["useResource"] = () =>
-  shallowRef({ status: "none", value: undefined, failure: undefined, reload: () => {} });
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = ((
+  selector: (value: { activePanelId: null }) => unknown = (value) => value,
+) => computed(() => selector({ activePanelId: null }))) as SnapshotSelectorHook<{
+  activePanelId: null;
+}>;
 /** Stateless schema service for scope construction in this jsdom fixture. */
 const schemaService = new SettingsSchemaService(new Context());
 import { WelcomeNotice } from "../src/client/WelcomeNotice.tsx";
@@ -57,10 +64,6 @@ function welcomeView(value: unknown, revision = 0) {
     revision,
   };
 }
-type AttentionSnapshot = Parameters<Parameters<WelcomeNoticeProps["useSessionStatus"]>[0]>[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: WelcomeNoticeProps["useSessionStatus"] = (selector) =>
-  computed(() => selector(noAttention));
 function mount(
   version?: string,
   mutateImpl: () => Promise<unknown> = () =>
@@ -105,8 +108,9 @@ function mount(
     stepId: "welcome-notice",
     complete,
     openSection: vi.fn(),
+    ...responsiveHooks(),
+    ...themeHooks(),
     useSessions: unusedHook,
-    useSessionStatus,
     usePanelInfo,
     useSessionRetainInfo: () => computed(() => undefined),
     useResource,

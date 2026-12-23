@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 import { h as vueH, shallowRef, computed } from "vue";
+function snapshotHook<T>(get: () => T) {
+  return ((select: (value: T) => unknown = (value) => value) => computed(() => select(get()))) as never;
+}
+
 import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * What the body draws from its pages and the file's metadata, and what it does
@@ -133,7 +137,7 @@ function codeProps(h: ReturnType<typeof harness>, navigation: {
     };
     return {
         ...props,
-        useDocumentPreviews: (selector) => computed(() => selector([
+        useDocumentPreviews: snapshotHook(() => ([
             definition
         ])),
         renderSlot: documentSlots((_key, owner) => vueH(CodeBody, {
@@ -839,7 +843,7 @@ describe("TextPreview \u2014 navigation and view", () => {
         const base = h.props(navigation);
         return {
             ...base,
-            useDocumentPreviews: (selector) => computed(() => selector(definitions)),
+            useDocumentPreviews: snapshotHook(() => (definitions)),
             renderSlot: documentSlots((_key, owner, opts) => {
                 const documentOwner = owner as unknown as OwnerOf<"sidebar.right.tab.document">;
                 if (opts.entryKey === "code" && codeDrawsLines)
@@ -1389,7 +1393,7 @@ it("opens a path menu with the preview pane and requested line", async () => {
     await view.rerender(vueH(TextPreview, {
         ...p,
         useContextMenu: contextMenuHook(openFileMenu),
-        useDocumentPreviews: (selector) => computed(() => selector([])),
+        useDocumentPreviews: snapshotHook(() => ([])),
         useTabInfo: () => shallowRef({
             ...info,
             tab: {
@@ -1421,7 +1425,7 @@ it("opens a path menu with the preview pane and requested line", async () => {
             }
         }),
         useContextMenu: contextMenuHook(openFileMenu),
-        useDocumentPreviews: (selector) => computed(() => selector([])),
+        useDocumentPreviews: snapshotHook(() => ([])),
         useTabInfo: () => shallowRef({
             ...info,
             tab: {
@@ -1593,10 +1597,10 @@ describe("TextPreview \u2014 workspace navigator Factories", () => {
         });
         const props = h.props();
         const renderFactorySlot = vi.fn(props.renderFactorySlot);
-        const none: TextPreviewProps["useDocumentPreviews"] = (select) => computed(() => select([]));
+        const none: TextPreviewProps["useDocumentPreviews"] = snapshotHook(() => ([]));
         const view = render(vueH(TextPreview, {
             ...props,
-            renderFactorySlot: renderFactorySlot,
+            renderFactorySlot: renderFactorySlot as unknown as TextPreviewProps["renderFactorySlot"],
             useDocumentPreviews: none
         }));
         const anyFunction: unknown = expect.any(Function);
@@ -1632,7 +1636,7 @@ describe("TextPreview \u2014 workspace navigator Factories", () => {
         navigator.scrollTop = 64;
         await view.rerender(vueH(TextPreview, {
             ...props,
-            renderFactorySlot: renderFactorySlot
+            renderFactorySlot: renderFactorySlot as unknown as TextPreviewProps["renderFactorySlot"]
         }));
         await settle();
         expect(view.container.querySelector("[data-textpreview-state=\"text\"]")).not.toBeNull();
@@ -1680,7 +1684,7 @@ describe("TextPreview \u2014 workspace navigator Factories", () => {
         render(vueH(TextPreview, {
             ...props,
             useTabInfo: useTabInfo,
-            renderFactorySlot: renderFactorySlot
+            renderFactorySlot: renderFactorySlot as unknown as TextPreviewProps["renderFactorySlot"]
         }));
         await settle();
         expect(open).toBeTypeOf("function");
@@ -1728,8 +1732,8 @@ describe("TextPreview \u2014 workspace navigator Factories", () => {
             title: () => "Video",
             loading: "text-pages"
         };
-        const none: TextPreviewProps["useDocumentPreviews"] = (select) => computed(() => select([]));
-        const some: TextPreviewProps["useDocumentPreviews"] = (select) => computed(() => select([
+        const none: TextPreviewProps["useDocumentPreviews"] = snapshotHook(() => ([]));
+        const some: TextPreviewProps["useDocumentPreviews"] = snapshotHook(() => ([
             video
         ]));
         const props = {
@@ -1781,7 +1785,7 @@ describe("TextPreview \u2014 workspace navigator Factories", () => {
         const renderFactorySlot = vi.fn(props.renderFactorySlot);
         const view = render(vueH(TextPreview, {
             ...props,
-            renderFactorySlot: renderFactorySlot
+            renderFactorySlot: renderFactorySlot as unknown as TextPreviewProps["renderFactorySlot"]
         }));
         await settle();
         renderFactorySlot.mockClear();

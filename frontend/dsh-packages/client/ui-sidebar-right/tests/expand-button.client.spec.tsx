@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { h as vueH, shallowRef } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * Mobile devices preserve the header control's identity; desktops release
  * its header space while open.
@@ -25,16 +25,16 @@ const unused = (): never => {
   throw new Error("This isolated component does not consume framework hooks");
 };
 const standard: GlobalStandardProps & SessionStandardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   sessionId: SESSION,
   useSession: unused,
   useProjection: unused,
   useConversation: unused,
   useInput: unused,
   useChat: unused,
-  ...{ useTrajectory: unused },
   usePanelInfo: unused,
   useSessions: unused,
-  useSessionStatus: unused,
   useSessionRetainInfo: unused,
   useResource: unused,
   useWorkspaces: unused,
@@ -59,8 +59,8 @@ function mountButton(shortcuts: readonly ShortcutCatalogEntry[] = [], mobile = f
   const instance = createSidebarRightStore(() => ({ kind: "guide", title: "Start" })).create();
   const props: ExpandButtonProps = {
     ...standard,
-    useShortcuts: <T,>(selector: (entries: readonly ShortcutCatalogEntry[]) => T) =>
-      shallowRef(selector(shortcuts)),
+    useShortcuts: ((selector: (entries: readonly ShortcutCatalogEntry[]) => unknown = (e) => e) =>
+      shallowRef(selector(shortcuts))) as ExpandButtonProps["useShortcuts"],
     sessionId: SESSION,
     useStore: bindSnapshotSelector(instance),
     actions: instance.actions,

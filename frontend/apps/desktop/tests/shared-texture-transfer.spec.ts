@@ -2,7 +2,7 @@
  * A texture Main sends to the product renderer settles once: released after the renderer's reference is gone, or
  * invalidated when its document goes first. Main's own import outlives the transfer.
  */
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vite-plus/test'
 import { DESKTOP_IPC } from '../src/ipc.ts'
 import { sendSharedTexture, type SentSharedTextureSettlement } from '../src/shared-texture/transfer.ts'
 

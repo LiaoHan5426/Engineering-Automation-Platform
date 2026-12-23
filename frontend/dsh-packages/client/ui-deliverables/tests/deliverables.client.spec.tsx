@@ -3,7 +3,7 @@ import { defineComponent } from "vue";
 import type { SessionAreaProps } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { bindSnapshotSelector } from "@deepseek-ai/dsh-client-test-runtime";
 import { Fragment } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * ui-deliverables browser half: the derivation contract of produced paths,
  * recorded changes, and deliveries over engine-published Turn data, the
@@ -77,6 +77,8 @@ const unusedStandardHook = (): never => {
   throw new Error("isolated deliverables fixture does not consume this framework hook");
 };
 const standardProps: GlobalStandardProps & Omit<SessionStandardProps, "sessionId"> = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   useSession: unusedStandardHook,
   useProjection: unusedStandardHook,
   useAccess: unusedStandardHook,
@@ -87,9 +89,7 @@ const standardProps: GlobalStandardProps & Omit<SessionStandardProps, "sessionId
   useInput: unusedStandardHook,
   useChat: unusedStandardHook,
   usePanelInfo: unusedStandardHook,
-  useTrajectory: unusedStandardHook,
   useSessions: unusedStandardHook,
-  useSessionStatus: unusedStandardHook,
   useSessionRetainInfo: unusedStandardHook,
   useResource: unusedStandardHook,
   useWorkspaces: unusedStandardHook,
@@ -742,6 +742,7 @@ describe("ChangedFiles card", () => {
     async (locale) => {
       const single = servedStore({
         turn: 1,
+        cwd: "/workspace",
         files: [changedFile("src/example.scss", 3, 1)],
         total: 1,
         added: 3,
@@ -782,6 +783,7 @@ describe("ChangedFiles card", () => {
     async (flag) => {
       const single = servedStore({
         turn: 1,
+        cwd: "/workspace",
         files: [changedFile("asset.bin", 0, 0, { [flag]: true })],
         total: 1,
         added: 0,
@@ -922,6 +924,7 @@ describe("ChangedFiles card", () => {
   it("sums the header from the Host totals, not from the capped list", async () => {
     const capped = servedStore({
       turn: 1,
+      cwd: "/workspace",
       files: files.slice(0, 1),
       total: 2,
       added: 50,
@@ -1168,6 +1171,7 @@ describe("ChangedFiles card", () => {
   it("renders without a fold for three files or fewer and beside delivery cards", async () => {
     const short = servedStore({
       turn: 1,
+      cwd: "/workspace",
       files: [...files.slice(0, 1), changedFile("huge.bin", 0, 0, { oversized: true })],
       total: 2,
       added: 185,

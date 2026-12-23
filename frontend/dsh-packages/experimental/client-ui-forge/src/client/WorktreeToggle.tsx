@@ -12,6 +12,7 @@ import type { NS } from './locales.ts';
 import { searchFieldKeyDown } from './menu-search.ts';
 import type { PanelSnapshot } from './source.ts';
 import { WorktreeNameDialog, type WorktreeRequestResult } from './WorktreeNameDialog.tsx';
+import type { WorktreePrefixChoice } from './worktree-prefix-store.ts';
 import css from './WorktreeToggle.module.css';
 /** Business face of the New Session option. */
 export interface WorktreeToggleInjected {
@@ -38,6 +39,8 @@ export interface WorktreeToggleInjected {
      * @returns the branches, or the failure the menu shows.
      */
     readonly bases: (query: string, signal: AbortSignal) => Promise<RemoteResult<ForgeWorktreeBases>>;
+    /** Shared preference for prefixing new worktree branch names. */
+    readonly prefixChoice: WorktreePrefixChoice;
 }
 /** Full props of the New Session option. */
 export type WorktreeToggleProps = InjectFace<WorktreeToggleInjected> & PropsLocale<typeof NS>;

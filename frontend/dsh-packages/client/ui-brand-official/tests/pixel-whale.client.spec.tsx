@@ -23,7 +23,9 @@ import { attachPixelWhale } from "../src/client/home-whale/renderer.ts";
 vi.mock("../src/client/home-whale/renderer.ts", () => ({ attachPixelWhale: vi.fn() }));
 const attach = vi.mocked(attachPixelWhale);
 function handle() {
-  const whale = { play: vi.fn(), dispose: vi.fn() };
+  const whale = { play: vi.fn(), dispose: vi.fn() } as unknown as ReturnType<
+    typeof attachPixelWhale
+  >;
   attach.mockReturnValueOnce(whale);
   return whale;
 }

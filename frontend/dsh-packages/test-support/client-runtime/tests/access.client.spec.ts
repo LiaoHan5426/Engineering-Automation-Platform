@@ -71,7 +71,7 @@ describe('allow-all access', () => {
           'w1' as Parameters<typeof allowAllAccess.useWorkspaceAccess>[0],
           GUARDED,
         ),
-      ].map(answer => answer.value),
+      ].map(answer => (typeof answer === 'boolean' ? answer : answer.value)),
     ).toEqual([true, true, true, true])
     const root = new Context()
     new StaticRemoteAccess(root)

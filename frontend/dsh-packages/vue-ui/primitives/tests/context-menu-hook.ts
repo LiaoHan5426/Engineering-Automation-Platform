@@ -25,7 +25,7 @@ export function contextMenuHook<Target extends object = object>(
       const resolveTarget = () => (typeof target === "function" ? target() : target);
       return {
         tabindex: handlers?.tabindex ?? 0,
-        onContextmenu(event: MouseEvent) {
+        onContextmenu(event: PointerEvent) {
           handlers?.onContextmenu?.(event);
           if (event.defaultPrevented) return;
           const resolved = resolveTarget();

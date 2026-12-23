@@ -6,6 +6,8 @@
     "base.json",
     "browser.json",
     "node.json",
+    "tests.json",
+    "types",
     "vue-app.json"
   ]
 }

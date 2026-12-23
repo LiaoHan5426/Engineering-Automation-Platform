@@ -61,6 +61,7 @@ describe("sidebar shell snapshots", () => {
       collapsed: false,
       width: 300,
       drawer: false,
+      animating: false,
     });
     // Wordmark + capsule both start a session in the expanded state.
     expect(slot.view.getAllByRole("button", { name: "新建会话" })).toHaveLength(2);
@@ -73,6 +74,7 @@ describe("sidebar shell snapshots", () => {
       collapsed: false,
       width: 300,
       drawer: false,
+      animating: false,
     });
     // Wordmark + capsule both start a session in the expanded state.
     expect(slot.view.getAllByRole("button", { name: "New session" })).toHaveLength(2);
@@ -85,6 +87,7 @@ describe("sidebar shell snapshots", () => {
       collapsed: false,
       width: 300,
       drawer: false,
+      animating: false,
     });
     const layer = slot.container.querySelector('[data-slot="sidebar.session.action"]');
     // With no occupant the layer renders the owner's content unchanged, so the
@@ -100,9 +103,10 @@ describe("sidebar shell snapshots", () => {
       collapsed: false,
       width: 300,
       drawer: false,
+      animating: false,
     });
     const shell = slot.container.firstElementChild;
-    await slot.update({ collapsed: true, width: 56, drawer: false });
+    await slot.update({ collapsed: true, width: 56, drawer: false, animating: false });
     // The wide content (wordmark shortcut) unmounts at the 150ms settle;
     // only the rail's capsule remains a New-session button.
     await waitFor(() => {
@@ -119,6 +123,7 @@ describe("sidebar shell snapshots", () => {
       collapsed: false,
       width: 300,
       drawer: false,
+      animating: false,
     });
     expect(slot.view.getAllByRole("button", { name: "新建会话" })).toHaveLength(2);
     // Same fiber, same registration: setLocale alone re-renders the outlet.
@@ -137,9 +142,10 @@ describe("sidebar shell snapshots", () => {
         collapsed: false,
         width: 300,
         drawer: false,
+        animating: false,
       });
       expect(slot.container).toMatchSnapshot("windows expanded");
-      await slot.update({ collapsed: true, width: 0, drawer: false });
+      await slot.update({ collapsed: true, width: 0, drawer: false, animating: false });
       expect(slot.view.getAllByRole("button", { name: "New session" })).toHaveLength(1);
       expect(slot.container).toMatchSnapshot("windows collapsed");
     } finally {

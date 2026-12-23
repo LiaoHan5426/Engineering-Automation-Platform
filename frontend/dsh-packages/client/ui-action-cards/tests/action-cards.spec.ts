@@ -69,7 +69,7 @@ describe('@deepseek-ai/dsh-client-ui-action-cards-vue', () => {
     ])
 
     const registry = ctx.get('actionCards')!
-    const Body = defineComponent(() => () => h('div', 'body'))
+    const Body = defineComponent((_props: Record<string, unknown>) => () => h('div', 'body')) as never
     const disposeBody = registry.register({ action: 'test_action', locale: 'actionCards', Body })
     expect(() => registry.register({ action: 'test_action', locale: 'actionCards', Body })).toThrow(
       'action-cards: a body for "test_action" is already registered',

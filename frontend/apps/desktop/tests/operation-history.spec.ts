@@ -2,7 +2,7 @@ import { appendFile, mkdtemp, mkdir, open, rename, rm, writeFile } from 'node:fs
 import type { BigIntStats, StatOptions, Stats } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeEach, expect, it, onTestFinished, vi } from 'vitest'
+import { beforeEach, expect, it, onTestFinished, vi } from 'vite-plus/test'
 import { readOperationHistory } from '../src/operation-history.ts'
 
 vi.mock('node:fs/promises', async (importOriginal) => {

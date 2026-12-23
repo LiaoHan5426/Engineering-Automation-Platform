@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * QueueDock rendering and operations: authoritative rows, inline editing,
  * collapse state, removal, QueueDock Steer, failure notices, and live retirement.
@@ -44,12 +44,12 @@ import {
 import type { UserTextInput } from "../src/client/index.ts";
 import { createUserTextFixture } from "./user-text-component-fixture.client.tsx";
 // Every session-scope fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  computed(() => ({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  }))) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 const fireEvent = {
   click: domFireEvent.click,
   input: domFireEvent.input,
@@ -156,8 +156,8 @@ const INPUT_STATE: InputState = {
   queue: [],
 };
 const t: QueueDockProps["t"] = makeTranslate(zh, commonZh);
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = ((selector: (value: { activePanelId: null }) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 function kitFor(snapshot: SessionSnapshot, injected: Partial<QueueDockInjected> = {}) {
   const renderText = createUserTextFixture();
   const renderFactorySlot: QueueDockProps["renderFactorySlot"] = (name, owner) => {
@@ -180,14 +180,13 @@ function kitFor(snapshot: SessionSnapshot, injected: Partial<QueueDockInjected> 
     }) as never,
     ...allowAllAccess,
     useContextMenu: contextMenuHook(),
+    ...responsiveHooks(),
+    ...themeHooks(),
     useProjection: (() => undefined) as never,
     useConversation: bindSnapshotSelector(createSnapshotStore(conversationSnapshot())),
     useChat: (() => {
       throw new Error("unused");
     }) as QueueDockProps["useChat"],
-    useTrajectory: (() => {
-      throw new Error("unused");
-    }) as QueueDockProps["useTrajectory"],
     useInput: (() => {
       throw new Error("unused");
     }) as never,

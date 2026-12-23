@@ -41,5 +41,5 @@ export function themeSnapshot(options: ThemeHookOptions = {}): ThemeSnapshot {
  */
 export function themeHooks(options: ThemeHookOptions = {}): ThemeStandardProps {
   const snapshot = themeSnapshot(options)
-  return { useTheme: selector => selector(snapshot) }
+  return { useTheme: (selector => selector(snapshot)) as ThemeStandardProps['useTheme'] }
 }

@@ -51,7 +51,7 @@ function entry(seq: number): SessionLiveEventEntry {
 }
 describe('fixture helpers', () => {
   it('allows every action on every resource through the hand-built access Hooks', () => {
-    expect(allowAllAccess.useRemoteAccess('session/list').value).toBe(true)
+    expect(allowAllAccess.useRemoteAccess('session/list')).toBe(true)
     expect(allowAllAccess.useAccess('session/fork').value).toBe(true)
     expect(allowAllAccess.useSessionAccess('s1' as SessionId, 'session/fork').value).toBe(true)
     expect(allowAllAccess.useWorkspaceAccess('w1' as WorkspaceId, 'workspace/follow').value).toBe(

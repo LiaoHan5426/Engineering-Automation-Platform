@@ -57,7 +57,8 @@
     "@deepseek-ai/cordis": "catalog:dsh",
     "@eap/dsh-pack": "workspace:*",
     "vue": "catalog:",
-    "clsx": "catalog:"
+    "clsx": "catalog:",
+    "@deepseek-ai/dsh-api-session-controller": "catalog:dsh"
   },
   "files": [
     "locale/*.json",

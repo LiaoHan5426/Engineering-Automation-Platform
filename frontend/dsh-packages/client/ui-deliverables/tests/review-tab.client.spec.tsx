@@ -44,6 +44,7 @@ const ADDRESS = changesReviewAddress(COORDINATES);
 const SUMMARY_URL = changesSummaryUrl(SESSION, 5);
 const summary: ChangesSummary = {
   turn: 2,
+  cwd: "/workspace",
   total: 4,
   added: 4,
   deleted: 2,

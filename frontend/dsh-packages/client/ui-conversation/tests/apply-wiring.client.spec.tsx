@@ -41,7 +41,7 @@ async function bench(options: { declareConversation?: boolean } = {}) {
     await runtime.root.declare(
       {
         main: { kind: "keyed", scope: "root" },
-        "settings.general.item": { kind: "list", scope: "root" },
+        "settings.general.group.interaction.item": { kind: "list", scope: "root" },
       },
       (_props: { renderSlot?: unknown }) => null,
     );
@@ -125,7 +125,7 @@ describe("target-neutral Conversation apply wiring", () => {
     await b.runtime.root.declare(
       {
         main: { kind: "keyed", scope: "root" },
-        "settings.general.item": { kind: "list", scope: "root" },
+        "settings.general.group.interaction.item": { kind: "list", scope: "root" },
       },
       (_props: { renderSlot?: unknown }) => null,
     );
@@ -135,6 +135,9 @@ describe("target-neutral Conversation apply wiring", () => {
     expect(b.runtime.slots.spec("main.conversation")).toEqual({
       kind: "single",
       scope: "session-maybe",
+      inject: {
+        openWorkspace: expect.any(Function),
+      },
     });
     expect(b.runtime.factoryOf("conversation.content").slots).toMatchObject({
       views: { scope: "session" },
@@ -173,7 +176,9 @@ describe("target-neutral Conversation apply wiring", () => {
       kind: "chain",
       scope: "session",
     });
-    expect(b.runtime.slots.entries("settings.general.item").map((row) => row.options.id)).toEqual([
+    expect(
+      b.runtime.slots.entries("settings.general.group.interaction.item").map((row) => row.options.id),
+    ).toEqual([
       "composer-enter",
     ]);
     await b.runtime.dispose();

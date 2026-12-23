@@ -105,7 +105,7 @@ function rowProps(block: TodoRowProps["block"]): TodoRowProps {
     useTodoHistory: () => shallowRef(undefined),
     useSession: () => shallowRef(true),
     t,
-  } as TodoRowProps;
+  } as unknown as TodoRowProps;
 }
 describe("TodoRow", () => {
   const ARGS = JSON.stringify({ todos: LIST });

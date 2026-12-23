@@ -355,7 +355,7 @@ describe("Liveshare dialog product acceptance", () => {
     await act(() => fireEvent.click(screen.getByRole("button", { name: "Sign in" })));
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      en["dialog.identity.loginBlocked"],
+      (en as Record<string, string>)["dialog.identity.loginBlocked"],
     );
     expect(open).toHaveBeenCalledOnce();
   });
@@ -393,7 +393,7 @@ describe("Liveshare dialog product acceptance", () => {
     await screen.findByText(en["dialog.identity.loginWaiting"]);
     cancelled.popup.closed = true;
     for (const fire of cancelled.intervals) fire();
-    expect(await screen.findByText(en["dialog.identity.loginCancelled"])).toBeDefined();
+    expect(await screen.findByText((en as Record<string, string>)["dialog.identity.loginCancelled"]!)).toBeDefined();
     cleanup();
     const expired = await showLoginDialog(undefined, {
       interceptInterval: true,

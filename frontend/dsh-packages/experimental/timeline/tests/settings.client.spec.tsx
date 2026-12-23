@@ -103,7 +103,7 @@ const Fixture = defineComponent(
             },
           },
           save: input.save,
-        }) as InstanceType<typeof Settings>["$props"],
+        }) as unknown as InstanceType<typeof Settings>["$props"],
     );
     return () => {
       return h(Settings, { ...props.value });

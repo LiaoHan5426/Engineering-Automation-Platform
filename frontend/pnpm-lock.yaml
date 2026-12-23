@@ -262,11 +262,11 @@ catalogs:
       specifier: ^6.0.3
       version: 6.0.3
     vite:
-      specifier: npm:@voidzero-dev/vite-plus-core@8.4.4000
-      version: 8.4.4000
+      specifier: npm:@voidzero-dev/vite-plus-core@8.4.4001
+      version: 8.4.4001
     vite-plus:
-      specifier: 1.11.0
-      version: 1.11.0
+      specifier: 1.11.1
+      version: 1.11.1
     vue:
       specifier: 3.5.47
       version: 3.5.47
@@ -813,7 +813,7 @@ catalogs:
       version: 3.20.1
 
 overrides:
-  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest@*: 5.1.2
   extract-zip>yauzl: 3.4.0
   typescript:peer: '>=5 <7'
@@ -1118,7 +1118,7 @@ importers:
         version: 4.0.0
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -1208,16 +1208,16 @@ importers:
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
       vite-tsconfig-paths:
         specifier: ^6.1.1
-        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(supports-color@8.1.1)(typescript@6.0.3)
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(supports-color@8.1.1)(typescript@6.0.3)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
       vue:
         specifier: 'catalog:'
         version: 3.5.47(typescript@6.0.3)
@@ -1249,7 +1249,7 @@ importers:
         version: 7.8.6
       ws:
         specifier: ^8.21.3
-        version: 8.23.3
+        version: 8.21.3
     devDependencies:
       '@deepseek-ai/dsh-app-boot':
         specifier: catalog:dsh
@@ -1328,7 +1328,7 @@ importers:
         version: 7.8.0
       '@types/ws':
         specifier: ^8.18.1
-        version: 8.18.2
+        version: 8.18.1
       app-builder-lib:
         specifier: 26.17.0
         version: 26.17.0(dmg-builder@26.17.0(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1373,7 +1373,7 @@ importers:
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -1496,7 +1496,7 @@ importers:
         version: 8.18.1
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       fflate:
         specifier: 'catalog:'
         version: 0.8.4
@@ -1517,10 +1517,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
       vue:
         specifier: 'catalog:'
         version: 3.5.47(typescript@6.0.3)
@@ -1633,6 +1633,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-primitives':
         specifier: workspace:*
         version: link:../../vue-ui/primitives
@@ -1729,6 +1732,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -1798,6 +1804,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -1903,6 +1912,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -1930,6 +1942,9 @@ importers:
       '@deepseek-ai/dsh-client-ui-trajectory-vue':
         specifier: workspace:*
         version: link:../ui-trajectory
+      '@deepseek-ai/dsh-session':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
       '@deepseek-ai/dsh-util-file-drag':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
@@ -2021,6 +2036,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-approval-vue':
         specifier: workspace:*
         version: link:../ui-approval
@@ -2105,6 +2123,9 @@ importers:
       '@deepseek-ai/dsh-util-workspace-path':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-workspace':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-session-persistence@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-timeout@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-storage-domain@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-storage@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-storage@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))(@deepseek-ai/dsh-typert-protocol@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
       '@eap/dsh-pack':
         specifier: workspace:*
         version: link:../../../internal/dsh-pack
@@ -2138,6 +2159,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -2205,6 +2229,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../ui-layout
@@ -2260,6 +2287,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-dockkit':
         specifier: workspace:*
         version: link:../ui-dockkit
@@ -2333,6 +2363,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -2465,6 +2498,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-action-cards-vue':
         specifier: workspace:*
         version: link:../ui-action-cards
@@ -2529,6 +2565,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -2613,6 +2652,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-primitives':
         specifier: workspace:*
         version: link:../../vue-ui/primitives
@@ -2643,6 +2685,9 @@ importers:
       '@deepseek-ai/dsh-api-remote-access':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-renderer-vue':
         specifier: workspace:*
         version: link:../ui-renderer-vue
@@ -2695,6 +2740,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -2743,6 +2791,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -2788,6 +2839,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../ui-layout
@@ -2836,6 +2890,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -2890,6 +2947,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -2941,6 +3001,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-primitives':
         specifier: workspace:*
         version: link:../../vue-ui/primitives
@@ -2989,6 +3052,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-renderer-vue':
         specifier: workspace:*
         version: link:../ui-renderer-vue
@@ -3025,6 +3091,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -3100,6 +3169,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-commands-vue':
         specifier: workspace:*
         version: link:../ui-commands
@@ -3124,6 +3196,9 @@ importers:
       '@deepseek-ai/dsh-client-ui-slots':
         specifier: workspace:*
         version: link:../ui-slots
+      '@deepseek-ai/dsh-llm':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
       '@deepseek-ai/dsh-session':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
@@ -3178,6 +3253,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -3262,6 +3340,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-commands-vue':
         specifier: workspace:*
         version: link:../ui-commands
@@ -3322,12 +3403,18 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
+      '@deepseek-ai/dsh-client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../ui-dockkit
       '@deepseek-ai/dsh-client-ui-primitives':
         specifier: workspace:*
         version: link:../../vue-ui/primitives
@@ -3410,6 +3497,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -3527,6 +3617,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -3635,6 +3728,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -3701,6 +3797,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -3734,6 +3833,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-renderer-vue':
         specifier: workspace:*
         version: link:../ui-renderer-vue
@@ -3779,6 +3881,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -3909,6 +4014,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../ui-plugin-manager
@@ -3952,6 +4060,9 @@ importers:
       '@deepseek-ai/dsh-api-remotes':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-scope@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
+      '@deepseek-ai/dsh-api-session-controller':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(429c116418a802766dc79c671ee09af3)
       '@deepseek-ai/dsh-brand':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
@@ -3973,6 +4084,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../ui-layout
@@ -3997,6 +4111,9 @@ importers:
       '@deepseek-ai/dsh-remote-mock':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-typert-protocol@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
+      '@deepseek-ai/dsh-session':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
       '@deepseek-ai/dsh-settings':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(3f8613c235f34d7be8f56abf1b07a5b8)
@@ -4034,6 +4151,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-primitives':
         specifier: workspace:*
         version: link:../../vue-ui/primitives
@@ -4079,6 +4199,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../ui-layout
@@ -4118,6 +4241,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../ui-plugin-manager
@@ -4160,6 +4286,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../ui-plugin-manager
@@ -4199,6 +4328,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../ui-plugin-manager
@@ -4292,6 +4424,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../ui-layout
@@ -4337,6 +4472,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-dockkit':
         specifier: workspace:*
         version: link:../ui-dockkit
@@ -4355,6 +4493,9 @@ importers:
       '@deepseek-ai/dsh-client-ui-slots':
         specifier: workspace:*
         version: link:../ui-slots
+      '@deepseek-ai/dsh-session':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
       '@eap/dsh-pack':
         specifier: workspace:*
         version: link:../../../internal/dsh-pack
@@ -4425,6 +4566,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -4542,6 +4686,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -4608,6 +4755,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -4680,6 +4830,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -4746,6 +4899,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
@@ -4824,12 +4980,18 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../ui-conversation
+      '@deepseek-ai/dsh-client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../ui-dockkit
       '@deepseek-ai/dsh-client-ui-input-trigger-vue':
         specifier: workspace:*
         version: link:../ui-input-trigger
@@ -4963,6 +5125,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -5044,6 +5209,9 @@ importers:
       '@deepseek-ai/dsh-util-workspace-path':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-workspace':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-session-persistence@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-timeout@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-storage-domain@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-storage@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-storage@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))(@deepseek-ai/dsh-typert-protocol@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
       '@eap/dsh-pack':
         specifier: workspace:*
         version: link:../../../internal/dsh-pack
@@ -5081,6 +5249,9 @@ importers:
       '@deepseek-ai/dsh-api-session-controller':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(429c116418a802766dc79c671ee09af3)
+      '@deepseek-ai/dsh-api-workspace-controller':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(7cc28488e5d4b7590cbecd01fa52d6df)
       '@deepseek-ai/dsh-attachment':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
@@ -5093,6 +5264,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -5129,6 +5303,9 @@ importers:
       '@deepseek-ai/dsh-tools':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(a38c08e13890cf2a7acab6e22d54e762)
+      '@deepseek-ai/dsh-typert-registry':
+        specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-typert-registry-0.3.0-rc.4.tgz
+        version: file:build-overrides/tarballs/deepseek-ai-dsh-typert-registry-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
       '@deepseek-ai/dsh-util-values':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
@@ -5177,6 +5354,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -5261,6 +5441,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../ui-chat
@@ -5352,6 +5535,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../ui-context-menu
@@ -5563,6 +5749,12 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-store':
+        specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
+        version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../../client/ui-conversation
@@ -5718,6 +5910,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../../client/ui-chat
@@ -5903,6 +6098,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-context-menu-vue':
         specifier: workspace:*
         version: link:../../client/ui-context-menu
@@ -6034,7 +6232,7 @@ importers:
         version: 3.20.1
       zod:
         specifier: ^4.4.3
-        version: 4.6.7
+        version: 4.6.6
     devDependencies:
       '@deepseek-ai/cordis':
         specifier: catalog:dsh
@@ -6449,6 +6647,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../../client/ui-conversation
@@ -6521,6 +6722,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../../client/ui-conversation
@@ -6639,6 +6843,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-approval-vue':
         specifier: workspace:*
         version: link:../../client/ui-approval
@@ -6767,7 +6974,7 @@ importers:
         version: 2.1.1
       sharp:
         specifier: ^0.35.3
-        version: 0.35.6(@types/node@22.20.8)
+        version: 0.35.5(@types/node@22.20.8)
       vue:
         specifier: 'catalog:'
         version: 3.5.47(typescript@6.0.3)
@@ -6791,7 +6998,7 @@ importers:
         version: 2.2.1(supports-color@8.1.1)
       ws:
         specifier: ^8.21.3
-        version: 8.23.3
+        version: 8.21.3
       yaml:
         specifier: ^2.4.2
         version: 2.9.1
@@ -6826,6 +7033,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../../client/ui-layout
@@ -6859,6 +7069,9 @@ importers:
       '@deepseek-ai/dsh-skill':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-scope@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
+      '@deepseek-ai/dsh-typert-protocol':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
       '@eap/dsh-pack':
         specifier: workspace:*
         version: link:../../../internal/dsh-pack
@@ -6867,7 +7080,7 @@ importers:
         version: 2.2.0
       '@types/ws':
         specifier: ^8.18.1
-        version: 8.18.2
+        version: 8.18.1
       chrome-devtools-frontend:
         specifier: 1.0.1638082
         version: 1.0.1638082
@@ -6912,7 +7125,7 @@ importers:
         version: 8.12.4
       ws:
         specifier: ^8.18.3
-        version: 8.23.3
+        version: 8.21.3
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -6974,6 +7187,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-agent-preset-vue':
         specifier: workspace:*
         version: link:../../client/ui-agent-preset
@@ -7103,6 +7319,9 @@ importers:
       '@deepseek-ai/dsh-llm':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
+      '@deepseek-ai/dsh-loader-smoke':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-agent@0.3.0-rc.4(208c419735c62132f0a10e0d1939fa49))(@deepseek-ai/dsh-http-proxy@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))
       '@deepseek-ai/dsh-read-aloud':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-session-persistence@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-timeout@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-text-to-speech@0.3.0-rc.4(@deepseek-ai/cordis-plugin-loader@1.2.1)(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-settings@0.3.0-rc.4(3f8613c235f34d7be8f56abf1b07a5b8)))(@deepseek-ai/dsh-typert-protocol@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
@@ -7159,7 +7378,7 @@ importers:
         version: 4.0.4
       '@types/ws':
         specifier: ^8.18.1
-        version: 8.18.2
+        version: 8.18.1
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
@@ -7302,6 +7521,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-chat-vue':
         specifier: workspace:*
         version: link:../../client/ui-chat
@@ -7335,6 +7557,9 @@ importers:
       '@eap/dsh-pack':
         specifier: workspace:*
         version: link:../../../internal/dsh-pack
+      '@tanstack/vue-virtual':
+        specifier: 'catalog:'
+        version: 3.13.36(vue@3.5.47(typescript@6.0.3))
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
@@ -7390,6 +7615,9 @@ importers:
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../../client/ui-conversation
+      '@deepseek-ai/dsh-client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../../client/ui-dockkit
       '@deepseek-ai/dsh-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../../client/ui-plugin-manager
@@ -7489,12 +7717,18 @@ importers:
       '@deepseek-ai/dsh-api-remotes':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-scope@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
+      '@deepseek-ai/dsh-brand':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../../client/ui-plugin-manager
@@ -7540,6 +7774,9 @@ importers:
       '@deepseek-ai/dsh-api-remotes':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-scope@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
+      '@deepseek-ai/dsh-api-session-controller':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(429c116418a802766dc79c671ee09af3)
       '@deepseek-ai/dsh-brand':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
@@ -7597,6 +7834,9 @@ importers:
       '@deepseek-ai/cordis-plugin-timer':
         specifier: catalog:dsh
         version: 1.3.1(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-api-gateway':
+        specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-api-gateway-0.3.0-rc.4.tgz
+        version: file:build-overrides/tarballs/deepseek-ai-dsh-api-gateway-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
       '@deepseek-ai/dsh-api-remotes':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-api-remotes-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-scope@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
@@ -7682,6 +7922,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-conversation-vue':
         specifier: workspace:*
         version: link:../../client/ui-conversation
@@ -7796,6 +8039,9 @@ importers:
       '@deepseek-ai/dsh-client-locale':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-primitives':
         specifier: workspace:*
         version: link:../../vue-ui/primitives
@@ -7836,6 +8082,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-ui-context-menu-vue':
+        specifier: workspace:*
+        version: link:../../client/ui-context-menu
       '@deepseek-ai/dsh-client-ui-layout-vue':
         specifier: workspace:*
         version: link:../../client/ui-layout
@@ -7903,6 +8152,9 @@ importers:
       '@deepseek-ai/dsh-client-store':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
+      '@deepseek-ai/dsh-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
       '@deepseek-ai/dsh-client-ui-commands-vue':
         specifier: workspace:*
         version: link:../../client/ui-commands
@@ -7930,6 +8182,9 @@ importers:
       '@deepseek-ai/dsh-commands':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-agent@0.3.0-rc.4(208c419735c62132f0a10e0d1939fa49))(@deepseek-ai/dsh-attachment@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))(@deepseek-ai/dsh-scope@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))(@deepseek-ai/dsh-session@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))))(@deepseek-ai/dsh-typert-protocol@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
+      '@deepseek-ai/dsh-llm':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
       '@deepseek-ai/dsh-session':
         specifier: catalog:dsh
         version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-llm@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)))
@@ -8070,12 +8325,18 @@ importers:
       '@deepseek-ai/dsh-client-ui-renderer-vue':
         specifier: workspace:*
         version: link:../../client/ui-renderer-vue
+      '@deepseek-ai/dsh-client-ui-responsive':
+        specifier: catalog:dsh
+        version: 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
       '@deepseek-ai/dsh-client-ui-settings':
         specifier: file:../../../build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.3.0-rc.4.tgz
         version: file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.3.0-rc.4.tgz(@deepseek-ai/cordis@4.2.1)
       '@deepseek-ai/dsh-client-ui-slots':
         specifier: workspace:*
         version: link:../../client/ui-slots
+      '@deepseek-ai/dsh-client-ui-theme':
+        specifier: workspace:*
+        version: link:../../client/ui-theme
       '@deepseek-ai/dsh-client-web':
         specifier: workspace:*
         version: link:../../client/web
@@ -8214,7 +8475,7 @@ importers:
         version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
   internal/dsh-pack:
     dependencies:
@@ -8232,7 +8493,7 @@ importers:
         version: 1.33.0
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
     devDependencies:
       '@eap/tsconfig':
         specifier: workspace:*
@@ -8263,7 +8524,7 @@ importers:
         version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
   internal/lint-configs/oxlint-config:
     dependencies:
@@ -8282,7 +8543,7 @@ importers:
         version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
   internal/node-utils:
     dependencies:
@@ -8302,7 +8563,34 @@ importers:
 
   internal/tsconfig: {}
 
+  internal/vite-config:
+    dependencies:
+      '@vitejs/plugin-vue':
+        specifier: 'catalog:'
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+    devDependencies:
+      '@eap/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  packages/access: {}
+
   packages/api-client: {}
+
+  packages/app-bridge:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.6
 
   packages/layout:
     dependencies:
@@ -8319,12 +8607,12 @@ importers:
       '@eap/tsconfig':
         specifier: workspace:*
         version: link:../../internal/tsconfig
+      '@eap/vite-config':
+        specifier: workspace:*
+        version: link:../../internal/vite-config
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
-      '@vitejs/plugin-vue':
-        specifier: 'catalog:'
-        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -8342,10 +8630,10 @@ importers:
         version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
       vue-tsc:
         specifier: 'catalog:'
         version: 3.4.2(typescript@6.0.3)
@@ -8364,7 +8652,7 @@ importers:
         version: 29.1.1(@noble/hashes@2.5.1)
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
   packages/stores:
     dependencies:
@@ -8437,12 +8725,12 @@ importers:
       '@eap/tsconfig':
         specifier: workspace:*
         version: link:../../internal/tsconfig
+      '@eap/vite-config':
+        specifier: workspace:*
+        version: link:../../internal/vite-config
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
-      '@vitejs/plugin-vue':
-        specifier: 'catalog:'
-        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -8460,10 +8748,10 @@ importers:
         version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
       vue-tsc:
         specifier: 'catalog:'
         version: 3.4.2(typescript@6.0.3)
@@ -8482,7 +8770,7 @@ importers:
         version: 29.1.1(@noble/hashes@2.5.1)
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+        version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
 packages:
 
@@ -12422,20 +12710,8 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
-  '@img/sharp-darwin-arm64@0.35.6':
-    resolution: {integrity: sha512-KYADSb7k/uEBsH4qROTt7d3Kyw/6EhJ7U3cfAnS3lNLahelMWpLkCNkkYQEcC0fvo2B5v4zbRS+iNvcARKS57A==}
-    engines: {node: '>=20.9.0'}
-    cpu: [arm64]
-    os: [darwin]
-
   '@img/sharp-darwin-x64@0.35.5':
     resolution: {integrity: sha512-+BR255RhDlpygUpOc/Jdt1nT6DQ3XG/ERo5wbcdOf5Q320dKtPCKPLR1LJs9VGXRaMa8l1uUa0tkCNOXiAxZUw==}
-    engines: {node: '>=20.9.0'}
-    cpu: [x64]
-    os: [darwin]
-
-  '@img/sharp-darwin-x64@0.35.6':
-    resolution: {integrity: sha512-JmPryNzWaIMVgJp0wtGH9Cnzg2y9iZBCh0ZpydpjX81GrrJ6TV5fdZ2iqY/41dzXZNi7zUfNCrOEO/gyxb9WzA==}
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [darwin]
@@ -12445,18 +12721,8 @@ packages:
     engines: {node: '>=20.9.0'}
     os: [freebsd]
 
-  '@img/sharp-freebsd-wasm32@0.35.6':
-    resolution: {integrity: sha512-LJKJXPzEEodPm/sxojGM3Hyw+ZRLEyiGWb7kbFSKp45Myu5z6Nz8AtXvPxRPYLqrovf57fVx2vMJjp8QpyK1kw==}
-    engines: {node: '>=20.9.0'}
-    os: [freebsd]
-
   '@img/sharp-libvips-darwin-arm64@1.3.4':
     resolution: {integrity: sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw==}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@img/sharp-libvips-darwin-arm64@1.3.5':
-    resolution: {integrity: sha512-MJiGpG6czDeMzK6UdnrrCLYJEouGtLtsqiZZK8MOk0i+GPuKQ+lcpt7Hdi28h5Q0PLGpgTSm1AdWtAxSn6CD+A==}
     cpu: [arm64]
     os: [darwin]
 
@@ -12465,19 +12731,8 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@img/sharp-libvips-darwin-x64@1.3.5':
-    resolution: {integrity: sha512-jFJxbGYWkY2heVwjNBMGq0C3p/iXO185mnTXXHmMsSU++/gUJRKRaeyEkNXAMq4/G5S+0wgI9cgJi6uPI+N1xw==}
-    cpu: [x64]
-    os: [darwin]
-
   '@img/sharp-libvips-linux-arm64@1.3.4':
     resolution: {integrity: sha512-Y3dgX/6lE2QhQb+Gxy0WZxfg9MEm/JBjamZpS2IklP7xIQoKN4hzAm7KcMVGtaVDt3neE9OKBC7vAfonA/Lr1A==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
-  '@img/sharp-libvips-linux-arm64@1.3.5':
-    resolution: {integrity: sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
@@ -12488,20 +12743,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@img/sharp-libvips-linux-arm@1.3.5':
-    resolution: {integrity: sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==}
-    cpu: [arm]
-    os: [linux]
-    libc: [glibc]
-
   '@img/sharp-libvips-linux-ppc64@1.3.4':
     resolution: {integrity: sha512-Le6boB8Tai0Nis+gIxIpKx68UDVVIqdR8Tin5Yf1z2LJJQLDJvCDRqRu+jC2qCoD+eIomonmOwB4smBRxfVpYQ==}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
-  '@img/sharp-libvips-linux-ppc64@1.3.5':
-    resolution: {integrity: sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
@@ -12512,20 +12755,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@img/sharp-libvips-linux-riscv64@1.3.5':
-    resolution: {integrity: sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==}
-    cpu: [riscv64]
-    os: [linux]
-    libc: [glibc]
-
   '@img/sharp-libvips-linux-s390x@1.3.4':
     resolution: {integrity: sha512-ra/mB6MikESDUO7Yg+Mi95bFBb9GsObURuhnOv3OqknjGe9sZrG8tCe9q0xSIGrtLgvgw0gKnFWcK4blSgQOuQ==}
-    cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
-  '@img/sharp-libvips-linux-s390x@1.3.5':
-    resolution: {integrity: sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
@@ -12536,20 +12767,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@img/sharp-libvips-linux-x64@1.3.5':
-    resolution: {integrity: sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
   '@img/sharp-libvips-linuxmusl-arm64@1.3.4':
     resolution: {integrity: sha512-hvulFwtjUcagsis6BBxHwGFwWoNZjgYmULGVrZcyfNbjA8hKILbRxGg15/7w5HDyXHXUos/j6baAWqnCyQ2DWA==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
-
-  '@img/sharp-libvips-linuxmusl-arm64@1.3.5':
-    resolution: {integrity: sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
@@ -12560,21 +12779,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@img/sharp-libvips-linuxmusl-x64@1.3.5':
-    resolution: {integrity: sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
   '@img/sharp-linux-arm64@0.35.5':
     resolution: {integrity: sha512-LYVx5JTsOM2CBzmxreh+nl64/3H6Xb09iSLknqH47z2T2DFFxDeFLP5y4dJwe6H7uGQlHPyEEtIqyo3DYsRwdQ==}
-    engines: {node: '>=20.9.0'}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
-  '@img/sharp-linux-arm64@0.35.6':
-    resolution: {integrity: sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [linux]
@@ -12587,22 +12793,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@img/sharp-linux-arm@0.35.6':
-    resolution: {integrity: sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==}
-    engines: {node: '>=20.9.0'}
-    cpu: [arm]
-    os: [linux]
-    libc: [glibc]
-
   '@img/sharp-linux-ppc64@0.35.5':
     resolution: {integrity: sha512-QVxAAq8evVRI9ia2vqgwrmWucn5Dfv+JdWzj75pD8omHLPSP7f8p20O8jxzjCcuCEQEOtYOZUmX1hkiZ0kdevA==}
-    engines: {node: '>=20.9.0'}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
-  '@img/sharp-linux-ppc64@0.35.6':
-    resolution: {integrity: sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==}
     engines: {node: '>=20.9.0'}
     cpu: [ppc64]
     os: [linux]
@@ -12615,22 +12807,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@img/sharp-linux-riscv64@0.35.6':
-    resolution: {integrity: sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==}
-    engines: {node: '>=20.9.0'}
-    cpu: [riscv64]
-    os: [linux]
-    libc: [glibc]
-
   '@img/sharp-linux-s390x@0.35.5':
     resolution: {integrity: sha512-UZasTOFiYzotTsGOCu42BfUzP6Tu6Do/947iRm1RsLKvlllxwGcn4RN27LibGWceix4Y+Pmw3jsnTcCQIgWjqA==}
-    engines: {node: '>=20.9.0'}
-    cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
-  '@img/sharp-linux-s390x@0.35.6':
-    resolution: {integrity: sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==}
     engines: {node: '>=20.9.0'}
     cpu: [s390x]
     os: [linux]
@@ -12643,22 +12821,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@img/sharp-linux-x64@0.35.6':
-    resolution: {integrity: sha512-z3/TzV7HWy04uyYKJwZPoUIbiKeFhDZCfDbnSs8QidcXNT+EIWm5TqveYCRqcpN3prdZsG4rp58ImdPZXmeKQQ==}
-    engines: {node: '>=20.9.0'}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
   '@img/sharp-linuxmusl-arm64@0.35.5':
     resolution: {integrity: sha512-9HbMclmI1zlNkFRs3z9/eBtDjfD0sGlrX1z6b1qwmiFY5ElDLh4BC0LPBdVp7z1DXFiKlIcznf+ZlsuZzLxQqg==}
-    engines: {node: '>=20.9.0'}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
-
-  '@img/sharp-linuxmusl-arm64@0.35.6':
-    resolution: {integrity: sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [linux]
@@ -12671,19 +12835,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@img/sharp-linuxmusl-x64@0.35.6':
-    resolution: {integrity: sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==}
-    engines: {node: '>=20.9.0'}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
   '@img/sharp-wasm32@0.35.5':
     resolution: {integrity: sha512-Ptsga1su4tQx+LLF1ECS9U6nz5kmrXKo6XVbtR48Ke3ZRxxgaWBu7IDtEe1quo8hiupwm6WFqxVlXaSf7IINGQ==}
-    engines: {node: '>=20.9.0'}
-
-  '@img/sharp-wasm32@0.35.6':
-    resolution: {integrity: sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==}
     engines: {node: '>=20.9.0'}
 
   '@img/sharp-webcontainers-wasm32@0.35.5':
@@ -12691,19 +12844,8 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [wasm32]
 
-  '@img/sharp-webcontainers-wasm32@0.35.6':
-    resolution: {integrity: sha512-N7Bw58M1wpNGLdW7i0PQ79Mrp9btFePJEee68kD1ucxBcMbEwbQHGrzClqDZ1S7eNDK5LuSqs661VwW9LilAlA==}
-    engines: {node: '>=20.9.0'}
-    cpu: [wasm32]
-
   '@img/sharp-win32-arm64@0.35.5':
     resolution: {integrity: sha512-X4t7g+7ZA5DKblCBEXGjUqqemj4vczING/5viFwAL8h4N3qYeyjwdCvRLHi4EdOUI+2Z7UFlp1VM+p/AuEtm6Q==}
-    engines: {node: '>=20.9.0'}
-    cpu: [arm64]
-    os: [win32]
-
-  '@img/sharp-win32-arm64@0.35.6':
-    resolution: {integrity: sha512-KpzGhqW+gri4DQI2qWNSWFluXyX6Ads+9I+zAvfTzBJGPV77M8fx7pNSrt/U9LiYpgQwLFxINl0QpKckYD5h3A==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [win32]
@@ -12714,20 +12856,8 @@ packages:
     cpu: [ia32]
     os: [win32]
 
-  '@img/sharp-win32-ia32@0.35.6':
-    resolution: {integrity: sha512-c/6yly6sQDY0C4f95WJ798K6pkzVETMrxCoWeaZAS7G/GKdQAgJXZZ410KhTle0xsmVYn1APJgiuSERRIgX4FQ==}
-    engines: {node: ^20.9.0}
-    cpu: [ia32]
-    os: [win32]
-
   '@img/sharp-win32-x64@0.35.5':
     resolution: {integrity: sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg==}
-    engines: {node: '>=20.9.0'}
-    cpu: [x64]
-    os: [win32]
-
-  '@img/sharp-win32-x64@0.35.6':
-    resolution: {integrity: sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ==}
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
@@ -13177,12 +13307,12 @@ packages:
     resolution: {integrity: sha512-aOP45mbcOKbQVvFWfQmgoOPT8R2iwbbbgl83k4CujGV9BrJhFr3qG55MFpwFs4YLabpuW3HhzUY9eQxPlDqaZw==}
     engines: {node: '>=14'}
 
-  '@oxc-project/runtime@0.162.0':
-    resolution: {integrity: sha512-o6+hnD1eCYuFzUm3I6gOKMgeodCgG3AbUm0I4DeK9XPZIlmKygDnw9M/1FBBKFoNmPrphUSxfcsSV6vg6XqcVw==}
+  '@oxc-project/runtime@0.163.0':
+    resolution: {integrity: sha512-g96nmZOYk0xnAgk7qApw880sAFKUqWn5ImOK7yBg/26LLBse9Eh1n3O9c/QZMzcRHCYJsyTDYrouFyejzBnmmA==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@oxc-project/types@0.162.0':
-    resolution: {integrity: sha512-SVukuGasuFVkkizEZzNKauDslMfxkN7zxH/62XF81EBwOutSbuiR+ZfhUNB5ub3qPou2Wdr0Pho2Q5fGal2hLQ==}
+  '@oxc-project/types@0.163.0':
+    resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
   '@oxfmt/binding-android-arm-eabi@0.83.0':
     resolution: {integrity: sha512-4VohJpL1r/O4fGE1jMOQvyDIAw59BTcQP/Y2k4McA+3TuI0xLX8osXPm5q18+B6KrMJ7xhPWiVgcYKQbkCBfPA==}
@@ -13688,9 +13818,6 @@ packages:
   '@tanstack/virtual-core@3.17.8':
     resolution: {integrity: sha512-BfEvehNpOT75r5Ksc5xW6NZuXujTfb7nlSEyVu4XHG3gdxNg1KqXruWbDewXOUaUYIo4oRbSfkjIajz4MAT8tA==}
 
-  '@tanstack/virtual-core@3.22.1':
-    resolution: {integrity: sha512-2J0eSn/KcSCY9uhKQ9FjCKX3itD2U3rHDbI1cJt6c+0VmQI8Al1urfRsUsRlSS7KuFB4iKNdxg870nazEGUW8A==}
-
   '@tanstack/vue-form@1.33.6':
     resolution: {integrity: sha512-89D0NebwJKEGru7EtzyUYgHmBATeIVaeeZalE8h6mPkMojMVR10JWj+5W8hnMCCz9hop0GIxyL83uNuAnzI19Q==}
     peerDependencies:
@@ -13716,11 +13843,6 @@ packages:
 
   '@tanstack/vue-virtual@3.13.36':
     resolution: {integrity: sha512-gKpExv4RbB9luVG+SucTXoqPZv/gzu/Yvz6BNO+8kpNxJ2x+I/ulryzl5W9BRciahZGp5Tls3Dp5XP1ztVGbMw==}
-    peerDependencies:
-      vue: ^2.7.0 || ^3.0.0
-
-  '@tanstack/vue-virtual@3.14.3':
-    resolution: {integrity: sha512-uZIXKU/LmfX6iZhpT0GCv5RRNzQo5ZcRNkEngGeJv+aGsdvRc6gfJs+p2Mrio9UbBiMLSNQX2qYpCC7xlB8LHQ==}
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
@@ -13945,9 +14067,6 @@ packages:
   '@types/node@24.19.5':
     resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
 
-  '@types/node@26.6.12':
-    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
-
   '@types/papaparse@5.5.3':
     resolution: {integrity: sha512-sIPjMQNgLRk4ZaZHRDv89N9h3017DEVqSLqwjbkvh5Jdv+hgotdaT2U/wRSDbNCqWKOFm8pPWYPBJe3UaxV2mQ==}
 
@@ -13986,9 +14105,6 @@ packages:
 
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
-
-  '@types/ws@8.18.2':
-    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@types/yauzl@2.10.3':
     resolution: {integrity: sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q==}
@@ -14182,8 +14298,8 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
-  '@voidzero-dev/vite-plus-core@8.4.4000':
-    resolution: {integrity: sha512-730S9mt3PsJk33arao8zeVi/u0bX2IQaAs2nG84XPc/szXTjw3XBLQG9X9QjVG7YLIYs0NKHG34aNcW4mGnKWQ==}
+  '@voidzero-dev/vite-plus-core@8.4.4001':
+    resolution: {integrity: sha512-8yipoSQ90b/BE9Y19C0+a+AAAO7gFCJvpw+q63aZ5JNFoIjWGfG6+r3HKNe6N66iPFecnKWUHQV6LFZPNgNx3g==}
     engines: {node: ^20.19.0 || ^22.18.0 || >=24.11.0}
     peerDependencies:
       '@arethetypeswrong/core': ^0.18.1
@@ -14248,54 +14364,54 @@ packages:
       yaml:
         optional: true
 
-  '@voidzero-dev/vite-plus-darwin-arm64@1.11.0':
-    resolution: {integrity: sha512-UJZyJE/KHFqFcy7sZ2Mgi4yF+X3wq+a+M4jG6f5uuG2CYafxFoz9f+/ttcX3FyG5ATUYCSixrfItNdLvyIIZ1w==}
+  '@voidzero-dev/vite-plus-darwin-arm64@1.11.1':
+    resolution: {integrity: sha512-s+ZAhU98LkIuSEPK3gyLKFHPZxivfC6PHYueTy+P/IFPQtcUEKAiMAvy5L8LpECFpCqq2Zul/KD2h9y8knB+qw==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@voidzero-dev/vite-plus-darwin-x64@1.11.0':
-    resolution: {integrity: sha512-Im65OuzISJ+MwZvMuzUHNSpnqn1ApoK0owdGhgnaxqIWGxeivZKGPlcwAjGZrrnyKcFfZT3alooTxgKQyaDQKg==}
+  '@voidzero-dev/vite-plus-darwin-x64@1.11.1':
+    resolution: {integrity: sha512-PqAZAIwg7RkY2ePqdnAJHTTbiPlvhxuO9ZB8aEQ/6T09k064ry356vcxwvv7kjrKy/LkG92NkwB8PsmAtjnu1A==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0':
-    resolution: {integrity: sha512-u98uvg0RKc/Fkae3/kN1XEP3u5hQS0l6+LbmYdIgMRUT/QNtOLVbfbeGsaP641+GQpYTSUWE6uIphW0dSuqwuw==}
+  '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.1':
+    resolution: {integrity: sha512-fFPBgYP8/y6XUnA6NCAtbloxHhqqVfT0ParVtfDkOp1/EigXoR+nVvjuoKzkWMsd/0mBoUGIhgmyquJ3cpOZEA==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0':
-    resolution: {integrity: sha512-sQLobnFYE9HAtEd9tCbvBlakGtUMMgCftiR6CSqhjbRKaMwqmzHKznug0qFWWZcO/fADqdTsI+H0uu6NEBp1vQ==}
+  '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.1':
+    resolution: {integrity: sha512-kukQboZkSbSzg3YSyCnLqcT1GDVvRCxrHXV4o1zvmhHl0j+aOLWOD+cwaY7pyU3xgRPBNEgfILYheVEqUQMI2g==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0':
-    resolution: {integrity: sha512-55D/sxM8cZnuP4THn+C6W7ly2L5JVfTtqikJA7e9aXiOLgwUTzuVTxPq6+u/8M7SNjehPWR/D+1R451nnONzqQ==}
+  '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.1':
+    resolution: {integrity: sha512-Or9oiC/fYTInqZTRY8izh5xXRzimUP7qWIj2qgyxO5oeHRSD5qohhCNKgbEKGvkw0qCeiOq1tBgyLYuolHdJcQ==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@voidzero-dev/vite-plus-linux-x64-musl@1.11.0':
-    resolution: {integrity: sha512-BnYEMzip+v3XTG25Xt2EDEbvJlwfKBb4tdf//nxVrrKwIlBjiZ7nqbz+BbxSa2APmN6Dobkkffmswa2CZSCXVg==}
+  '@voidzero-dev/vite-plus-linux-x64-musl@1.11.1':
+    resolution: {integrity: sha512-i6r3Eg1n+21LAKYbxuV1zKEF7fJ8I4VDoTn3RS6XnnX8/cfVQRctVp0wmvKdVEVbWKolSfNxKfNfzLqsNb950g==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0':
-    resolution: {integrity: sha512-bYPmIYhvbjl0NK+TIXp+DoN+A2vZF76BcsC4LoKJQE/yP4hsw4mSpr1k1Xe+W+EcDVjG9Q4FqAp/8VbvncW1aA==}
+  '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.1':
+    resolution: {integrity: sha512-wRZ+4v8XxGVLI5Qsh6+mgg5nRD5t9K2yLLvMzUMYjQAurZky/q8/xdmlHsFimZV+vvBozZ5BYXhGGWwMOIPI8w==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0':
-    resolution: {integrity: sha512-IC1vDZQpN/Qu8/WCQ87Qu0pf0wsb3//iltelz6fNo8kP0fRA58xwiaRKeWyoSmsh7NxgH9ZG0e+y9I/Su+iOqQ==}
+  '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.1':
+    resolution: {integrity: sha512-4r/6Bz5SAjww8fNr/PNHyBurFuhbezbfGTcBnYDDOIOGfc0MjO7n9QXNoLlsuaDBQIhcwOuOVcN2HZ+E1ghfMw==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [win32]
@@ -18084,15 +18200,6 @@ packages:
       '@types/node':
         optional: true
 
-  sharp@0.35.6:
-    resolution: {integrity: sha512-6MTx2/BiKtKIqmYG49Rovjaw9pSk/CM8w4Dy6gMCPFKw+ZpK/icwIJQnEGlkIzCR+HS4arUBzxNM6sE9CgNyeA==}
-    engines: {node: '>=20.9.0'}
-    peerDependencies:
-      '@types/node': '*'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
   shebang-command@2.0.0:
     resolution: {integrity: sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==}
     engines: {node: '>=8'}
@@ -18544,9 +18651,6 @@ packages:
   undici-types@7.30.5:
     resolution: {integrity: sha512-a7IeEusGkDAIezxBxsQW2NZLJrNtxPChjxarkNgU2st5aaIq1Ergu5s0NuU3yJE64bUrj92BGWSWFoCpEEHUng==}
 
-  undici-types@8.9.0:
-    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
-
   undici@6.29.2:
     resolution: {integrity: sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==}
     engines: {node: '>=18.17'}
@@ -18663,8 +18767,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  vite-plus@1.11.0:
-    resolution: {integrity: sha512-BpVqVdK2Czs3k2iIQUNTNvdkyOolgGglIKRzenh/6aUg1+El9CgChSlLswIRBaPf8WHDvGSUuBzRzh4rpBIysw==}
+  vite-plus@1.11.1:
+    resolution: {integrity: sha512-OuceBTtymAhFZ53WTkTCY9WxgcQ9sGMwmzl7ES6JbsfeKHWDc83R7aZ0hsqbYd1848UeijVzNmt5vTSAjVIIXA==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -18993,9 +19097,6 @@ packages:
 
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
-
-  zod@4.6.7:
-    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
   zustand@4.5.7:
     resolution: {integrity: sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==}
@@ -19961,7 +20062,7 @@ snapshots:
       '@deepseek-ai/dsh-typert-protocol': 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)(@deepseek-ai/dsh-error@0.3.0-rc.4(@deepseek-ai/cordis@4.2.1))
       '@deepseek-ai/dsh-util-values': 0.3.0-rc.4(@deepseek-ai/cordis@4.2.1)
       '@deepseek-ai/schemastery': 3.20.1
-      ws: 8.23.3
+      ws: 8.21.3
     transitivePeerDependencies:
       - '@deepseek-ai/dsh-error'
       - bufferutil
@@ -24598,7 +24699,7 @@ snapshots:
       google-auth-library: 10.9.1(supports-color@8.1.1)
       p-retry: 4.6.2
       protobufjs: 7.6.6
-      ws: 8.23.3
+      ws: 8.21.3
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -24640,19 +24741,9 @@ snapshots:
       '@img/sharp-libvips-darwin-arm64': 1.3.4
     optional: true
 
-  '@img/sharp-darwin-arm64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-darwin-arm64': 1.3.5
-    optional: true
-
   '@img/sharp-darwin-x64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-darwin-x64': 1.3.4
-    optional: true
-
-  '@img/sharp-darwin-x64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-darwin-x64': 1.3.5
     optional: true
 
   '@img/sharp-freebsd-wasm32@0.35.5':
@@ -24660,69 +24751,34 @@ snapshots:
       '@img/sharp-wasm32': 0.35.5
     optional: true
 
-  '@img/sharp-freebsd-wasm32@0.35.6':
-    dependencies:
-      '@img/sharp-wasm32': 0.35.6
-    optional: true
-
   '@img/sharp-libvips-darwin-arm64@1.3.4':
-    optional: true
-
-  '@img/sharp-libvips-darwin-arm64@1.3.5':
     optional: true
 
   '@img/sharp-libvips-darwin-x64@1.3.4':
     optional: true
 
-  '@img/sharp-libvips-darwin-x64@1.3.5':
-    optional: true
-
   '@img/sharp-libvips-linux-arm64@1.3.4':
-    optional: true
-
-  '@img/sharp-libvips-linux-arm64@1.3.5':
     optional: true
 
   '@img/sharp-libvips-linux-arm@1.3.4':
     optional: true
 
-  '@img/sharp-libvips-linux-arm@1.3.5':
-    optional: true
-
   '@img/sharp-libvips-linux-ppc64@1.3.4':
-    optional: true
-
-  '@img/sharp-libvips-linux-ppc64@1.3.5':
     optional: true
 
   '@img/sharp-libvips-linux-riscv64@1.3.4':
     optional: true
 
-  '@img/sharp-libvips-linux-riscv64@1.3.5':
-    optional: true
-
   '@img/sharp-libvips-linux-s390x@1.3.4':
-    optional: true
-
-  '@img/sharp-libvips-linux-s390x@1.3.5':
     optional: true
 
   '@img/sharp-libvips-linux-x64@1.3.4':
     optional: true
 
-  '@img/sharp-libvips-linux-x64@1.3.5':
-    optional: true
-
   '@img/sharp-libvips-linuxmusl-arm64@1.3.4':
     optional: true
 
-  '@img/sharp-libvips-linuxmusl-arm64@1.3.5':
-    optional: true
-
   '@img/sharp-libvips-linuxmusl-x64@1.3.4':
-    optional: true
-
-  '@img/sharp-libvips-linuxmusl-x64@1.3.5':
     optional: true
 
   '@img/sharp-linux-arm64@0.35.5':
@@ -24730,19 +24786,9 @@ snapshots:
       '@img/sharp-libvips-linux-arm64': 1.3.4
     optional: true
 
-  '@img/sharp-linux-arm64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linux-arm64': 1.3.5
-    optional: true
-
   '@img/sharp-linux-arm@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linux-arm': 1.3.4
-    optional: true
-
-  '@img/sharp-linux-arm@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linux-arm': 1.3.5
     optional: true
 
   '@img/sharp-linux-ppc64@0.35.5':
@@ -24750,19 +24796,9 @@ snapshots:
       '@img/sharp-libvips-linux-ppc64': 1.3.4
     optional: true
 
-  '@img/sharp-linux-ppc64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linux-ppc64': 1.3.5
-    optional: true
-
   '@img/sharp-linux-riscv64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linux-riscv64': 1.3.4
-    optional: true
-
-  '@img/sharp-linux-riscv64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linux-riscv64': 1.3.5
     optional: true
 
   '@img/sharp-linux-s390x@0.35.5':
@@ -24770,19 +24806,9 @@ snapshots:
       '@img/sharp-libvips-linux-s390x': 1.3.4
     optional: true
 
-  '@img/sharp-linux-s390x@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linux-s390x': 1.3.5
-    optional: true
-
   '@img/sharp-linux-x64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linux-x64': 1.3.4
-    optional: true
-
-  '@img/sharp-linux-x64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linux-x64': 1.3.5
     optional: true
 
   '@img/sharp-linuxmusl-arm64@0.35.5':
@@ -24790,27 +24816,12 @@ snapshots:
       '@img/sharp-libvips-linuxmusl-arm64': 1.3.4
     optional: true
 
-  '@img/sharp-linuxmusl-arm64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linuxmusl-arm64': 1.3.5
-    optional: true
-
   '@img/sharp-linuxmusl-x64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linuxmusl-x64': 1.3.4
     optional: true
 
-  '@img/sharp-linuxmusl-x64@0.35.6':
-    optionalDependencies:
-      '@img/sharp-libvips-linuxmusl-x64': 1.3.5
-    optional: true
-
   '@img/sharp-wasm32@0.35.5':
-    dependencies:
-      '@emnapi/runtime': 1.11.3
-    optional: true
-
-  '@img/sharp-wasm32@0.35.6':
     dependencies:
       '@emnapi/runtime': 1.11.3
     optional: true
@@ -24820,27 +24831,13 @@ snapshots:
       '@img/sharp-wasm32': 0.35.5
     optional: true
 
-  '@img/sharp-webcontainers-wasm32@0.35.6':
-    dependencies:
-      '@img/sharp-wasm32': 0.35.6
-    optional: true
-
   '@img/sharp-win32-arm64@0.35.5':
-    optional: true
-
-  '@img/sharp-win32-arm64@0.35.6':
     optional: true
 
   '@img/sharp-win32-ia32@0.35.5':
     optional: true
 
-  '@img/sharp-win32-ia32@0.35.6':
-    optional: true
-
   '@img/sharp-win32-x64@0.35.5':
-    optional: true
-
-  '@img/sharp-win32-x64@0.35.6':
     optional: true
 
   '@internationalized/date@3.12.4':
@@ -25286,9 +25283,9 @@ snapshots:
 
   '@opentelemetry/semantic-conventions@1.45.0': {}
 
-  '@oxc-project/runtime@0.162.0': {}
+  '@oxc-project/runtime@0.163.0': {}
 
-  '@oxc-project/types@0.162.0': {}
+  '@oxc-project/types@0.163.0': {}
 
   '@oxfmt/binding-android-arm-eabi@0.83.0':
     optional: true
@@ -25636,8 +25633,6 @@ snapshots:
 
   '@tanstack/virtual-core@3.17.8': {}
 
-  '@tanstack/virtual-core@3.22.1': {}
-
   '@tanstack/vue-form@1.33.6(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       '@tanstack/form-core': 1.33.6
@@ -25663,11 +25658,6 @@ snapshots:
   '@tanstack/vue-virtual@3.13.36(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       '@tanstack/virtual-core': 3.17.8
-      vue: 3.5.47(typescript@6.0.3)
-
-  '@tanstack/vue-virtual@3.14.3(vue@3.5.47(typescript@6.0.3))':
-    dependencies:
-      '@tanstack/virtual-core': 3.22.1
       vue: 3.5.47(typescript@6.0.3)
 
   '@testing-library/dom@10.4.2':
@@ -25897,10 +25887,6 @@ snapshots:
     dependencies:
       undici-types: 7.24.6
 
-  '@types/node@26.6.12':
-    dependencies:
-      undici-types: 8.9.0
-
   '@types/papaparse@5.5.3':
     dependencies:
       '@types/node': 22.20.8
@@ -25933,10 +25919,6 @@ snapshots:
   '@types/whatwg-mimetype@3.0.2': {}
 
   '@types/ws@8.18.1':
-    dependencies:
-      '@types/node': 22.20.8
-
-  '@types/ws@8.18.2':
     dependencies:
       '@types/node': 22.20.8
 
@@ -26019,35 +26001,35 @@ snapshots:
       d3-selection: 3.0.1
       d3-transition: 3.0.2(d3-selection@3.0.1)
 
-  '@vitejs/plugin-vue@6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))':
+  '@vitejs/plugin-vue@6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
       vue: 3.5.47(typescript@6.0.3)
 
-  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.5.1
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
       ws: 8.23.3
     transitivePeerDependencies:
       - bufferutil
@@ -26065,9 +26047,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
     optionalDependencies:
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
 
   '@vitest/istanbul-lib-coverage@2.2.0': {}
 
@@ -26075,14 +26057,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.2.0
 
-  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.5.1
     optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -26107,7 +26089,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -26115,23 +26097,23 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
-  '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)':
+  '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)':
     dependencies:
-      '@oxc-project/types': 0.162.0
+      '@oxc-project/types': 0.163.0
       lightningcss: 1.33.0
       postcss: 8.5.35
       tsrs: 7.1.0-rc.5
       yuku: 0.30.1
     optionalDependencies:
       '@types/node': 22.20.8
-      '@voidzero-dev/vite-plus-darwin-arm64': 1.11.0
-      '@voidzero-dev/vite-plus-darwin-x64': 1.11.0
-      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.11.0
-      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.11.0
-      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.11.0
-      '@voidzero-dev/vite-plus-linux-x64-musl': 1.11.0
-      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.11.0
-      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.11.0
+      '@voidzero-dev/vite-plus-darwin-arm64': 1.11.1
+      '@voidzero-dev/vite-plus-darwin-x64': 1.11.1
+      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.11.1
+      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.11.1
+      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.11.1
+      '@voidzero-dev/vite-plus-linux-x64-musl': 1.11.1
+      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.11.1
+      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.11.1
       '@volar/typescript': 2.4.33(typescript@6.0.3)
       '@vue/language-core': 3.4.2
       esbuild: 0.28.2
@@ -26148,28 +26130,28 @@ snapshots:
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
 
-  '@voidzero-dev/vite-plus-darwin-arm64@1.11.0':
+  '@voidzero-dev/vite-plus-darwin-arm64@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-darwin-x64@1.11.0':
+  '@voidzero-dev/vite-plus-darwin-x64@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0':
+  '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0':
+  '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0':
+  '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-linux-x64-musl@1.11.0':
+  '@voidzero-dev/vite-plus-linux-x64-musl@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0':
+  '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.1':
     optional: true
 
-  '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0':
+  '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.1':
     optional: true
 
   '@volar/language-core@2.4.33':
@@ -26840,7 +26822,7 @@ snapshots:
 
   buffer-image-size@0.6.4:
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   buffer-indexof-polyfill@1.0.2: {}
 
@@ -27277,7 +27259,7 @@ snapshots:
       d3-array: 3.2.5
       d3-format: 3.1.3
       d3-interpolate: 3.0.2
-      d3-time: 3.1.1
+      d3-time: 3.1.0
       d3-time-format: 4.1.1
 
   d3-selection@3.0.1: {}
@@ -27292,7 +27274,7 @@ snapshots:
 
   d3-time-format@4.1.1:
     dependencies:
-      d3-time: 3.1.1
+      d3-time: 3.1.0
 
   d3-time@3.1.0:
     dependencies:
@@ -28299,13 +28281,13 @@ snapshots:
 
   happy-dom@20.14.6:
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
       '@types/whatwg-mimetype': 3.0.2
-      '@types/ws': 8.18.2
+      '@types/ws': 8.18.1
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.3
+      ws: 8.21.3
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -29769,7 +29751,7 @@ snapshots:
       object-keys: 1.1.1
       safe-push-apply: 1.0.0
 
-  oxfmt@0.83.0(vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)):
+  oxfmt@0.83.0(vite-plus@1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -29792,9 +29774,9 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.83.0
       '@oxfmt/binding-win32-ia32-msvc': 0.83.0
       '@oxfmt/binding-win32-x64-msvc': 0.83.0
-      vite-plus: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+      vite-plus: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
-  oxlint@1.98.0(vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)):
+  oxlint@1.98.0(vite-plus@1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.98.0
       '@oxlint/binding-android-arm64': 1.98.0
@@ -29815,7 +29797,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.98.0
       '@oxlint/binding-win32-ia32-msvc': 1.98.0
       '@oxlint/binding-win32-x64-msvc': 1.98.0
-      vite-plus: 1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
+      vite-plus: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)
 
   p-cancelable@2.1.1: {}
 
@@ -30186,7 +30168,7 @@ snapshots:
       '@floating-ui/vue': 2.0.2(vue@3.5.47(typescript@6.0.3))
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
-      '@tanstack/vue-virtual': 3.14.3(vue@3.5.47(typescript@6.0.3))
+      '@tanstack/vue-virtual': 3.13.36(vue@3.5.47(typescript@6.0.3))
       '@vueuse/core': 14.4.0(vue@3.5.47(typescript@6.0.3))
       '@vueuse/shared': 14.4.0(vue@3.5.47(typescript@6.0.3))
       aria-hidden: 1.2.6
@@ -30519,39 +30501,6 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 22.20.8
-
-  sharp@0.35.6(@types/node@22.20.8):
-    dependencies:
-      '@img/colour': 1.1.0
-      detect-libc: 2.1.2
-      semver: 7.8.6
-    optionalDependencies:
-      '@img/sharp-darwin-arm64': 0.35.6
-      '@img/sharp-darwin-x64': 0.35.6
-      '@img/sharp-freebsd-wasm32': 0.35.6
-      '@img/sharp-libvips-darwin-arm64': 1.3.5
-      '@img/sharp-libvips-darwin-x64': 1.3.5
-      '@img/sharp-libvips-linux-arm': 1.3.5
-      '@img/sharp-libvips-linux-arm64': 1.3.5
-      '@img/sharp-libvips-linux-ppc64': 1.3.5
-      '@img/sharp-libvips-linux-riscv64': 1.3.5
-      '@img/sharp-libvips-linux-s390x': 1.3.5
-      '@img/sharp-libvips-linux-x64': 1.3.5
-      '@img/sharp-libvips-linuxmusl-arm64': 1.3.5
-      '@img/sharp-libvips-linuxmusl-x64': 1.3.5
-      '@img/sharp-linux-arm': 0.35.6
-      '@img/sharp-linux-arm64': 0.35.6
-      '@img/sharp-linux-ppc64': 0.35.6
-      '@img/sharp-linux-riscv64': 0.35.6
-      '@img/sharp-linux-s390x': 0.35.6
-      '@img/sharp-linux-x64': 0.35.6
-      '@img/sharp-linuxmusl-arm64': 0.35.6
-      '@img/sharp-linuxmusl-x64': 0.35.6
-      '@img/sharp-webcontainers-wasm32': 0.35.6
-      '@img/sharp-win32-arm64': 0.35.6
-      '@img/sharp-win32-ia32': 0.35.6
-      '@img/sharp-win32-x64': 0.35.6
       '@types/node': 22.20.8
 
   shebang-command@2.0.0:
@@ -31075,8 +31024,6 @@ snapshots:
 
   undici-types@7.30.5: {}
 
-  undici-types@8.9.0: {}
-
   undici@6.29.2: {}
 
   undici@7.30.5: {}
@@ -31227,32 +31174,32 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1):
+  vite-plus@1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1):
     dependencies:
-      '@oxc-project/runtime': 0.162.0
-      '@oxc-project/types': 0.162.0
+      '@oxc-project/runtime': 0.163.0
+      '@oxc-project/types': 0.163.0
       '@oxlint/plugins': 1.98.0
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
       '@vitest/pretty-format': 5.1.2
       '@vitest/snapshot': 5.1.2
       '@vitest/spy': 5.1.2
       '@vitest/utils': 5.1.2
-      oxfmt: 0.83.0(vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
-      oxlint: 1.98.0(vite-plus@1.11.0(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
+      oxfmt: 0.83.0(vite-plus@1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
+      oxlint: 1.98.0(vite-plus@1.11.1(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(happy-dom@20.14.6)(jiti@2.6.1)(jsdom@29.1.1(@noble/hashes@2.5.1))(playwright@1.66.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
       tsrs: 7.1.0-rc.5
-      vite: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1))
     optionalDependencies:
-      '@voidzero-dev/vite-plus-darwin-arm64': 1.11.0
-      '@voidzero-dev/vite-plus-darwin-x64': 1.11.0
-      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.11.0
-      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.11.0
-      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.11.0
-      '@voidzero-dev/vite-plus-linux-x64-musl': 1.11.0
-      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.11.0
-      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.11.0
+      '@voidzero-dev/vite-plus-darwin-arm64': 1.11.1
+      '@voidzero-dev/vite-plus-darwin-x64': 1.11.1
+      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.11.1
+      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.11.1
+      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.11.1
+      '@voidzero-dev/vite-plus-linux-x64-musl': 1.11.1
+      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.11.1
+      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.11.1
       playwright: 1.66.1
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
@@ -31290,20 +31237,20 @@ snapshots:
       - vue-tsc
       - yaml
 
-  vite-tsconfig-paths@6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(supports-color@8.1.1)(typescript@6.0.3):
+  vite-tsconfig-paths@6.1.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(supports-color@8.1.1)(typescript@6.0.3):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       globrex: 0.1.2
       tsconfck: 3.1.5(typescript@6.0.3)
-      vite: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(happy-dom@20.14.6)(jsdom@29.1.1(@noble/hashes@2.5.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -31314,12 +31261,12 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1)'
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
       '@types/node': 22.20.8
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(@volar/typescript@2.4.33(typescript@6.0.3))(@vue/language-core@3.4.2)(esbuild@0.28.2)(jiti@2.6.1)(publint@0.3.25)(sass-embedded@1.109.0)(sass@1.109.0)(tsx@4.23.16)(typescript@6.0.3)(vue-tsc@3.4.2(typescript@6.0.3))(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/coverage-v8': 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       happy-dom: 20.14.6
@@ -31553,8 +31500,6 @@ snapshots:
       readable-stream: 3.6.2
 
   zod@4.6.6: {}
-
-  zod@4.6.7: {}
 
   zustand@4.5.7(immer@10.2.0)(react@19.3.1):
     dependencies:

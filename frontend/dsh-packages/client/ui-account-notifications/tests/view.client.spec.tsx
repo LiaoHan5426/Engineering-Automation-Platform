@@ -50,7 +50,7 @@ it("shows retained cards inside the menu and opens account settings without dism
     ctaClicked,
     dismiss,
     shown: vi.fn(),
-    useNotices: (select) => computed(() => select(notices)),
+    useNotices: ((select: (value: readonly unknown[]) => unknown = (v) => v) => computed(() => select(notices))) as AccountNotificationsProps["useNotices"],
     t: () => "Close",
   };
   const view = render(

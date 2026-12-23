@@ -1,7 +1,7 @@
 /** A native CUA provider registers the packaged computer-use skill in a mounted skill registry while `offerSkill` is on. */
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, type FiberState } from '@deepseek-ai/cordis'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
 import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
@@ -50,7 +50,7 @@ it('registers no skill by default', async () => {
   await ctx.plugin(SkillRegistry)
   const entry = await ctx.plugin(provider, {})
 
-  expect(entry.state).toBe(FiberState.ACTIVE)
+  expect(entry.state).toBe(2 as FiberState)
   expect(await ctx.skills.list()).toEqual([])
   expect(await ctx.skills.get('computer-use')).toBeUndefined()
 })
@@ -60,7 +60,7 @@ it('lists the skill while offerSkill is on, loads the packaged rules, and withdr
   await ctx.plugin(SkillRegistry)
   const entry = await ctx.plugin(provider, { offerSkill: true })
 
-  expect(await ctx.skills.list()).toEqual([SUMMARY])
+  await expect.poll(() => ctx.skills.list()).toEqual([SUMMARY])
   const packaged = await readFile(new URL('../assets/computer-use.md', import.meta.url), 'utf8')
   expect(await ctx.skills.get('computer-use')).toEqual({ ...SUMMARY, content: packaged.trimEnd() })
 

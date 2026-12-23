@@ -6,7 +6,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { SharedTextureIngressBindings, SharedTextureIngressEvent, SharedTextureIngressReply } from '../src/shared-texture/ingress.ts'
 import type { SharedTextureMainCapabilities } from '@deepseek-ai/dsh-desktop-host/types'
 

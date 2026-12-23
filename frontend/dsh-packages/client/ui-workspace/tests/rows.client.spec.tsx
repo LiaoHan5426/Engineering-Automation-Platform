@@ -90,14 +90,15 @@ const SessionNodeItem = defineComponent((props: Omit<SessionNodeItemProps, "rend
     ]
 });
 function renderSessionNodeItem({ renderSlot = renderNoRowEntries, onRenameRequest = () => {
-}, renderFactorySlot = renderMenuButton, useContextMenuTarget = (select) => computed(() => select(null)), useSessionAccess = allowAllAccess.useSessionAccess, ...props }: Omit<SessionNodeItemProps, "renderSlot" | "onRenameRequest" | "renderFactorySlot" | "useContextMenuTarget" | "useSessionAccess" | "useContextMenu"> & Partial<Pick<SessionNodeItemProps, "renderSlot" | "onRenameRequest" | "renderFactorySlot" | "useContextMenuTarget" | "useSessionAccess" | "useContextMenu">>) {
+}, renderFactorySlot = renderMenuButton, useContextMenuTarget, useSessionAccess = allowAllAccess.useSessionAccess, ...props }: Omit<SessionNodeItemProps, "renderSlot" | "onRenameRequest" | "renderFactorySlot" | "useContextMenuTarget" | "useSessionAccess" | "useContextMenu"> & Partial<Pick<SessionNodeItemProps, "renderSlot" | "onRenameRequest" | "renderFactorySlot" | "useContextMenuTarget" | "useSessionAccess" | "useContextMenu">>) {
+    const fallbackTarget = rowTarget(() => useContextMenuTarget);
     return vueH(SessionNodeItemComponent, {
         ...props,
         renderSlot: renderSlot,
         onRenameRequest: onRenameRequest,
         useContextMenu: props.useContextMenu ?? contextMenuHook(),
         renderFactorySlot: renderFactorySlot,
-        useContextMenuTarget: useContextMenuTarget,
+        useContextMenuTarget: useContextMenuTarget ?? fallbackTarget,
         useSessionAccess: useSessionAccess
     });
 }
@@ -127,7 +128,7 @@ const ProjectRowItem = defineComponent((props: Omit<ProjectRowItemProps, "useWor
         "useContextMenu"
     ]
 });
-function renderProjectRowItem({ useWorkspaceAccess = allowAllAccess.useWorkspaceAccess, renderFactorySlot = renderMenuButton, useContextMenuTarget = (select) => computed(() => select(null)), ...props }: Omit<ProjectRowItemProps, "useWorkspaceAccess" | "renderFactorySlot" | "useContextMenuTarget" | "useContextMenu"> & Partial<Pick<ProjectRowItemProps, "useWorkspaceAccess" | "renderFactorySlot" | "useContextMenuTarget" | "useContextMenu">>) {
+function renderProjectRowItem({ useWorkspaceAccess = allowAllAccess.useWorkspaceAccess, renderFactorySlot = renderMenuButton, useContextMenuTarget = fixedTarget(null), ...props }: Omit<ProjectRowItemProps, "useWorkspaceAccess" | "renderFactorySlot" | "useContextMenuTarget" | "useContextMenu"> & Partial<Pick<ProjectRowItemProps, "useWorkspaceAccess" | "renderFactorySlot" | "useContextMenuTarget" | "useContextMenu">>) {
     return vueH(ProjectRowItemComponent, {
         ...props,
         useWorkspaceAccess: useWorkspaceAccess,
@@ -858,12 +859,12 @@ describe("workspace browser rows", () => {
         expect(title.style.getPropertyValue("--dsh-marquee-range")).toBe("240px");
         await view.rerender(vueH(SessionNodeItem, {
             ...props,
-            "useContextMenuTarget": select => computed(() => select({
+            "useContextMenuTarget": fixedTarget({
                 kind: "session",
                 value: {
                     sessionId: node.id, displayTitle: node.title
                 }
-            }))
+            })
         }, undefined));
         await fireEvent.pointerLeave(row);
         expect(title.hasAttribute("data-marquee")).toBe(true);
@@ -1130,7 +1131,7 @@ describe("workspace browser rows", () => {
                 onToggle: onToggle,
                 onCreate: vi.fn(),
                 t: t,
-                useContextMenuTarget: (select) => computed(() => select(target))
+                useContextMenuTarget: fixedTarget(target)
             }));
         });
         expect(screen.getByRole("treeitem").className).toContain(rowCss.menuOpen);
@@ -1976,12 +1977,12 @@ describe("workspace browser rows", () => {
                     now: 60000,
                     onOpen: vi.fn(),
                     t: t,
-                    useContextMenuTarget: (select) => computed(() => select({
+                    useContextMenuTarget: fixedTarget({
                         kind: "session",
                         value: {
                             sessionId: node.id, displayTitle: node.title
                         }
-                    }))
+                    })
                 }));
             });
             await fireEvent.pointerEnter(wrapper);
@@ -2866,9 +2867,12 @@ function render(...args: Parameters<typeof renderView>) {
         }
     };
 }
+function fixedTarget(value: Parameters<Parameters<SessionNodeItemProps["useContextMenuTarget"]>[0]>[0]): SessionNodeItemProps["useContextMenuTarget"] {
+    return ((select: (v: typeof value) => unknown = (v) => v) => computed(() => select(value))) as SessionNodeItemProps["useContextMenuTarget"];
+}
 function rowTarget(source: () => SessionNodeItemProps["useContextMenuTarget"] | undefined): SessionNodeItemProps["useContextMenuTarget"] {
-    return (select) => computed(() => {
+    return ((select: (value: unknown) => unknown = (value) => value) => computed(() => {
         const target = source();
         return target === undefined ? select(null) : target(select).value;
-    });
+    })) as SessionNodeItemProps["useContextMenuTarget"];
 }

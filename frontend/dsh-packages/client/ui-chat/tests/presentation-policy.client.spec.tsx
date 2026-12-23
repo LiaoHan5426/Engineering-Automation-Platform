@@ -22,13 +22,20 @@ import {
 afterEach(cleanup);
 describe("Chat presentation policy", () => {
   it.each([
-    ["compact", true, "collapsed", false, false],
-    ["standard", true, "collapsed", true, true],
-    ["detailed", true, "history", true, true],
-    ["verbose", false, "none", true, false],
+    ["compact", true, "collapsed", false, false, false],
+    ["standard", true, "collapsed", true, true, false],
+    ["detailed", true, "history", true, true, false],
+    ["verbose", false, "none", true, false, true],
   ] as const)(
     "maps %s to stable presentation capabilities",
-    (mode, foldCompletedTurns, stepGrouping, settledReasoningPreview, liveProcessDetail) => {
+    (
+      mode,
+      foldCompletedTurns,
+      stepGrouping,
+      settledReasoningPreview,
+      liveProcessDetail,
+      programCallsOpen,
+    ) => {
       const policy = presentationPolicyFor(mode);
       expect(policy).toEqual({
         mode,
@@ -38,6 +45,7 @@ describe("Chat presentation policy", () => {
         stepGrouping,
         settledReasoningPreview,
         liveProcessDetail,
+        programCallsOpen,
       });
       expect(presentationPolicyFor(mode)).toBe(policy);
       expect(presentationPolicyFor(mode, "completion")).toBe(policy);

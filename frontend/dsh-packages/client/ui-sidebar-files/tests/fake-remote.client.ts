@@ -7,8 +7,8 @@ import type { RemoteResult, RemoteStreamHandle } from '@deepseek-ai/dsh-typert-p
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
 import { streamHandle } from '@deepseek-ai/dsh-remote-mock'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceFileWatchFrame, WorkspaceFileStat } from '../src/types.ts'
-import type { SupervisedStream, SupervisedStreamOptions, WorkspaceFilesRemote } from '../src/client/remote.ts'
+import type { WorkspaceFileWatchFrame, WorkspaceFileStat } from '@deepseek-ai/dsh-api-workspace-files/types'
+import type { SupervisedStream, SupervisedStreamOptions, WorkspaceFilesRemote } from '@deepseek-ai/dsh-api-workspace-files/src/client/remote.ts'
 
 /** One scripted Host `changes` generation: frames pushed by the spec, ended by abort. */
 export class Source<T> implements AsyncIterable<T> {

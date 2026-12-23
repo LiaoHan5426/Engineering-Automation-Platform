@@ -49,13 +49,7 @@ async function imageSlotFixture() {
     runtime.ctx,
     brandString<SessionId>("trajectory-images"),
   );
-  type Seats = import("@deepseek-ai/dsh-client-ui-slots").ComposedProps<
-    "root",
-    never,
-    "conversation.trajectory.images",
-    undefined,
-    object
-  >;
+  type Seats = import("@deepseek-ai/dsh-client-ui-slots/client").PropsRenderSlots<"conversation.trajectory.images">;
   const captured: {
     seats?: Seats;
     setContent?: (content: VNodeChild) => void;

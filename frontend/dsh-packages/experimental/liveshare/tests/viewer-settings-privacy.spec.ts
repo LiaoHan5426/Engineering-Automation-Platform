@@ -70,7 +70,7 @@ async function harness(mode: 'view' | 'write' = 'view') {
   const commands = ctx.get('commandsFixture') as CommandsFixture
   const share: ForkShareState = { shareId: 'share',
     sessionIds: ['shared-source'], sessionMode: mode, allowsFork: mode !== 'view', viewerAdmitted: true, stopped: false }
-  ctx.remoteAccess.registerPolicy('share-viewer', createViewerAccessPolicy({
+  ;(ctx.remoteAccess as unknown as RemoteAccessService).registerPolicy('share-viewer', createViewerAccessPolicy({
     share: shareId => shareId === share.shareId ? share : undefined,
     viewerAdmitted: () => true,
     sourceConfined: () => true,

@@ -191,7 +191,8 @@ describe("composer stats pills", () => {
     values: Record<string, unknown> = { tokenUsage: USAGE },
   ): StatPillProps {
     return {
-      usePerformanceUsage: (selector) => computed(() => selector("detailed")),
+      usePerformanceUsage: ((selector: (value: "detailed") => unknown = (value) => value) =>
+        computed(() => selector("detailed"))) as StatPillProps["usePerformanceUsage"],
       useChat: bindSnapshotSelector(source),
       useProjection: projections(values),
       t: tEn,
@@ -210,8 +211,8 @@ describe("composer stats pills", () => {
     const mode = ref<"compact" | "detailed">("compact");
     const selected = {
       ...props(source),
-      usePerformanceUsage: <T,>(selector: (value: "compact" | "detailed") => T) =>
-        computed(() => selector(mode.value)),
+      usePerformanceUsage: ((selector: (value: "compact" | "detailed") => unknown = (value) => value) =>
+        computed(() => selector(mode.value))) as StatPillProps["usePerformanceUsage"],
     };
     const view = render(h(StatsPills, { ...selected }));
     expect(view.container.textContent).toBe("20 tok/sCache hit 90%");
@@ -234,7 +235,8 @@ describe("composer stats pills", () => {
     const view = render(
       h(StatsPills, {
         ...props(source, {}),
-        usePerformanceUsage: (selector) => computed(() => selector("compact")),
+        usePerformanceUsage: ((selector: (value: "compact") => unknown = (value) => value) =>
+          computed(() => selector("compact"))) as StatPillProps["usePerformanceUsage"],
       }),
     );
     expect(view.container.textContent).toBe("");
@@ -432,7 +434,8 @@ describe("composer stats pills", () => {
       return render(
         h(StatsPills, {
           ...props(source),
-          usePerformanceUsage: (selector) => computed(() => selector(mode)),
+          usePerformanceUsage: ((selector: (value: "compact" | "detailed") => unknown = (value) => value) =>
+            computed(() => selector(mode))) as StatPillProps["usePerformanceUsage"],
         }),
       );
     }

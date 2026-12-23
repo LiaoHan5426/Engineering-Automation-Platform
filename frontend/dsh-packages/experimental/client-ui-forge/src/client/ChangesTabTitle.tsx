@@ -1,7 +1,7 @@
 import { defineComponent, h, Fragment } from 'vue'
 /** Chip title of a changes tab: the changes icon and the view's name in the current language. */
-import { IconFilesDiffOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import { IconFilesDiffOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right-vue/client'
 import { changesTitle, parseChangesAddress } from './changes-address.ts'
 import type { NS } from './locales.ts'

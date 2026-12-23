@@ -974,7 +974,7 @@ describe('session.export download endpoint', () => {
       ? { role: 'tool', toolCallId: 'declared-call', source: { kind: 'tool', callId: 'declared-call' }, content }
       : { content }
     const data = field === 'message' ? { message } : { [field]: content }
-    const stored = log('session-root', undefined, [{ type, seq: SessionSeq(1), time: 1000, data } as SessionEvent])
+    const stored = log('session-root', undefined, [{ type, seq: SessionSeq(1), time: 1000, data } as unknown as SessionEvent])
     const api = await buildApi({ 'session-root': stored })
     const response = await toFetchHandler(api).fetch(new Request('http://host/api/session.export?sessionId=session-root'))
     const files = unzipSync(await responseBytes(response))
@@ -984,7 +984,7 @@ describe('session.export download endpoint', () => {
 
   it('keeps malformed inbox entries opaque while exporting the complete log', async () => {
     for (const value of [undefined, null, {}, [null, 1, []]]) {
-      const event = { type: 'agent/inbox/spliced', seq: SessionSeq(1), time: 1000, data: { inserted: value } } as SessionEvent
+      const event = { type: 'agent/inbox/spliced', seq: SessionSeq(1), time: 1000, data: { inserted: value } } as unknown as SessionEvent
       const stored = log('session-root', undefined, [event])
       const readImage = vi.fn((ref: ImageAttachmentRef) => Promise.resolve(storedImage(String(ref.attachmentId), ref.mediaType)))
       const api = await buildApi({ 'session-root': stored }, [], { attachments: readImage })
@@ -1003,7 +1003,7 @@ describe('session.export download endpoint', () => {
       content: [{ type: 'text', text: 'no image', content }, { type: 'plugin:vendor', data: { content }, content }],
       message: { content }, inserted: [{ content }],
       stream: [{ type: 'chunk', chunk: { type: 'block-end', block: content[0] } }],
-    } } as SessionEvent
+    } } as unknown as SessionEvent
     const stored = log('session-root', undefined, [event])
     const readImage = vi.fn((ref: ImageAttachmentRef) => Promise.resolve(storedImage(String(ref.attachmentId), ref.mediaType)))
     const api = await buildApi({ 'session-root': stored }, [], { attachments: readImage })
@@ -1021,7 +1021,7 @@ describe('session.export download endpoint', () => {
     const opaque = { type, seq: SessionSeq(1), time: 1000, ignorable: true, data: {
       content, message: { content }, inserted: [{ content }], messages: [{ content }],
       stream: [{ type: 'chunk', time: 1000, chunk: { type: 'block-end', index: 0, block: content[0] } }],
-    } } as SessionEvent
+    } } as unknown as SessionEvent
     const stored = log('session-root', undefined, [opaque])
     const readImage = vi.fn((ref: ImageAttachmentRef) => Promise.resolve(storedImage(String(ref.attachmentId), ref.mediaType)))
     const readFileStream = vi.fn(async function* (_ref: FileAttachmentRef) { yield new Uint8Array([1]) })

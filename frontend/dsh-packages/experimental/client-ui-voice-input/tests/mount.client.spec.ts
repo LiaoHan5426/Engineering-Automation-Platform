@@ -23,7 +23,12 @@ vi.mock('../src/client/readiness.ts', () => ({ observeReadiness: () => ({
 }) }))
 
 /** Narrow the erased registry payload before exercising its registered actions. */
-function assertVoiceActions(value: Record<string, unknown>): asserts value is Record<string, unknown> & VoiceInputInjected {
+function assertVoiceActions(
+  value: Record<string, unknown>,
+): asserts value is Record<string, unknown> & VoiceInputInjected & {
+  signIn: () => void
+  hooks: VoiceInputInjected['hooks'] & { accountSignIn: ReturnType<typeof createSnapshotStore<boolean>> }
+} {
   assert(typeof value.openSettings === 'function')
   assert(typeof value.createRecording === 'function')
   assert(typeof value.selectMicrophone === 'function')

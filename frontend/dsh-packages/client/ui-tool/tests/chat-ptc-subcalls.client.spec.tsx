@@ -106,6 +106,7 @@ function snapshotWith(nodes: ToolResultNode[], subCalls: readonly ToolCallBlock[
 type AppRootProps = PropsRenderSlots<"conversation.view">;
 const VIEW_OWNER: ConvViewOwnerProps = {
     inspectCall: undefined,
+    inspectRequest: undefined,
     viewRequest: null,
     openView: () => {
     },
@@ -150,11 +151,13 @@ async function bench(snapshot: ChatSnapshot) {
     ctx.provide("connection", {
         state: createSnapshotStore("connected")
     } as never);
+    const chatConfig = stubConfigForm<{ transcriptView?: string }>();
+    chatConfig.publish({ value: { transcriptView: "verbose" } });
     ctx.provide("configForms", {
         developerTools: {
             enabled: createSnapshotStore(true)
         },
-        get: () => stubConfigForm().scope
+        get: () => chatConfig.scope
     } as never);
     ctx.provide("uiConversation", {
         events,
@@ -267,10 +270,12 @@ describe("program sub-calls through the real chat machinery", () => {
             runningCode(parent, "cua_run_code", argsRaw)
         ] : []));
         const view = mountApp(b.runtime);
-        expect(view.getByText("Code")).toBeTruthy();
+        expect(view.getAllByText("Tool call").length).toBeGreaterThan(0);
         expect(view.getByText("Select Calculator")).toBeTruthy();
         expect(view.container.querySelector("[data-subcalls] [data-tool=\"cua\"]")).not.toBeNull();
-        await act(async () => await fireEvent.click(view.getByText("Select Calculator")));
+        const toggle = view.container.querySelector("[data-variant=\"code\"] [data-expandable]");
+        expect(toggle).not.toBeNull();
+        await act(async () => await fireEvent.click(toggle!));
         expect(view.container.querySelector("pre.shiki")?.textContent).toBe(program);
     });
     it("renders the code-variant parent row with the description summary and nested sub-rows", async () => {
@@ -290,14 +295,14 @@ describe("program sub-calls through the real chat machinery", () => {
         // Parent row: the code variant with the model-authored description.
         const codeRoot = view.container.querySelector("[data-variant=\"code\"]");
         expect(codeRoot).not.toBeNull();
-        expect(view.getByText("Code")).toBeTruthy();
+        expect(view.getAllByText("Tool call").length).toBeGreaterThan(0);
         expect(view.getByText("List the notes directory")).toBeTruthy();
         const nest = view.container.querySelector("[data-subcalls]");
         expect(nest).not.toBeNull();
         expect(nest!.querySelector("[data-sample=\"bash\"]")).not.toBeNull();
         expect(view.getByText("Bash")).toBeTruthy();
         expect(view.getByText("List notes")).toBeTruthy();
-        expect(view.getByText("Tool call")).toBeTruthy();
+        expect(view.getAllByText("Tool call").length).toBeGreaterThan(0);
         const bashRow = nest!.querySelector("[data-sample=\"bash\"]")!;
         expect(bashRow.getAttribute("role")).toBe("button");
         await act(async () => await fireEvent.click(bashRow));
@@ -384,7 +389,7 @@ describe("program sub-calls through the real chat machinery", () => {
         const view = mountApp(b.runtime);
         view.getByText("notes/demo.txt").click();
         await vi.waitFor(() => {
-            expect(b.sidebarRight.openResource).toHaveBeenCalledWith("dsh-resource://file/session/s1/notes/demo.txt");
+            expect(b.sidebarRight.openResource).toHaveBeenCalledWith("dsh-resource://file/session/s1//w/notes/demo.txt");
         });
         expect(b.openWorkspacePath).not.toHaveBeenCalled();
         view.getByText("List notes").click();

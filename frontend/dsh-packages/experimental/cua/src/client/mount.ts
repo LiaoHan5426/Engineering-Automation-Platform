@@ -90,6 +90,7 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
     }, PermissionToast))
     // Live applications this Session operated on through Computer Use and each application's native icon.
     ctx.inject(['resources'], (scope) => {
+      const t = ctx.locale.bind(NS)
       const icons = appIconResource(scope.remote.cuaAccess)
       const apps = sessionAppsResource(scope.remote.cuaAccess)
       scope.effect(() => scope.resources.register(icons.provider), 'cua: application icon resource')

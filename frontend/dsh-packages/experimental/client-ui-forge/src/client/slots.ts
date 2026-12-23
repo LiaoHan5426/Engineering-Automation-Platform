@@ -61,7 +61,7 @@ export interface ForgeChangeRequestCardActionsProps {
   /** Binding URL of the change request. */
   readonly url: string
   /** Parsed reference, or null when no provider serves the URL. */
-  readonly ref: ChangeRequestRef | null
+  readonly changeRequestRef: ChangeRequestRef | null
   /** Head commit of the latest status, or null before one. */
   readonly headSha: string | null
   /** Lifecycle state of the latest status, or null before one. */

@@ -1,5 +1,5 @@
 /** Explicit framework seats for direct tool-row fixtures. */
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { defineComponent } from 'vue'
 import type { SessionAreaProps } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -9,6 +9,8 @@ function unusedSeat(): never {
 }
 
 export const toolSeats = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   callId: 'call',
   toolName: 'custom_tool',
   openFile: unusedSeat,
@@ -35,13 +37,11 @@ export const toolSeats = {
   },
   useChat: unusedSeat,
   useRemoteAccess: unusedSeat,
-  useTrajectory: unusedSeat,
   useSessions: unusedSeat,
   useSessionRetainInfo: unusedSeat,
   useSessionAccess: unusedSeat,
   usePanelInfo: unusedSeat,
   useContextMenu: contextMenuHook(),
-  useSessionStatus: unusedSeat,
   useWorkspaces: unusedSeat,
   useResource: unusedSeat,
   useWorkspaceAccess: unusedSeat,

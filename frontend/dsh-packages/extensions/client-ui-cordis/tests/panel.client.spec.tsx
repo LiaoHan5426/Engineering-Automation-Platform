@@ -10,14 +10,14 @@ import type {
   CordisDynamicPluginId,
   SessionId,
 } from "@deepseek-ai/dsh-api-remotes/client";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { renderVue } from "../../../vue-ui/primitives/tests/vue-render.ts";
 import { CordisPanel } from "../src/client/CordisPanel.tsx";
 
-const selector =
-  <T,>(source: Readonly<Ref<T>>) =>
-  <S,>(select: (value: T) => S) =>
-    computed(() => select(source.value));
-const fixed = <T,>(value: T): ReturnType<typeof selector<T>> => selector(shallowRef(value));
+const selector = <T,>(source: Readonly<Ref<T>>): SnapshotSelectorHook<T> =>
+  ((select: (value: T) => unknown = (value) => value) =>
+    computed(() => select(source.value))) as SnapshotSelectorHook<T>;
+const fixed = <T,>(value: T): SnapshotSelectorHook<T> => selector(shallowRef(value));
 
 it("discovers new approvals, guards simultaneous actions and distinguishes one-time from future approval", async () => {
   const pluginId = "test-plugin" as CordisDynamicPluginId;

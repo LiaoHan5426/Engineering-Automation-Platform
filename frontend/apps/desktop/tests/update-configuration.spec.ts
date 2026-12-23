@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { channelSaveFailure, configurationFailure, configurationMessage } from '../src/update-configuration.ts'
 import { DesktopSettingsFileError } from '../src/settings-file.ts'
 import { en, zh } from '../src/locale.ts'

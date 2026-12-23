@@ -36,7 +36,9 @@ export interface ChangeRequestsSectionInjected {
   /** Mark a draft ready for review; settles once the outcome is reported. */
   readonly markReady: (entry: ForgePanelChangeRequest) => Promise<void>
   /** Merge a change request as `request` describes; settles once the outcome is reported. */
-  readonly merge: (entry: ForgePanelChangeRequest, request: MergeRequest) => Promise<void>
+  readonly merge: NonNullable<ChangeRequestActions['merge']>
+  /** Enable or cancel auto-merge on a change request; settles once the outcome is reported. */
+  readonly autoMerge: NonNullable<ChangeRequestActions['autoMerge']>
   /** Read the complete checks of an opened change request. */
   readonly readChecks: NonNullable<ChangeRequestActions['readChecks']>
   /** Rerun the failed checks or one check; settles once the outcome is reported. */

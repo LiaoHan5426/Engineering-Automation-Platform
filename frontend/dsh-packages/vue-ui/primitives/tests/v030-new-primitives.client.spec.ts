@@ -32,7 +32,7 @@ describe("v0.3.0-rc.1 primitives", () => {
     expect(zone.style.left).toBe("10px");
     expect(zone.style.width).toBe("100px");
 
-    const dt = { dropEffect: "" } as DataTransfer;
+    const dt = { dropEffect: "" } as unknown as DataTransfer;
     await fireEvent.dragOver(zone, { dataTransfer: dt });
     expect(zone.hasAttribute("data-active")).toBe(true);
     expect(dt.dropEffect).toBe("copy");

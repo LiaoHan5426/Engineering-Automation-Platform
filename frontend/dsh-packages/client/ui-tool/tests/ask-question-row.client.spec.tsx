@@ -114,7 +114,7 @@ function rowProps(
     useProjection,
     revealPanel: env.revealPanel ?? (() => true),
     reviewPanel: env.reviewPanel ?? (() => true),
-  } as InstanceType<typeof AskQuestionRow>["$props"];
+  } as unknown as InstanceType<typeof AskQuestionRow>["$props"];
   return props;
 }
 const answers = (entries: unknown[]): string => JSON.stringify({ answers: entries });

@@ -68,7 +68,7 @@ async function bench(collapsed = false, track?: TrackProductEvent) {
       );
       ctx.effect(
         () =>
-          locale.register("sidebar-panel-test", {
+          locale.register("sidebar-panel-test" as never, {
             zh: { alpha: "甲面板" },
             en: { alpha: "Alpha panel" },
           }),
@@ -89,7 +89,7 @@ async function bench(collapsed = false, track?: TrackProductEvent) {
         const { renderSlot } = props;
         return vueH(Fragment, null, [
           vueH("aside", null, [
-            renderSlot("sidebar", { collapsed, width: collapsed ? 56 : 300, drawer: false }),
+            renderSlot("sidebar", { collapsed, width: collapsed ? 56 : 300, drawer: false, animating: false }),
           ]),
           vueH("main", null, [
             renderSlot("main", {}, { entryKey: activePanelId.value ?? "conversation" }),

@@ -120,7 +120,6 @@ it("renders a contributed section icon and restores the default after its plugin
         "renderSlot",
         "renderFactorySlot",
         "useSessions",
-        "useSessionStatus",
         "usePanelInfo",
         "useSessionRetainInfo",
         "useResource",

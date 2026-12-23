@@ -1,9 +1,9 @@
 import { onMounted, onUpdated, getCurrentScope, watch } from "vue";
 // @vitest-environment jsdom
 import { h as vueH, nextTick, shallowRef, computed, defineComponent } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
-import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   act,
@@ -50,15 +50,14 @@ import { renderMenuButton } from "./menu-button.tsx";
 import rowCss from "../src/client/rows/Rows.module.css";
 import { zh } from "../src/client/locales.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-    reload: () => {},
-  })) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as GlobalStandardProps["useResource"];
+const usePanelInfo = ((selector: (value: unknown) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 afterEach(cleanup);
 const scrollIntoView = vi.fn();
 beforeEach(() => {
@@ -129,10 +128,9 @@ const workspaceState = (
   error: null,
 });
 const noPendingInteraction: SessionStatusSnapshot = new Map();
-function hook<T>(snapshot: T) {
-  return function select<S>(selector: (state: T) => S) {
-    return computed(() => selector(snapshot));
-  };
+function hook<T>(snapshot: T): SnapshotSelectorHook<T> {
+  return ((selector: (state: T) => unknown = (v) => v) =>
+    computed(() => selector(snapshot))) as SnapshotSelectorHook<T>;
 }
 /** jsdom lacks DragEvent — the fireEvent fallback drops clientY, so pin it on the built event. */
 async function fireDrag(
@@ -168,17 +166,27 @@ const renderDirectoryFlowOnly: WorkspaceBrowserProps["renderSlot"] = (
     : null;
 // Mounted outside a sidebar, the browser binds its list area to nothing.
 const SECTION_SCROLLER = { bindScrollerRef: () => {} };
-async function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
+async function mount(
+  overrides: Partial<WorkspaceBrowserProps> & {
+    useSessionStatus?: SnapshotSelectorHook<SessionStatusSnapshot>;
+  } = {},
+) {
   const controls = createWorkspaceShortcutControls();
   const request = createSnapshotStore<WorkspaceActionRequest | null>(null);
   const store = createWorkspaceViewStore().create();
-  const props: WorkspaceBrowserProps = {
+  const props: WorkspaceBrowserProps & {
+    useSessionStatus: SnapshotSelectorHook<SessionStatusSnapshot>;
+  } = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     useWorkspaceActionRequest: bindSnapshotSelector(request),
     settleWorkspaceAction: () => {
       request.set(null);
     },
-    useContextMenuTarget: (selector) => computed(() => selector(null)),
-    useShortcuts: (select) => computed(() => select([])),
+    useContextMenuTarget: ((selector: (v: unknown) => unknown = (v) => v) =>
+      computed(() => selector(null))) as WorkspaceBrowserProps["useContextMenuTarget"],
+    useShortcuts: ((select: (v: unknown) => unknown = (v) => v) =>
+      computed(() => select([]))) as WorkspaceBrowserProps["useShortcuts"],
     useWorkspaceShortcuts: bindSnapshotSelector(controls.state),
     requestSearch: controls.search,
     requestAddWorkspace: controls.add,
@@ -209,7 +217,10 @@ async function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
     insertWorkspaceBefore: vi.fn(async () => {}),
     createWorkspace: vi.fn(async () => workspace("created", [])),
     useDirectoryFlow: bindSnapshotSelector({ getSnapshot: () => true, subscribe: () => () => {} }),
-    useHostInfo: (selector) => computed(() => selector({ home: undefined, isLoopback: true })),
+    useHostInfo: ((selector: (v: unknown) => unknown = (v) => v) =>
+      computed(() =>
+        selector({ home: undefined, isLoopback: true }),
+      )) as WorkspaceBrowserProps["useHostInfo"],
     renderSlot: renderDirectoryFlowOnly,
     renderFactorySlot: renderMenuButton,
     t,
@@ -223,19 +234,19 @@ async function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
     useWorkspaceShortcuts: shallowRef(props.useWorkspaceShortcuts),
   };
   const bindings = {
-    useSessions: ((selector) =>
+    useSessions: ((selector: (v: unknown) => unknown = (v) => v) =>
       computed(
         () => sources.useSessions.value(selector).value,
       )) as WorkspaceBrowserProps["useSessions"],
-    useWorkspaces: ((selector) =>
+    useWorkspaces: ((selector: (v: unknown) => unknown = (v) => v) =>
       computed(
         () => sources.useWorkspaces.value(selector).value,
       )) as WorkspaceBrowserProps["useWorkspaces"],
-    useSessionStatus: ((selector) =>
+    useSessionStatus: ((selector: (v: unknown) => unknown = (v) => v) =>
       computed(
         () => sources.useSessionStatus.value(selector).value,
-      )) as WorkspaceBrowserProps["useSessionStatus"],
-    useHostInfo: ((selector) =>
+      )) as SnapshotSelectorHook<SessionStatusSnapshot>,
+    useHostInfo: ((selector: (v: unknown) => unknown = (v) => v) =>
       computed(
         () => sources.useHostInfo.value(selector).value,
       )) as WorkspaceBrowserProps["useHostInfo"],
@@ -250,7 +261,7 @@ async function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
         }),
       );
       return computed(() => selected.value.current.value);
-    }) as WorkspaceBrowserProps["useWorkspaceShortcuts"],
+    }) as unknown as WorkspaceBrowserProps["useWorkspaceShortcuts"],
   };
   const view = render(vueH(WorkspaceBrowser, { ...props, ...bindings }));
   await nextTick();
@@ -279,7 +290,9 @@ async function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
 /** Re-render with (possibly) changed props — WorkspaceBrowser has no side channel. */
 async function rerender(
   b: Awaited<ReturnType<typeof mount>>,
-  overrides: Partial<WorkspaceBrowserProps>,
+  overrides: Partial<WorkspaceBrowserProps> & {
+    useSessionStatus?: SnapshotSelectorHook<SessionStatusSnapshot>;
+  },
 ) {
   Object.assign(b.props, overrides);
   for (const key of Object.keys(b.sources) as (keyof typeof b.sources)[]) {
@@ -535,7 +548,7 @@ describe("WorkspaceBrowser", () => {
             },
           ]),
         ),
-        useHostInfo: (selector) => computed(() => selector({ home: "/home/u", isLoopback: true })),
+        useHostInfo: ((selector: (v: unknown) => unknown = (v) => v) => computed(() => selector({ home: "/home/u", isLoopback: true }))) as WorkspaceBrowserProps["useHostInfo"],
       });
       await fireEvent.pointerEnter(screen.getByRole("treeitem").parentElement as HTMLElement);
       await act(() => {
@@ -563,8 +576,8 @@ describe("WorkspaceBrowser", () => {
           useWorkspaces: hook(
             workspaceState(mode === "ungrouped" ? [] : [workspace("alpha", ["located"])]),
           ),
-          useHostInfo: (selector) =>
-            computed(() => selector({ home: "/home/u", isLoopback: true })),
+          useHostInfo: ((selector: (v: unknown) => unknown = (v) => v) =>
+            computed(() => selector({ home: "/home/u", isLoopback: true }))) as WorkspaceBrowserProps["useHostInfo"],
         });
         await fireEvent.pointerEnter(
           screen.getByText("located").closest('[role="treeitem"]')?.parentElement as HTMLElement,
@@ -1183,7 +1196,7 @@ describe("WorkspaceBrowser", () => {
           key: "question:1",
           kind: "plan-review",
           sessionId: sid("session-7"),
-        } as SessionPendingInteraction,
+        } as unknown as SessionPendingInteraction,
       }),
     });
     expectVisible(7);
@@ -1304,7 +1317,7 @@ describe("WorkspaceBrowser", () => {
                 key: "question:1",
                 kind: "question",
                 sessionId: sid("session-57"),
-              } as SessionPendingInteraction,
+              } as unknown as SessionPendingInteraction,
             },
           ],
         ]),
@@ -1979,8 +1992,8 @@ describe("WorkspaceBrowser", () => {
       const sessions = shallowRef(sessionState([summary("loose", 1), summary("leaving", 0)]));
       const workspaces = shallowRef(workspaceState([workspace("alpha", [])]));
       const b = await mount({
-        useSessions: (selector) => computed(() => selector(sessions.value)),
-        useWorkspaces: (selector) => computed(() => selector(workspaces.value)),
+        useSessions: ((selector: (v: unknown) => unknown = (v) => v) => computed(() => selector(sessions.value))) as WorkspaceBrowserProps["useSessions"],
+        useWorkspaces: ((selector: (v: unknown) => unknown = (v) => v) => computed(() => selector(workspaces.value))) as WorkspaceBrowserProps["useWorkspaces"],
       });
       const tree = screen.getByRole("tree", { name: "会话" });
       await fireEvent.pointerDown(tree);

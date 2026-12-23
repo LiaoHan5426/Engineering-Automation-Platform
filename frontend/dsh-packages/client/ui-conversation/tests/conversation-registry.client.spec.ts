@@ -1002,7 +1002,7 @@ describe('Conversation registries', () => {
 
     const conversation = uiConversation.binding(binding)
     const chatSource = conversation.target('chat')
-    const trajectorySource = conversation.target('trajectory')
+    const trajectorySource = conversation.target('trajectory' as never)
     expect(createChat).not.toHaveBeenCalled()
     expect(createTrajectory).not.toHaveBeenCalled()
 

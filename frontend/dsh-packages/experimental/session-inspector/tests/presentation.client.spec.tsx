@@ -92,15 +92,19 @@ it("switches presentation in one table and follows a linked node through its col
     objects: {
       sessionId: "presentation-session" as SessionId,
       updates: createSnapshotStore<object>({}),
-      reference: (value) => references.get(value),
-      row: (key) => (key === "target" ? linked : undefined),
+      reference: (value: object) => references.get(value),
+      row: (key: string) => (key === "target" ? linked : undefined),
     },
-    pickRow: vi.fn((_target, mode) => (mode === "chat-node" ? "target" : "event")),
-    recordType: (key, mode) => (mode === "chat-node" ? records.get(key)?.type : "session/event"),
+    pickRow: vi.fn((_target: unknown, mode: "chat-node" | "session-log") => (mode === "chat-node" ? "target" : "event")),
+    recordType: (key: string, mode: "chat-node" | "session-log") => (mode === "chat-node" ? records.get(key)?.type : "session/event"),
     logChatTarget: vi.fn(() => ({ nodeKey: "target", turn: 1, step: 1 })),
     chatRoot: mainChatRoot,
     resolveChatTargets: vi.fn((target: InspectorChatTarget) => [target]),
-    pickChat: (owner, picked, cancelled) => {
+    pickChat: (
+      owner: HTMLElement,
+      picked: Parameters<SessionInspectorProps["pickChat"]>[1],
+      cancelled: () => void,
+    ) => {
       const picker = new InspectorChatPicker(mainChatRoot, owner, picked, cancelled, () => {});
       if (!picker.start()) return undefined;
       return () => {

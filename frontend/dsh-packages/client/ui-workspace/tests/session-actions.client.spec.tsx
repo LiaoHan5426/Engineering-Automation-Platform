@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { h as vueH, nextTick, shallowRef, computed } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * The shipped Session row actions rendered directly with hand-built props:
  * the menu rows, hover buttons, dialogs, and global notices. Every action
@@ -19,7 +19,6 @@ import type {
   WorkspaceId,
   WorkspaceSnapshot,
 } from "@deepseek-ai/dsh-api-workspace-controller/client";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import type {
@@ -27,6 +26,7 @@ import type {
   PropsLocale,
   PropsRenderSlots,
   PropsRuntime,
+  SnapshotSelectorHook,
 } from "@deepseek-ai/dsh-client-ui-slots/client";
 import {
   allowAllAccess,
@@ -64,10 +64,9 @@ const t: PropsLocale<"workspace">["t"] = makeTranslate(zh, commonZh);
 const tEn: PropsLocale<"workspace">["t"] = makeTranslate(en, commonEn);
 const sid = (id: string) => id as SessionId;
 /** Selector hook over one fixed snapshot: how the renderer binds a standard or injected `hooks` source. */
-function hook<T>(snapshot: T) {
-  return function select<S>(selector: (state: T) => S) {
-    return computed(() => selector(snapshot));
-  };
+function hook<T>(snapshot: T): SnapshotSelectorHook<T> {
+  return ((selector: (state: T) => unknown = (v) => v) =>
+    computed(() => selector(snapshot))) as SnapshotSelectorHook<T>;
 }
 /** The Set an injected membership hook selects from. */
 const idSet = (...ids: string[]): ReadonlySet<SessionId> => new Set(ids.map(sid));
@@ -106,21 +105,19 @@ const workspaces: WorkspaceSnapshot = {
   phase: "ready",
   error: null,
 };
-const noStatus: SessionStatusSnapshot = new Map();
-// Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-    reload: () => {},
-  })) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as GlobalStandardProps["useResource"];
+const usePanelInfo = ((selector: (value: unknown) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 /** The global standard seat every root-scope entry receives. */
 const standard: GlobalStandardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   useSessions: hook(sessions),
-  useSessionStatus: hook(noStatus),
   useSessionRetainInfo: () => shallowRef(undefined),
   usePanelInfo,
   useContextMenu: contextMenuHook(),
@@ -157,7 +154,8 @@ describe("pin action", () => {
   it("row button toggles the pin", async () => {
     const pin = pinShare();
     const pinned = shallowRef(idSet());
-    pin.usePinned = (selector) => computed(() => selector(pinned.value));
+    pin.usePinned = ((selector: (v: unknown) => unknown = (v) => v) =>
+      computed(() => selector(pinned.value))) as typeof pin.usePinned;
     render(vueH(PinSessionRowButton, { ...actionRow, ...pin }));
     await fireEvent.click(screen.getByRole("button", { name: "置顶会话" }));
     expect(pin.pinSession).toHaveBeenCalledWith(sid("one"));
@@ -238,7 +236,8 @@ describe("archive action", () => {
   it("row button archives and restores", async () => {
     const archive = archiveShare();
     const archived = shallowRef(idSet());
-    archive.useArchived = (selector) => computed(() => selector(archived.value));
+    archive.useArchived = ((selector: (v: unknown) => unknown = (v) => v) =>
+      computed(() => selector(archived.value))) as typeof archive.useArchived;
     render(vueH(ArchiveSessionRowButton, { ...actionRow, ...archive }));
     await fireEvent.click(screen.getByRole("button", { name: "归档会话" }));
     expect(archive.archiveSession).toHaveBeenCalledWith(sid("one"));
@@ -495,7 +494,7 @@ describe("SessionArchiveConfirmDialog", () => {
   });
   it("describes a family merged by another provider with the generic line", async () => {
     const { ask } = archiveDialog(vi.fn(async () => {}));
-    await ask([{ kind: "probe", items: [{ id: "probe-1" }] }]);
+    await ask([{ kind: "probe" as never, items: [{ id: "probe-1" }] }]);
     const lines = [
       ...screen.getByRole("list", { name: "将被停止的工作" }).querySelectorAll("li"),
     ].map((li) => li.textContent);
@@ -516,7 +515,7 @@ describe("SessionArchiveConfirmDialog", () => {
           { id: "schedule-2", label: "stand-up" },
         ],
       },
-      { kind: "probe", items: [{ id: "probe-1" }] },
+      { kind: "probe" as never, items: [{ id: "probe-1" }] },
     ]);
     const lines = [
       ...screen.getByRole("list", { name: "Work that will be stopped" }).querySelectorAll("li"),
@@ -529,13 +528,6 @@ describe("SessionArchiveConfirmDialog", () => {
     ]);
   });
 });
-// A provider outside this package may merge its own family into the kind map;
-// the dialog must describe it without knowing its copy.
-declare module "@deepseek-ai/dsh-workspace/types" {
-  interface SessionActivityKindMap {
-    probe: true;
-  }
-}
 function ToastFrame({ renderSlot }: PropsRenderSlots<"shell.overlay">) {
   return renderSlot("shell.overlay", {});
 }

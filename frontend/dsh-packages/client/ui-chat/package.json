@@ -63,6 +63,7 @@
     "@deepseek-ai/dsh-client-connection": "catalog:dsh",
     "@deepseek-ai/dsh-client-locale": "catalog:dsh",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-approval-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-input-trigger-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
@@ -94,7 +95,8 @@
     "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",
     "@eap/dsh-pack": "workspace:*",
     "vue": "catalog:",
-    "clsx": "catalog:"
+    "clsx": "catalog:",
+    "@deepseek-ai/dsh-workspace": "catalog:dsh"
   },
   "files": [
     "locale/*.json",

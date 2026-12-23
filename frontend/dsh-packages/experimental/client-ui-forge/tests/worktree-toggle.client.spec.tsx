@@ -13,6 +13,7 @@ import { RemoteError, type RemoteResult } from "@deepseek-ai/dsh-typert-protocol
 import { en, zh } from "../src/client/locales.ts";
 import type { PanelSnapshot } from "../src/client/source.ts";
 import type { WorktreeRequestResult } from "../src/client/WorktreeNameDialog.tsx";
+import { createWorktreePrefixChoice } from "../src/client/worktree-prefix-store.ts";
 import { WorktreeToggle, type WorktreeToggleInjected } from "../src/client/WorktreeToggle.tsx";
 import type { ForgeCheckoutState, ForgePanelState, ForgePanelWorktree, ForgeWorktreeBases, ForgeWorktreeBlocker } from "../src/types.ts";
 import { creation, failure, ready, worktree } from "./client-fixtures.client.ts";
@@ -101,6 +102,7 @@ function option(state: ForgePanelState | null, translate = t) {
         request: request,
         cancel: cancel,
         bases: bases,
+        prefixChoice: createWorktreePrefixChoice(),
         t: translate
     }, undefined));
     const checkbox = (): HTMLInputElement => {

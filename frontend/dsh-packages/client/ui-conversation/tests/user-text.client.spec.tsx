@@ -87,7 +87,10 @@ describe("UserText projection", () => {
       text,
       facts: {},
       createUserTextEvaluator: () => evaluate,
-      useUserTextRevision: (selector) => computed(() => selector(registry.getSnapshot())),
+      useUserTextRevision: ((selector: (value: number) => unknown = (value) => value) =>
+        computed(() =>
+          selector(registry.getSnapshot()),
+        )) as ComponentProps<typeof UserText>["useUserTextRevision"],
       reportTransformFailure: report,
       renderSlot,
       renderFactorySlot: () => null,

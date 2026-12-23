@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import assert from "node:assert/strict";
 import { Context, Service } from "@deepseek-ai/cordis";
 import {
@@ -350,11 +350,12 @@ describe("ui-plugin-manager browser plugin", () => {
     };
     const glyph = render(
       h(PluginsPanelIcon, {
+        ...responsiveHooks(),
+        ...themeHooks(),
         size: 18,
         active: false,
         usePanelInfo: unread,
         useSessions: unread,
-        useSessionStatus: unread,
         useSessionRetainInfo: unread,
         useWorkspaces: unread,
         useContextMenu: contextMenuHook(),

@@ -38,7 +38,7 @@ function portal(content: VNodeChild, host: Element) {
 }
 import { $getRoot, $isTextNode } from "lexical";
 import {
-  allowAllAccess,
+  allowAllAccess, responsiveHooks, themeHooks,
   bindSnapshotSelector,
   conversationSnapshot as conversationFixture,
   makeTranslate,
@@ -73,12 +73,12 @@ import type { InputBarProps } from "../src/client/skeleton/InputBar.tsx";
 import { en, zh } from "../src/client/locales.ts";
 import { createComposerFileIntake } from "../src/client/input/file-intake.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  })) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 afterEach(cleanup);
 // jsdom implements no Range geometry at all — `Range.prototype.getBoundingClientRect`
 // is absent — and the composer measures the caret with one when it restores the
@@ -251,11 +251,11 @@ async function bench(over?: BenchOptions) {
     (endpoint) => !(over?.deniedEndpoints ?? []).includes(endpoint),
   );
   const props: InputBarProps = {
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (v) => v) => computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
     sessionId: SID,
     SessionProvider: defineComponent(
       (
-        _props: import("@deepseek-ai/dsh-client-ui-slots").SessionAreaProps,
+        _props: import("@deepseek-ai/dsh-client-ui-slots/client").SessionAreaProps,
         { slots }: { slots: import("vue").Slots },
       ) =>
         () =>
@@ -264,7 +264,6 @@ async function bench(over?: BenchOptions) {
     ),
     useSession: bindSnapshotSelector(session),
     useConversation: bindSnapshotSelector(createSnapshotStore(conversationFixture())),
-    useSessionStatus: bindSnapshotSelector(createSnapshotStore(new Map())),
     useSessionRetainInfo: () => computed(() => undefined),
     useResource,
     useSessions: bindSnapshotSelector(
@@ -286,6 +285,8 @@ async function bench(over?: BenchOptions) {
       }),
     ),
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     useContextMenu: contextMenuHook(),
     useAccess: (endpoint) => computed(() => access.value(unref(endpoint)!)),
     useProjection: (key: string, selector: (v: unknown) => unknown = (v) => v) =>

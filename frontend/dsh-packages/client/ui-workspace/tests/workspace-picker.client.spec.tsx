@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { h as vueH, nextTick, shallowRef, computed } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "./vue-render.client.ts";
@@ -17,7 +17,6 @@ import {
   makeTranslate,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import { zh as commonZh } from "@deepseek-ai/dsh-client-locale/src/locales/zh.ts";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type {
   DirectoryFlowOwnerProps,
   WorkspacePickerProps,
@@ -25,15 +24,14 @@ import type {
 import { WorkspacePicker } from "../src/client/WorkspacePicker.tsx";
 import { zh } from "../src/client/locales.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-    reload: () => {},
-  })) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as GlobalStandardProps["useResource"];
+const usePanelInfo = ((selector: (value: unknown) => unknown = (v) => v) =>
+  computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"];
 afterEach(cleanup);
 // The seat's key domain is workspace ∪ common; the stub mirrors the real
 // lookup chain (namespace, then common vocabulary, then the key).
@@ -60,7 +58,6 @@ const sessions: SessionListState = {
   phase: "ready",
   projectionsBySession: {},
 };
-const noPendingInteraction: SessionStatusSnapshot = new Map();
 const workspaceState = (items: readonly WorkspaceView[]): WorkspaceSnapshot => ({
   items,
   archivedSessionIds: [],
@@ -132,14 +129,15 @@ function mount(
   const anchorRef = anchor();
   const { probe, renderSlot } = flowProbe();
   const workspaceSnapshot = shallowRef(workspaceState(items));
-  const useWorkspaces = <S,>(selector: (state: WorkspaceSnapshot) => S) =>
-    computed(() => selector(workspaceSnapshot.value));
+  const useWorkspaces = ((selector: (state: WorkspaceSnapshot) => unknown = (v) => v) =>
+    computed(() => selector(workspaceSnapshot.value))) as WorkspacePickerProps["useWorkspaces"];
   const renderPicker = () =>
     vueH(WorkspacePicker, {
+      ...responsiveHooks(),
+      ...themeHooks(),
       open: true,
       anchorRef: anchorRef,
-      useSessions: hook(sessions),
-      useSessionStatus: hook(noPendingInteraction),
+      useSessions: hook(sessions) as unknown as WorkspacePickerProps["useSessions"],
       useSessionRetainInfo: () => shallowRef(undefined),
       usePanelInfo: usePanelInfo,
       useContextMenu: contextMenuHook(),
@@ -301,10 +299,11 @@ describe("WorkspacePicker", () => {
     const { renderSlot } = flowProbe();
     render(
       vueH(WorkspacePicker, {
+        ...responsiveHooks(),
+        ...themeHooks(),
         open: true,
-        useSessions: hook(sessions),
-        useWorkspaces: hook(workspaceState([workspace("alpha", "Alpha")])),
-        useSessionStatus: hook(noPendingInteraction),
+        useSessions: hook(sessions) as unknown as WorkspacePickerProps["useSessions"],
+        useWorkspaces: hook(workspaceState([workspace("alpha", "Alpha")])) as unknown as WorkspacePickerProps["useWorkspaces"],
         useSessionRetainInfo: () => shallowRef(undefined),
         usePanelInfo: usePanelInfo,
         useContextMenu: contextMenuHook(),
@@ -329,11 +328,12 @@ describe("WorkspacePicker", () => {
     const { renderSlot } = flowProbe();
     render(
       vueH(WorkspacePicker, {
+        ...responsiveHooks(),
+        ...themeHooks(),
         open: true,
         anchorRef: anchor(),
-        useSessions: hook(sessions),
-        useWorkspaces: hook(state),
-        useSessionStatus: hook(noPendingInteraction),
+        useSessions: hook(sessions) as unknown as WorkspacePickerProps["useSessions"],
+        useWorkspaces: hook(state) as unknown as WorkspacePickerProps["useWorkspaces"],
         useSessionRetainInfo: () => shallowRef(undefined),
         usePanelInfo: usePanelInfo,
         useContextMenu: contextMenuHook(),

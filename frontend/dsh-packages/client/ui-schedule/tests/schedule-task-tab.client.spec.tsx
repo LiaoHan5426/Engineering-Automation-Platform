@@ -5,6 +5,7 @@ import { h as vueH, computed, defineComponent } from "vue";
 import { act, cleanup, fireEvent, render, screen, within } from "./vue-render.client.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { bindSnapshotSelector, makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
 import type {
@@ -173,8 +174,8 @@ async function mount(
   /** Props whose catalog hook reads one snapshot. */
   const withSnapshot = (value: CatalogSnapshot<Entry>): ScheduleTaskTabProps => ({
     ...props,
-    useCatalog: <T,>(select: (current: CatalogSnapshot<Entry>) => T) =>
-      computed(() => select(value)),
+    useCatalog: ((select: (current: CatalogSnapshot<Entry>) => unknown = (current) => current) =>
+      computed(() => select(value))) as SnapshotSelectorHook<CatalogSnapshot<Entry>>,
   });
   const view = render(
     vueH(ScheduleTaskTab, {
@@ -688,7 +689,7 @@ describe("task tab chip", () => {
     expect(view.container.textContent).toBe("Metrics review");
     const missing = {
       ...props,
-      useCatalog: <T,>(select: (value: CatalogSnapshot<Entry>) => T) =>
+      useCatalog: ((select: (value: CatalogSnapshot<Entry>) => unknown = (value) => value) =>
         computed(() =>
           select({
             records: [],
@@ -698,7 +699,7 @@ describe("task tab chip", () => {
             readRequest: 0,
             readSettled: 0,
           }),
-        ),
+        )) as SnapshotSelectorHook<CatalogSnapshot<Entry>>,
     };
     await view.rerender(vueH(ScheduleTaskTabTitle, { ...missing }));
     expect(view.container.textContent).toBe(en["detail.label"]);
@@ -707,7 +708,7 @@ describe("task tab chip", () => {
     const props = {
       sessionId: SESSION,
       useTabInfo: () => computed(() => tabInfo(undefined, 0)),
-      useCatalog: <T,>(select: (value: CatalogSnapshot<Entry>) => T) =>
+      useCatalog: ((select: (value: CatalogSnapshot<Entry>) => unknown = (value) => value) =>
         computed(() =>
           select({
             records: [at],
@@ -717,7 +718,7 @@ describe("task tab chip", () => {
             readRequest: 0,
             readSettled: 0,
           }),
-        ),
+        )) as SnapshotSelectorHook<CatalogSnapshot<Entry>>,
       taskBindings: boundTo(at.id),
       t: makeTranslate(en),
     } as ScheduleTaskTabTitleProps;
@@ -754,7 +755,6 @@ const ScheduleTaskTab = defineComponent(
       "useSessionAccess",
       "usePanelInfo",
       "useContextMenu",
-      "useSessionStatus",
       "useWorkspaces",
       "useResource",
       "useWorkspaceAccess",
@@ -794,7 +794,6 @@ const ScheduleTaskTabTitle = defineComponent(
       "useSessionAccess",
       "usePanelInfo",
       "useContextMenu",
-      "useSessionStatus",
       "useWorkspaces",
       "useResource",
       "useWorkspaceAccess",

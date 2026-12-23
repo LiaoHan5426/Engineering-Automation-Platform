@@ -66,7 +66,7 @@ it.each(["allow", "reject", "always"] as const)(
         detail: { en: "Scope", zh: "本次任务" },
         approve: { en: "Task", zh: "本次任务允许" },
       },
-    };
+    } as ApprovalIntent;
     const item: AskUserQuestionItem = {
       id: "cua-app-access",
       question: "English question",
@@ -101,7 +101,11 @@ it.each(["allow", "reject", "always"] as const)(
       title: zh.approvalRiskTitle,
       detail: zh.approvalRiskNotice,
     });
-    await { allow: card.onAllow, reject: card.onReject, always: card.onAlways! }[choice]();
+    await {
+      allow: card.onAllow,
+      reject: card.onReject,
+      always: (card as unknown as { onAlways: () => Promise<void> }).onAlways,
+    }[choice]();
     expect(await request.result).toEqual({
       answers: [
         {
@@ -212,6 +216,6 @@ it("shows the mouse interruption and expiry with only session approval and refus
     description: display.detail.zh,
     allowLabel: display.approve.zh,
   });
-  expect(card.onAlways).toBeUndefined();
+  expect((card as unknown as { onAlways?: unknown }).onAlways).toBeUndefined();
   expect(card.warning).toBeUndefined();
 });

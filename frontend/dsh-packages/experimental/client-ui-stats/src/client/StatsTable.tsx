@@ -11,6 +11,7 @@ import {
 } from 'vue'
 import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { StatsPreferences } from './stats-preferences-contract.ts'
 import { HoverCard, ImageLightbox, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation-vue/client'
@@ -115,12 +116,18 @@ export interface StatsViewInjected {
   hooks: {
     /** This target's snapshot; InjectFace exposes it as `useStats`. */
     stats: ObservableSnapshot<StatsSnapshot>
+    /** Browser-wide Statistics table preferences; InjectFace exposes it as `usePreferences`. */
+    preferences: ObservableSnapshot<StatsPreferences>
   }
+  /** Persist a partial update to the browser-wide Statistics table preferences. */
+  setPreferences: (patch: Partial<StatsPreferences>) => void
   /**
    * Load one older history page into the published window.
    * @returns whether the page grew, exhausted history, or must be retried.
    */
   loadOlder: () => Promise<LoadOlderResult>
+  /** Publish a prepared older history page into the visible window. */
+  consumeOlder: () => boolean
   /** Cancel a pending open-window wait when this view unmounts. */
   cancel: () => void
   /**

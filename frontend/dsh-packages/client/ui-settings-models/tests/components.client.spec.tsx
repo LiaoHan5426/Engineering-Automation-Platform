@@ -22,7 +22,6 @@ import {
   removeProviderProfile,
 } from "../src/client/ModelsSection.tsx";
 import type { ModelsSectionInjected, ModelsSectionProps } from "../src/client/ModelsSection.tsx";
-import { ApiKeyInput } from "../src/client/ApiKeyInput.tsx";
 import { ProviderEditor, pathOps } from "../src/client/ProviderEditor.tsx";
 import type { ProviderEditorProps } from "../src/client/ProviderEditor.tsx";
 import {
@@ -1092,6 +1091,7 @@ describe("ModelsSection", () => {
     };
     const row = (credential: ProviderRow["credential"]): ProviderRow => ({
       entry,
+      adapterNs: "llm-deepseek",
       configured: true,
       removable: false,
       apiKeyEnv: "X",
@@ -1828,7 +1828,10 @@ describe("ModelsSection", () => {
   });
   it("saves credentials without changing the default model", async () => {
     const { ctx, set } = await mountDeepSeekCard();
-    const initialize = vi.spyOn(ctx.remote.session, "initializeDefaultModel");
+    const initialize = vi.spyOn(
+      ctx.remote.session as unknown as { initializeDefaultModel: () => unknown },
+      "initializeDefaultModel",
+    );
     await act(async () =>
       fireEvent.input(await screen.findByLabelText(en.keyInput), {
         target: { value: "test-key" },
@@ -2925,7 +2928,7 @@ it.each(["file", "env", "project-env", "user-env"] as const)(
     await screen.findByText("settings locked");
     expect(screen.getByText(en.keyRemoveApplied)).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>(en.keyInput).disabled).toBe(true);
-    if (action === "retry") {
+    if ((action as string) === "retry") {
       await act(() => fireEvent.click(screen.getByRole("button", { name: en.apply })));
       await waitFor(() => {
         expect(closed).toHaveBeenCalledWith(true);

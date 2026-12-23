@@ -4,6 +4,15 @@ import { apply as applyMenus, inject as injectMenus } from "@deepseek-ai/dsh-cli
 import { syncedConfig } from "@deepseek-ai/dsh-client-test-runtime";
 /** Sidebar presentation and tab subscriptions through the production slot renderer. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
+  interface SlotMap {
+    "sidebar-right.test.opener": {
+      kind: "single";
+      scope: "session";
+      owner: { armed: boolean };
+    };
+  }
+}
 import { act } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import { SlotTestRuntime, bindSnapshotSelector, type SlotView } from "@deepseek-ai/dsh-client-test-runtime";

@@ -80,7 +80,6 @@ import type {
 } from "@deepseek-ai/dsh-client-ui-conversation-vue/client";
 import type { WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
 import { SessionSeq, type SessionId } from "@deepseek-ai/dsh-session/types";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type {
   KeyedSnapshotSelectorHook,
   SnapshotSelectorHook,
@@ -89,6 +88,8 @@ import {
   allowAllAccess,
   bindSnapshotSelector,
   makeTranslate,
+  responsiveHooks,
+  themeHooks,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import { createSnapshotStore, type ObservableSnapshot } from "@deepseek-ai/dsh-client-store";
 import type { ConnectionState } from "@deepseek-ai/dsh-client-connection/client";
@@ -146,12 +147,12 @@ function installGroupedSnapshot(
   return snapshot;
 }
 // Every session-scope fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  })) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -384,7 +385,6 @@ const compaction = (over: Partial<CompactionSummaryNode> = {}): CompactionSummar
   kind: "compaction",
   seq: 8,
   time: 8000,
-  summary: "## 压缩摘要\n\n保留的事实。",
   summaryEventSeq: 7,
   shadowedItemCount: 16,
   shadowedTokenCount: 11309,
@@ -575,7 +575,14 @@ const HarnessChatNode = defineComponent(
         case "manual-compaction":
           return vueH(ManualCompactionNodeView, { ...nodeProps, node: owner.node });
         case "compaction":
-          return vueH(CompactionNodeView, { ...nodeProps, node: owner.node });
+          return vueH(CompactionNodeView, {
+            ...(nodeProps as unknown as InstanceType<typeof CompactionNodeView>["$props"]),
+            node: owner.node,
+            useCompactionPreview: ((select: (value: boolean) => unknown = (value) => value) =>
+              computed(() => select(true))) as InstanceType<
+              typeof CompactionNodeView
+            >["$props"]["useCompactionPreview"],
+          });
         case "model-retry":
           return vueH(RetryNodeView, { ...nodeProps, node: owner.node });
         case "turn-error":
@@ -836,10 +843,13 @@ function makeHarness(
         slots.default?.(),
   );
   const props: HarnessStandardProps = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     fileDrag,
     resolveFilePath: vi.fn((path: string) => path),
     renderFactorySlot,
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (value) => value) =>
+      computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
     sessionId: SID,
     useSession: bindSnapshotSelector(session.source),
     useChat: bindSnapshotSelector(chatSource.source),
@@ -851,14 +861,10 @@ function makeHarness(
     useChatNodeProcess,
     useChatGroup,
     useConversation: bindSnapshotSelector(conversation),
-    useTrajectory: () => {
-      throw new Error("unused");
-    },
     useSessions: emptySessions(),
     useSessionRetainInfo: () => shallowRef(undefined),
     useContextMenu: contextMenuHook(),
     useResource,
-    useSessionStatus: bindSnapshotSelector(createSnapshotStore<SessionStatusSnapshot>(new Map())),
     useWorkspaces: emptyWorkspaces(),
     ...allowAllAccess,
     useProjection: (key: string) => {
@@ -892,8 +898,9 @@ function makeHarness(
     inspectCall: (callId: string) => {
       openView("trajectory", callId);
     },
+    inspectRequest: undefined,
     viewRequest: null,
-    openView,
+    openView: openView as unknown as HarnessStandardProps["openView"],
     completeViewRequest: () => {},
     openFile,
     openExternalLink: vi.fn(),
@@ -951,7 +958,7 @@ function makeHarness(
     consumeOlder,
     prepareOlder,
     loadThrough,
-    openView,
+    openView: openView as unknown as HarnessStandardProps["openView"],
     setOutline: (value: unknown) => {
       outlineValue.value = value;
     },

@@ -69,10 +69,10 @@ function owner(overrides: Partial<DirectoryFlowOwnerProps> = {}): DirectoryFlowO
 }
 
 /** Echo translator for rendering the generic dialog definition directly. */
-const echoT = ((key: string) => key) as Parameters<typeof DirectoryBrowserDialog>[0]['t']
+const echoT = ((key: string) => key) as InstanceType<typeof DirectoryBrowserDialog>['$props']['t']
 
 /** Echo translator that renders interpolation parameters visibly. */
-const templateT = ((key: string, params?: Record<string, unknown>) => (params === undefined ? key : `${key}:${String(params.name)}`)) as Parameters<typeof DirectoryBrowserDialog>[0]['t']
+const templateT = ((key: string, params?: Record<string, unknown>) => (params === undefined ? key : `${key}:${String(params.name)}`)) as InstanceType<typeof DirectoryBrowserDialog>['$props']['t']
 
 describe('directory-picker-browse client half', () => {
   it('declares the services it drives', () => {

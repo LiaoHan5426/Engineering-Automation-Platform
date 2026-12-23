@@ -68,9 +68,11 @@ async function fixture(fail = false) {
     send: vi.fn(), end: vi.fn(), dispose: vi.fn(),
   }) satisfies RemoteStreamHandle<readonly CuaSessionApp[], never>
   const sessionApps = vi.fn<Context['remote']['cuaAccess']['sessionApps']>(makeStream(async function* () { yield [] }))
+  const enablePersistentPtc = vi.fn(async () => ({ ok: true as const, value: undefined }))
   ctx.provide('remote.cuaAccess', {
     systemInputConfiguration: vi.fn(async () => ({ ok: true as const, value: { blocked: false, writable: true } })),
     setSystemInputBlocked: vi.fn(),
+    enablePersistentPtc,
     previewAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     animationsAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     applications: status, systemStatus, applicationIcons, sessionAppIcon, sessionApps,
@@ -86,7 +88,7 @@ async function fixture(fail = false) {
   } } as never, () => null)
   if (fail) vi.spyOn(ctx.slots, 'inject').mockImplementationOnce(() => { throw new Error('slot unavailable') })
   return { ctx, changes, unmount, status, systemStatus, applicationIcons, sessionAppIcon, sessionApps, list,
-    requestPermission, openSettings, revoke, retryApproval, setBlocked, getForm,
+    requestPermission, openSettings, revoke, retryApproval, setBlocked, getForm, enablePersistentPtc,
   }
 }
 
@@ -160,21 +162,15 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
       expect(otherActions.hooks.cuaPermissions).toBe(actions.hooks.cuaPermissions)
     }
     const settings = f.ctx.slots.entries('plugins.bundle.config')[0]!.inject!()
-    assert(typeof settings.setSystemInputBlocked === 'function')
-    const setBlocked = settings.setSystemInputBlocked as (blocked: boolean) => Promise<boolean>
-    expect(f.getForm).toHaveBeenCalledWith('ui-cua')
-    await expect(setBlocked(true)).resolves.toBe(true)
-    expect(f.setBlocked).toHaveBeenCalledExactlyOnceWith('blockSystemInput', true)
-    f.setBlocked.mockResolvedValueOnce(false)
-    await expect(setBlocked(false)).resolves.toBe(false)
-    assert(typeof settings.setPreviewBlocked === 'function')
-    const setPreviewBlocked = settings.setPreviewBlocked as (blocked: boolean) => Promise<boolean>
-    await expect(setPreviewBlocked(true)).resolves.toBe(true)
-    expect(f.setBlocked).toHaveBeenLastCalledWith('blockPreview', true)
-    assert(typeof settings.setAnimationsBlocked === 'function')
-    const setAnimationsBlocked = settings.setAnimationsBlocked as (blocked: boolean) => Promise<boolean>
-    await expect(setAnimationsBlocked(true)).resolves.toBe(true)
-    expect(f.setBlocked).toHaveBeenLastCalledWith('blockAnimations', true)
+    assert(typeof settings.setPtcDefault === 'function')
+    const setPtcDefault = settings.setPtcDefault as () => Promise<boolean>
+    expect(f.getForm).toHaveBeenCalledWith('agent-preset-registry')
+    await expect(setPtcDefault()).resolves.toBe(true)
+    expect(f.setBlocked).toHaveBeenCalledExactlyOnceWith('selectedDefault', 'ptc')
+    assert(typeof settings.setPersistentPtc === 'function')
+    const setPersistentPtc = settings.setPersistentPtc as () => Promise<boolean>
+    await expect(setPersistentPtc()).resolves.toBe(true)
+    expect(f.enablePersistentPtc).toHaveBeenCalledOnce()
     await fiber.dispose()
     expect(f.ctx.slots.entries('conversation.composer')).toHaveLength(0)
     expect(f.ctx.slots.entries('plugins.bundle.config')).toHaveLength(0)

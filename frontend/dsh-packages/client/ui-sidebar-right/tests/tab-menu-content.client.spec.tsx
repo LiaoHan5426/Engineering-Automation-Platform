@@ -2,7 +2,7 @@
 /** A detached tab cannot render Session-scoped extension rows. */
 import { h, defineComponent, shallowRef } from "vue";
 import type { SessionAreaProps } from "@deepseek-ai/dsh-client-ui-slots/client";
-import { allowAllAccess } from "@deepseek-ai/dsh-client-test-runtime";
+import { allowAllAccess, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { TabMenuContent } from "../src/client/shell/TabMenuContent.tsx";
@@ -13,13 +13,15 @@ it("renders no extension rows for another target or an unretained Session", asyn
   };
   const renderSlot = vi.fn(() => null);
   const props: InstanceType<typeof TabMenuContent>["$props"] = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     ...allowAllAccess,
     dismiss: vi.fn(),
-    useViews: (select) => shallowRef(select([])),
+    useViews: ((select: (value: never) => unknown = (v) => v) =>
+      shallowRef(select([] as never))) as InstanceType<typeof TabMenuContent>["$props"]["useViews"],
     useSessions: unused,
     useSessionRetainInfo: unused,
     usePanelInfo: unused,
-    useSessionStatus: unused,
     useWorkspaces: unused,
     useContextMenu: unused,
     useResource: unused,

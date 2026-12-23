@@ -50,6 +50,7 @@
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/cordis": "catalog:dsh",
     "@deepseek-ai/cordis-plugin-loader": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-settings": "catalog:dsh",
     "@deepseek-ai/dsh-api-remote-access": "catalog:dsh",
     "@deepseek-ai/dsh-api-remotes": "catalog:dsh",
@@ -67,10 +68,11 @@
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
     "@deepseek-ai/dsh-remote-mock": "catalog:dsh",
     "clsx": "catalog:",
-    "@deepseek-ai/dsh-settings": "catalog:dsh",
     "@deepseek-ai/dsh-client-shortcuts": "catalog:dsh",
     "@eap/dsh-pack": "workspace:*",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "@deepseek-ai/dsh-api-session-controller": "catalog:dsh",
+    "@deepseek-ai/dsh-session": "catalog:dsh"
   },
   "files": [
     "locale/*.json",

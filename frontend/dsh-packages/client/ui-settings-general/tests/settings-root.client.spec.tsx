@@ -1,20 +1,22 @@
 import { h, shallowRef, computed, nextTick } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
 import type {
   ShortcutCatalogEntry,
   ShortcutCommandId,
 } from "@deepseek-ai/dsh-client-shortcuts/client";
-import type { GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
+import {
+  allowAllAccess,
+  bindSnapshotSelector,
+  contextMenuHook,
+  makeTranslate,
+  responsiveHooks,
+  themeHooks,
+} from "@deepseek-ai/dsh-client-test-runtime";
+import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { fireEvent, screen } from "@testing-library/dom";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { createSettingsShellStore } from "../src/client/shell-store.ts";
-import {
-  allowAllAccess,
-  bindSnapshotSelector,
-  makeTranslate,
-} from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type { SettingsRootComponentProps } from "../src/client/shell-contract.ts";
@@ -23,6 +25,10 @@ import { en, zh } from "../src/client/locales.ts";
 import type { DesktopUpdateView } from "../src/types.ts";
 import { Modal } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { brandString } from "@deepseek-ai/dsh-brand";
+function snapshotHook<T>(get: () => T): SnapshotSelectorHook<T> {
+  return ((selector: (value: T) => unknown = (value) => value) =>
+    computed(() => selector(get()))) as SnapshotSelectorHook<T>;
+}
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
 const useResource = (() =>
   shallowRef({
@@ -30,9 +36,10 @@ const useResource = (() =>
     value: undefined,
     failure: undefined,
     reload: () => {},
-  })) as GlobalStandardProps["useResource"];
-const usePanelInfo: GlobalStandardProps["usePanelInfo"] = (selector) =>
-  computed(() => selector({ activePanelId: null }));
+  })) as unknown as GlobalStandardProps["useResource"];
+const usePanelInfo: GlobalStandardProps["usePanelInfo"] = snapshotHook(() => ({
+  activePanelId: null,
+}));
 const scrollIntoView = vi.fn();
 let scrollIntoViewDescriptor: PropertyDescriptor | undefined;
 beforeEach(() => {
@@ -66,15 +73,9 @@ const SEAT_CONTENT: Record<string, string> = {
   "settings.action": "Open configuration file",
   "settings.close": "Close",
 };
-type AttentionSnapshot = Parameters<
-  Parameters<SettingsRootComponentProps["useSessionStatus"]>[0]
->[0];
 type ConnectionSnapshot = Parameters<
   Parameters<SettingsRootComponentProps["useConnectionState"]>[0]
 >[0];
-const noAttention: AttentionSnapshot = new Map();
-const useSessionStatus: SettingsRootComponentProps["useSessionStatus"] = (selector) =>
-  computed(() => selector(noAttention));
 function mount({
   shortcuts = [],
   wide = true,
@@ -149,11 +150,12 @@ function mount({
   }) as never;
   const shell = createSettingsShellStore().create();
   const props: SettingsRootComponentProps = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     useStore: bindSnapshotSelector(shell),
     actions: shell.actions,
-    useShortcuts: (select) => computed(() => select(shortcutValue.value)),
-    useSessions: (select) => computed(() => select(sessionsValue.value!)),
-    useSessionStatus,
+    useShortcuts: snapshotHook(() => shortcutValue.value),
+    useSessions: snapshotHook(() => sessionsValue.value!),
     usePanelInfo,
     useSessionRetainInfo: () => shallowRef(undefined),
     useResource,
@@ -163,10 +165,10 @@ function mount({
     wide,
     reconnect,
     openDesktopUpdate: () => {},
-    useDesktopUpdate: (select) => computed(() => select(desktopValue.value)),
+    useDesktopUpdate: snapshotHook(() => desktopValue.value),
     t: makeTranslate(dictionary),
-    useConnectionState: (select) => computed(() => select(connectionValue.value)),
-    useOnboardingSteps: (select) => computed(() => select(steps)),
+    useConnectionState: snapshotHook(() => connectionValue.value),
+    useOnboardingSteps: snapshotHook(() => steps),
     useSections: bindSnapshotSelector({
       getSnapshot: () => rowsValue.value,
       subscribe: (listener) => {

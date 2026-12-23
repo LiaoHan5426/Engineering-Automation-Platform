@@ -109,7 +109,7 @@ describe("Cordis tool failure icons", () => {
           toolName: "cordis_define",
           phase: "result" as const,
           block: failed("cordis_define"),
-        } as InstanceType<typeof CordisDefineRow>["$props"]),
+        } as unknown as InstanceType<typeof CordisDefineRow>["$props"]),
       }),
     );
     expect(
@@ -131,7 +131,7 @@ describe("Cordis tool failure icons", () => {
           useRunCards: useValue(new Map()),
           useActiveRuns: useValue(new Map()),
           onObserveRunCard: vi.fn(),
-        } as InstanceType<typeof CordisRunRow>["$props"]),
+        } as unknown as InstanceType<typeof CordisRunRow>["$props"]),
       }),
     );
     expect(
@@ -161,7 +161,7 @@ describe("Cordis tool failure icons", () => {
           toolName: "cordis_define",
           phase: "result",
           block: interrupted("cordis_define"),
-        } as InstanceType<typeof CordisDefineRow>["$props"]),
+        } as unknown as InstanceType<typeof CordisDefineRow>["$props"]),
       }),
     );
     expect(
@@ -183,7 +183,7 @@ describe("Cordis tool failure icons", () => {
           useRunCards: useValue(new Map()),
           useActiveRuns: useValue(new Map()),
           onObserveRunCard: vi.fn(),
-        } as InstanceType<typeof CordisRunRow>["$props"]),
+        } as unknown as InstanceType<typeof CordisRunRow>["$props"]),
       }),
     );
     expect(
@@ -255,7 +255,7 @@ describe("Cordis tool failure icons", () => {
           useRunCards: useValue(new Map()),
           useActiveRuns: useValue(new Map()),
           onObserveRunCard: vi.fn(),
-        } as InstanceType<typeof CordisRunRow>["$props"]),
+        } as unknown as InstanceType<typeof CordisRunRow>["$props"]),
       }),
     );
     expect(view.container.querySelector('[data-cordis-status="failed"]')).not.toBeNull();

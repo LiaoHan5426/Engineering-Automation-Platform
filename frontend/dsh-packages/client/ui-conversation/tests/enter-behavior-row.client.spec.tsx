@@ -11,25 +11,24 @@ import {
 import { within } from "@testing-library/dom";
 import { computed, h } from "vue";
 import {
-  allowAllAccess,
+  allowAllAccess, responsiveHooks, themeHooks,
   bindSnapshotSelector,
   makeTranslate,
 } from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionListState } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { WorkspaceSnapshot } from "@deepseek-ai/dsh-api-workspace-controller/client";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import { EnterBehaviorRow } from "../src/client/settings/EnterBehaviorRow.tsx";
 import type { EnterBehaviorRowProps } from "../src/client/settings/EnterBehaviorRow.tsx";
 import { ComposerSubmissionPolicy } from "../src/client/input/submission-policy.ts";
 import { en } from "../src/client/locales.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  computed(() => ({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  }))) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 function render(node: Parameters<typeof renderVue>[0]) {
   const view = renderVue(node);
   return { ...view, ...within(document.body) };
@@ -60,22 +59,20 @@ function emptyWorkspaces() {
     }),
   );
 }
-function noPendingInteraction() {
-  return bindSnapshotSelector(createSnapshotStore<SessionStatusSnapshot>(new Map()));
-}
 function mount() {
   const policy = new ComposerSubmissionPolicy();
   const setBusyEnter = vi.fn((behavior: "queue" | "steer") => {
     policy.setBusyEnter(behavior);
   });
   const props: EnterBehaviorRowProps = {
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (v) => v) => computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
     useSessions: emptySessions(),
-    useSessionStatus: noPendingInteraction(),
     useSessionRetainInfo: () => computed(() => undefined),
     useResource,
     useWorkspaces: emptyWorkspaces(),
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     useContextMenu: contextMenuHook(),
     useBusyEnter: bindSnapshotSelector(policy.busyEnter),
     setBusyEnter,

@@ -7,7 +7,7 @@ import {
   renderHookVue as renderHook,
 } from "./vue-render.ts";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import type { SessionWorkspacePathApplication } from "@deepseek-ai/dsh-api-session-controller/types";
+import type { NativeFileApplication } from "@deepseek-ai/dsh-api-remotes/client";
 import { useFileApplications } from "../src/client/file-applications.ts";
 
 afterEach(cleanup);
@@ -30,7 +30,7 @@ it("shares the initial read and publishes a menu refresh to both controls", asyn
 });
 
 it("cancels only after the last consumer leaves and discards the released result", async () => {
-  const pending = Promise.withResolvers<readonly SessionWorkspacePathApplication[] | null>();
+  const pending = Promise.withResolvers<readonly NativeFileApplication[] | null>();
   const query = vi.fn((_path: string, _signal: AbortSignal) => pending.promise);
   const first = renderHook(() => useFileApplications("/file.mp3", () => query, true));
   const second = renderHook(() => useFileApplications("/file.mp3", () => query, true));
@@ -67,7 +67,7 @@ it("keeps disabled controls out of the query and permits refresh only while reta
 });
 
 it("releases old targets and readers when reactive inputs change", async () => {
-  const pending = Promise.withResolvers<readonly SessionWorkspacePathApplication[] | null>();
+  const pending = Promise.withResolvers<readonly NativeFileApplication[] | null>();
   const first = vi.fn((_path: string, _signal: AbortSignal) => pending.promise);
   const second = vi.fn(async (_path: string, _signal: AbortSignal) => music);
   const target = shallowRef("/first.mp3");
@@ -76,7 +76,7 @@ it("releases old targets and readers when reactive inputs change", async () => {
       (
         path: string,
         signal: AbortSignal,
-      ) => Promise<readonly SessionWorkspacePathApplication[] | null>
+      ) => Promise<readonly NativeFileApplication[] | null>
     >(first);
   const view = renderHook(() => useFileApplications(target, reader, true));
   const originalSignal = first.mock.calls[0]![1];

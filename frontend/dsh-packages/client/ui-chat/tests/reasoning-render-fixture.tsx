@@ -11,13 +11,7 @@ import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type { PropsRenderFactories, PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { en, NS, zh } from "../src/client/locale.ts";
-import {
-  derivePresentationPolicy,
-  type CollapseTiming,
-  type FoldedReplies,
-} from "../src/client/presentation-policy.ts";
 import { registerChatNodeRenderers } from "../src/client/chat/register-node-renderers.ts";
-import type { PerformanceUsageMode, TranscriptViewMode } from "../src/chat-settings.ts";
 import { brandString } from "@deepseek-ai/dsh-brand";
 
 type RenderSeats = GlobalStandardProps &
@@ -71,12 +65,7 @@ export async function createReasoningRenderFixture(
     apply: (ctx) => {
       registerChatNodeRenderers(
         ctx,
-        createSnapshotStore<PerformanceUsageMode>("detailed"),
-        derivePresentationPolicy(
-          createSnapshotStore<TranscriptViewMode>("detailed"),
-          createSnapshotStore<CollapseTiming>("completion"),
-          createSnapshotStore<FoldedReplies>("all"),
-        ),
+        createSnapshotStore<"compact" | "detailed">("detailed"),
       );
     },
   });
@@ -84,6 +73,7 @@ export async function createReasoningRenderFixture(
   const session = runtime.sessions.retainFor(
     runtime.ctx,
     brandString<SessionId>("reasoning-fixture"),
+    { source: "mainView" },
   );
   const view = runtime.renderRoot();
   const { seats, setContent } = captured;

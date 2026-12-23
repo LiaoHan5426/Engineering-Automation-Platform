@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { h as vueH, computed, defineComponent, shallowRef, type VNodeChild } from "vue";
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
  * The guide tab's body: the chain seam, and the shipped guide behind it.
  *
@@ -40,16 +40,16 @@ const unused = (): never => {
   throw new Error("This isolated component does not consume framework hooks");
 };
 const standard: GlobalStandardProps & SessionStandardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   sessionId: SESSION,
   useSession: unused,
   useProjection: unused,
   useConversation: unused,
   useInput: unused,
   useChat: unused,
-  ...{ useTrajectory: unused },
   usePanelInfo: unused,
   useSessions: unused,
-  useSessionStatus: unused,
   useSessionRetainInfo: unused,
   useResource: unused,
   useWorkspaces: unused,
@@ -122,8 +122,8 @@ function mountGuide(
     SessionProvider: defineComponent((props: SessionAreaProps) => () => props.children, {
       props: ["session", "children", "empty"],
     }),
-    useShortcuts: <T,>(selector: (entries: readonly ShortcutCatalogEntry[]) => T) =>
-      shallowRef(selector(shortcuts)),
+    useShortcuts: ((selector: (entries: readonly ShortcutCatalogEntry[]) => unknown = (e) => e) =>
+      shallowRef(selector(shortcuts))) as GuideBodyProps["useShortcuts"],
     useTabInfo: () =>
       computed(() => {
         if (!tabPresent.value) throw new Error("guide tab is no longer committed");

@@ -471,6 +471,9 @@ describe("Chat apply wiring", () => {
         useGroupAction: () => {
           throw new Error("unused group action");
         },
+        usePresentation: () => {
+          throw new Error("unused presentation");
+        },
       },
     );
     const Probe = defineComponent(
@@ -498,6 +501,9 @@ describe("Chat apply wiring", () => {
             disclosureReset: createSnapshotStore(0),
             useGroupAction: () => {
               throw new Error("unused group action");
+            },
+            usePresentation: () => {
+              throw new Error("unused presentation");
             },
           },
         ),
@@ -536,6 +542,9 @@ describe("Chat apply wiring", () => {
         turnData: undefined,
         disclosureReset: createSnapshotStore(0),
         useGroupAction: useFirst,
+        usePresentation: () => {
+          throw new Error("unused presentation");
+        },
       }),
     ).toBe(useFirst);
     const reveal = vi.fn();
@@ -658,6 +667,9 @@ describe("Chat apply wiring", () => {
           disclosureReset: reset,
           useGroupAction: () => {
             throw new Error("unused group action");
+          },
+          usePresentation: () => {
+            throw new Error("unused presentation");
           },
         },
       );

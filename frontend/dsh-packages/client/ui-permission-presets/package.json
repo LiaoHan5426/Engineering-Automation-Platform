@@ -40,6 +40,7 @@
     "@deepseek-ai/cordis": "^4.2.0"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-remote-mock": "catalog:dsh",
     "@deepseek-ai/cordis": "catalog:dsh",
     "@deepseek-ai/dsh-api-remotes": "catalog:dsh",

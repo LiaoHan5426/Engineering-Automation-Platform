@@ -1,6 +1,6 @@
 import { h, computed, ref } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /** Guide shell discovery, direct launch and cancellation stay within the entry lifetime. */
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { fireEvent } from "@testing-library/dom";
@@ -25,6 +25,8 @@ const unused = (): never => {
   throw new Error("This isolated component does not consume framework hooks");
 };
 const standard: GlobalStandardProps & SessionStandardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   sessionId: SESSION,
   useSession: unused,
   useProjection: unused,
@@ -32,9 +34,7 @@ const standard: GlobalStandardProps & SessionStandardProps = {
   useInput: unused,
   useChat: unused,
   usePanelInfo: unused,
-  useTrajectory: unused,
   useSessions: unused,
-  useSessionStatus: unused,
   useSessionRetainInfo: unused,
   useResource: unused,
   useWorkspaces: unused,
@@ -77,8 +77,8 @@ function mount(description: string | undefined = en.description, shortcut?: Guid
   const shortcuts = ref(shortcut === undefined ? [] : [catalogEntry(shortcut)]);
   const props: TerminalGuideProps = {
     ...standard,
-    useShortcuts: <T,>(selector: (entries: readonly ShortcutCatalogEntry[]) => T) =>
-      computed(() => selector(shortcuts.value)),
+    useShortcuts: (<T,>(selector: (entries: readonly ShortcutCatalogEntry[]) => T = ((v: readonly ShortcutCatalogEntry[]) => v) as never) =>
+      computed(() => selector(shortcuts.value))) as TerminalGuideProps["useShortcuts"],
     kind: "terminal",
     title: en.new,
     description,

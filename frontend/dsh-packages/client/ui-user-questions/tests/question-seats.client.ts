@@ -1,5 +1,5 @@
 /** Explicit framework seats for direct question fixtures. */
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import { defineComponent } from 'vue'
 import type { SessionAreaProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 
@@ -8,6 +8,8 @@ function unusedSeat(): never {
 }
 
 export const questionSeats = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   SessionProvider: defineComponent((_props: SessionAreaProps) => unusedSeat, {
     props: ['session', 'empty', 'children'],
   }),
@@ -26,16 +28,15 @@ export const questionSeats = {
     removeAttachment: unusedSeat,
     pruneAttachments: unusedSeat,
     submit: unusedSeat,
+    appendToDraft: unusedSeat,
   },
   useChat: unusedSeat,
-  useTrajectory: unusedSeat,
   useRemoteAccess: unusedSeat,
   useSessions: unusedSeat,
   useSessionRetainInfo: unusedSeat,
   useSessionAccess: unusedSeat,
   usePanelInfo: unusedSeat,
   useContextMenu: contextMenuHook(),
-  useSessionStatus: unusedSeat,
   useWorkspaces: unusedSeat,
   useResource: unusedSeat,
   useWorkspaceAccess: unusedSeat,

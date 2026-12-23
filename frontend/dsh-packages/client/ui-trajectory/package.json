@@ -54,6 +54,7 @@
     "@deepseek-ai/cordis": "^4.2.0"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@tanstack/vue-virtual": "catalog:",
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/dsh-agent": "catalog:dsh",
@@ -68,6 +69,7 @@
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-chat-vue": "workspace:*",
     "@deepseek-ai/dsh-session": "catalog:dsh",
+    "@deepseek-ai/dsh-typert-registry": "catalog:dsh",
     "@deepseek-ai/dsh-api-session-controller": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-session-vue": "workspace:*",
@@ -80,7 +82,8 @@
     "@deepseek-ai/dsh-agent-loop-testkit": "catalog:dsh",
     "@eap/dsh-pack": "workspace:*",
     "vue": "catalog:",
-    "clsx": "catalog:"
+    "clsx": "catalog:",
+    "@deepseek-ai/dsh-api-workspace-controller": "catalog:dsh"
   },
   "files": [
     "locale/*.json",

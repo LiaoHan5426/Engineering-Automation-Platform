@@ -1,6 +1,6 @@
 import { h, defineComponent, shallowRef, nextTick } from "vue";
 // @vitest-environment jsdom
-import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
+import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import {
   act,
   cleanup,
@@ -35,11 +35,12 @@ async function view(roster: Partial<AgentPresetSettingsState> = {}, inMenu = fal
   });
   const load = vi.fn(async () => {});
   const props: InstanceType<typeof CreatePluginMenuItem>["$props"] = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     t: (key) => translations.get(key) ?? key,
     useAgentPresets: bindSnapshotSelector(agentPresets),
     usePanelInfo: unusedHook,
     useSessions: unusedHook,
-    useSessionStatus: unusedHook,
     useSessionRetainInfo: unusedHook,
     useWorkspaces: unusedHook,
     useResource: unusedHook,

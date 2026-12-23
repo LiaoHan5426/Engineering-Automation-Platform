@@ -1,6 +1,6 @@
 import { h } from 'vue'
 /** Child-renderer stubs for component units; registry behavior uses the real runtime fixture. */
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import type {
   GlobalStandardProps,
@@ -21,6 +21,8 @@ function unusedSeat(): never {
   throw new Error('Unexpected framework seat in a direct reasoning component fixture')
 }
 const standard: GlobalStandardProps & SessionStandardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   sessionId: 'reasoning-component' as SessionStandardProps['sessionId'],
   usePanelInfo: unusedSeat,
   useRemoteAccess: unusedSeat,
@@ -30,7 +32,6 @@ const standard: GlobalStandardProps & SessionStandardProps = {
   useWorkspaces: unusedSeat,
   useResource: unusedSeat,
   useWorkspaceAccess: unusedSeat,
-  useTrajectory: unusedSeat,
   useSession: unusedSeat,
   useProjection: unusedSeat,
   useAccess: unusedSeat,
@@ -38,7 +39,6 @@ const standard: GlobalStandardProps & SessionStandardProps = {
   useInput: unusedSeat,
   useChat: unusedSeat,
   useSessionAccess: unusedSeat,
-  useSessionStatus: unusedSeat,
   inputActions: {
     insertQuote: unusedSeat,
     captureInsertion: unusedSeat,

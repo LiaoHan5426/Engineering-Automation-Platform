@@ -8,7 +8,7 @@ import { cleanup, act, render } from "../../../test-support/client-runtime/src/v
 import { nextTick } from "vue";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import type { StartedToolCall, ToolResultNode } from "@deepseek-ai/dsh-client-ui-chat-vue/client";
-import { makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
+import { makeTranslate, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { PartialArguments } from "@deepseek-ai/dsh-util-values";
 import { PresentRow } from "../src/client/PresentRow.tsx";
 import { en } from "../src/client/locales.ts";
@@ -43,6 +43,8 @@ function props(block: Props["block"], inspect?: () => void): Props {
     throw new Error("isolated present row does not consume this binding");
   };
   const common = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     callId: "p",
     toolName: "present",
     openFile: vi.fn(),
@@ -59,9 +61,7 @@ function props(block: Props["block"], inspect?: () => void): Props {
     useInput: unused,
     useChat: unused,
     usePanelInfo: unused,
-    useTrajectory: unused,
     useSessions: unused,
-    useSessionStatus: unused,
     useSessionRetainInfo: unused,
     useResource: unused,
     useWorkspaces: unused,

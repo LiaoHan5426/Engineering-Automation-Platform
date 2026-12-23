@@ -136,7 +136,7 @@ describe('@deepseek-ai/dsh-client-ui-layout-vue', () => {
       actions: store.actions,
       renderSlot: ((name: string) => h('div', { 'data-slot': name })) as never,
       t: ((key: string) => key) as never,
-    }))
+    } as never))
 
     await nextTick()
     const frame = host.firstElementChild as HTMLElement

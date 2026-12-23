@@ -63,8 +63,8 @@ function observeOwner(owner: object): asserts owner is ObservedOwner {
 }
 function props(block: ToolCallBlock, home?: string, owners?: ObservedOwner[]): ToolTreeProps {
   const snapshot = {} as SessionSnapshot;
-  const useSession = ((selector: (value: SessionSnapshot) => unknown) =>
-    computed(() => selector(snapshot))) as ToolTreeProps["useSession"];
+  const useSession = ((selector: (value: SessionSnapshot) => unknown = (value) => value) =>
+    computed(() => selector(snapshot))) as unknown as ToolTreeProps["useSession"];
   const renderSlot: ToolTreeProps["renderSlot"] = (
     _key: string,
     owner: object,
@@ -99,8 +99,12 @@ function props(block: ToolCallBlock, home?: string, owners?: ObservedOwner[]): T
     sessionId: "original" as ToolTreeProps["sessionId"],
     resolveFilePath: (path) => path,
     useHostInfo: ((
-      selector: (info: { home: string | undefined; isLoopback: boolean }) => unknown,
-    ) => computed(() => selector({ home, isLoopback: false }))) as ToolTreeProps["useHostInfo"],
+      selector: (info: { home: string | undefined; isLoopback: boolean }) => unknown = (info) =>
+        info,
+    ) =>
+      computed(() =>
+        selector({ home, isLoopback: false }),
+      )) as unknown as ToolTreeProps["useHostInfo"],
     t,
   };
   return fixture as ToolTreeProps;
@@ -167,6 +171,14 @@ describe("ToolCallTree", () => {
     const view = await act(async () =>
       render(h(ToolCallTree, { ...toolSeats, ...initial }, undefined)),
     );
+    expect(owners).toHaveLength(21);
+    while (true) {
+      const revealOmitted = view.container.querySelector("[data-subcalls-omitted]") as HTMLElement | null;
+      if (revealOmitted === null) break;
+      await act(async () => {
+        revealOmitted.click();
+      });
+    }
     expect(owners).toHaveLength(101);
     owners.length = 0;
     const changed = { ...children[42]!, isError: true };
@@ -290,10 +302,10 @@ describe("ToolCallTree", () => {
       render(h(ToolCallTree, { ...toolSeats, ...props(block, undefined, owners) }, undefined)),
     );
     const nests = view.container.querySelectorAll("[data-subcalls]");
-    expect(nests[0]?.parentElement).toBe(
+    expect(nests[0]?.closest("[data-chat-call-id]")).toBe(
       view.container.querySelector('[data-chat-call-id="parent"]'),
     );
-    expect(nests[1]?.parentElement).toBe(
+    expect(nests[1]?.closest("[data-chat-call-id]")).toBe(
       view.container.querySelector('[data-chat-call-id="parent:code:1"]'),
     );
     expect(view.container.querySelector('[data-chat-call-id="unrelated:ptc:7"]')).not.toBeNull();

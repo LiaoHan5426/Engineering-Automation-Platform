@@ -168,7 +168,6 @@ const SessionScheduleMark = defineComponent(
       "useSessionAccess",
       "usePanelInfo",
       "useContextMenu",
-      "useSessionStatus",
       "useWorkspaces",
       "useResource",
       "useWorkspaceAccess",

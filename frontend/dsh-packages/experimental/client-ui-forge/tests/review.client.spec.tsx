@@ -32,6 +32,7 @@ const file: ForgeDiffFile = {
     binary: false,
     oversized: false,
     untracked: false,
+    submodule: false,
     layer: "implementation",
     digest: "digest",
     additions: 3,

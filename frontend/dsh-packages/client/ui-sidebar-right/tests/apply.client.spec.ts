@@ -10,7 +10,7 @@
  */
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { Context } from "@deepseek-ai/cordis";
-import { isVNode, type Component } from "vue";
+import { type Component } from "vue";
 import { MenuRegistry } from "@deepseek-ai/dsh-client-ui-context-menu-vue/src/client/registry.ts";
 import { IconCloseOutlineRegular } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";

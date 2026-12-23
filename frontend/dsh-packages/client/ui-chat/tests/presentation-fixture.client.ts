@@ -8,4 +8,6 @@ import { presentationPolicyFor } from '../src/client/presentation-policy.ts'
  * @param selector - component's policy selection.
  * @returns the selected Detailed policy value.
  */
-export const useDetailedPresentation: UsePresentation = selector => computed(() => selector(presentationPolicyFor('detailed')))
+export const useDetailedPresentation: UsePresentation = ((
+  selector: (value: ReturnType<typeof presentationPolicyFor>) => unknown = (value) => value,
+) => computed(() => selector(presentationPolicyFor('detailed')))) as UsePresentation

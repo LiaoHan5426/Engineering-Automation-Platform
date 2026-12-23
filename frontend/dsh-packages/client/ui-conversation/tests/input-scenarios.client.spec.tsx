@@ -18,7 +18,7 @@ import {
   flushVue as act,
   renderVue,
 } from "../../../vue-ui/primitives/tests/vue-render.ts";
-import { h, defineComponent, shallowRef, computed } from "vue";
+import { h, defineComponent, computed } from "vue";
 function render(node: Parameters<typeof renderVue>[0]) {
   const view = renderVue(node);
   return { ...view, ...within(document.body) };
@@ -46,14 +46,13 @@ import type {
   SubmitOutcome,
 } from "../src/client/contract/input.ts";
 import {
-  allowAllAccess,
+  allowAllAccess, responsiveHooks, themeHooks,
   bindSnapshotSelector,
   conversationSnapshot,
   makeTranslate,
   sessionSnapshot,
   SlotTestRuntime,
 } from "@deepseek-ai/dsh-client-test-runtime";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import { zh as commonZh } from "@deepseek-ai/dsh-client-locale/src/locales/zh.ts";
 import type { DraftAttachmentId } from "../src/client/contract/input.ts";
@@ -64,12 +63,12 @@ import type { InputBarProps } from "../src/client/skeleton/InputBar.tsx";
 import { zh } from "../src/client/locales.ts";
 import { createComposerFileIntake } from "../src/client/input/file-intake.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  shallowRef({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  })) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 // jsdom implements no Range geometry (Lexical's scroll-into-view measures the
 // caret with one once the surface is genuinely contenteditable).
 Range.prototype.getBoundingClientRect = () => ({
@@ -224,11 +223,11 @@ async function scopedBench(register?: (inputTriggers: InputTriggerService) => vo
   const wiring = shell;
   const sessionStore = createSnapshotStore<SessionSnapshot>(sessionSnapshot(sessionId));
   const barProps: InputBarProps = {
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (v) => v) => computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
     sessionId,
     SessionProvider: defineComponent(
       (
-        _props: import("@deepseek-ai/dsh-client-ui-slots").SessionAreaProps,
+        _props: import("@deepseek-ai/dsh-client-ui-slots/client").SessionAreaProps,
         { slots }: { slots: import("vue").Slots },
       ) =>
         () =>
@@ -246,7 +245,6 @@ async function scopedBench(register?: (inputTriggers: InputTriggerService) => vo
         currentAddress: undefined,
       }),
     ),
-    useSessionStatus: bindSnapshotSelector(createSnapshotStore<SessionStatusSnapshot>(new Map())),
     useSessionRetainInfo: () => computed(() => undefined),
     useResource,
     useWorkspaces: bindSnapshotSelector(
@@ -262,6 +260,8 @@ async function scopedBench(register?: (inputTriggers: InputTriggerService) => vo
       }),
     ),
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     useContextMenu: contextMenuHook(),
     useProjection: () => computed(() => undefined),
     useConversation: bindSnapshotSelector(createSnapshotStore(conversationSnapshot())),

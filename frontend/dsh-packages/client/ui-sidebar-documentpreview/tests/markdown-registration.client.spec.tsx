@@ -83,12 +83,9 @@ describe("Markdown implementation registration", () => {
       ({
         renderSlot,
         SessionProvider,
-      }: import("@deepseek-ai/dsh-client-ui-slots").ComposedProps<
-        "root",
-        never,
-        "sidebar.right.tab.document",
-        undefined,
-        object
+      }: Pick<
+        import("@deepseek-ai/dsh-client-ui-slots/client").PropsRenderSlots<"sidebar.right.tab.document">,
+        "renderSlot" | "SessionProvider"
       >) =>
         vueH(
           SessionProvider,

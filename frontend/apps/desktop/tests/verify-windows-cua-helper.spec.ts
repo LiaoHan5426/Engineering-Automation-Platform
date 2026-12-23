@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished } from 'vite-plus/test'
 import { verifyWindowsCuaHelper } from '../scripts/verify-windows-cua-helper.ts'
 
 it.each(['missing', 'directory', 'file'] as const)('requires a regular Windows helper in the copied runtime (%s)', (kind) => {

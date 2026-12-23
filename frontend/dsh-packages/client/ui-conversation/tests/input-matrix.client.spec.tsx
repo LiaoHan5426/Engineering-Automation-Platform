@@ -24,12 +24,11 @@ import type { Context } from "@deepseek-ai/cordis";
 import type { SessionSnapshot } from "@deepseek-ai/dsh-api-session-controller/client";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import {
-  allowAllAccess,
+  allowAllAccess, responsiveHooks, themeHooks,
   bindSnapshotSelector,
   conversationSnapshot,
   sessionSnapshot,
 } from "@deepseek-ai/dsh-client-test-runtime";
-import type { SessionStatusSnapshot } from "@deepseek-ai/dsh-client-ui-session-status/client";
 import type { SessionId } from "@deepseek-ai/dsh-session/types";
 import type { SubmitAttachment, SubmitOutcome } from "../src/client/contract/input.ts";
 import { makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
@@ -41,12 +40,12 @@ import type { InputBarProps } from "../src/client/skeleton/InputBar.tsx";
 import { zh } from "../src/client/locales.ts";
 import { createComposerFileIntake } from "../src/client/input/file-intake.ts";
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
-const useResource = (() =>
-  computed(() => ({
-    status: "none" as const,
-    value: undefined,
-    failure: undefined,
-  }))) as GlobalStandardProps["useResource"];
+const useResource = (() => ({
+  status: "none" as const,
+  value: undefined,
+  failure: undefined,
+  reload: () => {},
+})) as unknown as GlobalStandardProps["useResource"];
 // jsdom implements no Range geometry (Lexical's scroll-into-view measures the
 // caret with one once the surface is genuinely contenteditable).
 Range.prototype.getBoundingClientRect = () => ({
@@ -77,11 +76,11 @@ function mountBar(
     removed: over?.disabled ?? false,
   });
   const props: InputBarProps = {
-    usePanelInfo: (selector) => computed(() => selector({ activePanelId: null })),
+    usePanelInfo: ((selector: (value: { activePanelId: null }) => unknown = (v) => v) => computed(() => selector({ activePanelId: null }))) as GlobalStandardProps["usePanelInfo"],
     sessionId: SID,
     SessionProvider: defineComponent(
       (
-        _props: import("@deepseek-ai/dsh-client-ui-slots").SessionAreaProps,
+        _props: import("@deepseek-ai/dsh-client-ui-slots/client").SessionAreaProps,
         { slots }: { slots: import("vue").Slots },
       ) =>
         () =>
@@ -99,7 +98,6 @@ function mountBar(
         currentAddress: undefined,
       }),
     ),
-    useSessionStatus: bindSnapshotSelector(createSnapshotStore<SessionStatusSnapshot>(new Map())),
     useSessionRetainInfo: () => computed(() => undefined),
     useResource,
     useWorkspaces: bindSnapshotSelector(
@@ -115,6 +113,8 @@ function mountBar(
       }),
     ),
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     useContextMenu: contextMenuHook(),
     useProjection: () => computed(() => undefined),
     useConversation: bindSnapshotSelector(createSnapshotStore(conversationSnapshot())),

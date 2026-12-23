@@ -128,8 +128,8 @@ it("lets a non-Office renderer load content, report its version, and reload thro
     const owner = input as OwnerOf<"sidebar.right.tab.document">;
     return vueH(CustomBody, { content: owner.content });
   };
-  const useDocumentPreviews: TextPreviewProps["useDocumentPreviews"] = (selector) =>
-    computed(() => selector([custom]));
+  const useDocumentPreviews: TextPreviewProps["useDocumentPreviews"] = ((selector: (v: readonly DocumentPreviewDefinition[]) => unknown = (v) => v) =>
+    computed(() => selector([custom]))) as TextPreviewProps["useDocumentPreviews"];
   const view = await render(
     vueH(TextPreview, {
       ...h.props(),
@@ -267,7 +267,7 @@ function setup() {
         vueH("p", { "data-test-pdf": true }, [
           child.content.kind === "bytes" ? new TextDecoder().decode(child.content.data) : "",
         ]),
-    } as OfficeBodyProps;
+    } as unknown as OfficeBodyProps;
     return vueH(OfficeBody, { ...props });
   };
   const initialProps = h.props();
@@ -280,14 +280,18 @@ function setup() {
   const previewProps = { ...initialProps, useTabInfo: () => strictInfo };
   const View = defineComponent(
     (props: { renderer?: boolean; implementation?: string }) => {
-      const useDocumentPreviews: TextPreviewProps["useDocumentPreviews"] = (selector) =>
+      const useDocumentPreviews: TextPreviewProps["useDocumentPreviews"] = ((
+        selector: (
+          v: Parameters<Parameters<TextPreviewProps["useDocumentPreviews"]>[0]>[0],
+        ) => unknown = (v) => v,
+      ) =>
         computed(() =>
           selector([
             props.renderer !== false
               ? { ...definition, id: props.implementation ?? definition.id }
               : { ...definition, id: "raw", loading: "bytes-complete" },
           ]),
-        );
+        )) as TextPreviewProps["useDocumentPreviews"];
       return () => vueH(TextPreview, { ...previewProps, renderSlot: slots, useDocumentPreviews });
     },
     { props: ["renderer", "implementation"] },
@@ -484,7 +488,7 @@ it("starts no conversion when a body receives ordinary shared content", async ()
     load: vi.fn(),
     retainTab: vi.fn(),
     t: makeTranslate(en),
-  } as OfficeBodyProps;
+  } as unknown as OfficeBodyProps;
   const view = await render(vueH(OfficeBody, { ...props }));
   expect(view.container.childElementCount).toBe(0);
   expect(h.read).not.toHaveBeenCalled();

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { computed, defineComponent, h, ref, shallowRef } from "vue";
+import type { SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { SessionSnapshot } from "@deepseek-ai/dsh-api-session-controller/client";
 import type { SessionId } from "@deepseek-ai/dsh-session";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -9,6 +10,7 @@ import {
   flushVue as act,
   renderVue,
 } from "../../../vue-ui/primitives/tests/vue-render.ts";
+import { responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import { QuoteSelectionAction } from "../src/client/QuoteSelection.tsx";
 import { brandString } from "@deepseek-ai/dsh-brand";
 
@@ -54,20 +56,20 @@ function props(enabled = true, subagent: SessionSnapshot["subagent"] = null) {
     awaitingFirstTurn: false,
   });
   const value: Props = {
+    ...responsiveHooks(),
+    ...themeHooks(),
     sessionId: snapshot.value.sessionId,
     useProjection: unused,
     useAccess: unused,
     useConversation: unused,
     useInput: unused,
     useChat: unused,
-    ...{ useTrajectory: unused },
     useRemoteAccess: unused,
     useSessions: unused,
     useSessionRetainInfo: unused,
     useSessionAccess: unused,
     usePanelInfo: unused,
     useContextMenu: unused,
-    useSessionStatus: unused,
     useWorkspaces: unused,
     useResource: unused,
     useWorkspaceAccess: unused,
@@ -76,8 +78,8 @@ function props(enabled = true, subagent: SessionSnapshot["subagent"] = null) {
     readText: vi.fn((): string | null => "Hello world"),
     clearSelection: vi.fn(),
     inputActions,
-    useSession: <S,>(selector: (value: SessionSnapshot) => S) =>
-      computed(() => selector(snapshot.value)),
+    useSession: ((selector: (value: SessionSnapshot) => unknown = (value) => value) =>
+      computed(() => selector(snapshot.value))) as SnapshotSelectorHook<SessionSnapshot>,
     t: () => "Quote text",
   };
   return { value, inputActions, snapshot };

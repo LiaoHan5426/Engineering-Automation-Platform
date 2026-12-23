@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
 import { fireEvent, screen } from "@testing-library/dom";
 import { h } from "vue";
 import { RemoteError } from "@deepseek-ai/dsh-typert-protocol";
+import { responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 import type { SessionStandardProps, GlobalStandardProps } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { SidebarRightTabInfo } from "@deepseek-ai/dsh-client-ui-sidebar-right-vue/client";
 import type { PaneId, TabId } from "@deepseek-ai/dsh-client-ui-dockkit/client";
@@ -91,6 +92,8 @@ function unconsumedSeat(): never {
   throw new Error("This plan fixture does not consume this standard seat");
 }
 const standardProps = {
+  ...responsiveHooks(),
+  ...themeHooks(),
   sessionId: target.session.sessionId,
   useSession: unconsumedSeat,
   useProjection: unconsumedSeat,
@@ -98,12 +101,10 @@ const standardProps = {
   useConversation: unconsumedSeat,
   useInput: unconsumedSeat,
   useChat: unconsumedSeat,
-  useTrajectory: unconsumedSeat,
   useRemoteAccess: unconsumedSeat,
   useSessions: unconsumedSeat,
   useSessionRetainInfo: unconsumedSeat,
   useSessionAccess: unconsumedSeat,
-  useSessionStatus: unconsumedSeat,
   usePanelInfo: unconsumedSeat,
   useContextMenu: unconsumedSeat,
   useWorkspaces: unconsumedSeat,
@@ -631,12 +632,12 @@ describe("plan entry points and document", () => {
     const props = {
       ...standardProps,
       t,
-      useResource: () =>
-        computed<ResourceSnapshot<never>>(() => ({
-          status: "none",
-          value: undefined,
-          failure: undefined,
-        })),
+      useResource: (() => ({
+        status: "none" as const,
+        value: undefined,
+        failure: undefined,
+        reload: () => {},
+      })) as unknown as GlobalStandardProps["useResource"],
       useTabInfo: tabHook(address, { planReview: { title: plan.title, markdown } }),
     } satisfies InstanceType<typeof PlanPreview>["$props"];
     const view = render(
@@ -727,9 +728,10 @@ describe("plan entry points and document", () => {
     });
     render(
       h(PlanPreview, {
-        ...({ ...props, useResource: () => resource } satisfies InstanceType<
-          typeof PlanPreview
-        >["$props"]),
+        ...({
+          ...props,
+          useResource: (() => resource.value) as unknown as GlobalStandardProps["useResource"],
+        } satisfies InstanceType<typeof PlanPreview>["$props"]),
       }),
     );
     expect(screen.getByRole("status").textContent).toBe(dictionary["preview.loading"]);

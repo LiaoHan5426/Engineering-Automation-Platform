@@ -38,6 +38,7 @@ const kit: Omit<QuestionComposerProps, "matched"> = {
   pendingInteraction: undefined,
   useStore: bindSnapshotSelector(questionDraftStore),
   actions: questionDraftStore.actions,
+  appendToDraft: vi.fn(),
   t: seatOver(zh, commonZh),
 };
 const PLAN = "# Ship the picker\n\n- read the store\n- render the rows\n";

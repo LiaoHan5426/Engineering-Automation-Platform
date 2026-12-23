@@ -39,11 +39,13 @@ it("keeps one disable operation pending despite repeated callbacks without optio
   const sessionId = brandString<SessionId>("pending-disable-session");
   const disableTeam = vi.fn<TeamDisableConfirmationProps["disableTeam"]>(() => pending.promise);
   const cancelDisable = vi.fn<TeamDisableConfirmationProps["cancelDisable"]>();
-  const useDisableRequest: TeamDisableConfirmationProps["useDisableRequest"] = (select) =>
+  const useDisableRequest = ((
+    select: (value: unknown) => unknown = (v) => v,
+  ) =>
     computed(() => {
       void revision.value;
       return select({ sessionId });
-    });
+    })) as TeamDisableConfirmationProps["useDisableRequest"];
   const props = {
     useDisableRequest,
     disableTeam,

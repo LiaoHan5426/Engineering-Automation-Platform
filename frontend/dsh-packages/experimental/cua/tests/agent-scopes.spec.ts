@@ -1,6 +1,6 @@
 /** CUA tool and prompt ownership follows live Agent presets and provider disposal. */
 import { resolve } from 'node:path'
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, type FiberState } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -191,7 +191,7 @@ it('switches the tool form when the preset registry loads, unloads, and loads ag
   expect(await cuaPrompts(ctx, ptc.agent)).toEqual([programPrompt])
   // A registry mounted again holds no composition for an Agent created under the previous one.
   await ctx.plugin(AgentPresets, { default: 'ptc' })
-  await expect.poll(() => declaration.state).toBe(FiberState.ACTIVE)
+  await expect.poll(() => declaration.state).toBe(2 as FiberState)
   const remounted = await create('registry-remounted', 'ptc')
   expect(ctx.tools.get('cua', remounted.agent)).toBeDefined()
   expect(ctx.tools.get('cua_run_code', remounted.agent)).toBeUndefined()
@@ -519,8 +519,8 @@ it('rolls back a partial program publication without withdrawing raw CUA', async
   const initializer = fibers.find(fiber => fiber.runtime?.name === 'cua-program-initializer')
   if (failed === undefined || initializer === undefined) throw new Error('missing program lifecycle fixture')
   await expect(failed.await()).rejects.toThrow('program prompt failed')
-  expect(failed.state).toBe(FiberState.FAILED)
-  expect(initializer.state).toBe(FiberState.ACTIVE)
+  expect(failed.state).toBe(3 as FiberState)
+  expect(initializer.state).toBe(2 as FiberState)
   section.mockRestore()
   await failed.update(failed.rawConfig)
   await expect.poll(() => ctx.tools.get('cua_run_code', standard.agent)).toBeDefined()

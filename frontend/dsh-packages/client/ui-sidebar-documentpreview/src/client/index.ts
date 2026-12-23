@@ -141,10 +141,10 @@ export function apply(ctx: ClientContext, config: SyncedConfig<DocumentPreviewCo
   registerHtml(ctx)
   registerImage(ctx)
   registerPdf(ctx)
-  registerOffice(ctx, config.office.get() ?? OFFICE_DEFAULTS)
-  registerExcel(ctx, config.excel.get() ?? EXCEL_DEFAULTS)
+  registerOffice(ctx, config?.office?.get() ?? OFFICE_DEFAULTS)
+  registerExcel(ctx, config?.excel?.get() ?? EXCEL_DEFAULTS)
   registerCode(ctx)
-  registerSource(ctx, config.newFilePreview)
+  if (config?.newFilePreview !== undefined) registerSource(ctx, config.newFilePreview)
   const summaryId = '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/compaction'
   const t = ctx.locale.bind('documentMarkdown')
   ctx.effect(() => ctx.sidebarRightTabs.register({

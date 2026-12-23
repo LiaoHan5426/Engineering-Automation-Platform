@@ -45,6 +45,8 @@ async function renderSubagent(
     ...settled,
     enabled: false,
     candidates: [],
+    defaultCandidates: [],
+    defaultKey: undefined,
     catalogStatus: "idle",
     catalogPartial: false,
     conflicted: false,

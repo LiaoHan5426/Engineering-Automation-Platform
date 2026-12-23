@@ -145,17 +145,12 @@ async function bench(renderQuote = false) {
     {
       main: { kind: "keyed", scope: "root" },
       "quote-probe": { kind: "single", scope: "session" },
-    },
+    } as never,
     ({
       renderFactorySlot,
       SessionProvider,
-    }: import("@deepseek-ai/dsh-client-ui-slots").ComposedProps<
-      "root",
-      never,
-      "main" | "quote-probe",
-      undefined,
-      object
-    >) =>
+    }: import("@deepseek-ai/dsh-client-ui-slots/client").PropsRenderFactories &
+      { SessionProvider: import("vue").DefineSetupFnComponent<import("@deepseek-ai/dsh-client-ui-slots/client").SessionAreaProps> }) =>
       renderQuote
         ? h(
             SessionProvider,
@@ -804,6 +799,7 @@ describe("Conversation inject API", () => {
       arbitrate: () => "pass",
       space: () => false,
       dismissPopup: () => {},
+      recallHistory: () => false,
       canSubmit: () => true,
       submit: () => {},
       pasteText: (text) => {
@@ -899,7 +895,15 @@ describe("Conversation inject API", () => {
       expect(b.rootUpload).toHaveBeenCalledOnce();
     });
     b.connectWorkspace.mockResolvedValueOnce(ROOT);
-    await resident.onWorkspaceSelected("workspace-1" as WorkspaceId, resident.moveDraft);
+    const openWorkspace = (
+      b.runtime.slots.spec("main.conversation")?.inject as {
+        openWorkspace: (
+          workspaceId: WorkspaceId,
+          adopt?: typeof resident.moveDraft,
+        ) => Promise<void>;
+      }
+    ).openWorkspace;
+    await openWorkspace("workspace-1" as WorkspaceId, resident.moveDraft);
     expect(b.opened).toHaveBeenCalledWith(ROOT);
     expect(state.getSnapshot().draft).toBe("carry me");
     const other = "other-1" as SessionId;
@@ -915,7 +919,7 @@ describe("Conversation inject API", () => {
     b.uploads.set(other, targetUpload);
     await b.runtime.sessions.add({ id: other, session: {} });
     b.connectWorkspace.mockResolvedValueOnce(other);
-    await resident.onWorkspaceSelected("workspace-2" as WorkspaceId, resident.moveDraft);
+    await openWorkspace("workspace-2" as WorkspaceId, resident.moveDraft);
     expect(b.opened).toHaveBeenCalledWith(other);
     expect(state.getSnapshot().draft).toBe("");
     expect(b.inputApi(other).state.getSnapshot().draft).toBe("carry me");
@@ -940,7 +944,15 @@ describe("Conversation inject API", () => {
     await b.runtime.sessions.add({ id: other, session: {} });
     b.connectWorkspace.mockResolvedValueOnce(other);
     const sendingResident = b.residentApi(ROOT);
-    await sendingResident.onWorkspaceSelected("workspace-sending" as WorkspaceId, sendingResident.moveDraft);
+    const openWorkspace = (
+      b.runtime.slots.spec("main.conversation")?.inject as {
+        openWorkspace: (
+          workspaceId: WorkspaceId,
+          adopt?: typeof sendingResident.moveDraft,
+        ) => Promise<void>;
+      }
+    ).openWorkspace;
+    await openWorkspace("workspace-sending" as WorkspaceId, sendingResident.moveDraft);
     expect(b.opened).toHaveBeenCalledWith(other);
     expect(b.inputApi(other).state.getSnapshot().draft).toBe("");
     expect(state.getSnapshot().draft).toBe("in flight");
@@ -972,7 +984,15 @@ describe("Conversation inject API", () => {
     await b.runtime.sessions.add({ id: other, session: {} });
     b.connectWorkspace.mockResolvedValueOnce(other);
     const structuredResident = b.residentApi(ROOT);
-    await structuredResident.onWorkspaceSelected("workspace-structured" as WorkspaceId, structuredResident.moveDraft);
+    const openWorkspace = (
+      b.runtime.slots.spec("main.conversation")?.inject as {
+        openWorkspace: (
+          workspaceId: WorkspaceId,
+          adopt?: typeof structuredResident.moveDraft,
+        ) => Promise<void>;
+      }
+    ).openWorkspace;
+    await openWorkspace("workspace-structured" as WorkspaceId, structuredResident.moveDraft);
     expect(b.inputApi(other).state.getSnapshot().draft).toBe(draft.text);
     expect(b.inputApi(other).state.getSnapshot().occurrences).toMatchObject(draft.references);
     expect(b.inputApi(ROOT).state.getSnapshot().draft).toBe("");
@@ -982,13 +1002,18 @@ describe("Conversation inject API", () => {
   it("supports no-Session navigation and propagates Workspace connection failure", async () => {
     const b = await bench();
     b.connectWorkspace.mockResolvedValueOnce(ROOT);
-    await b.residentApi(undefined).selectWorkspace("workspace-0" as WorkspaceId);
+    const openWorkspace = (
+      b.runtime.slots.spec("main.conversation")?.inject as {
+        openWorkspace: (workspaceId: WorkspaceId, adopt?: unknown) => Promise<void>;
+      }
+    ).openWorkspace;
+    await openWorkspace("workspace-0" as WorkspaceId);
     expect(b.opened).toHaveBeenCalledWith(ROOT);
     const opens = b.opened.mock.calls.length;
     b.connectWorkspace.mockRejectedValueOnce(new Error("offline"));
-    await expect(b.residentApi(ROOT).selectWorkspace("workspace-4" as WorkspaceId)).rejects.toThrow(
-      "offline",
-    );
+    await expect(
+      openWorkspace("workspace-4" as WorkspaceId, b.residentApi(ROOT).moveDraft),
+    ).rejects.toThrow("offline");
     expect(b.opened).toHaveBeenCalledTimes(opens);
     await b.runtime.dispose();
   });

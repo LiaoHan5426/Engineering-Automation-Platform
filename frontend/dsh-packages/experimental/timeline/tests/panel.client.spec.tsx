@@ -217,7 +217,7 @@ const Fixture = defineComponent(
           importTree,
           removeTree,
           actions: store.value.actions,
-        }) as InstanceType<typeof Panel>["$props"],
+        }) as unknown as InstanceType<typeof Panel>["$props"],
     );
     return () => {
       return h(Panel, { ...props.value });

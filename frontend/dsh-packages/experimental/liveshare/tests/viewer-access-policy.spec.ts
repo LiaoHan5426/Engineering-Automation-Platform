@@ -151,7 +151,7 @@ async function fixture(options: FixtureOptions = {}) {
   roots.push(ctx)
   await ctx.plugin(TypertRegistry)
   await ctx.plugin(RemoteAccessService)
-  const access = ctx.remoteAccess
+  const access = ctx.remoteAccess as unknown as RemoteAccessService
   const capabilities: CapabilityState = { catalog: [], policies: [], offerReads: 0 }
   access.registerPolicy('share-viewer', createViewerAccessPolicy(facts(options, capabilities)))
   const replace = <T>(target: T[], groups: readonly T[]) => {

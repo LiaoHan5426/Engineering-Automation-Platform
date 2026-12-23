@@ -60,7 +60,9 @@ const Editor = defineComponent(
   { inheritAttrs: false, props: ["family", "initial", "changed", "disabled"] },
 );
 function handle(position: number): HTMLButtonElement {
-  return screen.getByRole("button", { name: `${en.reorderModel} ${String(position)}` });
+  return screen.getByRole("button", {
+    name: `${(en as Record<string, string>).reorderModel ?? "reorderModel"} ${String(position)}`,
+  });
 }
 function row(button: HTMLButtonElement): HTMLElement {
   const entry = button.closest("[data-row-key]");
@@ -404,10 +406,10 @@ it("does not accept another provider editor's dragged model", async () => {
     vh(Editor, { family: "deepseek", initial: [{ id: "c" }, { id: "d" }], changed: secondChanged }),
   );
   const source = within(first.container).getByRole<HTMLButtonElement>("button", {
-    name: `${en.reorderModel} 1`,
+    name: `${(en as Record<string, string>).reorderModel ?? "reorderModel"} 1`,
   });
   const destination = within(second.container).getByRole<HTMLButtonElement>("button", {
-    name: `${en.reorderModel} 2`,
+    name: `${(en as Record<string, string>).reorderModel ?? "reorderModel"} 2`,
   });
   const dataTransfer = transfer();
   await act(() => fireEvent.dragStart(source, { dataTransfer }));

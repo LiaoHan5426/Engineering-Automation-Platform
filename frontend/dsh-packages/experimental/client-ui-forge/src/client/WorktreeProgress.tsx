@@ -13,6 +13,7 @@ import type { ForgeMissingWorktree, ForgePanelWorktree, ForgeSessionWorktree, Fo
 import type { ForgePanelKey, NS } from './locales.ts';
 import type { PanelSnapshot } from './source.ts';
 import { WorktreeNameDialog, type WorktreeRequestResult } from './WorktreeNameDialog.tsx';
+import type { WorktreePrefixChoice } from './worktree-prefix-store.ts';
 import css from './WorktreeProgress.module.css';
 /** Business face of the card. */
 export interface WorktreeProgressInjected {
@@ -43,6 +44,8 @@ export interface WorktreeProgressInjected {
     readonly restore: () => Promise<string | undefined>;
     /** Move the Session back to the source checkout of its removed worktree. */
     readonly leave: () => void;
+    /** Shared preference for prefixing new worktree branch names. */
+    readonly prefixChoice: WorktreePrefixChoice;
 }
 /** Full props of the card. */
 export type WorktreeProgressProps = InjectFace<WorktreeProgressInjected> & PropsLocale<typeof NS>;
