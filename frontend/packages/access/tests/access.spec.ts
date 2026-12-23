@@ -83,6 +83,74 @@ describe("createRegistry", () => {
     ).toThrow(/entry/);
     expect(() => createRegistry([{ ...base, mount: { kind: "link", href: "" } }])).toThrow(/href/);
   });
+
+  it("validates remote-mf manifests and rejects invalid fields or DSH remote-mf", () => {
+    const validMf: AppManifest = {
+      id: "admin",
+      title: "平台管理",
+      source: "module",
+      mount: {
+        kind: "remote-mf",
+        remoteName: "eap_admin",
+        entry: "/modules/admin/1.0.0/remoteEntry.js",
+        exposedModule: "./entry",
+        version: "1.0.0",
+      },
+    };
+    expect(createRegistry([validMf]).get("admin")?.mount.kind).toBe("remote-mf");
+
+    expect(() =>
+      createRegistry([
+        {
+          ...validMf,
+          mount: {
+            kind: "remote-mf",
+            remoteName: "eap-admin",
+            entry: "/modules/admin/remoteEntry.js",
+            exposedModule: "./entry",
+          },
+        },
+      ]),
+    ).toThrow(/remoteName/);
+
+    expect(() =>
+      createRegistry([
+        {
+          ...validMf,
+          mount: {
+            kind: "remote-mf",
+            remoteName: "eap_admin",
+            entry: "",
+            exposedModule: "./entry",
+          },
+        },
+      ]),
+    ).toThrow(/entry/);
+
+    expect(() =>
+      createRegistry([
+        {
+          ...validMf,
+          mount: {
+            kind: "remote-mf",
+            remoteName: "eap_admin",
+            entry: "/modules/admin/remoteEntry.js",
+            exposedModule: "entry",
+          },
+        },
+      ]),
+    ).toThrow(/exposedModule/);
+
+    expect(() =>
+      createRegistry([
+        {
+          ...validMf,
+          id: "workbench",
+          source: "dsh",
+        },
+      ]),
+    ).toThrow(/singleton/);
+  });
 });
 
 describe("filterMenus", () => {

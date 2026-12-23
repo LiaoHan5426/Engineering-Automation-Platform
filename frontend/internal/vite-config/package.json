@@ -11,7 +11,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@module-federation/vite": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
+    "fflate": "catalog:",
     "vite-plus": "catalog:"
   },
   "devDependencies": {

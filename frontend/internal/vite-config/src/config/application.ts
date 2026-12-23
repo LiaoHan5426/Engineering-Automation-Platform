@@ -1,9 +1,10 @@
 import { resolve } from "node:path";
 import { mergeConfig } from "vite-plus";
 import type { ConfigEnv, UserConfig, ViteUserConfigFnPromise } from "vite-plus";
+import { loadApplicationPlugins } from "../plugins/index.ts";
 import type { ApplicationOptions, DefineApplicationOptions } from "../typing.ts";
 import { loadApplicationEnv } from "../utils/env.ts";
-import { resolvePageInputs } from "../utils/pages.ts";
+import { resolvePageAliases, resolvePageInputs } from "../utils/pages.ts";
 import { getCommonConfig } from "./common.ts";
 
 export function resolveProjectRoot(vite: UserConfig | undefined): string {
@@ -21,6 +22,19 @@ export function buildApplicationConfig(
   const appEnv = loadApplicationEnv(env.mode, envDir);
   const input =
     application.pages === undefined ? undefined : resolvePageInputs(root, application.pages);
+  const plugins = loadApplicationPlugins({
+    aliases: resolvePageAliases(application.pages),
+    ...(application.appLoading === undefined ? {} : { appLoading: application.appLoading }),
+    ...(application.archiver === undefined ? {} : { archiver: application.archiver }),
+    ...(application.injectMetadata === undefined
+      ? {}
+      : {
+          injectMetadata:
+            application.injectMetadata === true
+              ? { root }
+              : { root, ...application.injectMetadata },
+        }),
+  });
 
   const applicationConfig: UserConfig = {
     base: appEnv.base,
@@ -33,6 +47,7 @@ export function buildApplicationConfig(
       target: "es2022",
       ...(input === undefined ? {} : { rolldownOptions: { input } }),
     },
+    ...(plugins.length === 0 ? {} : { plugins }),
   };
 
   return mergeConfig(mergeConfig(getCommonConfig(), applicationConfig), vite) as UserConfig;

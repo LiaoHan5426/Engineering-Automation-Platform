@@ -3,7 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import type { ConfigEnv, UserConfig } from "vite-plus";
-import { defineApplicationConfig, defineConfig, defineLibraryConfig } from "../src/index.ts";
+import {
+  defineApplicationConfig,
+  defineConfig,
+  defineLibraryConfig,
+  defineModuleConfig,
+  definePortalConfig,
+} from "../src/index.ts";
 
 const serve: ConfigEnv = { command: "serve", mode: "development" };
 const build: ConfigEnv = { command: "build", mode: "production" };
@@ -171,10 +177,94 @@ describe("defineApplicationConfig pages", () => {
     ).rejects.toThrow(/\.html/);
   });
 
+  it("supports aliased page maps and attaches html alias plugin", async () => {
+    write("index.html");
+    write("src/login/index.html");
+
+    const config = await defineApplicationConfig(async () => ({
+      application: {
+        pages: {
+          index: "index.html",
+          login: "src/login/index.html",
+        },
+      },
+      vite: { root },
+    }))(build);
+
+    expect(config.build?.rolldownOptions?.input).toEqual({
+      index: join(root, "index.html"),
+      login: join(root, "src/login/index.html"),
+    });
+    expect(pluginNames(config)).toContain("eap:html-page-aliases");
+  });
+
   it("leaves single-entry applications on Vite's default input", async () => {
     write("index.html");
     const config = await defineApplicationConfig(async () => ({ vite: { root } }))(build);
 
     expect(config.build?.rolldownOptions?.input).toBeUndefined();
+  });
+});
+
+describe("definePortalConfig & defineModuleConfig", () => {
+  it("configures a portal host with MPA pages", async () => {
+    write("index.html");
+    write("login.html");
+
+    const config = await definePortalConfig(async () => ({
+      application: { pages: ["index.html", "login.html"] },
+      federation: { name: "eap_portal", shared: ["@eap/ui"] },
+      vite: { root },
+    }))(build);
+
+    expect(config.build?.rolldownOptions?.input).toEqual({
+      index: join(root, "index.html"),
+      login: join(root, "login.html"),
+    });
+    expect(pluginNames(config)).toContain("vite:vue");
+  });
+
+  it("configures a remote module with CORS and requires placeholder index.html", async () => {
+    await expect(
+      defineModuleConfig(async () => ({
+        federation: { name: "eap_console", exposes: { "./entry": "./src/entry.ts" } },
+        vite: { root },
+      }))(build),
+    ).rejects.toThrow(/index\.html/);
+
+    write("index.html");
+    const config = await defineModuleConfig(async () => ({
+      federation: { name: "eap_console", exposes: { "./entry": "./src/entry.ts" } },
+      vite: { root },
+    }))(build);
+
+    expect(config.server?.cors).toBe(true);
+    expect(config.preview?.cors).toBe(true);
+    expect(pluginNames(config)).toContain("vite:vue");
+  });
+
+  it("rejects invalid MF names and malformed expose keys", async () => {
+    write("index.html");
+
+    await expect(
+      definePortalConfig(async () => ({
+        federation: { name: "eap-portal" },
+        vite: { root },
+      }))(build),
+    ).rejects.toThrow(/valid JS identifier/);
+
+    await expect(
+      defineModuleConfig(async () => ({
+        federation: { name: "eap_console", exposes: {} },
+        vite: { root },
+      }))(build),
+    ).rejects.toThrow(/expose/);
+
+    await expect(
+      defineModuleConfig(async () => ({
+        federation: { name: "eap_console", exposes: { entry: "./src/entry.ts" } },
+        vite: { root },
+      }))(build),
+    ).rejects.toThrow(/start with "\.\/"/);
   });
 });

@@ -123,27 +123,25 @@ flowchart TB
 
 ```text
 Engineering-Automation-Platform/
-├── frontend/                          # 唯一 monorepo：仅覆盖 S3 自持源码包 + packages/*
-│   ├── apps/                          # 仅保留 3 个入口，官方其余 apps 全部排除
-│   │   ├── web/                       # S3：Vue 前端壳唯一一次构建（Vue 版 PLATFORM_MODULES + staticLinked 内联）
-│   │   ├── prototype/                 # 原型入口
-│   │   └── console/                   # 管理控制台
-│   ├── dsh-packages/                  # S3 最小自持源码内核
-│   │   ├── client/
-│   │   │   ├── ui-renderer-vue/       # Vue Root / Slot Renderer / Snapshot Adapter / Factory
-│   │   │   ├── ui-slots/              # staticLinked：Slot Registry 语义与类型适配
-│   │   │   └── ui-vue/                # staticLinked：Vue Runtime 供应与共享模块基线
-│   │   └── vue-ui/
-│   │       └── primitives/            # staticLinked：useObservableSelector 等 Vue 原语
-│   ├── packages/                      # 产品自主维护（independent）
-│   │   ├── transport/                 # 浏览器↔控制面：REST/SSE + 代理适配
-│   │   └── api-client/                # 由 backend/contracts 生成的 TS 绑定
-│   ├── build-overrides/               # S2 产物区（不进 workspace）
-│   │   ├── tarballs/                  # pinned SHA 混合包：官方包基线 + Vue lib/client.js
-│   │   ├── vue-frontend/              # S3 前端壳构建产物（同名覆盖 dsh-web-frontend）
+├── frontend/                          # 唯一 monorepo：DSH 四层覆盖包 + 自有基座/模块/基础包
+│   ├── portals/                       # 平台基座父级目录（MF Host，如 portals/portal，见 frontend-portal-mpa.md）
+│   ├── modules/                       # 可热插拔同栈业务模块父级目录（MF Remote：website / admin / console / workspace[含原型器]）
+│   ├── apps/                          # 仅暂存 P4 迁出前的 DSH 宿主入口（web / desktop / desktop-host）
+│   ├── dsh-packages/                  # DSH 四层覆盖内核与 62+ Layer-2 *-vue 工作区包（按 dsh-v0.3.0-rc.4 收口）
+│   │   ├── apps/                      # P4 迁入：DSH 宿主入口（web / desktop / desktop-host；完整 DSH 界面后续可能不直接使用，优先按需复用部分界面模块）
+│   │   ├── client/                    # ui-renderer-vue / ui-slots / ui-vue / 适配插件
+│   │   └── vue-ui/                    # primitives 及各业务 UI 包（需抽离为无状态纯展示组件进 packages/ui 后再供 modules/* 复用，禁止 modules/* 直接依赖绑定 DSH 运行时的包）
+│   ├── internal/                      # vite-config（@eap/vite-config，支持 MF 与 MPA）、dsh-pack、dsh-overrides、lint-configs 等
+│   ├── packages/                      # 产品共享基础包（@eap/*，在 MF 中作为 singleton shared）
+│   │   ├── access/                    # 应用/模块注册表（remote-mf / iframe / link）、菜单与权限过滤
+│   │   ├── app-bridge/                # 外部受控 iframe 应用通信协议
+│   │   ├── transport/                 # 浏览器↔控制面：REST/SSE + 代理适配（/api/eap/*）
+│   │   ├── api-client/                # 由 backend/contracts 生成的 TS 绑定
+│   │   └── layout/ ui/ theme/ preferences/ stores/ utils/
+│   ├── build-overrides/               # 混合产物区（不进 workspace）
+│   │   ├── tarballs/                  # 已收敛为 9 个核心非 React tarball（UI 包已迁出为 dsh-packages/*）
 │   │   └── scripts/                   # overrides 生成与校验脚本
-│   ├── pnpm-workspace.yaml            # 仅列 apps/*、dsh-packages/client/*、dsh-packages/vue-ui/*、packages/*；overrides 指向 build-overrides/tarballs
-│   ├── cordis.patch.yml               # 整组 UI Composition roster 替换
+│   ├── pnpm-workspace.yaml            # 列 portals/*、modules/*、apps/*、!apps/desktop-host、dsh-packages/*、packages/*、internal/*
 │   └── tools/upstream-sync/           # 固定 SHA 上游同步工具
 ├── backend/
 │   ├── py/eap-server/                 # Python 控制面（gateway / domain / engine_host / adapters / contracts）
@@ -171,6 +169,8 @@ Engineering-Automation-Platform/
 | **C1 · 引擎内聚** | `core/*`、`session*`、`subagent`、`host`、`api`、`sdk`、`boot`、`bundle`、`preset`、`goal`、`plan`、`todo`、`workflow`、`team`、`guard`、`spill`、`settings`、`identity`、`account`、`connector`、`feedback`、`workspace`、`jobs`、`schedule`、`lsp`、`terminal`、`ssh`、`subprocess`、`browser-use`、`computer-use`、`experimental`、`test-support`、`ptc-runtime`、`typert`、`util`、`pack.*`、`telemetry`、`acp` | ❌ 不进 | 直接消费官方 runtime wheel，**零修改、不写插件**。 |
 | **C2 · 可扩展 seam** | `llm`、`mcp`、`fs`、`shell`、`sandbox`、`credentials`、`storage`、`deliverables`、`document`、`attachment`、`context`、`compaction` | ❌ 不进 | wheel 提供 Definition + 默认 Provider；**优先复用官方 Provider**，仅官方不满足时在 `runtime/plugins` 注册自定义 Provider。 |
 | **D · 明确排除** | 见 3.1.2 | ❌ 删除 | 不进入任何产品单元。 |
+
+> 注：上表中的 S1/S2/S3 为前期解耦分析模型；当前 `frontend/` 实际源码组织已进一步收口为 `dsh-v0.3.0-rc.4` 四层覆盖规范（见 [architecture.md](architecture.md) 与 [acceptance.md](acceptance.md)，S2 UI tarball 已清零并转为 `dsh-packages/` 工作区 `*-vue` 包，仅保留 9 个核心非 React tarball），门户层结构以 [frontend-portal-mpa.md](frontend-portal-mpa.md) 为准。
 
 #### 3.1.1.1 引擎运行时部署形态
 
@@ -213,13 +213,13 @@ Engineering-Automation-Platform/
 
 **按能力选择混合协议**：
 
-| 通道 | 用途 | 定位 |
-|---|---|---|
-| HTTP / REST | 业务管理、知识库 CRUD、文件上传下载 | 产品业务一元请求 |
-| SSE | Agent token 流、任务进度、单向事件 | 单向流推流 |
-| 官方 WebSocket RPC | DSH 工作台、Slot/Factory、PTY、浏览器控制、插件自定义 RPC | **保留**，由控制面反代 |
-| WSS Device Channel | Local Host 长连接、设备事件、远程执行 | 用户设备通道 |
-| stdio JSON-RPC | 控制面 ↔ 受管 DSH 引擎 | SDK 候选通道 |
+| 通道 | 用途 | 定位 | 路由前缀约定 |
+|---|---|---|---|
+| HTTP / REST | 业务管理、知识库 CRUD、文件上传下载 | 产品业务一元请求 | `/api/eap/*`（与 DSH Host `/api` 隔离） |
+| SSE | Agent token 流、任务进度、单向事件 | 单向流推流 | `/api/eap/events/*` |
+| 官方 WebSocket RPC | DSH 工作台、Slot/Factory、PTY、浏览器控制、插件自定义 RPC | **保留**，由控制面反代 | `/api`、`/api/remote.mux`、`/plugins`、`/connect`、`/open-in-app` |
+| WSS Device Channel | Local Host 长连接、设备事件、远程执行 | 用户设备通道 | `/api/eap/device-ws`（或独立设备网关端口） |
+| stdio JSON-RPC | 控制面 ↔ 受管 DSH 引擎 | SDK 候选通道 | 进程内 IPC |
 
 **RPC 信封与取消语义**：
 - `AbortSignal` 不跨网络序列化，由前端 Transport 本地消费并发送独立 `RpcCancelRequest`：
@@ -287,7 +287,7 @@ Engineering-Automation-Platform/
 ```mermaid
 sequenceDiagram
   participant U as 用户（原型入口）
-  participant FE as frontend/apps/prototype
+  participant FE as frontend/modules/workspace（原型器）
   participant GW as backend/py/eap-server/gateway
   participant PL as runtime/plugins（自定义 dsh 插件）
   participant DM as backend/py/eap-server/domain/handoff
@@ -310,6 +310,7 @@ sequenceDiagram
 ```
 
 - **交接状态机**：`DRAFT → REFINING → APPROVED → FROZEN → DISPATCH_PENDING → SESSION_CREATED → IMPLEMENTING → VERIFYING → COMPLETED`（含 `FAILED` / `CANCELLED` / `RETRY_PENDING`），派发携带幂等键。
+- **门户工作台跳转衔接**：`SESSION_CREATED` 后，作为同栈 MF Remote 的 `modules/workspace` 直接通过基座路由打开或聚焦 DSH 工作台 `iframe` 标签，并传入只读会话定位参数（如 `?sessionId=...`），工作台保持 `bridge: false` 与官方入口零改动（见 [frontend-portal-mpa.md](frontend-portal-mpa.md) §4.5）。
 - **结构化工件**：包含 Design Tree / Layout Constraints / Design Tokens、Component Mapping / Interaction Spec / Data Schema、Asset Manifest / Reference Screenshot / Acceptance Rules / Revision History，支持实现结果视觉比对。
 
 ### 4.5 执行环境与 Local Host（用户电脑访问）
@@ -318,7 +319,7 @@ sequenceDiagram
 
 **Local Host 核心组件**（用户设备主动发起 WSS 连接到控制面 Device Gateway）：
 - Device Registry、Local Host Runtime（保留本地拒绝能力）、Capability Discovery、Workspace Routing、Permission Broker（目录授权、危险操作确认、路径穿越与符号链接防护、权限撤销）、Remote Provider（经官方 seam 转发）。
-- 现有 `apps/desktop` / `apps/desktop-host` 作为 Local Host 启动器与进程管理参考基线。
+- 现有 `apps/desktop` / `apps/desktop-host` 短期内按 [frontend-portal-mpa.md](frontend-portal-mpa.md) §4.8 承担桌面端门户与工作台双容器演进（D1 → D2），长期作为 Local Host 启动器与进程管理参考基线（是否内置 Local Host 守护进程由阶段 1.5 ADR 裁决）。
 
 **权威状态矩阵**：
 
@@ -398,7 +399,7 @@ sequenceDiagram
 | **阶段 3 · Local Host** | 实现设备注册、WSS 通道、能力发现、工作区绑定、文件/Shell/Git、断线恢复与本地权限审批撤销。 | 授权访问有效，注销后不可访问，危险操作必审批，权限双端校验。 |
 | **阶段 4 · 业务能力插件** | D 类权威状态迁入控制面（知识库 → 规则 → 专家 → 身份/工作区）；按语义扩展 C2 Provider。 | 知识注入可追溯，强制规则在工具执行层生效。 |
 | **阶段 5 · 前端收敛** | 按 S1/S2/S3 收敛源码树与 `pnpm-workspace.yaml`；`cordis.patch.yml` 整组 UI roster 替换；清理构建脚本与 catalog；保留 Desktop 源码至 Local Host 定型。 | 每批满足 `failed to import = 0`、Vue 主界面完整渲染与版本对齐校验。 |
-| **阶段 6 · 原型交接** | 实现 `apps/prototype`、`domain/handoff`、结构化工件与交接状态机；`runtime/plugins` 承载 `ctx.commands` 与 `isSeeded` fork。 | 工件不可变、fork 继承正确、交接幂等、视觉比对通过。 |
+| **阶段 6 · 原型交接** | 实现 `modules/workspace` 原型搭建器、`domain/handoff`、结构化工件与交接状态机；`runtime/plugins` 承载 `ctx.commands` 与 `isSeeded` fork。 | 工件不可变、fork 继承正确、交接幂等、视觉比对通过。 |
 | **阶段 7 · 协议替换评估** | 仅当阶段 1 矩阵证明 SDK 完整覆盖且插件全绿时，按需评估替换官方 Web Host / RPC。 | 不通过则永久保留通道 A。 |
 | **阶段 8 · 观察与清理** | 观察稳定性与升级回归；仅清理已验证可替代的冗余实现，默认保留项不误删；同步 `upstream-lock.json` 与 `migration-manifest.json`。 | 回滚路径完整，用户数据无损。 |
 
@@ -465,8 +466,8 @@ sequenceDiagram
 - **运行时与设备**：同局域网本地 RPC / Terminal 额外延迟 P95 ≤ 100ms；Session 持久化事件不丢失；设备权限撤销后立即拒绝新请求；上游升级必须通过兼容性回归，回滚不破坏用户工作区数据。
 
 ### 8.4 阶段 1.5 待裁决候选
-1. **控制面语言 ADR**：对比 Python（知识库/AI 生态优势）与 TypeScript / Java（DSH 类型复用 / 现有团队生态）。
-2. **前端入口收敛**：评估是否将 `prototype` 收敛为工作台扩展视图（`apps/{workbench, console}` + `packages/{prototype, knowledge, experts, ...}`），仅在需要独立部署/权限时拆为独立 app。
+1. **控制面语言与引擎对接 ADR**：前期可使用 Python（FastAPI）快速完成界面联调与 MVP 验证；生产控制面当前倾向采用 **Spring Boot 4 + JDK 25**。通过 `backend/contracts/` OpenAPI 唯一真源与 `/api/eap/*` 统一前缀保证前端零改动切换；同时后续 ADR 需裁决 **Java 控制面与 DSH 引擎（`dsh --profile sdk`）的衔接方式**：由 Java 调用独立 Python `engine_host` Sidecar，还是由 Java 直接实现 stdio JSON-RPC 协议。
+2. **前端入口与基座收敛**：已于 2026-12-23 通过 [frontend-portal-mpa.md](frontend-portal-mpa.md) 定稿：平台基座（`portals/portal` MF Host）+ 可热插拔同栈业务模块（`modules/{website,admin,console,workspace}`，基于 `@module-federation/vite` + `@module-federation/runtime` 支持 Admin 动态替换/升级）+ DSH 工作台（`iframe` 零改动接入）。
 
 ---
 

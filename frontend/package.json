@@ -11,6 +11,8 @@
   "workspaces": [
     "apps/*",
     "!apps/desktop-host",
+    "portals/*",
+    "modules/*",
     "dsh-packages/bundle/*",
     "dsh-packages/client/*",
     "dsh-packages/vue-ui/*",

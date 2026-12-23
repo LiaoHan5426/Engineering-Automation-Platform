@@ -14,8 +14,9 @@
 | 数据与通信（原样复用） | `dsh-client-connection`、`dsh-client-store`、`dsh-client-modules`、`dsh-client-locale`、`dsh-api-remotes` | 保留数据来源、RPC、`staticLinked` 与模块加载语义；不得在 `dsh-packages/` 重建第二套 Store 或连接层 |
 | Vue Adapter | `frontend/dsh-packages/client/ui-slots/`、`ui-renderer-vue/`、`vue-ui/primitives/src/vue-observable.ts` | 保留官方注册/选择协议，替换组件类型、订阅绑定和生命周期 |
 | S3 Vue 包 | `frontend/dsh-packages/client/`、`frontend/dsh-packages/vue-ui/primitives/` | 承载 Vue Runtime（`ui-vue`）、共享组件身份与已迁出的功能 UI 源码 |
-| Web Shell | `frontend/apps/web/`、`frontend/dsh-packages/client/web/` | 官方启动顺序，Vue 共享模块身份（`PLATFORM_MODULES`） |
-| 工程工具 | `frontend/internal/`、各包 `vite.config.ts` | 保留 Vite+ CLI（`vp`）、`dsh-pack` 与 `dsh-overrides` 校验 |
+| Web Shell | `frontend/apps/web/`（门户跑通后 P4 迁至 `frontend/dsh-packages/apps/web/`）、`frontend/dsh-packages/client/web/` | 官方启动顺序，Vue 共享模块身份（`PLATFORM_MODULES`） |
+| 外层门户与自有模块（L1/L2） | `frontend/portals/`（MF Host 基座）、`frontend/modules/`（`website`/`admin`/`console`/`workspace` 等 MF Remote 模块）、`frontend/packages/*`、`frontend/internal/vite-config/` | 同栈模块通过 `@module-federation/vite` + `@module-federation/runtime` 动态加载并支持 Admin 热升级；DSH 工作台通过 `iframe` 零改动隔离接入，**MF 绝不进入 `dsh-packages/` 与 `apps/web`**；不镜像 DSH Session/Workspace 状态，详见[门户与动态模块基座方案](frontend-portal-mpa.md) |
+| 工程工具 | `frontend/internal/`、各包 `vite.config.ts` | 保留 Vite+ CLI（`vp`）、`dsh-pack`、`dsh-overrides` 校验与 `@eap/vite-config`（仅服务自有应用/包，不用于 `apps/web` 与 DSH 客户端插件） |
 
 ## 分层覆盖规范（dsh-v0.3.0-rc.1）
 

@@ -1,21 +1,21 @@
-# 自有工具前端门户方案：MPA 门户 + 业务域 iframe
+# 自有工具前端门户与动态模块基座方案（MF Vite + 异构应用 iframe）
 
-> 状态：**方案已定稿、未实施**（决策见第 8 节，2026-12-21 确认）。本文不改变 [架构](architecture.md) 中“DSH 工作台唯一生产路径”的约束，只在其外层补一层自有工具门户。
-> 依据：当前 `frontend/` 源码（main 工作区）、参考工程 `I:\yinhai\demo1.5.2`（ta404 1.5.2 类 MPA）、[vue-vben-admin `internal/vite-config`](https://github.com/vbenjs/vue-vben-admin/tree/main/internal/vite-config)（main 分支）、[《探索微前端架构》读书笔记](https://justin3go.com/notes/%E5%BE%AE%E5%89%8D%E7%AB%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0/04%E6%8E%A2%E7%B4%A2%E5%BE%AE%E5%89%8D%E7%AB%AF%E6%9E%B6%E6%9E%84)（《微前端设计与实现》第 4 章）。
+> 状态：**方案已定稿、P1 及前置纯 TS 包已落地，P2 基座未实施**（2026-12-21 初版，2026-12-23 演进定稿：确认采用 `@module-federation/vite` + `@module-federation/runtime` 支撑同栈模块动态升级，新增 `portals/` 与 `modules/` 目录）。本文不改变 [架构](architecture.md) 中“DSH 工作台唯一生产路径”的约束，只在其外层补一层自有门户基座。
+> 依据：当前 `frontend/` 源码（main 工作区，基线 `dsh-v0.3.0-rc.4`）、参考工程 `I:\yinhai\demo1.5.2`、[vue-vben-admin `internal/vite-config`](https://github.com/vbenjs/vue-vben-admin/tree/main/internal/vite-config)（main 分支）、[《探索微前端架构》读书笔记](https://justin3go.com/notes/%E5%BE%AE%E5%89%8D%E7%AB%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0/04%E6%8E%A2%E7%B4%A2%E5%BE%AE%E5%89%8D%E7%AB%AF%E6%9E%B6%E6%9E%84)。
 
 ---
 
 ## 0. 结论摘要
 
 1. **现状**：`frontend/apps/` 里真正可运行的只有 `web`（包名 `@deepseek-ai/dsh-web-frontend`，DSH 工作台壳）和 `desktop`（`@deepseek-ai/dsh-desktop`，DSH Electron 壳）。两者都是 **DSH 的入口**，不是“自有工具”的入口；`console`、`prototype` 只有两行占位代码；`packages/@eap/*`（ui、layout、stores、theme、preferences 等）没有任何真实应用消费。
-2. **方案**：门户 `apps/portal` 做成 **MPA**，采用**纵向拆分**：
-   - `index.html` 是常驻的 App shell（菜单、多标签、iframe 容器），`login.html` 是独立的登录入口；
-   - **每个业务域一个 HTML 入口**，在 shell 里以 iframe 加载，业务域内部用 SPA 路由；
-   - **所有业务页面都走 iframe**，shell 不直接渲染业务页面；
-   - DSH 工作台和需要独立发布的工具（如 `apps/prototype`）作为独立应用，同样以 iframe 挂进 shell。DSH 工作台不改源码。
-3. **不引入** qiankun / micro-app 这类 JS 沙箱微前端或 Module Federation：DSH 工作台依赖 Host 注入的 `__DSH_BOOT__`、自己的 Vue 共享模块身份（`PLATFORM_MODULES` + `resolve.dedupe`）和动态 ESM 插件加载器；qiankun 3 虽已支持原生 ESM 沙箱，但要求子应用导出生命周期，进沙箱或共享依赖都要改官方入口，违反“官方 Core / Host 尽量原样”。iframe 是唯一零改动的隔离边界。wujie（同样基于 iframe）可作为后续体验增强的候选。
-4. **工程整改**：仿照 vben 新增 `internal/vite-config`（`@eap/vite-config`），核心能力是**多 HTML 入口的 MPA 构建**；DSH 工作台和 DSH 客户端插件继续用 `@eap/dsh-pack`，两套构建边界不混用。`apps/web`、`apps/desktop`、`apps/desktop-host` 在门户跑通后（P4）迁到 `dsh-packages/apps/`，让 `apps/` 只放自有应用。
-5. **桌面与数据**：桌面先 D1（工作台仍是主窗口，门户独立视图），再 D2；门户数据先用静态菜单 + MSW，控制面落地后接 `@eap/transport`。
+2. **方案（同栈动态模块联邦 + 异构应用 iframe 混合基座）**：
+   - 新增与 `packages/` 同级的 **`portals/`（基座父级目录）** 与 **`modules/`（业务模块父级目录）**：
+     - `portals/portal` 是常驻的平台基座（MF Host：`index.html` Shell + `src/login/index.html` 登录入口 + 菜单/多标签/动态加载器 + `IframeHost`）；
+     - 仓库内**同源、同技术栈（Vue 3 + `@eap/ui`）的自有模块**（`modules/website` [采用类似 `deepseek-harness/website` 风格的介绍门户，非独立 SSG 站点]、`modules/admin`、`modules/console`、`modules/workspace` [含 Codex 式聊天/Code 与基于 `@eap/ui` 的 Axure RP 式原型搭建器]）各自独立构建为 **MF Remote**（`@module-federation/vite`）；基座在运行时通过 `@module-federation/runtime` 拉取控制面模块清单动态挂载路由，共享同一个 Vue / `@eap/ui` / Pinia 单例，**无 iframe 弹层裁切与内存倍增问题，且支持由 `admin` 动态替换/升级模块版本而无需重发基座**；
+     - **DSH 工作台与外部异构应用**仍以 `iframe` 挂进基座，DSH 工作台不改源码。
+3. **DSH 仍不引入** qiankun 或 Module Federation：DSH 工作台依赖 Host 注入的 `__DSH_BOOT__`、自己的 Vue 共享模块身份（`PLATFORM_MODULES` + `resolve.dedupe`）和动态 ESM 插件加载器；因此**`@module-federation/vite` 严格限定用于 `portals/*` 与 `modules/*`**，绝对不进入 `dsh-packages/` 和 `apps/web`。DSH 完整工作台继续走 `iframe` 零改动隔离；理想情况下 EAP 后续仅选择性复用 `dsh-packages/vue-ui/*` 中的部分展示模块。
+4. **工程整改**：扩展 `internal/vite-config`（`@eap/vite-config`），支持基座（MPA 多入口 + MF Host）与业务模块（MF Remote 构建）以及包级配置（Library）；DSH 工作台和 DSH 客户端插件继续用 `@eap/dsh-pack`，两套构建边界不混用。`apps/web`、`apps/desktop`、`apps/desktop-host` 在基座跑通后（P4）迁到 `dsh-packages/apps/`，让 `apps/` 与 `portals/`、`modules/` 分界清晰。
+5. **桌面与后端演进**：桌面先 D1（工作台仍是主窗口，门户独立视图），再 D2（并明确与 [target-architecture](target-architecture.md) §4.5 Local Host 的长期整合边界）；前端通过 OpenAPI 契约与 `/api/eap/*` 统一前缀解耦后端，支持前期 Python 快速原型验证、后期平滑切换至 **Spring Boot 4 + JDK 25** 生产控制面。
 
 ---
 
@@ -75,14 +75,12 @@
 | 方案 | 隔离方式 | 对 DSH 工作台的接入成本 | 自有工具体验 | 主要代价 |
 | --- | --- | --- | --- | --- |
 | A. 单体 SPA | 无（同一 Vue 应用） | **不可行**：工作台需要 Host 注入和独立 Vue 共享模块身份，无法作为路由组件嵌入 | 最好（共享状态、无重复加载） | 所有工具耦合同一构建与依赖版本 |
-| B. MPA 门户 + iframe（**采用**） | 浏览器 iframe（独立 JS 全局、CSS、Vue 实例） | **零改动**：iframe 指向 Host 提供的工作台页面即可 | 中：弹层被限制在内容区、每个 iframe 重复执行运行时 | 内存、URL 同步、跨 frame 通信需要自建协议 |
-| C. JS 沙箱微前端（qiankun 3 / micro-app 默认模式） | 同一 document 内的 JS 沙箱 + 样式隔离 | **高**：qiankun 3 已有原生 ESM 沙箱，但子应用必须导出生命周期（工作台入口 `AppWebEntry.run()` 没有），并依赖 Host 注入的启动清单；模块重写能否覆盖工作台运行时 `import()` 的插件 bundle 未知 | 好 | 需改造工作台入口，违反“官方链路原样”；另有 Firefox 不支持、开发期无 HMR 等限制 |
-| D. iframe 型微前端（wujie） | JS 在 iframe 执行，DOM 渲染到主文档 WebComponent（代理 `document` 查询与 `body.appendChild`） | 中：理论上可承载，但工作台的启动清单注入、全局事件和 dockkit portal 是否兼容需要 PoC | 好（弹层天然可覆盖、`alive` 保活） | 新增框架依赖；`alive` 模式下无法通过 `startApp` 切换子应用路由，多菜单指向同一应用时官方建议单例模式 |
-| E. Module Federation | 无隔离，运行时共享依赖 | **高**：与 `PLATFORM_MODULES` 共享模块身份和 S2 tarball 的版本锁冲突 | 好 | 版本耦合最强，升级上游时风险最大 |
+| B. 纯 MPA 门户 + 全量 iframe | 浏览器 iframe（独立 JS 全局、CSS、Vue 实例） | **零改动**：iframe 指向 Host 提供的工作台页面即可 | 差-中：弹层被限制在内容区、重复初始化运行时、难以实现基于 `@eap/ui` 的同栈原型编排 | 仅适合异构或需强隔离的应用，同栈业务模块存在过度隔离代价 |
+| C. JS 沙箱微前端（qiankun 3 / micro-app 默认模式） | 同一 document 内的 JS 沙箱 + 样式隔离 | **高**：qiankun 3 已有原生 ESM 沙箱，但子应用必须导出生命周期（工作台入口 `AppWebEntry.run()` 没有），并依赖 Host 注入的启动清单 | 好 | 需改造工作台入口，另有 Firefox 不支持、开发期无 HMR 等限制 |
+| D. iframe 型微前端（wujie） | JS 在 iframe 执行，DOM 渲染到主文档 WebComponent | 中：理论上可承载，但工作台的启动清单注入、全局事件和 dockkit portal 是否兼容需要 PoC | 好（弹层天然可覆盖、`alive` 保活） | 新增框架依赖；`alive` 模式下路由与多实例管理受限 |
+| E. **混合基座：`@module-federation/vite`（同栈模块）+ `iframe`（DSH/外部）（采用）** | 自有同栈模块共享 Vue / `@eap/ui` 单例并通过 `@module-federation/runtime` 动态加载；DSH 工作台与外部应用走 `iframe` | **零改动**：DSH 仍走 `iframe`，完全不启用 MF，不碰 `PLATFORM_MODULES` | **最好**：共享 `@eap/ui` 无弹窗裁切，支持 `admin` 运行时热升级业务模块且无需重发基座 | 需在 `portals/` 与 `modules/` 中维护 `shared` 依赖协商与 CSS 作用域规范（不可越界到 `dsh-packages/`） |
 
-> 说明：qiankun 与 wujie 的行为已用 Context7 核对官方文档（qiankun `next` 分支：`docs/concepts/esm-sandbox.md`、`docs/guide/browser-support.md`；wujie `docs/guide/index.md`、`docs/api/preloadApp.md`）。qiankun 3 的 ESM 沙箱依赖动态注入多个 import map，Firefox 默认不支持，且不提供回退；Vite 开发期不提供应用内 HMR；模块顶层注入的 CSS 在卸载重挂后可能丢失。Module Federation 未核对，落地前仍需 PoC。
-
-**判断**：决定性因素是 DSH 工作台。它是一个“自带运行时的完整应用”，最安全的集成边界就是浏览器原生的 iframe。既然工作台必须走 iframe，自有业务页面也统一走 iframe，shell 只保留一种挂载方式，菜单模型、生命周期和通信协议都只有一套。
+> 说明：qiankun 与 wujie 的行为已用 Context7 核对官方文档。**判断**：不能一刀切——DSH 工作台自带运行时，必须走 `iframe` 保持零改动；而 `admin`、`console`、`workspace`（含基于 `@eap/ui` 的原型搭建器）属于同源同技术栈自有模块，采用 `@module-federation/vite` + `@module-federation/runtime` 才能兼顾“无隔离损耗的 `@eap/ui` 体验”与“Admin 动态替换升级不重发基座”。
 
 ### 3.2 拆分方式：纵向拆分
 
@@ -96,13 +94,12 @@
 
 从书中吸收、并写进本方案的规则：
 
-- **App shell 常驻、职责最小**：只负责初始用户状态、全局配置、按路由加载/卸载业务域、错误兜底与可观测性；用 HTML 文件作为业务域入口（比只用 JS 入口更快出首屏）。
-- **App shell 不是交互层**：不能让业务域在会话期间持续通过 shell 互相通信，否则 shell 与所有业务域逻辑耦合，形成“分布式单体”（改 shell 就要重测、重部署所有业务域）。bridge 只用于初始化、导航、会话与偏好这类少量的特殊情况（见 4.4）。
-- **按业务意图拆分**：例如“认证”和“注册”服务不同用户意图，可以拆成两个业务域，用户不会下载用不到的代码。登录因此独立为 `login.html`，未登录用户不加载 shell 和任何业务域。
-- **iframe 适用于企业内部、B2B、桌面类应用**；iframe 之间的交互要尽量少，需要共享大量信息的两个视图不应拆进两个 iframe；共享数据尽量存放在 shell 一侧（同源 Cookie / Web Storage）。
-- **不在纵向拆分里混用多个前端框架**：所有业务域统一 Vue 3 + `@eap/ui`。
+- **App 基座常驻、职责最小**：只负责初始用户状态、全局配置、按路由动态加载/卸载 MF 业务模块（`modules/*`）或挂载隔离应用（`iframe`）、错误兜底与可观测性。
+- **App 基座不是业务交互层**：基座只提供共享单例（`vue`、`@eap/ui`、`@eap/stores`、`@eap/preferences`）与路由/菜单容器，不包含具体业务逻辑；`modules/*` 之间禁止源码级直接 import，跨模块跳转通过基座路由与 URL 参数完成。
+- **按业务意图与发布边界拆分**：登录独立为 `login.html`，未登录用户访问 `/`（`modules/website`）时不校验后台会话、不提前拉取 `admin`/`console`/`workspace` 的 `remoteEntry.js`；认证通过后再按权限按需加载对应 `modules/*`。
+- **同栈模块用 MF、异构应用用 iframe**：自有同栈模块统一 Vue 3 + `@eap/ui` 走 `@module-federation/vite`；DSH 工作台与外部系统走 `iframe`，两者边界不混用。
 
-一处有意的偏离：书中建议 shell 尽量用原生 JS、不绑定框架。本方案的 shell 仍用 Vue，以便复用 `@eap/ui` / `@eap/layout` 的菜单与标签组件；为此约束 shell 只依赖 UI 基础包，不依赖任何业务域代码。
+一处有意的偏离：书中建议 shell 尽量用原生 JS、不绑定框架。本方案的基座仍用 Vue，以便与 `modules/*` 共享 `@eap/ui` / `@eap/layout` / `@eap/stores` 单例；为此约束 `portals/portal` 只依赖 `packages/*`，不依赖任何 `modules/*` 代码。
 
 ### 3.3 ta404 demo（`I:\yinhai\demo1.5.2`）的机制与取舍
 
@@ -116,8 +113,7 @@
 
 **沿用**
 
-- MPA 形态：shell + 登录页 + 每个模块一个 HTML，全部业务页面在 iframe 中打开。
-- 标签保活、关闭即释放内存。
+- 门户入口（`index.html` + `login.html`）的 MPA 分离，以及外部/异构应用通过 `iframe` 标签保活与关闭释放。
 - 菜单数据驱动挂载，新增模块只需登记。
 - 集中式构建配置（对应本文的 `@eap/vite-config`）。
 
@@ -125,11 +121,11 @@
 
 | ta404 做法 | 问题 | 本方案 |
 | --- | --- | --- |
-| `top.indexTool.xxx()` 直接访问父窗口对象 | 只能同源；无类型、无版本；子页与门户实现强耦合 | `@eap/app-bridge`：`postMessage` + 版本化信封 + origin 校验，消息种类受限 |
+| `top.indexTool.xxx()` 直接访问父窗口对象 | 只能同源；无类型、无版本；子页与门户实现强耦合 | 同栈 `modules/*` 直接共享基座单例与路由；外部受控 `iframe` 走 `@eap/app-bridge`（`postMessage` + 版本化信封 + origin 校验） |
 | 菜单 `url` 字符串拼 `xxx.html#/route` | 难做权限、深链和 URL 同步 | 结构化 `appId + path` |
-| 模块粒度偏细（系统管理、组织、日志、消息……各一个 HTML） | 每个 iframe 都重复执行 Vue + 组件库，开得越多内存越高 | 按**业务域**拆（见 4.3 粒度规则），域内多个页面走 SPA 路由 |
+| 模块粒度偏细且全走 `iframe`（系统管理、组织、日志……各一个 HTML） | 每个 `iframe` 重复初始化 Vue 与组件库、弹层受限 | 自有同栈模块按业务域拆为 `modules/*`（MF Remote，共享 Vue / `@eap/ui` 单例），仅 DSH 与外部系统走 `iframe` |
 | `pages.json` 组件覆盖机制 | 为“框架产品 + 项目二开”设计，本仓库自持源码无需此层 | 不引入 |
-| 逐页串行 `vite build`，每页独立 `assets-{page}` | 构建慢，vendor 每页重复一份，浏览器缓存无法跨页复用 | **一次多入口构建**：Rollup 自动把 Vue、`@eap/ui` 等抽成共享 chunk，各 iframe 命中同一份 HTTP 缓存 |
+| 逐页串行 `vite build`，每页独立 `assets-{page}` | 构建慢，vendor 每页重复一份，浏览器缓存无法跨页复用 | `modules/*` 独立产出 `remoteEntry.js` 并通过 MF `shared` 协商复用基座的 Vue / `@eap/ui` 单例，支持 Admin 单独热替换升级 |
 
 ---
 
@@ -140,42 +136,51 @@
 ```mermaid
 flowchart LR
   subgraph Browser["浏览器 / 桌面窗口"]
-    L["login.html<br/>登录入口"]
-    subgraph Shell["index.html：App shell（常驻）"]
-      M[菜单 / 多标签 / 偏好]
+    L["portals/portal/src/login/index.html<br/>登录入口"]
+    subgraph Shell["portals/portal/index.html：App 基座（MF Host）"]
+      M[菜单 / 多标签 / 偏好 / MF Runtime]
+      R[同栈动态路由容器]
       F[IframeHost 保活池]
     end
-    F --> D1["iframe: domains/console/<br/>业务域入口"]
-    F --> D2["iframe: domains/&lt;其他业务域&gt;/"]
-    F --> P["iframe: apps/prototype<br/>独立应用"]
+    R -- "registerRemotes + loadRemote<br/>共享 vue / @eap/ui / @eap/stores" --> M0["modules/website（介绍门户）"]
+    R --> M1["modules/admin（平台管理与模块升级）"]
+    R --> M2["modules/console（业务控制台）"]
+    R --> M3["modules/workspace（聊天/Code + @eap/ui 原型器）"]
     F --> W["iframe: DSH 工作台<br/>@deepseek-ai/dsh-web-frontend"]
     F --> X["iframe: 外部工具 / 旧系统"]
   end
+  M0 -- 跳转登录 --> L
   L -- 登录成功跳转 --> Shell
-  Shell <-- "@eap/app-bridge<br/>（初始化 / 导航 / 会话 / 偏好）" --> D1
-  Shell <-- "@eap/app-bridge" --> P
+  M1 & M2 & M3 -- "REST / SSE (/api/eap/*)" --> G[控制面网关<br/>Python MVP → Spring Boot 4 / JDK 25]
+  L -- "REST (/api/eap/*)" --> G
   W -- "/api /api/remote.mux /plugins /connect" --> H[官方 DSH Host]
-  D1 -- "REST / SSE" --> G[控制面网关<br/>target-architecture L3]
-  L -- "REST" --> G
 ```
 
-- **App shell** 拥有：菜单/权限过滤、标签、主题与语言偏好、应用注册表、iframe 生命周期、会话过期处理。不渲染任何业务页面。
-- **业务域入口 / 独立应用** 拥有：自己的路由、页面和业务状态；可以脱离 shell 单独打开（开发调试用）。
-- **DSH 工作台** 拥有：Session、Workspace、RPC、插件全部状态；shell 只控制它的 iframe 何时创建、显示、隐藏，**不与它交换业务状态**。工作台 `bridge: false`，不修改官方代码。
+- **App 基座（`portals/portal`）** 拥有：菜单/权限过滤、多标签、主题与语言偏好、动态模块清单加载器（`@module-federation/runtime`）、`IframeHost`、会话过期处理。不写死业务模块路由。
+- **自有业务模块（`modules/*`）** 拥有：各自独立的 `vite.config.ts`（`defineModuleConfig`）、路由树与页面；打包产出 `remoteEntry.js`，由 `admin` 动态注册版本与回滚，无需重新构建基座；同时支持独立 dev server 调试。
+- **DSH 工作台** 拥有：Session、Workspace、RPC、插件全部状态；基座只通过 `IframeHost` 控制它的创建、显示与隐藏，**不与它交换业务状态**（`bridge: false`）。若 `workspace` 需要复用 `dsh-packages/vue-ui/*` 中的界面能力，**严禁 `modules/*` 直接依赖绑定了 `dsh-client-store` 或 Cordis `ctx` 的包**，必须将需复用的展示组件抽离为无状态纯展示组件放入 `packages/ui`（由 P4 `check:boundaries` 拦截）。
 
 ### 4.2 应用注册表与菜单模型
 
 ```ts
 type AppMount =
-  /** iframe：业务域入口、独立应用、DSH 工作台、外部页面 */
+  /** 同栈 MF 远程模块：modules/*，支持 Admin 动态切换版本与入口 URL */
+  | {
+      kind: "remote-mf";
+      remoteName: string; // 如 "eap_console"
+      entry: string; // 如 "/modules/console/1.0.0/remoteEntry.js"
+      exposedModule: string; // 如 "./entry"
+      version?: string;
+    }
+  /** iframe：DSH 工作台、外部页面或需强隔离的独立页面 */
   | {
       kind: "iframe";
-      entry: string; // 如 "/domains/console/"；工作台等按环境变量解析，见 4.6
-      keepAlive?: boolean; // 隐藏而不销毁
-      singleton?: boolean; // 全局唯一实例（工作台必须 true，避免多条 Host 连接）
-      bridge?: boolean; // 是否期望 app-bridge 握手（自有业务域 true，工作台/外部页面 false）
-      allow?: string; // iframe allow，例如 "clipboard-read; clipboard-write; microphone"
-      sandbox?: string; // 仅对不可信外部页面设置
+      entry: string;
+      keepAlive?: boolean;
+      singleton?: boolean; // 工作台必须 true，避免多条 Host 连接
+      bridge?: boolean; // 外部受控应用 true，工作台/不可信外部页面 false
+      allow?: string;
+      sandbox?: string;
     }
   /** 外链：新窗口或弹窗 */
   | { kind: "link"; href: string; target?: "_blank" | "popup" };
@@ -184,8 +189,8 @@ interface AppManifest {
   id: string;
   title: string;
   icon?: string;
-  /** 来源：门户内业务域入口 / 独立 apps/* / DSH / 外部 */
-  source: "domain" | "app" | "dsh" | "external";
+  /** 来源：同栈动态模块 / 独立 apps/* / DSH / 外部 */
+  source: "module" | "app" | "dsh" | "external";
   mount: AppMount;
   permission?: string;
 }
@@ -201,92 +206,57 @@ interface MenuItem {
 }
 ```
 
-shell URL：`/app/:appId/:path(.*)*`。`IframeHost` 按 `appId` 找到（或创建）iframe，把 `path` 作为业务域内的 hash 路由传入，例如 `/app/console/users/list` → iframe `src = /domains/console/#/users/list`。业务域内部统一用 hash 路由，静态服务器不需要为每个业务域配置 fallback。
+shell URL：`/app/:appId/:path(.*)*`（其中 `appId` 对应 `remote-mf` 模块或 `iframe` 应用）。
+- 当 `mount.kind === "remote-mf"` 时，基座通过 `@module-federation/runtime` 动态加载 `remoteEntry.js` 并将其路由子树挂载进当前 Vue Router（无需 iframe，`@eap/ui` 弹窗/下拉与全局快捷键原生贯通）。
+- 当 `mount.kind === "iframe"` 时（DSH 工作台、外部应用），`IframeHost` 按 `appId` 找到或创建 iframe，把 `path` 作为 hash 路由传入。
 
-### 4.3 业务域粒度规则
+### 4.3 业务模块拆分粒度与独立构建
 
-一个业务域 = 一个 HTML 入口 = 一个 iframe。
+- **平台基座（`portals/portal`）**：包含 `index.html`（MF Host Shell，支持匿名访问的门户落地页路由与登录后工作台壳）与 `src/login/index.html`（独立登录入口）。
+- **可热插拔业务模块（`modules/*`）**：一个业务模块 = 一个独立 MF Remote 包（产出 `remoteEntry.js`），共享基座的 `vue`、`vue-router`、`pinia`、`@eap/ui` 等单例，均可由 `admin` 动态替换升级：
+  - `modules/website`：产品介绍门户（采用类似 `deepseek-harness/website` 风格，使用 `@eap/ui` 与同栈技术实现，而非独立 SSG 站点）；
+  - `modules/admin`：平台级管理与**模块版本治理**（上传/切换/灰度/回滚各业务模块的 `entry` URL 与版本）；
+  - `modules/console`：业务控制台（用户、权限、知识库、规则、专家、审计）；
+  - `modules/workspace`：使用入口（Codex 式聊天/Code + 基于 `@eap/ui` 的 Axure RP 式原型搭建器；若原型画布未来需要独立升级节奏，可按相同 MF Remote 规范拆为 `modules/prototype`）。
+- **热升级与共享依赖红线**：
+  - **共享包兼容红线**：只有当 `modules/*` 的变更**不依赖 `packages/*`（`shared` 单例）新增导出或破坏性 API** 时，才支持由 `admin` 单独热替换升级；一旦 `@eap/ui`、`@eap/stores` 等共享包发生 API 变更，必须同步构建并发布 `portals/portal` 基座。
+  - **样式与缓存隔离**：同栈 `modules/*` 共享同一 `document`，各模块必须使用 `<style scoped>` 或 CSS Modules（禁止裸写全局样式覆盖 `@eap/ui` token）；产物 URL 必须携带版本号或 content hash（如 `/modules/console/1.0.2/remoteEntry.js`）防止强缓存旧入口。
+  - **匿名与鉴权边界**：`modules/website` 标记 `requiresAuth: false`，未登录访问 `/` 时不触发后台会话拦截，也不预加载后台模块的 `remoteEntry.js`。
 
-| 情况 | 处理 |
-| --- | --- |
-| 同一类用户、同一业务目标、页面之间频繁跳转或共享数据 | 放在同一业务域，用域内路由 |
-| 面向不同用户群或权限边界（如登录 vs 管理） | 拆成不同业务域 |
-| 依赖明显更重（画布、编辑器、图表大屏），或需要独立发布节奏 | 拆成独立业务域；需要独立部署时升级为独立 `apps/*` |
-| 两个视图需要共享大量实时状态 | **不要拆**进两个 iframe；合并为一个业务域 |
-| 只是菜单分组不同 | 不构成拆分理由；菜单分组与业务域无需一一对应，多个菜单项可指向同一业务域的不同 `path` |
+### 4.4 IframeHost（保活池，仅用于 DSH 工作台与外部应用）
 
-默认起点：`console`（管理控制台）作为第一个业务域入口；`prototype`（原型画布）作为独立应用。
+- 仅对 `kind: "iframe"` 的应用启用（主要是 `dsh-workbench` 与外部系统）；同栈 `modules/*` 不走 `IframeHost`。
+- 以 `appId`（`singleton`）或 `appId + 实例键` 为 key 缓存 iframe；工作台固定保活。
+- **隐藏方式需要 PoC-1**：对比 `display:none` 与 `visibility:hidden` + 绝对定位移出视口，确保工作台 WebSocket 心跳与流式渲染不被节流。
+- 组件放在 `portals/portal/src/shell/frame/`；出现第二个消费者再提取到 `packages/`。
 
-### 4.4 IframeHost（保活池）
+### 4.5 `@eap/app-bridge`（仅用于 `iframe` 应用）
 
-- 以 `appId`（`singleton`）或 `appId + 实例键` 为 key 缓存 iframe；切换标签只切换可见性，关闭标签销毁 iframe。
-- 设置保活上限（建议 5），超出时按 LRU 销毁非 `singleton` 的 iframe；工作台固定保活。全部业务页面都走 iframe 后，这个上限是内存的主要控制手段。
-- **隐藏方式需要 PoC**：浏览器可能对 `display:none` 或后台 iframe 的计时器/渲染节流，工作台的 WebSocket 心跳和流式渲染可能受影响；必要时改用 `visibility:hidden` + 绝对定位移出视口。
-- 业务域加载失败或握手超时，只在该标签显示错误页和“重新加载”，不影响 shell 和其他业务域。
-- 组件放在 `apps/portal/src/shell/frame/`；出现第二个消费者再提取到 `packages/`（与现有“满足条件才提取包”的规则一致）。
+同栈 `modules/*` 直接通过 `@eap/stores`、`vue-router` 与共享 `@eap/ui` 协作，**不需要走 `app-bridge`**；`@eap/app-bridge` 仅保留给未来接入的受控 `iframe` 外部应用（纯 TypeScript、无 Vue 依赖）。
 
-### 4.5 `@eap/app-bridge` 通信协议
-
-纯 TypeScript、无 Vue 依赖，shell 用 `createHostBridge()`，业务域用 `createChildBridge()`；业务域不在 iframe 中时（`window.parent === window`），`createChildBridge()` 退化为本地实现，便于单独开发。
-
-```ts
-interface BridgeEnvelope<T = unknown> {
-  channel: "eap:app-bridge";
-  v: 1;
-  id: string; // 消息 ID
-  replyTo?: string; // 回复时填请求的 id
-  error?: string; // 请求失败时的回复
-  appId: string;
-  type: string; // 回复沿用请求的 type
-  payload?: T;
-}
-```
-
-消息种类是**封闭集合**，只覆盖 shell 职责，不承载业务数据：
-
-| 方向 | 消息 | 用途 |
-| --- | --- | --- |
-| 子 → shell（请求） | `app:ready` | 握手；shell 的回复即初始上下文（主题、语言、非敏感用户信息），即原先设想的 `context:init`，不再单独推送，避免子应用监听晚于推送 |
-| 子 → shell | `route:changed` | shell 用 `history.replaceState` 同步地址栏，支持深链 |
-| 子 → shell | `tab:open` / `tab:close` / `tab:title` | 替代 ta404 的 `top.indexTool.openTabMenu` 等 |
-| 子 → shell | `session:expired` | shell 统一跳 `login.html` |
-| 子 → shell（请求） | `confirm` | 少数必须覆盖全屏的确认框交给 shell 渲染；回复 `{ confirmed }` |
-| shell → 子 | `theme:changed` / `locale:changed` | 偏好同步（子应用经 `@eap/preferences` 应用） |
-| shell → 子 | `route:navigate` / `app:refresh` | 菜单跳转、刷新当前业务域 |
-| shell → 子 | `app:activated` / `app:deactivated` | 业务域可暂停轮询等 |
-
-边界规则：
-
-- **业务域之间不经 shell 转发业务数据**。跨业务域需要的数据通过后端 API 获取，或通过 `tab:open` 的 `path` / 查询参数传递标识（例如打开“用户详情”只传用户 ID）。新增消息类型需要更新本文，并说明为什么不能用 API 或 URL 解决。
-- 只接受 `event.source === iframe.contentWindow` 且 `event.origin` 在注册表白名单内的消息；用 zod 校验 `payload`（`zod` 已在 catalog）。`postMessage` 的 targetOrigin 始终是登记的精确 origin，不允许 `"*"`；被丢弃的消息通过 `onDrop(reason)` 上报；请求默认 10 秒超时，`dispose()` 时拒绝所有未完成请求。
-- 消息里**不传凭据或 token**；认证依赖同源 Cookie 或控制面会话。
-- 请求带超时；未知 `type` 和不兼容 `v` 直接丢弃并记日志。
-
-后续若确需工作台参与（例如 shell 展示“工作台有待审批”角标），应写一个 DSH **客户端插件**订阅官方 Store 再发 bridge 消息，放在 `dsh-packages/` 并遵守插件边界；不修改 Core / `client/web`。这一项不在首版范围。
+- **原型 → 工作台交接深链**（衔接 [target-architecture](target-architecture.md) §4.4）：`modules/workspace` 内的原型搭建器提交交接并由控制面创建 `isSeeded: true` 会话后，直接调用基座路由跳转到 `workbench` 并传入只读会话定位参数（如 `?sessionId=...`）；工作台保持 `bridge: false` 与官方入口零改动。
 
 ### 4.6 会话、主题与语言
 
-- **会话**：`login.html` 负责登录，成功后跳转 `index.html`；shell 启动时校验会话，失效则回到 `login.html`。业务域通过同源 Cookie 或控制面会话访问 API，会话数据存放在 shell 一侧，业务域不各自持久化 token。DSH Host 自有的 `/?token=` 交换流程保持不变，开发期 shell 打开工作台时在 `entry` 上带 token 参数，生产由网关处理，具体见 PoC-2。
-- **主题/语言**：shell → 业务域经 bridge 同步。DSH 工作台使用自己的 `ui-theme` 与设置页，首版**不同步**，避免为门户改官方 UI；后续评估能否通过官方设置 API 对齐。
+- **会话**：`portals/portal/src/login/index.html` 负责登录（开发与构建均通过 `/login.html` 或 `/login` 访问），成功后跳转 `index.html`；基座启动时校验会话，失效则回到 `/login.html`。同栈 `modules/*` 直接复用同源 Cookie / 控制面会话。DSH Host 自有的 `/?token=` 交换流程保持不变，见 PoC-2。
+- **主题/语言**：同栈 `modules/*` 直接共享基座 `@eap/preferences` 与 `@eap/theme` 单例，实时同步；DSH 工作台使用自己的 `ui-theme` 与设置页，首版不同步。
 
-### 4.7 部署拓扑
+### 4.7 部署拓扑与 Admin 动态升级链路
 
 生产推荐**同源**部署（由控制面网关或静态服务器反代）：
 
 | 路径 | 指向 | 说明 |
 | --- | --- | --- |
-| `/`、`/index.html` | `apps/portal/dist/index.html` | App shell |
-| `/app/*` | fallback 到 `apps/portal/dist/index.html` | shell 的 history 路由 |
-| `/login.html` | `apps/portal/dist/login.html` | 登录入口 |
-| `/domains/<id>/` | `apps/portal/dist/domains/<id>/index.html` | 业务域入口，域内 hash 路由，无需额外 fallback |
-| `/portal-assets/*` | `apps/portal/dist/portal-assets/` | 各入口共享的 chunk 与静态资源 |
-| `/apps/prototype/` | `apps/prototype/dist` | 独立应用，`base` 由 `VITE_BASE` 决定 |
-| `/workbench/` | 反代到 DSH Host 的 `/` | Host 注入 `__DSH_BOOT__`；工作台构建是 `base: "./"`，资源会落在 `/workbench/assets/…` |
-| `/api`、`/api/remote.mux`（WS）、`/plugins`、`/connect`、`/open-in-app` | DSH Host | 工作台以根路径绝对访问这些地址（见 `apps/web/vite.config.ts` 的 dev proxy），因此反代必须保留在根路径；控制面 API 使用独立前缀（如 `/api/eap`）避免冲突 |
+| `/`、`/app`、`/app/*`、`/index.html` | `portals/portal/dist/index.html` | App 基座（MF Host，含共享 `vue` / `@eap/ui` chunk，`/` 可默认挂载 `modules/website`） |
+| `/login.html`、`/login` | `portals/portal/dist/login.html` | 登录入口（源码位于 `src/login/index.html`，通过 `@eap/vite-config` 别名映射） |
+| `/modules/<id>/<version>/*` | 各 `modules/<id>/dist` 静态产物 | **由 Admin 动态上传/切换版本的 MF Remote 产物（含 `remoteEntry.js`）**，不随基座重发 |
+| `/api/eap/*` | 控制面网关（Python MVP → **Spring Boot 4 + JDK 25**） | 统一业务 API、SSE、以及 `GET /api/eap/portal/modules` 模块版本清单 |
+| `/workbench/` | 反代到 DSH Host 的 `/` | DSH 工作台（`iframe`），Host 注入 `__DSH_BOOT__` |
+| `/api`、`/api/remote.mux`（WS）、`/plugins`、`/connect`、`/open-in-app` | DSH Host | 工作台以根路径绝对访问这些地址，反代保留在根路径，与 `/api/eap/*` 隔离 |
 
-上游 `packages/host/webserver/src` 中未发现 `X-Frame-Options` / `frame-ancestors`，也没有 base path 配置（本轮源码检索结果），所以工作台**可以被嵌入**，但**不能直接改挂在子路径**，只能靠上表的反代组合；能否跑通见 PoC-2。
+上游 `packages/host/webserver/src` 中未发现 `X-Frame-Options` / `frame-ancestors`，也没有 base path 配置，所以工作台**可以被嵌入**，但**不能直接改挂在子路径**，只能靠上表的反代组合；能否跑通见 PoC-2。若 PoC-2 实测发现工作台内部存在跳转 `/` 的逻辑（导致 iframe 内套娃加载）或 Cookie/API 鉴权互相污染，生产备选方案为**同站不同子域名**（如门户 `portal.eap.local` + 工作台 `workbench.eap.local`，同站 Cookie 设置主域共享）。
 
-开发期：门户一个 Vite dev server 同时托管 `index.html`、`login.html` 和全部 `domains/*/index.html`（Vite 原生支持多页面开发）；工作台不做子路径反代，`VITE_WORKBENCH_URL` 直接指向 `vp run dev` 启动的工作台地址（`localhost` 不同端口属于同站，Cookie 可用），避免工作台 HMR 经过二次代理。
+开发期：`portals/portal` 与需要联调的 `modules/*` 各自启动 dev server，基座通过 `@module-federation/runtime` 连接本地或远端 `remoteEntry.js`（未联调的模块可直接指向已发布的测试版本地址）；工作台仍由 `VITE_WORKBENCH_URL` 直连 `vp run dev`。
 
 ### 4.8 桌面端（已定：先 D1，再 D2）
 
@@ -298,7 +268,7 @@ interface BridgeEnvelope<T = unknown> {
 | D2（目标） | 主窗口加载门户；工作台作为 `WebContentsView` 叠放在内容区（桌面已在 `platform-view.ts` 使用 `WebContentsView`） | **随后推进**：体验统一，需要窗口布局改造与 PoC |
 | D3 | 开启 `nodeIntegrationInSubFrames` 让 preload 进 iframe | **不采用**：preload 会进入所有子 frame，包括外部页面 |
 
-D1 要求门户注册表能区分运行环境：桌面端把工作台的 `mount` 换成“聚焦宿主窗口”的动作，Web 端仍是 iframe。
+D1 要求门户注册表能区分运行环境：桌面端把工作台的 `mount` 换成“聚焦宿主窗口”的动作，Web 端仍是 iframe。长期演进需与 [target-architecture](target-architecture.md) §4.5 的 **Local Host** 形态裁决（LK-23）协同：桌面端壳（`apps/desktop`）短期承担 D1/D2 窗口承载，长期按阶段 1.5 ADR 决定是内置 Local Host 守护进程还是与其独立并行。
 
 ---
 
@@ -308,75 +278,69 @@ D1 要求门户注册表能区分运行环境：桌面端把工作台的 `mount`
 
 ```text
 frontend/
-├── apps/                          # 只放自有应用（可独立构建/部署）
-│   ├── portal/                    # 新：MPA 门户 @eap/portal（shell + login + 业务域入口）
-│   └── prototype/                 # 改造为可运行的独立应用 @eap/prototype
+├── portals/                       # 新：平台基座父级目录（MF Host）
+│   └── portal/                    # @eap/portal（Shell + login.html + MF Runtime + IframeHost）
+├── modules/                       # 新：可热插拔同栈业务模块父级目录（MF Remote，支持 Admin 动态升级）
+│   ├── website/                   # @eap/module-website（类似 deepseek-harness/website 风格的介绍门户）
+│   ├── admin/                     # @eap/module-admin（平台管理 + 模块版本注册/切换/回滚）
+│   ├── console/                   # @eap/module-console（业务控制台）
+│   └── workspace/                 # @eap/module-workspace（Codex 式聊天/Code + 基于 @eap/ui 的 Axure 式原型搭建器）
+├── apps/                          # P4 迁出前的 DSH 宿主入口（P4 后可按需清空或仅留独立非基座应用）
 ├── dsh-packages/
-│   ├── apps/                      # P4 迁入：DSH 宿主入口
+│   ├── apps/                      # P4 迁入：DSH 宿主入口（web / desktop / desktop-host）
 │   │   ├── web/                   # @deepseek-ai/dsh-web-frontend（包名不变）
 │   │   ├── desktop/               # @deepseek-ai/dsh-desktop（包名不变）
 │   │   └── desktop-host/          # 仍排除出 workspace
-│   ├── client/ … vue-ui/ …        # 不变
+│   ├── bundle/ client/ vue-ui/ extensions/ experimental/ host/ test-support/   # DSH 四层覆盖包（可被选择性复用）
 ├── internal/
-│   ├── vite-config/               # 新：@eap/vite-config（自有应用/库，MPA 多入口）
+│   ├── vite-config/               # 扩展：definePortalConfig（MF Host + MPA）/ defineModuleConfig（MF Remote）/ defineLibraryConfig
 │   ├── dsh-pack/                  # 不变：DSH 工作台与客户端插件构建、Host 联调
 │   ├── dsh-overrides/             # 不变
 │   ├── lint-configs/              # 不变
 │   ├── node-utils/                # 小幅扩展（readPackageJSON 等）
 │   └── tsconfig/                  # 小幅扩展（web-app 预设可复用 vue-app.json）
-└── packages/
-    ├── app-bridge/                # 新：@eap/app-bridge
-    ├── access/                    # 新：@eap/access（应用注册表/菜单/权限类型与过滤）
-    ├── layout/ ui/ theme/ utils/ preferences/ stores/ transport/ api-client/   # 保留并开始被消费
+└── packages/                      # 共享基础包（在 MF 中作为 singleton shared，不直接作为业务模块）
+    ├── app-bridge/                # 保留给外部受控 iframe 应用
+    ├── access/                    # 扩展：支持 remote-mf / iframe / link 注册表与权限过滤
+    ├── layout/ ui/ theme/ utils/ preferences/ stores/ transport/ api-client/
 ```
 
-### 5.2 `apps/` 逐项处置
+### 5.2 `apps/`、`portals/`、`modules/` 逐项处置
 
-| 现有 | 处置 | 时机 | 备注 |
+| 目录 | 处置 | 时机 | 备注 |
 | --- | --- | --- | --- |
-| `apps/portal`（新） | MPA 门户，结构见 5.3 | P2 | — |
-| `apps/console` | 并入门户，成为第一个业务域 `apps/portal/domains/console/`；迁移后删除占位包 `@eap/console` | P2 | 现有内容只有一行 `APP_ID`，没有可迁移代码 |
-| `apps/prototype` | 补 `index.html`、`vite.config.ts`（`@eap/vite-config`）、`src/{main.ts,app.vue,router}`，接入 `createChildBridge`，作为独立应用挂进 shell | P2 | 原型画布依赖重、可能独立发布；若评估后与门户同发布，可降级为 `domains/prototype/`（参见 [target-architecture](target-architecture.md) §8.4） |
-| `apps/web` | 保留包名，作为 shell 中的 `workbench`（`source: "dsh"`）；P4 迁到 `dsh-packages/apps/web` | P4 | 包名不能改：桌面端按 `node_modules/@deepseek-ai/dsh-web-frontend/dist` 取产物，workspace overrides 也按包名。当前约 61 个文件引用 `apps/web` 路径（含 `internal/dsh-pack/src/dev-web.ts`、`dev-desktop.ts`、`client-build-environment.ts`、`dev-web-host-plugin.mjs`、两个 lint 配置），迁移需一次性改完并跑全量验证 |
+| `portals/portal`（新） | MF Host 门户基座（Shell + `login.html`） | P2 | 由原规划 `apps/portal` 调整至此 |
+| `modules/admin`（新） | 平台管理与模块版本动态切换/升级入口（MF Remote） | P2 | — |
+| `modules/console`（替换原 `apps/console`） | 业务控制台（MF Remote）；迁移后删除占位包 `@eap/console` | P2 | 现有 `apps/console` 只有一行 `APP_ID` |
+| `modules/workspace`（整合原 `apps/prototype`） | 使用入口：Codex 式聊天/Code + 基于 `@eap/ui` 的 Axure RP 式原型搭建器（MF Remote）；迁移后删除占位包 `@eap/prototype` | P2 | 若原型器后续需独立发布节奏，可随时拆为 `modules/prototype` |
+| `modules/website`（新） | 类似 `deepseek-harness/website` 风格的介绍门户（MF Remote，纳入基座并支持 Admin 热升级） | P2/P3 | 置于 `modules/` 下复用 `@eap/ui` 与同栈技术，非独立 SSG 站点 |
+| `apps/web` | 保留包名，作为基座中的 `dsh-workbench`（`kind: "iframe"`）；P4 迁到 `dsh-packages/apps/web` | P4 | 包名不能改；约 61 个文件引用 `apps/web` 路径，门户跑通后一次性迁出 |
 | `apps/desktop` | 保留；P4 迁到 `dsh-packages/apps/desktop`；桌面集成按 4.8 | P4 / P5 | 约 74 个文件引用 `apps/desktop` 路径 |
 | `apps/desktop-host` | 随 desktop 迁移，继续排除出 workspace | P4 | 维持上游原样复用 |
 
-**P4 为什么放在门户跑通之后**：迁目录只改善可读性，不产生功能；而它牵动 `dsh-pack` 联调脚本、lint 配置、桌面打包测试与大量文档路径。先让门户跑通，再一次性迁移，风险最低。
+**P4 为什么放在门户跑通之后**：在完整 EAP 规划中，DSH 原生完整界面后续可能不会直接使用（理想情况下仅复用部分界面模块），将 DSH 宿主入口收归 `dsh-packages/apps/` 有利于保持 `apps/`、`portals/`、`modules/` 分界清晰。但该迁移牵动 `dsh-pack` 联调脚本、lint 配置、桌面打包测试与大量文档路径，因此先让门户跑通，再一次性迁移，风险最低。
 
-### 5.3 `apps/portal` 结构
+### 5.3 `portals/portal` 与 `modules/*` 结构
 
 ```text
-apps/portal/
-├── index.html                    # App shell 入口 → /src/shell/main.ts
-├── login.html                    # 登录入口 → /src/login/main.ts
-├── domains/
-│   └── console/
-│       └── index.html            # 业务域入口 → /src/domains/console/main.ts
-├── vite.config.ts                # defineConfig(async () => ({ application: { pages: … }, vite: {…} }))
-├── .env / .env.development / .env.production   # VITE_APP_TITLE、VITE_BASE、VITE_PORT、VITE_WORKBENCH_URL …
-├── src/
-│   ├── shell/
-│   │   ├── main.ts / app.vue
-│   │   ├── router/               # /app/:appId/:path(.*)*、首页、无权限、404
-│   │   ├── registry.ts           # AppManifest[]：业务域 / prototype / workbench / 外链
-│   │   ├── menus/                # MenuItem 树（首版静态，见第 8 节）
-│   │   ├── layouts/              # 基于 @eap/layout AppShell + 标签栏
-│   │   └── frame/                # IframeHost、保活池、bridge 宿主
-│   ├── login/
-│   │   └── main.ts / app.vue     # 只依赖 @eap/ui、@eap/transport，不加载 shell 代码
-│   ├── domains/
-│   │   └── console/
-│   │       ├── main.ts / app.vue # createChildBridge + 域内 hash 路由
-│   │       ├── router/
-│   │       └── views/
-│   ├── mocks/                    # MSW handlers（菜单、用户、业务域接口）
-│   └── locales/
-└── tests/                        # 单测 + Playwright E2E
+portals/portal/
+├── index.html                    # App 基座入口（MF Host）→ /src/shell/main.ts
+├── vite.config.ts                # definePortalConfig（MF Host + shared 单例 + MPA index/login）
+└── src/
+    ├── shell/                    # 路由、@module-federation/runtime 加载器、@eap/layout、IframeHost
+    ├── login/                    # index.html + main.ts / App.vue，只依赖 @eap/ui、@eap/transport
+    └── mocks/                    # MSW handlers（静态模块清单 /api/eap/portal/modules、菜单、用户）
+
+modules/<name>/                   # admin / console / workspace
+├── vite.config.ts                # defineModuleConfig（MF Remote，产出 remoteEntry.js，shared 声明与基座一致）
+└── src/
+    ├── entry.ts                  # 导出 { id, routes, menus, setup } 供基座动态注册
+    └── views/
 ```
 
-约束：`src/shell`、`src/login`、`src/domains/*` 之间**禁止互相 import**，只能依赖 `packages/*`；用 lint 规则或 `check:boundaries` 校验，避免多入口在源码层重新耦合成单体。
+约束：`portals/portal` 与 `modules/*` 之间**禁止在源码层直接互相 import**，只能共同依赖 `packages/*`（**禁止 `modules/*` 直接依赖绑定了 `dsh-client-store` 或 Cordis `ctx` 的 `dsh-packages/*`，需复用的展示组件应抽离至 `packages/ui`**）；用 lint `no-restricted-imports` / `check:boundaries` 校验，确保每个 `modules/*` 可独立编译、独立通过 Admin 热替换升级。
 
-依赖：`vue`、`vue-router`（需加入 catalog，目前 catalog 中没有）、`pinia`（已有）、`msw`（开发依赖，需加入 catalog）、`@eap/{ui,layout,theme,preferences,stores,access,app-bridge,transport}`。
+依赖：`vue`、`vue-router`、`pinia`、`@module-federation/vite`、`@module-federation/runtime`、`msw`（开发依赖，均需加入 catalog）。
 
 ### 5.4 `internal/vite-config`（`@eap/vite-config`）
 
@@ -396,7 +360,7 @@ internal/vite-config/
     │   └── library.ts        # 包级配置：jsdom 测试、coverage
     ├── utils/
     │   ├── env.ts            # loadApplicationEnv：VITE_BASE / VITE_PORT / VITE_DEV_HOST / VITE_PROXY（JSON → server.proxy），非法值直接报错
-    │   └── pages.ts          # 多入口：按 glob 收集 HTML → build.rolldownOptions.input，key 保留目录（domains/console/index）
+    │   └── pages.ts          # 多入口：按 glob 收集 HTML → build.rolldownOptions.input（如 index.html / login.html）
     └── plugins/              # P2 起按消费者加入
         ├── index.ts          # loadApplicationPlugins / loadLibraryPlugins（条件插件 ConditionPlugin）
         ├── app-loading/      # 首屏 loading 注入（参考 vben inject-app-loading），可按入口开关
@@ -411,13 +375,20 @@ internal/vite-config/
 **使用示例**
 
 ```ts
-// apps/portal/vite.config.ts
-import { defineConfig } from "@eap/vite-config";
+// portals/portal/vite.config.ts
+import { definePortalConfig } from "@eap/vite-config";
 
-export default defineConfig(async () => ({
+export default definePortalConfig(async () => ({
   application: {
-    // 收集 index.html、login.html 与 domains/*/index.html；产物保持相同目录结构
-    pages: ["index.html", "login.html", "domains/*/index.html"],
+    // 收集基座 index.html 与独立登录页 src/login/index.html（输出与访问路径为 /login.html）
+    pages: {
+      index: "index.html",
+      login: "src/login/index.html",
+    },
+  },
+  federation: {
+    name: "eap_portal",
+    shared: ["vue", "vue-router", "pinia", "@eap/ui", "@eap/theme", "@eap/stores"],
   },
   vite: {
     build: { assetsDir: "portal-assets" },
@@ -451,9 +422,8 @@ export default defineLibraryConfig(() => ({
 
 **适用边界（必须遵守）**
 
-- `@eap/vite-config` 只服务 `apps/{portal,prototype}` 和 `packages/*`。
-- `apps/web`（DSH 工作台）**不用**它：其 Host 桥接、`rejectStandaloneServe`、Vue 共享身份、vendor 分包都是工作台契约，继续留在自身 `vite.config.ts` 与 `@eap/dsh-pack`。可选优化：把这些插件从 `apps/web/vite.config.ts` 提到 `@eap/dsh-pack/vite`，让配置变短，但行为不变。
-- `dsh-packages/**` 客户端插件继续用 `@eap/dsh-pack/pack.client` 的 `clientBundle`。
+- `@eap/vite-config` 只服务 `portals/*`、`modules/*` 和 `packages/*`。
+- `apps/web`（DSH 工作台）与 `dsh-packages/**` **绝对不用**它，也**不接入** `@module-federation/vite`：其 Host 桥接、`rejectStandaloneServe`、Vue 共享身份、vendor 分包都是工作台契约，继续留在自身 `vite.config.ts` 与 `@eap/dsh-pack`。
 
 ### 5.5 `packages/` 处置
 
@@ -461,24 +431,24 @@ export default defineLibraryConfig(() => ({
 | --- | --- |
 | `@eap/ui`、`@eap/theme`、`@eap/utils` | 保留，由 shell、登录页和各业务域消费 |
 | `@eap/layout` | `AppShell` 用于 shell；补标签栏、菜单区布局；另提供业务域页面骨架（`PageHeader` 等已有）。IframeHost 首版不放这里 |
-| `@eap/stores` | shell 的用户、菜单、标签、偏好 Pinia store；业务域各自创建自己的 Pinia 实例，**不跨 iframe 共享 store**；**不放任何 DSH Session/Workspace 状态** |
-| `@eap/preferences` | 主题/语言持久化；业务域通过 bridge 接收变化 |
+| `@eap/stores` | 基座与同栈 `modules/*` **共享同一 Pinia 单例**（用户、菜单、标签、偏好）；仅外部受控 `iframe` 不共享 store；**不放任何 DSH Session/Workspace 状态** |
+| `@eap/preferences` | 主题/语言持久化；同栈 `modules/*` 共享基座单例实时响应，仅外部受控 `iframe` 通过 `app-bridge` 接收变化 |
 | `@eap/transport`、`@eap/api-client` | 保持“浏览器 ↔ 控制面”职责，不直连 DSH 引擎；控制面落地前由 MSW 提供同形接口（第 8 节） |
-| `@eap/app-bridge`（新） | 4.5 的协议、宿主端与子应用端实现、zod schema |
-| `@eap/access`（新） | `AppManifest`、`MenuItem` 类型，权限过滤，菜单 ↔ `appId + path` 解析 |
+| `@eap/app-bridge`（新） | 4.5 的协议、宿主端与子应用端实现、zod schema（仅用于外部受控 `iframe` 应用） |
+| `@eap/access`（新） | `AppManifest`、`MenuItem` 类型，权限过滤，菜单 ↔ `appId + path` 解析，**统一定义 `RemoteModuleEntry` TypeScript 契约**（`dts: false` 下由基座与 `modules/*/src/entry.ts` 共同实现，交由 `vue-tsc -b` 静态校验） |
 
 ### 5.6 workspace 与根脚本
 
-- `pnpm-workspace.yaml` 的 `packages` 现在已经包含 `apps/*`、`internal/*`、`packages/*`，P1–P3 **无需改动**；P4 增加 `dsh-packages/apps/*` 与 `!dsh-packages/apps/desktop-host`，移除 `!apps/desktop-host`。
-- catalog 增加 `vue-router`、`msw`：P2 随 `apps/portal` 一起加入，没有消费者前不加。
+- `pnpm-workspace.yaml` 与根 `package.json` 的 `workspaces` 新增 `portals/*`、`modules/*`；P4 增加 `dsh-packages/apps/*` 与 `!dsh-packages/apps/desktop-host`，移除 `!apps/desktop-host`。
+- catalog 增加 `vue-router`、`msw`、`@module-federation/vite`、`@module-federation/runtime`：P2 随 `portals/portal` 与 `modules/*` 一起加入。
 - 根 `package.json` 新增脚本（名称可再议）：
 
 | 脚本 | 内容 |
 | --- | --- |
-| `dev` | 保持一条命令：受管 Host + 工作台 watcher（现有 `dsh-pack dev`）+ 门户 dev server（并行，沿用 `dsh-overrides run-parallel`） |
-| `dev:portal` | 只起门户（shell + login + 全部业务域入口）与独立自有应用 |
-| `dev:ui` | 门户 + MSW，不起 Host；工作台标签显示“Host 未启动” |
-| `build:apps` | `vp run --filter "./apps/*" build`（不含 DSH 宿主） |
+| `dev` | 保持一条命令：受管 Host + 工作台 watcher（现有 `dsh-pack dev`）+ 基座及模块 dev server（并行，沿用 `dsh-overrides run-parallel`） |
+| `dev:portal` | 只起 `portals/portal` 与 `modules/*` |
+| `dev:ui` | 基座 + 模块 + MSW，不起 Host；工作台标签显示“Host 未启动” |
+| `build:portal` | `vp run --filter "./portals/*" --filter "./modules/*" build`（独立于 DSH 构建） |
 
 ---
 
@@ -489,11 +459,16 @@ export default defineLibraryConfig(() => ({
 | 阶段 | 内容 | 退出条件 |
 | --- | --- | --- |
 | P1 构建基础 | `internal/vite-config` + 单测（环境变量解析、auto 判定、合并顺序、MPA 入口收集）；`packages/layout`、`packages/ui` 切换到 library 配置 | `vp run check:fast` 通过；两个包原有单测不减少且通过 |
-| P2 门户 MVP | `apps/portal`（shell、`login.html`、`domains/console`）、`@eap/app-bridge`、`@eap/access`、MSW 静态菜单；`apps/prototype` 变为可运行独立应用；删除 `apps/console` 占位；`dev:portal`、`dev:ui` | 单测：bridge origin/source 拒绝、超时、版本不兼容丢弃、未登记消息类型丢弃；E2E：未登录只加载 `login.html`、登录后进 shell、菜单开标签、切换保持业务域状态、LRU 回收、关闭释放、深链恢复、业务域单独打开可用、业务域崩溃隔离；构建产物中 Vue / `@eap/ui` 只出现一份共享 chunk |
-| P3 嵌入工作台 | 开发期 `VITE_WORKBENCH_URL` 直连；生产同源反代 PoC（PoC-1/2）；`dev` 一条命令拉起 Host + 工作台 + 门户 | 真实 Host E2E：iframe 内发送消息、审批、取消、切走标签后重连/流不中断、`failed to import = 0`、`PAGE_ERRORS []`；工作台原有 E2E 不受影响 |
-| P4 目录收敛 | `apps/{web,desktop,desktop-host}` → `dsh-packages/apps/`；修正所有路径引用与文档 | 全量 `vp run build`、`check:fast`、工作台 E2E、桌面打包测试（`pack-local-packages.spec.ts` 等）通过 |
+| P2 基座与 MF 模块 MVP（含前置 PoC-1/2） | `internal/vite-config` 补齐 `definePortalConfig` / `defineModuleConfig`；扩展 `@eap/access`（`remote-mf` 与 `RemoteModuleEntry` 契约）；更新 `oxlint` 对 `portals/*`、`modules/*` 放行 `@eap/vite-config`；落地 `portals/portal`（MF Host + `login.html`）、`modules/{admin,console,workspace}`（MF Remote）及 MSW 模块清单；删除 `apps/{console,prototype}` 占位；**并行验证 PoC-MF（含 `@eap/ui` / `vue-router` / `pinia` 在 MF dev 模式下的 HMR）及 PoC-1/2（工作台隐藏节流与反代）** | 单测：`@eap/access` `remote-mf` 清单解析；`vue-tsc -b` 通过 `RemoteModuleEntry` 契约校验；E2E：未登录只加载 `login.html`（或匿名访问 `/` 仅加载 `website`）、登录后基座动态拉取并挂载 `admin`/`console`/`workspace`、`@eap/ui`（`reka-ui` 弹层 / `vxe-table` 样式）全屏无裁切且 dev HMR 稳定、Admin 切换模块版本 URL 后基座无需重编即可生效；产出 PoC-MF 与 PoC-1/2 结论 |
+| P3 嵌入工作台与介绍门户 | 落地 `modules/website` 介绍门户；工作台按 PoC-2 结论落地生产同源/同站反代；打通 `modules/workspace` 原型 → `workbench` 只读深链；`dev` 一条命令拉起 Host + 工作台 + 基座 | 真实 Host E2E：iframe 内发送消息、审批、取消、切走标签后重连/流不中断、`failed to import = 0`、`PAGE_ERRORS []`；`modules/website` 可独立打包并热替换；工作台原有 E2E 不受影响 |
+| P4 目录收敛与边界校验 | `apps/{web,desktop,desktop-host}` → `dsh-packages/apps/`；修正所有路径引用与文档；补齐 `check:boundaries`（禁止 `portals/*` 与 `modules/*` 交叉源码 import，**禁止 `modules/*` 直接依赖绑定 DSH 运行时的包**，禁止 `dsh-packages/` 引入 MF） | 全量 `vp run build`、`check:fast`、边界校验、工作台 E2E 与桌面打包测试（`pack-local-packages.spec.ts` 等）通过 |
 | P5 桌面集成 | D1（门户独立视图、工作台菜单项聚焦主窗口）→ D2 PoC（4.8） | D1：桌面启动链路与 `dshDesktopBoot` 不受影响、门户视图可开关；D2：PoC 报告 + 更新流程回归 |
-| P6 接入控制面 | 控制面落地后，MSW handler 逐个替换为 `@eap/transport` / `@eap/api-client` 调用 | 菜单与权限来自控制面；MSW 仅保留给 `dev:ui` 与测试 |
+| P6 接入控制面 | 前期接 Python 控制面，后期切换 **Spring Boot 4 + JDK 25** 控制面；MSW handler 逐个替换为 `/api/eap/*` `@eap/transport` / `@eap/api-client` 调用 | 菜单、权限与模块版本注册表来自控制面；后端切换前端零修改；MSW 仅保留给 `dev:ui` 与测试 |
+
+**P2 建议落地顺序**：
+1. **收口准备**：（文档 §3.3、§5.5 已清理）在 `@eap/access` 补充 `RemoteModuleEntry` 接口与 `remote-mf` 注册表类型及单测。
+2. **基建扩展**：扩展 `internal/vite-config`（新增 `definePortalConfig` / `defineModuleConfig`，内置 `dts: false` 与 Remote 占位 `index.html` 约定），同步更新 `pnpm-workspace.yaml`、根 `package.json` `workspaces` 与 `oxlint` 放行范围（加入 `portals/*`、`modules/*`）。
+3. **最小骨架与三项核心验证**：搭建 `portals/portal` + `modules/console` 最小骨架，优先跑通 `@eap/ui` + `pinia` 的 MF Dev HMR，并并行完成 **PoC-1（工作台隐藏节流）** 与 **PoC-2（`/workbench/` 反代 vs 同站子域名）**，确认无误后再全面铺开 `admin`、`workspace`、`website` 页面开发。
 
 **进展（2026-12-21，准备性工作，未接入任何运行路径）**
 
@@ -508,14 +483,14 @@ export default defineLibraryConfig(() => ({
 
 | 编号 | 项目 | 当前状态 | 验证方式 |
 | --- | --- | --- | --- |
-| PoC-1 | 隐藏 iframe 中工作台的 WebSocket 心跳、流式渲染、计时器是否被节流 | unverified | 切走标签 10 分钟后回切，检查连接与流；对比 `display:none` 与 `visibility:hidden` |
-| PoC-2 | 同源反代 `/workbench/` + 根路径 `/api`、`/plugins`、`/connect` 能否完整启动工作台，token 交换的 Cookie 路径是否覆盖 | unverified（已确认上游 webserver 无 frame 拦截头、无 base path 配置） | 本地 Nginx/Caddy 或网关原型 + 真实 Host E2E |
+| PoC-1 | 隐藏 iframe 中工作台的 WebSocket 心跳、流式渲染、计时器是否被节流 | **短期切屏 passed（2026-12-23）；10 分钟长时待测** | 真实 DSH Host iframe 实测 2s 内 `display:none` 与 `visibility:hidden` 定时器均稳定触发（10/10 ticks）；`IframeHost` 优先采用 `visibility:hidden` + 移出视口以规避潜在渲染节流，P3 补测 10 分钟长连接 |
+| PoC-2 | 同源反代 `/workbench/` + 根路径 `/api`、`/plugins`、`/connect` 能否完整启动工作台，还是需改用**同站不同子域名** | **已裁决（2026-12-23）：优先同站不同子域名** | 真实 DSH Host 实测：同站不同端口（模拟**同站子域名** `workbench.xxx`）`__DSH_BOOT__` 为 `true`、`bodyLen: 204219` 完整渲染且 `errors: []`；而 `/workbench/` 子路径反代仅停留在 `bodyLen: 754` 未能完整挂载。结论：生产推荐**同站不同子域名**（开发期 `VITE_WORKBENCH_URL` 直连） |
 | PoC-3 | 工作台在 iframe 内的剪贴板、麦克风（语音输入实验插件）、全屏、`window.open` | unverified | 配置 `allow` 后逐项手测 + E2E |
 | PoC-4 | 快捷键：焦点在 iframe 内时 shell 快捷键失效，反之亦然 | 已知限制 | shell 快捷键只在 shell 焦点生效；必要时业务域经 bridge 转发 |
-| PoC-5 | 弹层只能覆盖 iframe 内容区 | 已知限制 | 必须全屏遮罩的确认框走 bridge 的 `confirm`；评估 wujie 作为后续增强 |
-| PoC-6 | 全部业务页面走 iframe 后，多个 iframe 重复执行 Vue 与组件库的内存/首屏 | 待测 | 共享 chunk 命中 HTTP 缓存 + 保活上限 + 指标记录；超标时调整业务域粒度或保活上限 |
+| PoC-5 | `iframe` 弹层只能覆盖内容区（仅影响 DSH 工作台与外部 `iframe` 应用；同栈 `modules/*` 不受影响） | 已知限制 | 外部受控 `iframe` 必要时走 `@eap/app-bridge` 的 `confirm`；工作台保持零改动，必要时评估 wujie 作为后续增强 |
+| PoC-6 | 多 MF 模块动态加载 + 工作台 `iframe` 保活后的内存、chunk 复用与首屏指标 | 待测 | 监控 `shared` 单例命中率与内存曲线；工作台保活上限与指标记录 |
 | PoC-7 | 桌面端工作台脱离主 frame 后的启动链路 | unverified | 4.8 D1/D2 PoC |
-| PoC-8 | wujie 承载工作台的兼容性；Module Federation 能力 | qiankun / wujie 已核对文档，实际兼容性 unverified；Module Federation 未核对 | 若 PoC-5 体验不可接受，再做 wujie 专项验证 |
+| PoC-MF | `@module-federation/vite` + `@module-federation/runtime` 在 **Vite 8 / Rolldown** 下动态注册 Remote、共享单例、CSS 注入与热切换版本兼容性 | **最小原型 passed（2026-12-23）；复杂共享包 + Dev HMR 待 P2 实测** | `J:\Code\mf-vite` 已验证 `vp build` 与 Edge 热切换 `vue` 单例（`dts: false` + 占位 `index.html`）；**P2 需在 `portals/portal` + `modules/console` 中补验 `@eap/ui`（`reka-ui`/`vxe-table` 样式）+ `vue-router` + `pinia` 在 MF dev 模式下的 HMR** |
 
 ---
 
@@ -523,7 +498,7 @@ export default defineLibraryConfig(() => ({
 
 | 决策 | 结论 | 对方案的影响 |
 | --- | --- | --- |
-| 自有页面的挂载方式 | **全部 iframe**；门户做成 **MPA**，按纵向拆分以业务域为单位提供 HTML 入口 | shell 不渲染业务页面，注册表只有 `iframe` / `link` 两种挂载；`apps/console` 并入门户成为业务域入口；新增业务域粒度规则（4.3）与“shell 不是交互层”的 bridge 边界（4.5）；`@eap/vite-config` 以 MPA 多入口为核心 |
-| 是否迁移 `apps/web`、`apps/desktop` 到 `dsh-packages/apps/` | **门户跑通后（P4）迁移** | P1–P3 不动这两个目录；P4 一次性迁移并修正全部路径引用 |
-| 桌面端形态 | **先 D1（工作台主窗口 + 门户独立视图），再 D2** | P5 先做 D1；注册表需支持按运行环境替换工作台的挂载方式 |
-| 门户 API 来源 | **先静态菜单 + MSW，控制面落地后接 `@eap/transport`** | P2 引入 MSW；P6 逐个替换为真实接口；MSW 保留给 `dev:ui` 与测试 |
+| 自有模块的挂载与基座技术 | **同栈模块走 `@module-federation/vite`（`portals/` + `modules/`），DSH/外部应用走 `iframe`**（2026-12-23 修订） | 解决全量 iframe 的弹层裁切、内存倍增与 Axure 式原型器共享 `@eap/ui` 诉求，并支持 Admin 动态替换/升级业务模块而无需重发基座；DSH 保持 `iframe` 零改动 |
+| 是否迁移 `apps/web`、`apps/desktop` 到 `dsh-packages/apps/` | **门户跑通后（P4）迁移** | 面向完整 EAP 规划，DSH 自由界面后续可能不直接使用（仅按需复用部分界面模块）；P1–P3 不动这两个目录，P4 一次性迁入 `dsh-packages/apps/`，保持 `apps/`、`portals/`、`modules/` 边界清晰 |
+| 桌面端形态 | **先 D1（工作台主窗口 + 门户独立视图），再 D2** | P5 先做 D1；注册表需支持按运行环境替换工作台的挂载方式；长期与 [target-architecture](target-architecture.md) §4.5 Local Host 协同 |
+| 门户 API 与后端演进 | **先静态清单 + MSW，控制面经 `/api/eap/*` 接 Python MVP → Spring Boot 4 / JDK 25** | P2 引入 MSW；P6 逐个替换为真实接口；前端通过 OpenAPI 契约（`@eap/api-client`）与 `/api/eap/*` 解耦后端语言切换 |

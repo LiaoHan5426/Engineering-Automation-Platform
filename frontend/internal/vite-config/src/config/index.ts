@@ -7,6 +7,7 @@ import { buildLibraryConfig } from "./library.ts";
 
 export { defineApplicationConfig } from "./application.ts";
 export { defineLibraryConfig } from "./library.ts";
+export { defineModuleConfig, definePortalConfig } from "./federation.ts";
 
 /**
  * Shared Vite config entry. With `type = "auto"`, a project root containing

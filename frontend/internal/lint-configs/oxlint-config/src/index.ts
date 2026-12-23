@@ -15,7 +15,8 @@ const INTERNAL_PACKAGE_GROUPS = [
 
 const VITE_CONFIG_GROUP = {
   group: ["@eap/vite-config"],
-  message: "@eap/vite-config 仅允许在 apps/*、packages/* 的 vite.config.ts 中引入。",
+  message:
+    "@eap/vite-config 仅允许在 apps/*、portals/*、modules/*、packages/* 的 vite.config.ts 中引入。",
 };
 
 export const lintConfig: NonNullable<UserConfig["lint"]> = {
@@ -82,8 +83,13 @@ export const lintConfig: NonNullable<UserConfig["lint"]> = {
   },
   overrides: [
     {
-      // 应用与包的 vite.config.ts 只放行 @eap/vite-config，其余 internal 包限制不变
-      files: ["apps/*/vite.config.ts", "packages/*/vite.config.ts"],
+      // 应用、基座、业务模块与包的 vite.config.ts 只放行 @eap/vite-config，其余 internal 包限制不变
+      files: [
+        "apps/*/vite.config.ts",
+        "portals/*/vite.config.ts",
+        "modules/*/vite.config.ts",
+        "packages/*/vite.config.ts",
+      ],
       rules: {
         "no-restricted-imports": ["error", { patterns: INTERNAL_PACKAGE_GROUPS }],
       },
