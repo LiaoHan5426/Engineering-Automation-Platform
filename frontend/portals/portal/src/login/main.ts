@@ -1,4 +1,4 @@
-import "@eap/theme";
+import "@eap/theme/index.css";
 import { createApp } from "vue";
 import LoginApp from "./App.vue";
 

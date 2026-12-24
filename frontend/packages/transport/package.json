@@ -8,7 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@eap/api-client": "workspace:*"
+    "@eap/api-client": "workspace:*",
+    "ofetch": "^1.5.1"
   },
   "scripts": {
     "test:unit": "vp test run"

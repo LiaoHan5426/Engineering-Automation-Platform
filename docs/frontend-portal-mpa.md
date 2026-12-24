@@ -1,6 +1,6 @@
 # 自有工具前端门户与动态模块基座方案（MF Vite + 异构应用 iframe）
 
-> 状态：**方案已定稿、P1 及前置纯 TS 包已落地，P2 基座未实施**（2026-12-21 初版，2026-12-23 演进定稿：确认采用 `@module-federation/vite` + `@module-federation/runtime` 支撑同栈模块动态升级，新增 `portals/` 与 `modules/` 目录）。本文不改变 [架构](architecture.md) 中“DSH 工作台唯一生产路径”的约束，只在其外层补一层自有门户基座。
+> 状态：**方案已定稿；P1、前置纯 TS 包及 P2 基座与 4 个 MF 模块基础界面已落地，待接入 MSW、鉴权守卫与真实 Host/E2E 闭环**（2026-12-21 初版，2026-12-23 演进定稿，2026-12-24 基础界面落地更新）。本文不改变 [架构](architecture.md) 中“DSH 工作台唯一生产路径”的约束，只在其外层补一层自有门户基座。
 > 依据：当前 `frontend/` 源码（main 工作区，基线 `dsh-v0.3.0-rc.4`）、参考工程 `I:\yinhai\demo1.5.2`、[vue-vben-admin `internal/vite-config`](https://github.com/vbenjs/vue-vben-admin/tree/main/internal/vite-config)（main 分支）、[《探索微前端架构》读书笔记](https://justin3go.com/notes/%E5%BE%AE%E5%89%8D%E7%AB%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0/04%E6%8E%A2%E7%B4%A2%E5%BE%AE%E5%89%8D%E7%AB%AF%E6%9E%B6%E6%9E%84)。
 
 ---
@@ -446,9 +446,9 @@ export default defineLibraryConfig(() => ({
 | 脚本 | 内容 |
 | --- | --- |
 | `dev` | 保持一条命令：受管 Host + 工作台 watcher（现有 `dsh-pack dev`）+ 基座及模块 dev server（并行，沿用 `dsh-overrides run-parallel`） |
-| `dev:portal` | 只起 `portals/portal` 与 `modules/*` |
-| `dev:ui` | 基座 + 模块 + MSW，不起 Host；工作台标签显示“Host 未启动” |
-| `build:portal` | `vp run --filter "./portals/*" --filter "./modules/*" build`（独立于 DSH 构建） |
+| `dev:portal` | 已实现：并行启动 `portals/portal` 与 `modules/{console,admin,workspace,website}` |
+| `dev:ui` | 待接入：基座 + 模块 + MSW，不起 Host；工作台标签显示“Host 未启动” |
+| `build:portal` | 已实现：`vp run --filter "./portals/*" --filter "./modules/*" build`（独立于 DSH 构建） |
 
 ---
 
@@ -470,10 +470,17 @@ export default defineLibraryConfig(() => ({
 2. **基建扩展**：扩展 `internal/vite-config`（新增 `definePortalConfig` / `defineModuleConfig`，内置 `dts: false` 与 Remote 占位 `index.html` 约定），同步更新 `pnpm-workspace.yaml`、根 `package.json` `workspaces` 与 `oxlint` 放行范围（加入 `portals/*`、`modules/*`）。
 3. **最小骨架与三项核心验证**：搭建 `portals/portal` + `modules/console` 最小骨架，优先跑通 `@eap/ui` + `pinia` 的 MF Dev HMR，并并行完成 **PoC-1（工作台隐藏节流）** 与 **PoC-2（`/workbench/` 反代 vs 同站子域名）**，确认无误后再全面铺开 `admin`、`workspace`、`website` 页面开发。
 
-**进展（2026-12-21，准备性工作，未接入任何运行路径）**
+**进展（2026-12-21 – 2026-12-24）**
 
-- P1 完成：`@eap/vite-config`（13 个单测）；`packages/layout`、`packages/ui` 改用 `defineLibraryConfig`，单测 11 / 134 与切换前一致；oxlint 仅对 `apps/*`、`packages/*` 的 `vite.config.ts` 放行 `@eap/vite-config`；`vp run check:fast` passed。
-- P2 提前完成两个纯 TS 包：`@eap/app-bridge`（20 个单测：握手、请求回复、来源 / origin / appId / 版本 / 未知类型 / payload / 格式非法的丢弃、超时、独立运行、dispose）与 `@eap/access`（33 个单测：注册表校验、菜单权限过滤、菜单目标解析、shell 路径往返、iframe `src`）。尚无消费者，P2 的门户与 E2E 未开始。
+- **P1（2026-12-21）**：`@eap/vite-config`（13 个单测）；`packages/layout`、`packages/ui` 改用 `defineLibraryConfig`，单测 11 / 134 与切换前一致；`vp run check:fast` passed。
+- **P2 前置纯 TS 包与 MF 骨架（2026-12-21 – 2026-12-23）**：`@eap/app-bridge`（20 个单测）与 `@eap/access`（34 个单测，含 `remote-mf` 与 `RemoteModuleEntry` 契约）；`@eap/vite-config` 落地 `definePortalConfig` / `defineModuleConfig` 与 `html-alias` 插件。
+- **P2 基础界面与基座能力落地（2026-12-24）**：
+  - `@eap/vite-config` 收口 `EAP_SHARED_PACKAGES` 共享单例（`vue`、`vue-router`、`pinia`、`@eap/{ui,layout,theme,preferences,stores,access}`）；
+  - `portals/portal` 完成 `App.vue`（`/` 介绍门户顶栏 + `/app/*` `AppShell` 工作区/控制台双空间菜单、多标签、主题切换）、`src/login/`、`IframeHost.vue`（采用 `visibility:hidden` + 移出视口与错误重载）以及 `remote-loader.ts`（`module:<appId>` 父路由、`unloadModule` / `reloadModule` 与 `force: true` 重注册）；
+  - `modules/{website,admin,console,workspace}` 四个 MF Remote 基础页面全部就位（含 `ConsoleUsers.vue`、`AdminModules.vue`、`WorkspaceChat.vue`、`PrototypeStudio.vue`、`WebsiteHome.vue`）；
+  - 根 `package.json` 新增 `dev:portal` 与 `build:portal`；
+  - 本轮实测：`vp run build:portal`（5/5 构建成功）、`portals/portal` 单测（`remote-loader.spec.ts` 3/3）、`packages/access` 单测（`access.spec.ts` 34/34）、`verify:overrides` / `check:code`（956 文件格式化、513 文件 0 error）/ `typecheck` passed；`tarballs:check` 失败（`pnpm-workspace.yaml` overrides 需执行 `vp run tarballs:sync` 同步）。
+  - 待完成（P2 余项）：接入 MSW（`/api/eap/portal/modules`）与 `admin` 模块版本热切换联调、`/app/*` 未登录重定向 `/login.html` 守卫、移除 `apps/{console,prototype}` 占位、以及 Playwright E2E（含 `@eap/ui` MF dev HMR 实测）。
 
 完成后同步更新 `AGENTS.md`（“范围与唯一生产路径”增加门户层）、[architecture.md](architecture.md)（三层职责表新增门户与 `@eap/vite-config`）、[development.md](development.md)（新命令）和 [target-architecture.md](target-architecture.md) §3.1 目录树与 §8.4。另外 `.cursor/rules/frontend-ui-placement.mdc` 引用的 `docs/decisions/frontend-ui-shared-module-boundaries.md` 在仓库中不存在，需要补写或改掉引用。
 

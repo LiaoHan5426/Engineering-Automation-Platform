@@ -6,7 +6,6 @@ export default defineModuleConfig(async () => ({
     exposes: {
       "./entry": "./src/entry.ts",
     },
-    shared: ["@eap/ui", "@eap/stores", "@eap/access"],
   },
   vite: {
     root: import.meta.dirname,

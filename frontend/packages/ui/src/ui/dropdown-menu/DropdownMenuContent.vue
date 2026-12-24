@@ -29,7 +29,7 @@ const forwarded = useForwardPropsEmits(delegated, emits);
 
 <style lang="scss">
 .eap-dropdown-content {
-  z-index: 60;
+  z-index: 80;
   min-width: 180px;
   max-width: calc(100vw - 24px);
   max-height: min(384px, var(--reka-dropdown-menu-content-available-height, 384px));

@@ -19,6 +19,8 @@ vp run start:web
 
 开发热更新使用 `vp run dev`（或 `pnpm --dir frontend run dev`），它先启动受管 DSH Web Host（`internal/dsh-pack/dev-web.ts`），再启动 `apps/web` 的 Vite+ dev server。不要同时运行两个会写入相同 `lib/` 或 `apps/web/dist/` 的构建任务。
 
+自有门户与同栈业务模块（`portals/portal` + `modules/{website,admin,console,workspace}`）使用 `vp run dev:portal` 并行启动开发服务，使用 `vp run build:portal` 进行独立构建。
+
 桌面端开发联调使用 `vp run dev:desktop`（或 `vpr dev:desktop`）。若 `deepseek-harness` 检出版本与 `frontend/upstream-lock.json` 不一致，先执行 `vp run desktop:sync-harness` 将 `deepseek-harness` 对齐到 `acceptedCommit` 并重建 `@deepseek-ai/dsh-desktop` 与 `@deepseek-ai/dsh-desktop-host`。
 
 S2 混合 tarball 维护（不进入 workspace，通过 `pnpm-workspace.yaml` `overrides` 注入）：

@@ -493,6 +493,7 @@
   "exclude": [
     "packages/ui/**",
     "packages/layout/**",
+    "packages/portal-runtime/**",
     "dsh-packages/client/ui-slots/**",
     "dsh-packages/client/ui-vue/**",
     "dsh-packages/vue-ui/primitives/**",

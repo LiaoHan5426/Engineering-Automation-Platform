@@ -11,7 +11,12 @@
   },
   "dependencies": {
     "@eap/access": "workspace:*",
+    "@eap/api-client": "workspace:*",
+    "@eap/layout": "workspace:*",
+    "@eap/preferences": "workspace:*",
     "@eap/stores": "workspace:*",
+    "@eap/theme": "workspace:*",
+    "@eap/transport": "workspace:*",
     "@eap/ui": "workspace:*",
     "pinia": "catalog:",
     "vue": "catalog:",

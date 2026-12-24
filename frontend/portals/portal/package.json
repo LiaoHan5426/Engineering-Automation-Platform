@@ -5,14 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev --host 127.0.0.1 --port 5180",
+    "dev:ui": "vp dev --host 127.0.0.1 --port 5180 --mode ui",
     "build": "vp build",
     "preview": "vp preview --host 127.0.0.1 --port 4180",
+    "test:unit": "vp test run",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@eap/access": "workspace:*",
+    "@eap/api-client": "workspace:*",
+    "@eap/layout": "workspace:*",
+    "@eap/portal-runtime": "workspace:*",
+    "@eap/preferences": "workspace:*",
     "@eap/stores": "workspace:*",
     "@eap/theme": "workspace:*",
+    "@eap/transport": "workspace:*",
     "@eap/ui": "workspace:*",
     "@module-federation/runtime": "catalog:",
     "pinia": "catalog:",
@@ -22,6 +29,7 @@
   "devDependencies": {
     "@eap/tsconfig": "workspace:*",
     "@eap/vite-config": "workspace:*",
+    "msw": "^3.0.13",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vue-tsc": "catalog:"

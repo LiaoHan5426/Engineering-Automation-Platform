@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { ControlPlaneTransport } from "../src/index.ts";
+import {
+  ControlPlaneTransport,
+  createHttpClient,
+  createHttpFetch,
+  type HttpTransportError,
+} from "../src/index.ts";
 
 describe("ControlPlaneTransport", () => {
   it("translates local AbortSignal into an explicit RpcCancelRequest", async () => {
@@ -53,5 +58,43 @@ describe("ControlPlaneTransport", () => {
       }),
     ).toBe(false);
     expect(transport.getResumeSequence()).toBe(5);
+  });
+});
+
+describe("HTTP transport (createHttpFetch & createHttpClient)", () => {
+  it("injects Bearer token and triggers onUnauthorized/onError on 401", async () => {
+    const seenHeaders: Array<string | null> = [];
+    const onUnauthorized = vi.fn<() => void>();
+    const onError = vi.fn<(err: HttpTransportError) => void>();
+
+    const fetchImpl = vi.fn<typeof fetch>(async (_input, init) => {
+      const headers = new Headers(init?.headers);
+      seenHeaders.push(headers.get("authorization"));
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        statusText: "Unauthorized",
+      });
+    });
+
+    const httpFetch = createHttpFetch({
+      getToken: () => "demo-user",
+      onUnauthorized,
+      onError,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+
+    const res = await httpFetch("http://127.0.0.1:8000/api/eap/portal/modules");
+    expect(res.status).toBe(401);
+    expect(seenHeaders).toEqual(["Bearer demo-user"]);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 401, message: "Unauthorized" }),
+    );
+  });
+
+  it("creates a typed ofetch instance", () => {
+    const client = createHttpClient({ baseUrl: "http://127.0.0.1:8000", retry: 1 });
+    expect(typeof client).toBe("function");
+    expect(typeof client.raw).toBe("function");
   });
 });

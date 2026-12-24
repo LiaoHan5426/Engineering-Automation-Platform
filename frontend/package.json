@@ -26,10 +26,13 @@
   ],
   "scripts": {
     "dev": "dsh-pack dev",
+    "dev:portal": "dsh-overrides run-parallel \"vp -C portals/portal run dev\" \"vp -C modules/console run dev\" \"vp -C modules/admin run dev\" \"vp -C modules/workspace run dev\" \"vp -C modules/website run dev\"",
+    "dev:ui": "dsh-overrides run-parallel \"vp -C portals/portal run dev:ui\" \"vp -C modules/console run dev\" \"vp -C modules/admin run dev\" \"vp -C modules/workspace run dev\" \"vp -C modules/website run dev\"",
     "dev:desktop": "dsh-pack dev-desktop",
     "desktop:sync-harness": "dsh-overrides sync-desktop-harness",
     "build": "vp run -r stub && vp run --filter @deepseek-ai/dsh-web-frontend build",
     "build:web": "vp run --filter @deepseek-ai/dsh-web-frontend build",
+    "build:portal": "vp run --filter \"./portals/*\" --filter \"./modules/*\" build",
     "postinstall": "vp run --no-cache -r stub",
     "typecheck": "vue-tsc -b tsconfig.json",
     "test:unit": "vp test run --config vitest.config.ts",

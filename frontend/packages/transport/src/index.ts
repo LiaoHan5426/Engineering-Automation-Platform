@@ -6,6 +6,13 @@ import type {
   RpcResult,
 } from "@eap/api-client";
 
+export {
+  createHttpClient,
+  createHttpFetch,
+  type HttpTransportError,
+  type HttpTransportOptions,
+} from "./http.ts";
+
 export interface TransportOptions {
   readonly baseUrl: string;
   readonly fetchImpl?: typeof fetch;

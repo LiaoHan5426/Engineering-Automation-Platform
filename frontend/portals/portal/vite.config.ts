@@ -11,7 +11,6 @@ export default definePortalConfig(async () => ({
   },
   federation: {
     name: "eap_portal",
-    shared: ["@eap/ui", "@eap/stores", "@eap/access"],
   },
   vite: {
     root: import.meta.dirname,

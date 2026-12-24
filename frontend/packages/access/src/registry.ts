@@ -6,6 +6,7 @@ const REMOTE_NAME_PATTERN = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 export interface AppRegistry {
   get(appId: string): AppManifest | undefined;
   list(): readonly AppManifest[];
+  updateRemoteEntry?(appId: string, patch: { entry: string; version?: string }): AppManifest;
 }
 
 export function assertAppId(appId: string): void {
@@ -63,9 +64,25 @@ export function createRegistry(manifests: readonly AppManifest[]): AppRegistry {
     if (byId.has(app.id)) throw new Error(`duplicate app id "${app.id}"`);
     byId.set(app.id, app);
   }
-  const list = [...byId.values()];
   return {
     get: (appId) => byId.get(appId),
-    list: () => list,
+    list: () => [...byId.values()],
+    updateRemoteEntry(appId, patch) {
+      const existing = byId.get(appId);
+      if (!existing || existing.mount.kind !== "remote-mf") {
+        throw new Error(`app "${appId}" is not a remote-mf module`);
+      }
+      const next: AppManifest = {
+        ...existing,
+        mount: {
+          ...existing.mount,
+          entry: patch.entry,
+          ...(patch.version !== undefined ? { version: patch.version } : {}),
+        },
+      };
+      validateManifest(next);
+      byId.set(appId, next);
+      return next;
+    },
   };
 }

@@ -1,0 +1,32 @@
+{
+  "name": "@eap/module-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --host 127.0.0.1 --port 5182",
+    "build": "vp build",
+    "preview": "vp preview --host 127.0.0.1 --port 4182",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@eap/access": "workspace:*",
+    "@eap/api-client": "workspace:*",
+    "@eap/layout": "workspace:*",
+    "@eap/preferences": "workspace:*",
+    "@eap/stores": "workspace:*",
+    "@eap/theme": "workspace:*",
+    "@eap/transport": "workspace:*",
+    "@eap/ui": "workspace:*",
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@eap/tsconfig": "workspace:*",
+    "@eap/vite-config": "workspace:*",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

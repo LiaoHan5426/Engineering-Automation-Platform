@@ -11,7 +11,20 @@ import type {
 } from "../typing.ts";
 import { buildApplicationConfig, resolveProjectRoot } from "./application.ts";
 
-const DEFAULT_SHARED = ["vue", "vue-router", "pinia"] as const;
+export const EAP_SHARED_PACKAGES = [
+  "vue",
+  "vue-router",
+  "pinia",
+  "@eap/ui",
+  "@eap/layout",
+  "@eap/theme",
+  "@eap/preferences",
+  "@eap/stores",
+  "@eap/access",
+  "@eap/api-client",
+  "@eap/transport",
+] as const;
+
 const MF_NAME_PATTERN = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 
 type SharedRecord = Record<
@@ -29,7 +42,7 @@ function assertFederationName(name: string): void {
 
 function normalizeShared(extra?: FederationSharedInput): SharedRecord {
   const result: SharedRecord = {};
-  for (const pkg of DEFAULT_SHARED) {
+  for (const pkg of EAP_SHARED_PACKAGES) {
     result[pkg] = { singleton: true };
   }
   if (!extra) return result;

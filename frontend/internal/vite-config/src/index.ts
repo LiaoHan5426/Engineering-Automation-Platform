@@ -4,6 +4,7 @@ export {
   defineLibraryConfig,
   defineModuleConfig,
   definePortalConfig,
+  EAP_SHARED_PACKAGES,
 } from "./config/index.ts";
 export { getCommonConfig } from "./config/common.ts";
 export {

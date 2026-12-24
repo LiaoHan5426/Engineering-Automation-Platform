@@ -56,14 +56,10 @@ overrides:
   "@deepseek-ai/dsh-client-locale": "file:build-overrides/tarballs/deepseek-ai-dsh-client-locale-0.3.0-rc.4.tgz"
   "@deepseek-ai/dsh-client-modules": "file:build-overrides/tarballs/deepseek-ai-dsh-client-modules-0.3.0-rc.4.tgz"
   "@deepseek-ai/dsh-client-store": "file:build-overrides/tarballs/deepseek-ai-dsh-client-store-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-client-ui-session-status": "file:build-overrides/tarballs/dee\
-    pseek-ai-dsh-client-ui-session-status-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-client-ui-settings": "file:build-overrides/tarballs/deepseek-\
-    ai-dsh-client-ui-settings-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-package-manifest": "file:build-overrides/tarballs/deepseek-ai\
-    -dsh-package-manifest-0.3.0-rc.4.tgz"
-  "@deepseek-ai/dsh-typert-registry": "file:build-overrides/tarballs/deepseek-ai-\
-    dsh-typert-registry-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-client-ui-session-status": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-session-status-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-client-ui-settings": "file:build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-package-manifest": "file:build-overrides/tarballs/deepseek-ai-dsh-package-manifest-0.3.0-rc.4.tgz"
+  "@deepseek-ai/dsh-typert-registry": "file:build-overrides/tarballs/deepseek-ai-dsh-typert-registry-0.3.0-rc.4.tgz"
 
 # pnpm 10+ blocks any dependency shipping an install/build script until it is
 # explicitly reviewed here (strictDepBuilds defaults to true: an unlisted script
@@ -597,3 +593,9 @@ catalogs:
     "@deepseek-ai/dsh-workflow": 0.3.0-rc.4
     "@deepseek-ai/dsh-workflow-ptc": 0.3.0-rc.4
     "@deepseek-ai/dsh-working-directory-context": 0.3.0-rc.4
+permissions:
+  vue-router:
+    skills: true
+skills:
+  dirs:
+    - .agents/skills

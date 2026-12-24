@@ -3,6 +3,7 @@ export * from "./confirm-dialog";
 export * from "./data-table";
 export * from "./disclosure";
 export * from "./field";
+export * from "./menu-context";
 export * from "./menu-dropdown";
 export * from "./modal-dialog";
 export * from "./nav-drawer";
