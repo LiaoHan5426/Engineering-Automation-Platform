@@ -1,14 +1,7 @@
-import {
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { readPackageJSON, type PackageJson } from "pkg-types";
+import { rimrafSync } from "rimraf";
 
 /** Ensure directory exists, creating parent directories recursively. */
 export function ensureDir(dirPath: string, mode?: number): void {
@@ -30,15 +23,9 @@ export function writeJSON(filePath: string, data: unknown, options?: { mode?: nu
   );
 }
 
-/** Remove a file, symlink, junction, or directory recursively, ignoring ENOENT. */
+/** Remove a file, symlink, junction, or directory recursively using `rimraf`. */
 export function removePath(targetPath: string): void {
-  try {
-    const stat = lstatSync(targetPath);
-    if (stat.isSymbolicLink()) unlinkSync(targetPath);
-    else rmSync(targetPath, { recursive: true, force: true });
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
-  }
+  rimrafSync(targetPath);
 }
 
 /** Create a directory symlink (or NTFS junction on Windows), replacing any existing target. */
@@ -52,9 +39,7 @@ function symlinkSyncCompat(target: string, dest: string): void {
   symlinkSync(target, dest, process.platform === "win32" ? "junction" : "dir");
 }
 
-/** Read a JSON field from a package.json inside `dir`. */
-export function readPackageJson<
-  T extends { version?: string; name?: string } = { version: string },
->(dir: string): T {
-  return readJSON<T>(join(dir, "package.json"));
+/** Read a `package.json` inside `dir` via `pkg-types`. */
+export function readPackageJson(dir: string): Promise<PackageJson> {
+  return readPackageJSON(dir);
 }

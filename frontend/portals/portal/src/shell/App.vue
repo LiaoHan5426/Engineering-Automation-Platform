@@ -8,11 +8,19 @@ import {
   resolveMenuTarget,
   type MenuItem,
 } from "@eap/access";
-import { AppShell, PortalTabBar, usePortalTabs, type PortalTabItem } from "@eap/layout";
+import {
+  AppShell,
+  FallbackPage,
+  PortalTabBar,
+  PreferencesDrawer,
+  UserDropdown,
+  usePortalTabs,
+  type PortalTabItem,
+} from "@eap/layout";
 import { IframeHost, remoteLoadError, remoteLoading } from "@eap/portal-runtime";
 import { usePreferences } from "@eap/preferences";
 import { applyTheme } from "@eap/theme";
-import { Badge, Button } from "@eap/ui";
+import { TippyPopover } from "@eap/ui";
 import { ADMIN_MENUS, ALL_PORTAL_MENUS, WORKSPACE_MENUS } from "./menus.ts";
 import { createPortalRegistry } from "./registry.ts";
 
@@ -54,10 +62,17 @@ function findMenuTitle(
 
 const currentUser = ref(localStorage.getItem("eap:portal:user") || "");
 
+const currentPath = computed(() =>
+  route.matched.length === 0 && typeof window !== "undefined"
+    ? window.location.pathname
+    : route.path,
+);
+
 const isWebsiteLanding = computed(
-  () => route.path === "/" || route.path.startsWith("/app/website"),
+  () => currentPath.value === "/" || currentPath.value.startsWith("/app/website"),
 );
 const isScrolled = ref(false);
+const isOffline = ref(typeof navigator !== "undefined" ? !navigator.onLine : false);
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 72;
@@ -69,15 +84,27 @@ function handleEscKey(event: KeyboardEvent) {
   }
 }
 
+function handleOnline() {
+  isOffline.value = false;
+}
+
+function handleOffline() {
+  isOffline.value = true;
+}
+
 onMounted(() => {
   window.addEventListener("scroll", handleScroll, { passive: true });
   window.addEventListener("keydown", handleEscKey);
+  window.addEventListener("online", handleOnline);
+  window.addEventListener("offline", handleOffline);
   handleScroll();
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("scroll", handleScroll);
   window.removeEventListener("keydown", handleEscKey);
+  window.removeEventListener("online", handleOnline);
+  window.removeEventListener("offline", handleOffline);
 });
 
 const parsedLocation = computed(() => {
@@ -161,9 +188,28 @@ function openMenuItem(item: MenuItem) {
 }
 
 const isMaximized = ref(false);
+const preferencesOpen = ref(false);
+const showTabbar = ref(true);
+const isFullscreen = ref(false);
 const isHostOffline = import.meta.env.VITE_HOST_OFFLINE === "true";
 const viewRefreshKey = ref(0);
 const iframeHostRef = ref<InstanceType<typeof IframeHost> | null>(null);
+
+function resetPreferences() {
+  updatePreferences({ theme: "light" });
+  showTabbar.value = true;
+}
+
+async function toggleBrowserFullscreen() {
+  if (typeof document === "undefined") return;
+  if (document.fullscreenElement) {
+    await document.exitFullscreen();
+    isFullscreen.value = false;
+    return;
+  }
+  await document.documentElement.requestFullscreen?.();
+  isFullscreen.value = Boolean(document.fullscreenElement);
+}
 
 function refreshTab(tab: OpenTab) {
   if (tab.key !== activeTabKey.value) {
@@ -179,6 +225,10 @@ function refreshTab(tab: OpenTab) {
 
 function openTabInNewWindow(tab: OpenTab) {
   window.open(buildShellPath(tab.appId, tab.path), "_blank", "noopener,noreferrer");
+}
+
+function reloadPage() {
+  window.location.reload();
 }
 
 function toggleTheme() {
@@ -264,30 +314,196 @@ function logout() {
     </template>
 
     <template #actions>
-      <Button
-        v-if="!isAdminZone"
-        id="switch-to-console"
-        variant="ghost"
-        size="sm"
-        @click="router.push('/app/console')"
-      >
-        管理控制台
-      </Button>
-      <Button
-        v-else
-        id="switch-to-workspace"
-        variant="ghost"
-        size="sm"
-        @click="router.push('/app/workspace')"
-      >
-        使用入口
-      </Button>
-      <Button variant="ghost" size="sm" @click="goWebsite">门户首页</Button>
-      <Badge variant="outline">{{ currentUser || "guest" }}</Badge>
-      <Button id="toggle-theme" variant="outline" size="sm" @click="toggleTheme">
-        主题: {{ preferences.theme }}
-      </Button>
-      <Button id="logout-btn" variant="ghost" size="sm" @click="logout">退出</Button>
+      <div class="header-actions-bar">
+        <TippyPopover v-if="!isAdminZone" content="切换至管理控制台">
+          <button
+            id="switch-to-console"
+            type="button"
+            class="header-icon-btn"
+            aria-label="管理控制台"
+            @click="router.push('/app/console')"
+          >
+            <svg viewBox="0 0 16 16" fill="none" width="15" height="15" aria-hidden="true">
+              <rect
+                x="2"
+                y="2.5"
+                width="5"
+                height="5"
+                rx="1"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <rect
+                x="9"
+                y="2.5"
+                width="5"
+                height="5"
+                rx="1"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <rect
+                x="2"
+                y="9"
+                width="5"
+                height="5"
+                rx="1"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <path
+                d="M9.5 11.5h4M11.5 9.5v4"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </TippyPopover>
+        <TippyPopover v-else content="返回研发使用空间">
+          <button
+            id="switch-to-workspace"
+            type="button"
+            class="header-icon-btn"
+            aria-label="使用入口"
+            @click="router.push('/app/workspace')"
+          >
+            <svg viewBox="0 0 16 16" fill="none" width="15" height="15" aria-hidden="true">
+              <path
+                d="M2.5 3.5h11v9h-11zM6 6.5l-1.8 1.5L6 9.5M10 6.5l1.8 1.5L10 9.5"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </TippyPopover>
+
+        <TippyPopover content="门户首页">
+          <button
+            id="go-website-btn"
+            type="button"
+            class="header-icon-btn"
+            aria-label="门户首页"
+            @click="goWebsite"
+          >
+            <svg viewBox="0 0 16 16" fill="none" width="15" height="15" aria-hidden="true">
+              <path
+                d="M2.5 7.5L8 2.8l5.5 4.7V13.5h-3.8V9.8H6.3v3.7H2.5V7.5Z"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </TippyPopover>
+
+        <TippyPopover content="偏好设置">
+          <button
+            id="open-preferences"
+            type="button"
+            class="header-icon-btn"
+            aria-label="偏好设置"
+            @click="preferencesOpen = true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" width="15" height="15" aria-hidden="true">
+              <path
+                d="M2.5 4h11M2.5 8h11M2.5 12h11"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="5.5"
+                cy="4"
+                r="1.4"
+                fill="var(--eap-surface)"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <circle
+                cx="10.5"
+                cy="8"
+                r="1.4"
+                fill="var(--eap-surface)"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <circle
+                cx="6.5"
+                cy="12"
+                r="1.4"
+                fill="var(--eap-surface)"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+            </svg>
+          </button>
+        </TippyPopover>
+
+        <TippyPopover :content="resolvedTheme === 'dark' ? '切换浅色主题' : '切换深色主题'">
+          <button
+            id="toggle-theme"
+            type="button"
+            class="header-icon-btn"
+            aria-label="切换主题"
+            @click="toggleTheme"
+          >
+            <svg
+              v-if="resolvedTheme === 'dark'"
+              viewBox="0 0 16 16"
+              fill="none"
+              width="15"
+              height="15"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3" />
+              <path
+                d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg v-else viewBox="0 0 16 16" fill="none" width="15" height="15" aria-hidden="true">
+              <path
+                d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.4 5.4 0 1 0 6.6 6.6Z"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </TippyPopover>
+
+        <TippyPopover :content="isFullscreen ? '退出全屏' : '全屏'">
+          <button
+            id="toggle-fullscreen"
+            type="button"
+            class="header-icon-btn"
+            aria-label="全屏"
+            @click="toggleBrowserFullscreen"
+          >
+            <svg viewBox="0 0 16 16" fill="none" width="15" height="15" aria-hidden="true">
+              <path
+                d="M2.5 5.8V2.5h3.3M10.2 2.5h3.3v3.3M13.5 10.2v3.3h-3.3M5.8 13.5H2.5v-3.3"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </TippyPopover>
+
+        <UserDropdown
+          :username="currentUser"
+          @open-preferences="preferencesOpen = true"
+          @go-home="goWebsite"
+          @logout="logout"
+        />
+      </div>
     </template>
 
     <template #navigation>
@@ -328,7 +544,7 @@ function logout() {
 
     <div class="portal-main-wrap" :class="{ 'is-maximized': isMaximized }">
       <PortalTabBar
-        v-if="visibleTabs.length > 0"
+        v-if="showTabbar && visibleTabs.length > 0"
         :tabs="visibleTabs"
         :active-key="activeTabKey"
         :maximized="isMaximized"
@@ -345,23 +561,64 @@ function logout() {
       />
 
       <div class="portal-body" :class="{ 'is-padded': !isIframeActive }">
-        <p v-if="remoteLoading" id="remote-loading" class="portal-status">正在加载模块…</p>
-        <p v-if="remoteLoadError" id="remote-error" class="portal-error">
-          模块加载失败: {{ remoteLoadError }}
-        </p>
-        <IframeHost
-          v-show="isIframeActive"
-          ref="iframeHostRef"
-          :registry="registry"
-          :active-app-id="activeAppId"
-          :active-path="activePath"
-          :maximized="isMaximized"
-          :host-offline="isHostOffline"
+        <FallbackPage
+          v-if="isOffline"
+          status="offline"
+          secondary-label="返回门户首页"
+          @action="reloadPage"
+          @secondary="goWebsite"
         />
-        <router-view v-if="!isIframeActive" :key="viewRefreshKey" />
+        <FallbackPage
+          v-else-if="remoteLoadError"
+          id="remote-error"
+          status="500"
+          :description="remoteLoadError"
+          secondary-label="返回门户首页"
+          @action="reloadPage"
+          @secondary="goWebsite"
+        />
+        <template v-else>
+          <IframeHost
+            v-show="isIframeActive"
+            ref="iframeHostRef"
+            :registry="registry"
+            :active-app-id="activeAppId"
+            :active-path="activePath"
+            :maximized="isMaximized"
+            :host-offline="isHostOffline"
+          />
+          <router-view v-if="!isIframeActive" v-slot="{ Component }">
+            <Transition name="portal-view-fade" mode="out-in">
+              <component :is="Component" :key="`${route.fullPath}:${viewRefreshKey}`" />
+            </Transition>
+          </router-view>
+        </template>
       </div>
     </div>
   </AppShell>
+
+  <PreferencesDrawer
+    v-model:open="preferencesOpen"
+    :theme="preferences.theme"
+    v-model:show-tabbar="showTabbar"
+    @update:theme="updatePreferences({ theme: $event })"
+    @reset="resetPreferences"
+  />
+
+  <Teleport to="body">
+    <Transition name="portal-loading-fade">
+      <div v-if="remoteLoading && !isWebsiteLanding" id="remote-loading" class="portal-app-loading">
+        <span class="portal-boot-dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span class="portal-loading-title">EAP Portal</span>
+        <span class="portal-loading-text">正在加载业务模块…</span>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -579,12 +836,149 @@ function logout() {
 }
 
 .portal-body {
+  position: relative;
   flex: 1;
   min-height: 0;
 }
 
 .portal-body.is-padded {
   padding: 12px 16px;
+}
+
+.header-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--eap-muted);
+  cursor: pointer;
+}
+
+.header-icon-btn:hover {
+  background: var(--eap-action-hover);
+  color: var(--eap-text);
+}
+
+.portal-app-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: color-mix(in srgb, var(--eap-bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--eap-muted);
+}
+
+.portal-boot-dots {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  transform: rotate(45deg);
+  animation: portal-dots-rotate 1.2s infinite linear;
+}
+
+.portal-boot-dots i {
+  position: absolute;
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: var(--eap-accent);
+  border-radius: 100%;
+  opacity: 0.3;
+  transform: scale(0.75);
+  transform-origin: 50% 50%;
+  animation: portal-dots-pulse 1s infinite linear alternate;
+}
+
+.portal-boot-dots i:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+
+.portal-boot-dots i:nth-child(2) {
+  top: 0;
+  right: 0;
+  animation-delay: 0.4s;
+}
+
+.portal-boot-dots i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  animation-delay: 0.8s;
+}
+
+.portal-boot-dots i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  animation-delay: 1.2s;
+}
+
+.portal-loading-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--eap-text);
+}
+
+.portal-loading-text {
+  font-size: 13px;
+}
+
+@keyframes portal-dots-rotate {
+  to {
+    transform: rotate(405deg);
+  }
+}
+
+@keyframes portal-dots-pulse {
+  to {
+    opacity: 1;
+  }
+}
+
+.portal-loading-fade-enter-active {
+  transition: opacity 0.16s ease;
+}
+
+.portal-loading-fade-leave-active {
+  transition: opacity 0.45s ease-out;
+}
+
+.portal-loading-fade-enter-from,
+.portal-loading-fade-leave-to {
+  opacity: 0;
+}
+
+.portal-view-fade-enter-active,
+.portal-view-fade-leave-active {
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.portal-view-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.portal-view-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
 }
 
 .portal-status {

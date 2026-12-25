@@ -5,11 +5,11 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removePath } from "@eap/node-utils";
 import * as tar from "tar";
 import { FRONTEND_ROOT, HARNESS_DIST_NPM, TARBALLS_DIR, WORKSPACE_YAML } from "./paths.ts";
 
@@ -114,7 +114,7 @@ async function replaceHostIndexFromUpstream(targetTgz: string, upstreamTgz: stri
     copyFileSync(upstreamIndex, targetIndex);
     await tar.c({ gzip: true, file: targetTgz, cwd: targetExtract, portable: true }, ["package"]);
   } finally {
-    rmSync(stage, { recursive: true, force: true });
+    removePath(stage);
   }
 }
 
@@ -211,7 +211,7 @@ async function syncRuntimeTarball(
       await tar.c({ gzip: true, file: dest, cwd: reStage, portable: true }, ["package"]);
     }
   } finally {
-    rmSync(stage, { recursive: true, force: true });
+    removePath(stage);
   }
 }
 

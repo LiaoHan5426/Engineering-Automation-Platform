@@ -1,5 +1,8 @@
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { getPackages, getPackagesSync } from "@manypkg/get-packages";
+
+export { getPackages, getPackagesSync };
 
 /** Walk upwards from `startDir` to locate the workspace root containing `pnpm-workspace.yaml`. */
 export function findMonorepoRoot(startDir: string = process.cwd()): string {

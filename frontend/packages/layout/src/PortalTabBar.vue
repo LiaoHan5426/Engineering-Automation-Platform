@@ -307,7 +307,7 @@ function handleRefreshClick() {
 .portal-tabs-scroll {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: 4px;
   padding: 4px 8px 0;
   overflow-x: auto;
   flex: 1;
@@ -320,6 +320,7 @@ function handleRefreshClick() {
 
 .portal-tab {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -329,11 +330,9 @@ function handleRefreshClick() {
   border-top-right-radius: 8px;
   font-size: 13px;
   color: var(--eap-muted);
+  background: color-mix(in srgb, var(--eap-text) 4%, transparent);
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
 }
 
 .portal-tab:not(.is-active):hover {
@@ -341,17 +340,8 @@ function handleRefreshClick() {
   color: var(--eap-text);
 }
 
-.portal-tab + .portal-tab:not(.is-active)::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: var(--eap-border);
-}
-
 .portal-tab.is-active {
+  z-index: 2;
   background: var(--eap-bg);
   color: var(--eap-accent);
   font-weight: 500;
@@ -378,12 +368,14 @@ function handleRefreshClick() {
   top: 0;
   height: 2px;
   border-radius: 0 0 2px 2px;
-  background: transparent;
-  transition: background 0.15s ease;
+  background: var(--eap-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.18s ease;
 }
 
 .portal-tab.is-active .tab-indicator {
-  background: var(--eap-accent);
+  transform: scaleX(1);
 }
 
 .tab-icon {

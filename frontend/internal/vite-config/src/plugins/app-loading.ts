@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Plugin } from "vite-plus";
 
 export interface AppLoadingOptions {
@@ -7,14 +9,36 @@ export interface AppLoadingOptions {
   exclude?: readonly string[];
 }
 
-function buildLoadingMarkup(title: string): string {
-  const safeTitle = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  return `<div id="app"><style>.eap-boot-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:12px;font-family:system-ui,-apple-system,sans-serif;color:#475569}.eap-boot-spinner{width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;animation:eap-spin .7s linear infinite}@keyframes eap-spin{to{transform:rotate(360deg)}}</style><div class="eap-boot-loading"><div class="eap-boot-spinner"></div><span>${safeTitle}</span></div></div>`;
+const LOADING_TEMPLATE_PATH = join(
+  import.meta.dirname,
+  "inject-app-loading",
+  "default-loading.html",
+);
+
+const THEME_INIT_SCRIPT = `(() => {
+  try {
+    if (location.pathname === "/" || location.pathname.startsWith("/app/website")) {
+      document.documentElement.dataset.theme = "dark";
+      return;
+    }
+    const raw = localStorage.getItem("eap:preferences");
+    const theme = raw ? JSON.parse(raw)?.theme : null;
+    const resolved =
+      theme === "dark" ||
+      (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+        ? "dark"
+        : "light";
+    document.documentElement.dataset.theme = resolved;
+  } catch {}
+})();`;
+
+function escapeHtml(text: string): string {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
 /**
- * Injects a lightweight inline-CSS loading placeholder into `<div id="app"></div>`
- * so the browser paints immediately before JS chunks finish loading.
+ * Injects a synchronous theme-init script into `<head>` and a template-based
+ * loading placeholder into `<div id="app"></div>` before JS chunks finish loading.
  */
 export function viteAppLoadingPlugin(options: AppLoadingOptions = {}): Plugin {
   const title = options.title ?? "Loading...";
@@ -27,10 +51,24 @@ export function viteAppLoadingPlugin(options: AppLoadingOptions = {}): Plugin {
       if (exclude.some((item) => target.includes(item))) {
         return html;
       }
-      if (!html.includes('<div id="app"></div>')) {
-        return html;
-      }
-      return html.replace('<div id="app"></div>', buildLoadingMarkup(title));
+      const template = readFileSync(LOADING_TEMPLATE_PATH, "utf8");
+      const nextHtml = html.includes('<div id="app"></div>')
+        ? html.replace(
+            '<div id="app"></div>',
+            `<div id="app"></div>\n${template.replace("__TITLE__", escapeHtml(title))}`,
+          )
+        : html;
+
+      return {
+        html: nextHtml,
+        tags: [
+          {
+            tag: "script",
+            children: THEME_INIT_SCRIPT,
+            injectTo: "head-prepend",
+          },
+        ],
+      };
     },
   };
 }

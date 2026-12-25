@@ -23,7 +23,6 @@
   "dependencies": {
     "@eap/node-utils": "workspace:*",
     "@vue/compiler-sfc": "3.5.45",
-    "execa": "^10.0.1",
     "lightningcss": "^1.33.0",
     "vite-plus": "catalog:"
   },

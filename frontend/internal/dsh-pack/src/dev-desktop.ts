@@ -28,7 +28,7 @@ import {
 import { createRequire, isBuiltin } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { execa } from "execa";
+import { execa } from "@eap/node-utils";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { frontendRoot: FRONTEND_ROOT, harnessDir: HARNESS_ROOT } = resolveFrontendPaths(HERE);

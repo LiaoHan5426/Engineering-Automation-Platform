@@ -9,7 +9,14 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "execa": "^10.0.1"
+    "@manypkg/get-packages": "^3.1.0",
+    "chalk": "^6.0.1",
+    "consola": "^3.4.2",
+    "dayjs": "^1.11.23",
+    "execa": "^10.0.1",
+    "ora": "^10.0.0",
+    "pkg-types": "^2.4.0",
+    "rimraf": "^6.1.6"
   },
   "devDependencies": {
     "@eap/tsconfig": "workspace:*",

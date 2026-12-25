@@ -1,4 +1,11 @@
-import { execGit, readJSON, readPackageJson, runCommand, writeJSON } from "@eap/node-utils";
+import {
+  execGit,
+  readJSON,
+  readPackageJson,
+  removePath,
+  runCommand,
+  writeJSON,
+} from "@eap/node-utils";
 import {
   cpSync,
   existsSync,
@@ -6,7 +13,6 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
-  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -134,7 +140,7 @@ async function migrateSingleTarball(
     await tar.c({ gzip: true, file: newTgz, cwd: newDir, portable: true }, ["package"]);
     unlinkSync(oldTgz);
   } finally {
-    rmSync(stage, { recursive: true, force: true });
+    removePath(stage);
   }
 }
 
@@ -166,7 +172,7 @@ function clearStalePnpmVirtualDirs(): void {
   const targets = /dsh-api-remote|dsh-client-modules|dsh-client-store|dsh-client-ui-dockkit/;
   for (const name of readdirSync(pnpmDir)) {
     if (targets.test(name)) {
-      rmSync(join(pnpmDir, name), { recursive: true, force: true });
+      removePath(join(pnpmDir, name));
     }
   }
 }

@@ -1,6 +1,7 @@
 import "@eap/theme/index.css";
-import { createApp } from "vue";
+import { createApp, h } from "vue";
 import { configureApiClient, getApiClient } from "@eap/api-client";
+import { FallbackPage, type FallbackStatus } from "@eap/layout";
 import { createHttpFetch } from "@eap/transport";
 import {
   installAuthGuard,
@@ -18,6 +19,32 @@ init({
   remotes: [],
 });
 
+function makeFallbackRoute(path: string, name: string, status: FallbackStatus) {
+  return {
+    path,
+    name,
+    component: {
+      setup() {
+        return () =>
+          h(FallbackPage, {
+            status,
+            secondaryLabel: "返回上一页",
+            onAction: () => {
+              if (status === "500" || status === "offline") {
+                window.location.reload();
+                return;
+              }
+              void router.push("/");
+            },
+            onSecondary: () => {
+              router.back();
+            },
+          });
+      },
+    },
+  };
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -32,9 +59,14 @@ const router = createRouter({
       path: "/app/:appId/:pathMatch(.*)*",
       name: "portal-app-loading",
       component: {
-        template: '<div id="portal-app-loading" style="padding:16px">Loading module...</div>',
+        template: '<div id="portal-app-loading" aria-hidden="true" />',
       },
     },
+    makeFallbackRoute("/403", "portal-403", "403"),
+    makeFallbackRoute("/404", "portal-404", "404"),
+    makeFallbackRoute("/500", "portal-500", "500"),
+    makeFallbackRoute("/offline", "portal-offline", "offline"),
+    makeFallbackRoute("/:pathMatch(.*)*", "portal-not-found", "404"),
   ],
 });
 
@@ -101,6 +133,7 @@ async function bootstrapPortal() {
   const app = createApp(App);
   app.use(createPersistedPinia());
   app.use(router);
+  await router.isReady();
   app.mount("#app");
 }
 

@@ -1,5 +1,6 @@
 export * from "./accordion-list";
 export * from "./confirm-dialog";
+export * from "./count-to";
 export * from "./data-table";
 export * from "./disclosure";
 export * from "./field";
@@ -10,3 +11,4 @@ export * from "./nav-drawer";
 export * from "./pagination-bar";
 export * from "./select-menu";
 export * from "./tab-nav";
+export * from "./tippy-popover";

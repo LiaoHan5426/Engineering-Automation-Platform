@@ -47,4 +47,5 @@ export {
   type VxeTableGridOptions,
 } from "./plugin/vxe-table";
 export * from "./ai-element";
+export { AnimatePresence, Motion } from "motion-v";
 export { highlightCode } from "./lib/highlight";
