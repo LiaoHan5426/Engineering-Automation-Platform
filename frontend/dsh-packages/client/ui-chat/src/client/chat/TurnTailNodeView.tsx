@@ -9,12 +9,11 @@ import type { ChatNode } from '../contract/chat-nodes.ts'
 import type { ChatSnapshot } from '../contract/snapshot.ts'
 import css from './TurnTailNodeView.module.css'
 type TurnTailNodeViewProps = ChatNodeViewProps<'turn-tail'> & PropsRenderSlots<'conversation.chat.turnTail' | 'conversation.chat.assistant-actions'> & InjectFace<PerformanceUsageInjected>
-function lastContent(snapshot: ChatSnapshot, turn: number, skipWarning: boolean): ChatNode | undefined {
+function lastContent(snapshot: ChatSnapshot, turn: number): ChatNode | undefined {
   const keys = snapshot.locations.getTurn(turn)
   for (let index = keys.length - 1; index >= 0; index--) {
     const node = snapshot.nodes.get(keys[index] as string) as ChatNode | undefined
-    if (node === undefined || node.kind === 'turn-tail' || node.kind === 'turn-process'
-            || (skipWarning && node.kind === 'turn-max-tokens'))
+    if (node === undefined || node.kind === 'turn-tail' || node.kind === 'turn-process')
       continue
     return node
   }
@@ -24,12 +23,10 @@ function lastContent(snapshot: ChatSnapshot, turn: number, skipWarning: boolean)
 export const TurnTailNodeView = defineComponent((props: TurnTailNodeViewProps) => {
   const mode = props.usePerformanceUsage(mode => mode)
   const forkAllowed = props.useAccess('session/fork')
-  const hasLaterChatNode = props.useChat(snapshot => (lastContent(snapshot, props.node.data.turn,
-    true)?.anchorSeq ?? -1) > (props.node.data.closing?.finalNode.seq ?? props.node.data.seq))
   const endsWithResponse = props.useChat((snapshot) => {
     if (snapshot.timeline.turnOrder.at(-1) !== props.node.data.turn)
       return false
-    const last = lastContent(snapshot, props.node.data.turn, false)
+    const last = lastContent(snapshot, props.node.data.turn)
     const block = last?.kind === 'assistant-step' ? last.data.blocks.findLast(candidate => (candidate.kind !== 'text' && candidate.kind !== 'reasoning') || candidate.text.trim() !== '') : undefined
     return block !== undefined && hasAssistantReplyContent([block])
   })
@@ -57,7 +54,7 @@ export const TurnTailNodeView = defineComponent((props: TurnTailNodeViewProps) =
       : renderSlot('conversation.chat.assistant-actions', { messageId })
     return (h('div', { 'class': css.root, 'data-turn-tail': data.turn, 'data-actions-reveal': endsWithResponse.value ? 'always' : 'hover' }, [
       tail,
-      h(MessageIconActions, { 'text': assistantText(closing.blocks), 'time': closing.time, 'clock': 'end', 'onBranch': forkAllowed.value ? () => { forkAt(data.seq) } : undefined, 'branchUnavailable': data.branchUnavailable || hasLaterChatNode.value, 'className': css.actions ?? '', 'extraActions': assistantActions, 'usageAction': detailed && data.tokenUsage !== undefined
+      h(MessageIconActions, { 'text': assistantText(closing.blocks), 'time': closing.time, 'clock': 'end', 'onBranch': forkAllowed.value ? () => { forkAt(data.seq) } : undefined, 'branchUnavailable': data.branchUnavailable, 'className': css.actions ?? '', 'extraActions': assistantActions, 'usageAction': detailed && data.tokenUsage !== undefined
         ? h(TurnUsagePanel, { 'usage': data.tokenUsage, 't': t }) : null, 't': t }),
     ]))
   }

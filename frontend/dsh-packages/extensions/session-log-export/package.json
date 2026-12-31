@@ -1,8 +1,8 @@
 {
   "name": "@deepseek-ai/dsh-session-log-export-vue",
   "description": "Web Session-log ZIP export and Session Markdown copy (Vue 3)",
-  "version": "0.4.0-rc.1",
-  "engines": { "dsh": "0.4.0-rc.1" },
+  "version": "0.4.0-rc.2",
+  "engines": { "dsh": "0.4.0-rc.2" },
   "publishConfig": {
     "access": "public"
   },

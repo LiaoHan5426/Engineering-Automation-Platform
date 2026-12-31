@@ -283,7 +283,6 @@ export const AppFrame: DefineComponent<AppFrameProps> = defineComponent((props: 
       ref: frameRef,
       class: css.frame,
       style: {
-        ...(windowsTitlebar ? { '--dsh-windows-sidebar-width': `${cols.sidebar}px` } : {}),
         gridTemplateColumns:
           `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
       },
@@ -310,6 +309,13 @@ export const AppFrame: DefineComponent<AppFrameProps> = defineComponent((props: 
         })
         : null,
       h('div', {
+        ...(windowsTitlebar && sidebarCollapsed
+          ? {
+              ref: (column: unknown) => {
+                document.documentElement.toggleAttribute('data-windows-sidebar-collapsed', column !== null)
+              },
+            }
+          : {}),
         class: css.sidebarCol,
         style: drawer ? { width: `${sidebarWidth}px` } : undefined,
         ...inertProps(drawer && sidebarCollapsed),
@@ -324,7 +330,12 @@ export const AppFrame: DefineComponent<AppFrameProps> = defineComponent((props: 
       h('div', { class: css.centerCol, ...inertProps(drawerOpen) }, [
         h(MainPanel, { usePanelInfo: props.usePanelInfo, renderSlot: props.renderSlot }),
       ]),
-      h('div', { class: css.rightbarCol, 'data-rightbar-col': '', ...inertProps(drawerOpen) }, [
+      h('div', {
+        class: css.rightbarCol,
+        'data-rightbar-col': '',
+        style: windowsTitlebar ? { '--dsh-windows-sidebar-width': `${cols.sidebar}px` } : undefined,
+        ...inertProps(drawerOpen),
+      }, [
         props.renderSlot('rightbar', {
           width: normal.rightbar,
           viewportWidth: viewport,

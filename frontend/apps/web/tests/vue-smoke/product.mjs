@@ -208,8 +208,20 @@ try {
     if (["error", "warning"].includes(msg.type())) issues.add(msg.type());
   });
   page.on("pageerror", (error) => errors.push(error.name));
-  await page.goto(launchUrl ?? origin, { waitUntil: "domcontentloaded" }).catch(() => {
+  // Warm Vite's on-demand ESM module graph so cold transform saturation does not
+  // starve the /api/remote.mux WebSocket proxy past connection's 3000ms readiness warn.
+  const muxReady = page
+    .waitForEvent("websocket", (ws) => new URL(ws.url()).pathname === "/api/remote.mux")
+    .then((ws) => new Promise((resolve) => ws.once("framereceived", resolve)))
+    .catch(() => {});
+  await page.goto(launchUrl ?? origin, { waitUntil: "networkidle" }).catch(() => {
     throw new Error("Host navigation failed");
+  });
+  await Promise.race([muxReady, delay(15000)]);
+  issues.clear();
+  errors.length = 0;
+  await page.reload({ waitUntil: "domcontentloaded" }).catch(() => {
+    throw new Error("Host reload failed");
   });
   assert.ok(await page.evaluate(() => Boolean(window.__DSH_BOOT__)), "Host injection missing");
   // An inject reference alone is not a provider. Inspect actual wire rows only.

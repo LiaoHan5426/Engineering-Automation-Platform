@@ -256,7 +256,7 @@ export const SidebarRoot = defineComponent((props: SidebarRootComponentProps) =>
       'aria-modal': props.drawer && !props.collapsed ? true : undefined,
       'aria-label': props.drawer ? props.t('navigation.label') : undefined,
       'tabindex': props.drawer ? -1 : undefined,
-      'class': clsx(css.root, !wide.value && css.collapsed, !wide.value && animateRail && css.railIn, !props.drawer && props.collapsed && wide.value && css.fading),
+      'class': clsx(css.root, windowsTitlebar && css.windowsTitlebar, !wide.value && css.collapsed, !wide.value && animateRail && css.railIn, !props.drawer && props.collapsed && wide.value && css.fading),
       'style': wide.value ? { width: `${!props.drawer && props.collapsed ? lastWideWidth : props.width}px` } : undefined,
       'onPointerenter': trackPointer,
       'onPointermove': trackPointer,

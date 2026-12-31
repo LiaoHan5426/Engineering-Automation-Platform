@@ -562,7 +562,7 @@
     },
     "settings": {
       "upstream": "packages/client/ui-settings/src/client/",
-      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.4.0-rc.1.tgz",
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.4.0-rc.2.tgz",
       "syncStrategy": "s2-hybrid-override"
     },
     "layout": {
@@ -572,7 +572,7 @@
     },
     "store.engine": {
       "upstream": "packages/client/store/src/index.ts",
-      "local": "@deepseek-ai/dsh-client-store@0.4.0-rc.1",
+      "local": "@deepseek-ai/dsh-client-store@0.4.0-rc.2",
       "syncStrategy": "s1-npm-dependency"
     },
     "transport.control-plane": {

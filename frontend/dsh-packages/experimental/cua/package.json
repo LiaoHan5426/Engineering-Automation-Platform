@@ -1,8 +1,8 @@
 {
   "name": "@deepseek-ai/dsh-cua",
   "description": "Shared Computer Use application objects, authorization, and logged tool execution (Vue 3)",
-  "version": "0.4.0-rc.1",
-  "engines": { "dsh": "0.4.0-rc.1" },
+  "version": "0.4.0-rc.2",
+  "engines": { "dsh": "0.4.0-rc.2" },
   "publishConfig": {
     "access": "public"
   },

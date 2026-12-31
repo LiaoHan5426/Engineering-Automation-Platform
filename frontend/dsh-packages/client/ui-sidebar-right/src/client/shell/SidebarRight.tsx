@@ -351,6 +351,7 @@ const SidebarPanel = defineComponent((panel: PanelProps & { width: number; panel
   return () => {
     const { sessionId, surface, actions, t, openTab, width, reportRoom, fullscreen, panelRef } = panel
     const { expanded } = surface.layout
+    const split = dockPaneIds(surface.layout).length > 1
     return (h('div', {
       'ref': panelRef,
       'class': css.panel,
@@ -358,6 +359,7 @@ const SidebarPanel = defineComponent((panel: PanelProps & { width: number; panel
         '--dsh-sidebar-width': fullscreen ? 'calc(100vw + 1px)' : `${width}px` },
       'data-sidebar-right-session': sessionId,
       'data-sidebar-right-panel': fullscreen ? 'fullscreen' : 'push',
+      'data-sidebar-right-split': split ? '' : undefined,
       'data-sidebar-right-open': expanded ? '' : undefined,
       'data-sidebar-right-opening': opening.value ? '' : undefined,
       'onTransitionend': opening.value ? () => { opening.value = false } : undefined,
@@ -368,7 +370,7 @@ const SidebarPanel = defineComponent((panel: PanelProps & { width: number; panel
       }, [
         h(DockLayout, {
           'state': surface.layout,
-          'canSplit': canSplit(surface.layout) && dockPaneIds(surface.layout).length < 2,
+          'canSplit': canSplit(surface.layout) && !split,
           'dropZones': 'horizontal',
           'minPaneFraction': 0.2,
           'canAddTab': paneId => guideIn(surface.layout, paneId) === undefined,

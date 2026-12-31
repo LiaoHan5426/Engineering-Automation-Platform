@@ -136,6 +136,9 @@ export function syncScripts(lock: MirrorLock, commit: string, write: boolean) {
     const target = project(next.get(name));
     const previous = old.get(name) === next.get(name) ? target : project(old.get(name));
     const local = stat ? readFileSync(path, "utf8") : undefined;
+    if (commit !== lock.importedCommit && old.get(name) === next.get(name) && local !== undefined) {
+      return { path, action: "keep" as const, target: undefined };
+    }
     const change = planMirror(local, previous, target, relative);
     if (change.action === "conflict") throw new Error(`Local edits: ${path}`);
     return { path, ...change };

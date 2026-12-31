@@ -5127,7 +5127,7 @@ describe("ChatView", () => {
     expect(separator.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(separator.querySelector('[data-icon="dsw-icon-branch-outline-regular"]')).not.toBeNull();
   });
-  it("disables fork when the indexed Turn has a later steering Node", async () => {
+  it("keeps fork enabled at the Turn end when the indexed Turn has a later steering Node", async () => {
     const base = chatSnapshotFixture({
       nodes: [user(1, "question"), assistant(2, "answer")],
       turnEnds: new Map([[1, 4]]),
@@ -5152,6 +5152,19 @@ describe("ChatView", () => {
     expect(view.getByText("change direction")).toBeTruthy();
     expect(chat.locations.getTurn(1)).toContain(later.key);
     const branch = view.getByRole("button", { name: "在新对话中分支" });
+    expect(branch.getAttribute("aria-disabled")).toBeNull();
+    await fireEvent.click(branch);
+    expect(h.forkAt.mock.calls).toEqual([[4]]);
+  });
+  it("disables fork and reveals the unavailable reason on an interrupted Turn", async () => {
+    const chat = chatSnapshotFixture({
+      nodes: [user(1, "question"), assistant(2, "answer")],
+      turnEnds: new Map([[1, 4]]),
+      turnEndReasons: new Map([[1, { kind: "interrupted" }]]),
+    });
+    const h = makeHarness({}, {}, chat);
+    const view = await render(vueH(h.ChatView, { ...h.props }));
+    const branch = view.getByRole("button", { name: "在新对话中分支" });
     expect(branch.getAttribute("aria-disabled")).toBe("true");
     await fireEvent.pointerDown(branch, { pointerType: "touch" });
     await fireEvent.click(branch);
@@ -5163,7 +5176,7 @@ describe("ChatView", () => {
     await fireEvent.click(branch);
     expect(view.queryByRole("tooltip", { hidden: true })).toBeNull();
   });
-  it("keeps final content actions but disables branch when Tool and interrupted Think follow it", async () => {
+  it("keeps final content actions and branches at the Turn end when Tool and interrupted Think follow it", async () => {
     const interruptedThink: AssistantMessageNode = {
       kind: "assistant",
       seq: 4.1,
@@ -5181,9 +5194,9 @@ describe("ChatView", () => {
     expect(view.getAllByRole("button", { name: "复制" })).toHaveLength(2);
     const buttons = view.getAllByRole("button", { name: "在新对话中分支" });
     expect(buttons).toHaveLength(1);
-    expect(buttons[0]!.getAttribute("aria-disabled")).toBe("true");
+    expect(buttons[0]!.getAttribute("aria-disabled")).toBeNull();
     await fireEvent.click(buttons[0]!);
-    expect(h.forkAt).not.toHaveBeenCalled();
+    expect(h.forkAt.mock.calls).toEqual([[5]]);
   });
   it("omits the Turn Tail branch action when the Session access snapshot excludes session/fork", async () => {
     const h = makeHarness({
