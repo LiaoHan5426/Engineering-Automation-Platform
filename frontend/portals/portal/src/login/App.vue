@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { Button, Card, Input, Label } from "@eap/ui";
-import { PORTAL_USER_STORAGE_KEY, resolveSafeRedirect } from "@eap/portal-runtime";
+import { resolveSafeRedirect } from "@eap/portal-runtime";
+import { portalAuth } from "../auth.ts";
 
 const username = ref("admin");
-const password = ref("••••••••");
 const error = ref("");
 
 function handleLogin() {
@@ -12,7 +12,10 @@ function handleLogin() {
     error.value = "请输入用户名";
     return;
   }
-  localStorage.setItem(PORTAL_USER_STORAGE_KEY, username.value.trim());
+  if (!portalAuth.login(username.value)) {
+    error.value = "无法创建模拟会话，请检查浏览器存储设置";
+    return;
+  }
   const redirect = new URLSearchParams(window.location.search).get("redirect");
   window.location.href = resolveSafeRedirect(redirect);
 }
@@ -23,20 +26,18 @@ function handleLogin() {
     <Card class="login-card">
       <div class="login-header">
         <h1>Engineering Automation Platform</h1>
-        <p>登录 EAP 自有工具与工作台门户</p>
+        <p v-if="portalAuth.mock">模拟登录：使用 admin 体验管理权限，其他名称为普通用户。</p>
+        <p v-else>控制面认证尚未接入，暂不开放登录。</p>
       </div>
-      <form class="login-form" @submit.prevent="handleLogin">
+      <form v-if="portalAuth.mock" class="login-form" @submit.prevent="handleLogin">
         <div class="field">
           <Label for="login-username">账号</Label>
           <Input id="login-username" v-model="username" placeholder="请输入用户名" />
         </div>
-        <div class="field">
-          <Label for="login-password">密码</Label>
-          <Input id="login-password" v-model="password" type="password" placeholder="请输入密码" />
-        </div>
         <p v-if="error" class="login-error">{{ error }}</p>
         <Button id="login-submit" type="submit" class="w-full">登录进入门户</Button>
       </form>
+      <a v-else href="/">返回门户首页</a>
     </Card>
   </div>
 </template>

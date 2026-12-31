@@ -6,7 +6,7 @@ import {
   readClientBuildRecord,
   repositoryClientBuildEnvironment,
   resolveClientBuildEnvironment,
-} from '../../../scripts/client-build-environment.ts'
+} from '@eap/dsh-pack/client-build-environment'
 import { releaseFamily } from '../../../scripts/release/families.ts'
 import { packFamilyMembers, parsePackConcurrency } from '../../../scripts/release/pack.ts'
 

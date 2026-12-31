@@ -6,13 +6,14 @@ import { createHttpFetch } from "@eap/transport";
 import {
   installAuthGuard,
   installRemoteModuleGuard,
-  PORTAL_USER_STORAGE_KEY,
+  isPublicPortalPath,
 } from "@eap/portal-runtime";
 import { createPersistedPinia } from "@eap/stores";
 import { createRouter, createWebHistory } from "vue-router";
 import { init } from "@module-federation/runtime";
 import App from "./App.vue";
-import { createPortalRegistry } from "./registry.ts";
+import { createModuleManager, registry, type ModuleVersion } from "./registry.ts";
+import { portalAuth } from "../auth.ts";
 
 init({
   name: "eap_portal",
@@ -70,33 +71,49 @@ const router = createRouter({
   ],
 });
 
-const registry = createPortalRegistry();
-installAuthGuard(router);
+installAuthGuard(router, portalAuth);
 const moduleController = installRemoteModuleGuard(router, registry);
 
-interface ModuleUpdateDetail {
-  id: string;
-  entry: string;
-  version?: string;
+const manager = createModuleManager(
+  registry,
+  async () => {
+    const { data } = await getApiClient().GET("/api/eap/portal/modules");
+    if (!data?.modules) throw new Error("Module manifest unavailable");
+    return data.modules;
+  },
+  moduleController.reloadModule,
+);
+
+interface ModuleUpdateDetail extends ModuleVersion {
+  resolve: () => void;
+  reject: (reason: unknown) => void;
 }
 
 window.addEventListener("eap:module-updated", (event) => {
   const detail = (event as CustomEvent<ModuleUpdateDetail>).detail;
-  if (!detail?.id || !detail.entry) return;
-  registry.updateRemoteEntry?.(detail.id, {
-    entry: detail.entry,
-    ...(detail.version !== undefined ? { version: detail.version } : {}),
-  });
-  void moduleController.reloadModule(detail.id);
+  if (typeof detail?.resolve !== "function" || typeof detail.reject !== "function") return;
+  if (!portalAuth.canAccess("admin")) {
+    detail.reject(new Error("Forbidden"));
+    return;
+  }
+  void manager.activate(detail).then(detail.resolve, detail.reject);
 });
 
 async function bootstrapPortal() {
+  // Configure the transport only after MSW has installed its interceptors.
+  if (portalAuth.mock) {
+    const { startPortalMocks } = await import("../mocks/browser.ts");
+    await startPortalMocks();
+  }
   configureApiClient({
     fetch: createHttpFetch({
       timeoutMs: 15000,
-      getToken: () => localStorage.getItem(PORTAL_USER_STORAGE_KEY),
       onUnauthorized: () => {
-        if (!window.location.pathname.startsWith("/login")) {
+        if (
+          window.location.pathname.startsWith("/app/") &&
+          !isPublicPortalPath(window.location.pathname)
+        ) {
+          portalAuth.logout();
           const target = `${window.location.pathname}${window.location.search}`;
           window.location.assign(`/login.html?redirect=${encodeURIComponent(target)}`);
         }
@@ -104,30 +121,10 @@ async function bootstrapPortal() {
     }),
   });
 
-  if (import.meta.env.VITE_ENABLE_MSW === "true") {
-    const { worker } = await import("../mocks/browser.ts");
-    await worker.start({
-      onUnhandledFrame({ frame, defaults }) {
-        try {
-          if (new URL(frame.url).pathname.startsWith("/api/eap/")) {
-            defaults.warn();
-          }
-        } catch {
-          // Silently bypass non-HTTP/non-URL frames
-        }
-      },
-    });
-    try {
-      const { data } = await getApiClient().GET("/api/eap/portal/modules");
-      for (const mod of data?.modules ?? []) {
-        registry.updateRemoteEntry?.(mod.id, {
-          entry: mod.entry,
-          version: mod.version,
-        });
-      }
-    } catch {
-      // Fallback to static registry entries if mock fetch fails
-    }
+  try {
+    await manager.initialize();
+  } catch {
+    console.warn("Module manifest unavailable; using configured portal entries");
   }
 
   const app = createApp(App);

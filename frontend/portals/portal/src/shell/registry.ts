@@ -25,6 +25,7 @@ export function createPortalRegistry(): AppRegistry {
     },
     {
       id: "workspace",
+      permission: "workspace",
       title: "使用入口",
       source: "module",
       mount: {
@@ -37,6 +38,7 @@ export function createPortalRegistry(): AppRegistry {
     },
     {
       id: "console",
+      permission: "console",
       title: "业务控制台",
       source: "module",
       mount: {
@@ -49,6 +51,7 @@ export function createPortalRegistry(): AppRegistry {
     },
     {
       id: "admin",
+      permission: "admin",
       title: "平台管理",
       source: "module",
       mount: {
@@ -61,6 +64,7 @@ export function createPortalRegistry(): AppRegistry {
     },
     {
       id: "workbench",
+      permission: "workbench",
       title: "DSH 工作台",
       source: "dsh",
       mount: {
@@ -75,4 +79,71 @@ export function createPortalRegistry(): AppRegistry {
   ];
 
   return createRegistry(manifests);
+}
+
+export const registry = createPortalRegistry();
+
+export interface ModuleVersion {
+  id: string;
+  entry: string;
+  version: string;
+}
+
+export function createModuleManager(
+  apps: AppRegistry,
+  readManifest: () => Promise<readonly ModuleVersion[]>,
+  reload: (id: string) => Promise<void>,
+  base = window.location.origin,
+) {
+  const origins = new Map<string, string>();
+  for (const { id, mount } of apps.list()) {
+    if (mount.kind === "remote-mf") origins.set(id, new URL(mount.entry, base).origin);
+  }
+  const pending = new Set<string>();
+  function validate({ id, entry, version }: ModuleVersion) {
+    const url = new URL(entry, base);
+    if (
+      !entry.trim() ||
+      !version.trim() ||
+      entry.includes("#") ||
+      url.username ||
+      url.password ||
+      !["http:", "https:"].includes(url.protocol) ||
+      !origins.has(id) ||
+      (url.origin !== origins.get(id) && url.origin !== new URL(base).origin)
+    ) {
+      throw new Error(`Invalid module entry for ${id}`);
+    }
+  }
+  return {
+    async initialize() {
+      const modules = (await readManifest()).filter(({ id }) => origins.has(id));
+      modules.forEach(validate);
+      for (const mod of modules) apps.updateRemoteEntry?.(mod.id, mod);
+    },
+    async activate({ id, entry, version }: ModuleVersion) {
+      const previous = apps.get(id)?.mount;
+      if (previous?.kind !== "remote-mf" || !apps.updateRemoteEntry || pending.has(id)) {
+        throw new Error(`Module unavailable or updating: ${id}`);
+      }
+      pending.add(id);
+      try {
+        // A DOM notification is not authority to execute a new remote.
+        const approved = (await readManifest()).find((mod) => mod.id === id);
+        if (!approved || approved.entry !== entry || approved.version !== version) {
+          throw new Error(`Module version not confirmed: ${id}`);
+        }
+        validate(approved);
+        apps.updateRemoteEntry(id, approved);
+        try {
+          await reload(id);
+        } catch (error) {
+          apps.updateRemoteEntry(id, previous);
+          throw error;
+        }
+      } finally {
+        pending.delete(id);
+      }
+    },
+  };
 }

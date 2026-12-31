@@ -226,25 +226,25 @@ it.each(["light", "dark"] as const)(
  */
 async function compileFixture(): Promise<{ script: string; css: string }> {
   const source = (relative: string): string =>
-    JSON.stringify(join(REPO_ROOT, "packages/client", relative).replaceAll("\\", "/"));
+    JSON.stringify(join(REPO_ROOT, "dsh-packages", relative).replaceAll("\\", "/"));
   const entry = "virtual:dsh-focus-rings-fixture";
   const resolvedEntry = `\0${entry}`;
   const code = `
     import { createApp, defineComponent, h, shallowRef } from 'vue'
-    import { Menu } from ${source("ui-primitives/src/Menu.tsx")}
-    import { Switch } from ${source("ui-primitives/src/Switch.tsx")}
-    import ${source("ui-primitives/src/input-modality.ts")}
-    import ${source("ui-theme/src/styles/base.css")}
-    import ${source("ui-theme/src/styles/design-platform.css")}
-    import ${source("ui-theme/src/styles/focus.css")}
-    import ${source("ui-theme/src/styles/gradient-shadow-text.css")}
-    import triggerCss from ${source("ui-permission-presets/src/client/PermissionSelect.module.css")}
-    import feedbackCss from ${source("ui-message-feedback/src/client/FeedbackDialog.module.css")}
-    import workflowCss from ${source("ui-workflow-run/src/client/WorkflowRunPanel.module.css")}
-    import cardCss from ${source("ui-primitives/src/HoverCard.module.css")}
-    import pillCss from ${source("ui-primitives/src/Pill.module.css")}
-    import trajectoryCss from ${source("ui-trajectory/src/client/TrajectoryTable.module.css")}
-    import onboardingCss from ${source("ui-settings-account/src/client/DesktopOnboarding.module.css")}
+    import { Menu } from ${source("vue-ui/primitives/src/Menu.tsx")}
+    import { Switch } from ${source("vue-ui/primitives/src/Switch.tsx")}
+    import ${source("vue-ui/primitives/src/input-modality.ts")}
+    import ${source("client/ui-theme/src/styles/base.css")}
+    import ${source("client/ui-theme/src/styles/design-platform.css")}
+    import ${source("client/ui-theme/src/styles/focus.css")}
+    import ${source("client/ui-theme/src/styles/gradient-shadow-text.css")}
+    import triggerCss from ${source("client/ui-permission-presets/src/client/PermissionSelect.module.css")}
+    import feedbackCss from ${source("client/ui-message-feedback/src/client/FeedbackDialog.module.css")}
+    import scheduleCss from ${source("client/ui-schedule/src/client/TaskManagerPage.module.css")}
+    import cardCss from ${source("vue-ui/primitives/src/HoverCard.module.css")}
+    import pillCss from ${source("vue-ui/primitives/src/Pill.module.css")}
+    import trajectoryCss from ${source("client/ui-trajectory/src/client/TrajectoryTable.module.css")}
+    import onboardingCss from ${source("client/ui-settings-account/src/client/DesktopOnboarding.module.css")}
     const Fixture = defineComponent(() => {
       const checked = shallowRef(false)
       const open = shallowRef(false)
@@ -259,10 +259,8 @@ async function compileFixture(): Promise<{ script: string; css: string }> {
           items: [{ id: 'first', label: 'First item' }, { id: 'last', label: 'Last item' }],
         }, { anchor: () => h('button', { class: triggerCss.trigger, onClick: () => { open.value = !open.value } }, 'Open menu') }),
         h('textarea', { 'aria-label': 'Feedback', class: feedbackCss.detail }),
-        h('button', { 'aria-label': 'Workflow member', class: workflowCss.memberButton }, [
-          h('span', { 'data-member-ring': '', class: workflowCss.memberLabelWrap }, [
-            h('span', { class: workflowCss.memberLabel }, 'Member'),
-          ]),
+        h('button', { 'aria-label': 'Schedule frequency', class: scheduleCss.ruleValue }, [
+          h('span', { 'data-value-ring': '', class: scheduleCss.ruleValueFace }, 'Daily'),
         ]),
         h('button', { 'aria-label': 'Elevated card', class: cardCss.card + ' ' + cardCss.copyable, style: { position: 'relative' } }, 'Card'),
         h('button', { 'aria-label': 'Selected pill', 'aria-pressed': 'true', class: pillCss.pill + ' ' + pillCss.active }, 'Selected'),
@@ -503,11 +501,11 @@ describe("source-compiled supplementary focus paint", () => {
     expect((await paint(card)).active).toBe(true);
     expect((await paint(card)).shadow).toBe("none");
     expect((await paint(card)).shadow).not.toBe(elevation);
-    const member = page.getByRole("button", { name: "Workflow member" });
-    await member.click();
+    const frequency = page.getByRole("button", { name: "Schedule frequency" });
+    await frequency.click();
     await page.keyboard.press("Shift");
-    expect((await paint(member)).active).toBe(true);
-    const descendant = await paint(member.locator("[data-member-ring]"));
+    expect((await paint(frequency)).active).toBe(true);
+    const descendant = await paint(frequency.locator("[data-value-ring]"));
     expect(descendant.outlineStyle).toBe("solid");
     expect(descendant.outline).toBe(descendant.focusColor);
   });
@@ -563,16 +561,16 @@ describe("source-compiled supplementary focus paint", () => {
       })
       .toEqual({ active: true, visible: true, modality: "pointer", ring: true });
 
-    const member = page.getByRole("button", { name: "Workflow member" });
-    const ring = member.locator("[data-member-ring]");
-    await member.click();
+    const frequency = page.getByRole("button", { name: "Schedule frequency" });
+    const ring = frequency.locator("[data-value-ring]");
+    await frequency.click();
     await page.keyboard.press("Shift");
-    expect((await paint(member)).active).toBe(true);
-    expect((await paint(member)).focusVisible).toBe(true);
+    expect((await paint(frequency)).active).toBe(true);
+    expect((await paint(frequency)).focusVisible).toBe(true);
     expect((await paint(ring)).outline).toBe("rgba(0, 0, 0, 0)");
     await page.keyboard.press("Home");
     const descendant = await paint(ring);
-    expect((await paint(member)).active).toBe(true);
+    expect((await paint(frequency)).active).toBe(true);
     expect(descendant.outline).toBe(descendant.focusColor);
     expect(descendant.outlineStyle).toBe("solid");
     expect(Number.parseFloat(descendant.outlineWidth)).toBeGreaterThan(0);

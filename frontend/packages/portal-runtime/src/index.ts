@@ -1,5 +1,6 @@
 export { default as IframeHost } from "./IframeHost.vue";
 export {
+  createPortalAuth,
   installAuthGuard,
   isAuthenticated,
   isPublicPortalPath,

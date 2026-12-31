@@ -137,6 +137,13 @@ defineExpose({ reloadFrame });
   height: 100%;
 }
 
+.iframe-host-layer:not(.is-active) {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .iframe-pane {
   width: 100%;
   height: calc(100vh - var(--eap-header-height) - 38px);

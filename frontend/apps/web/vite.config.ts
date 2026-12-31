@@ -351,6 +351,7 @@ export default defineConfig({
             "/plugins": { target: DEV_HOST_ORIGIN, changeOrigin: false },
             "/connect": { target: DEV_HOST_ORIGIN, changeOrigin: false },
             "/open-in-app": { target: DEV_HOST_ORIGIN, changeOrigin: false },
+            "/timeline": { target: DEV_HOST_ORIGIN, changeOrigin: false },
           },
         },
       }

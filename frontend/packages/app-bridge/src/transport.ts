@@ -32,23 +32,21 @@ export type DropHandler = (reason: DropReason, event: BridgeMessageEvent) => voi
 
 export class BridgeTimeoutError extends Error {
   override readonly name = "BridgeTimeoutError";
+  readonly type: string;
 
-  constructor(
-    readonly type: string,
-    timeoutMs: number,
-  ) {
+  constructor(type: string, timeoutMs: number) {
     super(`app bridge request "${type}" timed out after ${timeoutMs}ms`);
+    this.type = type;
   }
 }
 
 export class BridgeRequestError extends Error {
   override readonly name = "BridgeRequestError";
+  readonly type: string;
 
-  constructor(
-    readonly type: string,
-    message: string,
-  ) {
+  constructor(type: string, message: string) {
     super(`app bridge request "${type}" failed: ${message}`);
+    this.type = type;
   }
 }
 

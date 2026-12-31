@@ -22,13 +22,13 @@ import { usePreferences } from "@eap/preferences";
 import { applyTheme } from "@eap/theme";
 import { TippyPopover } from "@eap/ui";
 import { ADMIN_MENUS, ALL_PORTAL_MENUS, WORKSPACE_MENUS } from "./menus.ts";
-import { createPortalRegistry } from "./registry.ts";
+import { registry } from "./registry.ts";
+import { portalAuth } from "../auth.ts";
 
 type OpenTab = PortalTabItem;
 
 const route = useRoute();
 const router = useRouter();
-const registry = createPortalRegistry();
 const { preferences, updatePreferences } = usePreferences();
 
 const resolvedTheme = computed(() => {
@@ -60,7 +60,7 @@ function findMenuTitle(
   return undefined;
 }
 
-const currentUser = ref(localStorage.getItem("eap:portal:user") || "");
+const currentUser = ref(portalAuth.currentUser());
 
 const currentPath = computed(() =>
   route.matched.length === 0 && typeof window !== "undefined"
@@ -121,7 +121,7 @@ const isAdminZone = computed(
   () => activeAppId.value === "console" || activeAppId.value === "admin",
 );
 const menus = computed(() =>
-  filterMenus(isAdminZone.value ? ADMIN_MENUS : WORKSPACE_MENUS, registry, () => true),
+  filterMenus(isAdminZone.value ? ADMIN_MENUS : WORKSPACE_MENUS, registry, portalAuth.canAccess),
 );
 const shellTitle = computed(() => (isAdminZone.value ? "EAP Console" : "EAP Workspace"));
 
@@ -244,7 +244,7 @@ function goLogin() {
 }
 
 function logout() {
-  localStorage.removeItem("eap:portal:user");
+  portalAuth.logout();
   window.location.href = "/login.html";
 }
 </script>
@@ -275,10 +275,20 @@ function logout() {
           >
             原型搭建
           </button>
-          <button type="button" class="ws-nav-link" @click="router.push('/app/console')">
+          <button
+            v-if="portalAuth.canAccess('console')"
+            type="button"
+            class="ws-nav-link"
+            @click="router.push('/app/console')"
+          >
             控制台
           </button>
-          <button type="button" class="ws-nav-link" @click="router.push('/app/admin')">
+          <button
+            v-if="portalAuth.canAccess('admin')"
+            type="button"
+            class="ws-nav-link"
+            @click="router.push('/app/admin')"
+          >
             模块治理
           </button>
         </nav>
@@ -315,7 +325,10 @@ function logout() {
 
     <template #actions>
       <div class="header-actions-bar">
-        <TippyPopover v-if="!isAdminZone" content="切换至管理控制台">
+        <TippyPopover
+          v-if="!isAdminZone && portalAuth.canAccess('console')"
+          content="切换至管理控制台"
+        >
           <button
             id="switch-to-console"
             type="button"
@@ -360,7 +373,7 @@ function logout() {
             </svg>
           </button>
         </TippyPopover>
-        <TippyPopover v-else content="返回研发使用空间">
+        <TippyPopover v-else-if="isAdminZone" content="返回研发使用空间">
           <button
             id="switch-to-workspace"
             type="button"
@@ -561,6 +574,15 @@ function logout() {
       />
 
       <div class="portal-body" :class="{ 'is-padded': !isIframeActive }">
+        <!-- Keep the browsing context mounted even while a fallback occupies the pane. -->
+        <IframeHost
+          ref="iframeHostRef"
+          :registry="registry"
+          :active-app-id="isOffline || remoteLoadError ? null : activeAppId"
+          :active-path="activePath"
+          :maximized="isMaximized"
+          :host-offline="isHostOffline"
+        />
         <FallbackPage
           v-if="isOffline"
           status="offline"
@@ -577,22 +599,11 @@ function logout() {
           @action="reloadPage"
           @secondary="goWebsite"
         />
-        <template v-else>
-          <IframeHost
-            v-show="isIframeActive"
-            ref="iframeHostRef"
-            :registry="registry"
-            :active-app-id="activeAppId"
-            :active-path="activePath"
-            :maximized="isMaximized"
-            :host-offline="isHostOffline"
-          />
-          <router-view v-if="!isIframeActive" v-slot="{ Component }">
-            <Transition name="portal-view-fade" mode="out-in">
-              <component :is="Component" :key="`${route.fullPath}:${viewRefreshKey}`" />
-            </Transition>
-          </router-view>
-        </template>
+        <router-view v-else-if="!isIframeActive" v-slot="{ Component }">
+          <Transition name="portal-view-fade" mode="out-in">
+            <component :is="Component" :key="`${route.fullPath}:${viewRefreshKey}`" />
+          </Transition>
+        </router-view>
       </div>
     </div>
   </AppShell>

@@ -10,15 +10,15 @@ import { Context } from "@deepseek-ai/cordis";
 import type { Fiber } from "@deepseek-ai/cordis";
 import LocalSubprocessRuntime from "@deepseek-ai/dsh-subprocess-local";
 import type { SubprocessHandle, SubprocessSpawnSpec } from "@deepseek-ai/dsh-subprocess";
-import { readClientBuildRecord } from "../../../scripts/client-build-environment.ts";
+import { readClientBuildRecord } from "@eap/dsh-pack/client-build-environment";
 import { REPO_ROOT } from "./support.ts";
 
 const CLIENT_ARTIFACT_PATTERNS = [
   "apps/web/dist/**/*",
-  "packages/*/*/lib/client.js",
-  "packages/*/*/lib/client.js.map",
-  "packages/*/*/lib/client.*.js",
-  "packages/*/*/lib/client.*.js.map",
+  "dsh-packages/*/*/lib/client.js",
+  "dsh-packages/*/*/lib/client.js.map",
+  "dsh-packages/*/*/lib/client.*.js",
+  "dsh-packages/*/*/lib/client.*.js.map",
 ];
 
 /** Return every artifact that `pnpm run dev:web` can rewrite. */
@@ -97,7 +97,7 @@ async function stopTree(child: SubprocessHandle): Promise<void> {
 
 it("hot-reloads a real client-plugin source edit without refreshing the page", async () => {
   const world = await mkdtemp(join(tmpdir(), "dsh-web-hmr-world-"));
-  const sourcePath = join(REPO_ROOT, "packages/vue-ui/chat/ui-conversation/src/client/locales.ts");
+  const sourcePath = join(REPO_ROOT, "dsh-packages/client/ui-conversation/src/client/locales.ts");
   const binPath = join(REPO_ROOT, "apps/cli/lib/bin.js");
   if (!existsSync(binPath))
     throw new Error("HMR browser test needs the built dsh bin; run pnpm run build first");

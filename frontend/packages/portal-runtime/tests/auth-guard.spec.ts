@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
 import {
+  createPortalAuth,
   installAuthGuard,
   isAuthenticated,
   isPublicPortalPath,
@@ -17,11 +18,65 @@ function makeRouter() {
       { path: "/app/workspace", component: { template: "<div>workspace</div>" } },
       { path: "/app/console", component: { template: "<div>console</div>" } },
       { path: "/app/admin", component: { template: "<div>admin</div>" } },
+      { path: "/403", component: { template: "<div>forbidden</div>" } },
     ],
   });
 }
 
+function memoryStore() {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+    removeItem: (key: string) => values.delete(key),
+  };
+}
+
 describe("portal auth guard", () => {
+  const ui = { dev: true, mode: "ui", enableMsw: true };
+  it("never accepts a stored mock user outside dev:ui with MSW", () => {
+    const storage = memoryStore();
+    storage.setItem(PORTAL_USER_STORAGE_KEY, "admin");
+    for (const env of [
+      { ...ui, dev: false },
+      { ...ui, mode: "development" },
+      { ...ui, enableMsw: false },
+    ]) {
+      const auth = createPortalAuth(env, storage);
+      expect(auth.mock).toBe(false);
+      expect(auth.login("admin")).toBe(false);
+      expect(auth.currentUser()).toBe("");
+      expect(auth.isAuthed()).toBe(false);
+      expect(auth.canAccess("admin")).toBe(false);
+    }
+  });
+
+  it("checks mock permissions before loading protected modules and clears logout state", async () => {
+    const auth = createPortalAuth(ui, memoryStore());
+    expect(auth.login("  ")).toBe(false);
+    expect(auth.login(" alice ")).toBe(true);
+    expect(auth.currentUser()).toBe("alice");
+    expect(auth.canAccess("workspace")).toBe(true);
+    expect(auth.canAccess("workbench")).toBe(true);
+    expect(auth.canAccess("console")).toBe(false);
+    const router = makeRouter();
+    installAuthGuard(router, auth);
+    const loaded: string[] = [];
+    router.beforeEach((to) => {
+      loaded.push(to.path);
+    });
+    await router.push("/app/admin");
+    expect(loaded).toEqual(["/403"]);
+    expect(auth.login("admin")).toBe(true);
+    expect(auth.canAccess("console")).toBe(true);
+    expect(auth.canAccess("unknown")).toBe(false);
+    await router.push("/app/admin");
+    expect(router.currentRoute.value.path).toBe("/app/admin");
+    auth.logout();
+    expect(auth.isAuthed()).toBe(false);
+    expect(auth.canAccess("workspace")).toBe(false);
+  });
+
   it("recognizes public vs protected portal paths", () => {
     expect(isPublicPortalPath("/")).toBe(true);
     expect(isPublicPortalPath("/app/website")).toBe(true);
