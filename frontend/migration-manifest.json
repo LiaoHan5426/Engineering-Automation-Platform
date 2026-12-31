@@ -1,6 +1,533 @@
 {
   "schemaVersion": 1,
   "sourceOwnership": "source-ownership.json",
+  "mirrorLint": [
+    {
+      "file": "apps/desktop-publisher/src/desktop-publish.ts",
+      "sha256": "046deaac688494d93602be645deac033b4888e8e5e0bbb8fb549d7a3c675c887",
+      "rules": ["eslint/no-unused-vars"]
+    },
+    {
+      "file": "apps/desktop-publisher/src/desktop-purge-recovery.ts",
+      "sha256": "47ea96738dd035ca6285de81c8ca4bd8821eb09bca1b4f6f035365cd5cfea596",
+      "rules": ["eslint/no-constant-condition", "eslint/no-unused-vars"]
+    },
+    {
+      "file": "apps/desktop-publisher/src/resolve-desktop-publish-ci.ts",
+      "sha256": "e8c342260137e24be017b34047abba24f27b1a863dae4a5df799c6ee186871cc",
+      "rules": ["unicorn/no-useless-length-check"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/cos-operation.spec.ts",
+      "sha256": "5b7d4fe56d308a2067b76eda4267b0e700117fb8ca0975447d677172ea1318e0",
+      "rules": ["vitest/valid-expect"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-auto-update-environment.spec.ts",
+      "sha256": "cb9e822af483ac641602540dfa4c12c9b7d535496fe53a9937b11f8396ce7d85",
+      "rules": ["vitest/require-to-throw-message"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-package-selection.spec.ts",
+      "sha256": "5e379fd1f898256b46b28cb6156bcad167954ea0be899f726f781e72adeb2801",
+      "rules": ["vitest/no-conditional-expect", "vitest/require-to-throw-message"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-publish-cos.spec.ts",
+      "sha256": "3cbe89f9fae1ca5c74d4b14ae99be00c49a07359d977f8a248100ebfe86986dd",
+      "rules": ["vitest/no-conditional-expect"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-publish-route.spec.ts",
+      "sha256": "e2e669505b8fe12e4c3b7e6c3ef4cfdc5a56738327e204a80d9386df06b376e2",
+      "rules": ["vitest/require-to-throw-message"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-publish.spec.ts",
+      "sha256": "a87eee28bdce4d8d9619e5b117a1012063d514163a7cdb71fe1322f1c3597ccf",
+      "rules": ["vitest/no-conditional-expect", "vitest/valid-expect"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-purge-recovery.spec.ts",
+      "sha256": "dd1fb3029305b05a92162990899af1f751b7b1ceeaad6dc50fcbe2bc88cc41db",
+      "rules": ["vitest/no-conditional-expect", "vitest/require-mock-type-parameters"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-release-store.spec.ts",
+      "sha256": "088580d7dce4d9d02117b194c8751fd230c35d2d5e8836ad59686e74be12ac40",
+      "rules": ["vitest/require-to-throw-message"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/desktop-website-installer.spec.ts",
+      "sha256": "9fee2515822ebdc45349ac485ac27cc270339ba7d1130c4eee1e2f8f8a1ee9ff",
+      "rules": ["vitest/no-conditional-expect"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/isolated-install.mjs",
+      "sha256": "b85622d70189d2c3730b438b92fffa5758130d3f280e6aede7217f9b713f8436",
+      "rules": ["eslint/no-console"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/preinstall.mjs",
+      "sha256": "8a6adfbf0edf926546cd734d00d372b5b7797bc500fa4ecf063435caa96ae7b9",
+      "rules": ["eslint/no-console"]
+    },
+    {
+      "file": "apps/desktop-publisher/tests/publish-website-ci.spec.ts",
+      "sha256": "c77e3332620d102eb916f3c0bc1c4e98c91ad1e75ae8b22564c56489339e7606",
+      "rules": ["vitest/no-conditional-expect"]
+    }
+  ],
+  "tarballPolicy": {
+    "@deepseek-ai/dsh-api-gateway": { "source": "api/gateway", "mode": "runtime" },
+    "@deepseek-ai/dsh-api-remotes": { "source": "api/remotes", "mode": "runtime" },
+    "@deepseek-ai/dsh-client-locale": { "source": "client/locale", "mode": "locale" },
+    "@deepseek-ai/dsh-client-modules": { "source": "client/modules", "mode": "static" },
+    "@deepseek-ai/dsh-client-store": { "source": "client/store", "mode": "runtime" },
+    "@deepseek-ai/dsh-client-ui-session-status": {
+      "source": "client/ui-session-status",
+      "mode": "hybrid"
+    },
+    "@deepseek-ai/dsh-client-ui-settings": { "source": "client/ui-settings", "mode": "hybrid" },
+    "@deepseek-ai/dsh-package-manifest": { "source": "util/package-manifest", "mode": "runtime" },
+    "@deepseek-ai/dsh-typert-registry": { "source": "typert/registry", "mode": "runtime" }
+  },
+  "sourceBatches": [
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "paths": [
+        "client/ui-deliverables/src/present-open.ts",
+        "extensions/deepseek-chat-import/src/importer.ts",
+        "experimental/client-ui-cot-translation/src/index.ts",
+        "experimental/client-ui-cot-translation/src/preferences.ts",
+        "experimental/client-ui-cot-translation/src/types.ts",
+        "experimental/client-ui-cot-translation/src/client/preferences-form.ts",
+        "experimental/client-ui-cot-translation/src/client/locales.ts",
+        "extensions/deepseek-chat-import/src/account-export.ts",
+        "extensions/deepseek-chat-import/src/conversation.ts",
+        "client/ui-workspace/src/client/tree.ts",
+        "client/ui-chat/src/client/file-path.ts",
+        "client/ui-tool/src/client/tool/file-menu.ts",
+        "experimental/liveshare/src/client/viewer-plugin-warning.ts",
+        "experimental/liveshare/src/client/viewer-session-plugin.ts",
+        "experimental/liveshare/src/client/locales.ts",
+        "experimental/cua/src/api.ts",
+        "experimental/cua/src/access-types.ts",
+        "experimental/cua/src/locales.ts",
+        "experimental/cua/src/system-input-locales.ts",
+        "experimental/cua/src/coordinates.ts",
+        "experimental/cua/src/guidance.ts",
+        "experimental/cua/src/native-schema.ts",
+        "experimental/cua/src/protocol.ts",
+        "experimental/cua/src/tool-registration.ts",
+        "experimental/liveshare/src/viewer-channel.ts",
+        "experimental/liveshare/src/host/viewer-dispatch.ts",
+        "experimental/liveshare/src/host/viewer-read.ts",
+        "experimental/liveshare/src/host/viewer-fork.ts",
+        "client/ui-dockkit/src/client/contract/types.ts",
+        "client/ui-dockkit/src/client/engine/planner.ts",
+        "client/ui-sidebar-right/src/client/stores.ts",
+        "client/ui-sidebar-right/src/client/service.ts",
+        "client/ui-sidebar-right/src/client/session-view.ts",
+        "client/ui-sidebar-right/src/client/session-views.ts",
+        "client/ui-sidebar-right/src/client/tab-domain.ts",
+        "client/ui-layout/src/client/service.ts",
+        "client/ui-layout/src/client/stores.ts",
+        "experimental/liveshare/src/host/fork-enforcement.ts",
+        "experimental/liveshare/src/host/source-access.ts",
+        "experimental/liveshare/src/host/share-host.ts",
+        "experimental/liveshare/src/host/tunnel-supervision.ts",
+        "experimental/cua/src/types.ts",
+        "experimental/inspector/src/client/bridge/publisher.ts",
+        "experimental/inspector/src/host/bridge/publisher.ts",
+        "experimental/inspector/src/shared/bridge/publisher.ts",
+        "experimental/session-inspector/src/client/views/session-log/chat-target.ts",
+        "experimental/session-inspector/src/client/views/session-log/model.ts",
+        "experimental/session-inspector/src/client/views/session-log/stream.ts",
+        "client/ui-reference/src/client/context-menu.ts",
+        "client/ui-open-in-app/src/client/session-open-with.ts",
+        "client/ui-plugin-manager/src/client/official-previews.ts",
+        "client/ui-plugin-manager/src/client/detail-store.ts",
+        "client/ui-model-selection/src/client/catalog.ts",
+        "client/ui-settings-web-search/src/client/web-search-card-controller.ts",
+        "client/ui-conversation/src/client/contract/draft-editor.ts",
+        "client/ui-conversation/src/client/contract/input.ts",
+        "client/ui-conversation/src/client/contract/records.ts",
+        "client/ui-conversation/src/client/conversation/assembly.ts",
+        "client/ui-conversation/src/client/conversation/historical-images.ts",
+        "client/ui-conversation/src/client/image-labels.ts",
+        "experimental/client-ui-stats/src/client/stats-aggregate.ts",
+        "experimental/client-ui-stats/src/client/stats-fold.ts",
+        "client/ui-conversation/src/client/draft.ts",
+        "client/ui-conversation/src/client/service.ts",
+        "client/ui-plan/src/client/index.ts",
+        "client/ui-plan/src/client/plan-resource.ts",
+        "client/ui-settings-account/src/client/locales.ts",
+        "client/ui-sidebar-documentpreview/src/client/face.ts",
+        "client/ui-sidebar-documentpreview/src/client/rpc.ts",
+        "client/ui-sidebar-files/src/client/locales.ts",
+        "client/ui-sidebar-files/src/client/search-preferences.ts",
+        "client/ui-sidebar-files/src/client/search-rules.ts",
+        "client/ui-sidebar-files/src/client/search-workspace.ts",
+        "client/ui-sidebar-files/src/client/store.ts",
+        "client/ui-sidebar-files/src/client/workspace-tree.ts",
+        "client/ui-workspace/src/index.ts",
+        "client/ui-workspace/src/types.ts",
+        "client/ui-workspace/src/client/locales.ts",
+        "experimental/client-ui-connectors/src/import/",
+        "experimental/client-ui-connectors/src/types.ts",
+        "experimental/client-ui-connectors/src/index.ts"
+      ],
+      "preserve": {
+        "client/ui-sidebar-right/src/client/session-view.ts": {
+          "void this.reference.ready.catch((error: unknown) => { console.error('Sidebar Session opening failed:', error) })": {
+            "afterText": "void this.reference.ready.catch((error: unknown) => {\n      if (!this.disposed) console.error('Sidebar Session opening failed:', error)\n    })"
+          }
+        },
+        "client/ui-sidebar-right/src/client/tab-domain.ts": {
+          "navigator.openTabIn(sessionId, kind, { ...place(options), params: options.params })": "navigator.openTabIn(sessionId, kind, { ...place(options), ...(options.params === undefined ? {} : { params: options.params }) } as unknown as Parameters<typeof navigator.openTabIn>[2])"
+        },
+        "experimental/liveshare/src/client/viewer-session-plugin.ts": {
+          "@deepseek-ai/dsh-client-ui-conversation/client": "@deepseek-ai/dsh-client-ui-conversation-vue/client"
+        },
+        "experimental/cua/src/tool-registration.ts": {
+          "import { type Context, type Fiber, FiberState } from '@deepseek-ai/cordis'": {
+            "addedText": "import type { Context, Fiber, FiberState } from '@deepseek-ai/cordis'"
+          },
+          "base.fiber.state === FiberState.UNLOADING": {
+            "addedText": "base.fiber.state === (5 satisfies FiberState.UNLOADING)"
+          }
+        },
+        "client/ui-tool/src/client/tool/file-menu.ts": {
+          "@deepseek-ai/dsh-client-ui-context-menu/client": {
+            "addedImport": "@deepseek-ai/dsh-client-ui-context-menu-vue/client"
+          }
+        },
+        "client/ui-reference/src/client/context-menu.ts": {
+          "@deepseek-ai/dsh-client-ui-context-menu/client": "@deepseek-ai/dsh-client-ui-context-menu-vue/client",
+          "@deepseek-ai/dsh-client-ui-conversation/client": "@deepseek-ai/dsh-client-ui-conversation-vue/client"
+        },
+        "client/ui-open-in-app/src/client/session-open-with.ts": {
+          "@deepseek-ai/dsh-client-ui-context-menu/client": "@deepseek-ai/dsh-client-ui-context-menu-vue/client"
+        },
+        "client/ui-plan/src/client/index.ts": {
+          "@deepseek-ai/dsh-client-ui-conversation/client": "@deepseek-ai/dsh-client-ui-conversation-vue/client",
+          "@deepseek-ai/dsh-client-ui-renderer/client": "@deepseek-ai/dsh-client-ui-renderer-vue/client",
+          "@deepseek-ai/dsh-client-ui-session/client": "@deepseek-ai/dsh-client-ui-session-vue/client",
+          "@deepseek-ai/dsh-client-ui-chat/client": "@deepseek-ai/dsh-client-ui-chat-vue/client",
+          "@deepseek-ai/dsh-client-ui-user-questions/client": "@deepseek-ai/dsh-client-ui-user-questions-vue/client",
+          "@deepseek-ai/dsh-client-ui-sidebar-right/client": "@deepseek-ai/dsh-client-ui-sidebar-right-vue/client",
+          "'@deepseek-ai/dsh-client-ui-plan'": "'@deepseek-ai/dsh-client-ui-plan-vue'"
+        },
+        "experimental/client-ui-connectors/src/index.ts": {
+          "import { FiberState, type Context } from '@deepseek-ai/cordis'": "import type { Context, FiberState } from '@deepseek-ai/cordis'",
+          "=== FiberState.ACTIVE ?": "=== (2 as FiberState.ACTIVE) ?"
+        }
+      }
+    }
+  ],
+  "testBatches": [
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/client-ui-cot-translation"],
+      "paths": ["tests/controller.host.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["extensions/deepseek-chat-import"],
+      "paths": ["tests/importer.host.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/timeline"],
+      "paths": ["tests/actions.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-plugin-manager"],
+      "paths": ["tests/detail-store.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-model-selection"],
+      "paths": ["tests/catalog.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-settings-web-search"],
+      "paths": ["tests/controller.client.spec.ts", "tests/styles.client.spec.ts"],
+      "retainAssertions": {
+        "tests/styles.client.spec.ts": "Vue WebSearchCard still renders ReadFailure with the notice error token."
+      }
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-chat"],
+      "paths": ["tests/conversation.client.spec.ts"],
+      "retainAssertions": {
+        "tests/conversation.client.spec.ts": "Vue assistant projection still uses isTokenDelta for first-token timing."
+      }
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-conversation"],
+      "paths": [
+        "tests/continuation-fixture.ts",
+        "tests/draft-attachment-retention.client.spec.ts",
+        "tests/service-orchestration.client.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-commands"],
+      "paths": ["tests/popup.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-open-in-app"],
+      "paths": ["tests/open-path.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-sidebar-browser"],
+      "paths": ["tests/workspace.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-layout"],
+      "paths": ["tests/layout-store.client.spec.ts", "tests/service.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-sidebar-right"],
+      "paths": [
+        "tests/stores.client.spec.ts",
+        "tests/controller-harness.client.ts",
+        "tests/open-destination.client.spec.ts",
+        "tests/persistence.client.spec.ts",
+        "tests/session-views.client.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/liveshare"],
+      "paths": [
+        "tests/debug-reads-switch.spec.ts",
+        "tests/relay-authority-management.host.spec.ts",
+        "tests/viewer-reason.client.spec.ts",
+        "tests/viewer-plugin-warning.client.spec.ts",
+        "tests/viewer-fork-unit.spec.ts",
+        "tests/viewer-assets.spec.ts",
+        "tests/viewer-authority-refresh.spec.ts",
+        "tests/viewer-authority.spec.ts",
+        "tests/viewer-call-lifetime.spec.ts",
+        "tests/viewer-read-refusal.spec.ts",
+        "tests/viewer-reader-peer.spec.ts",
+        "tests/viewer-session-list.spec.ts",
+        "tests/viewer-stream-batching.spec.ts",
+        "tests/viewer-stream-ownership.spec.ts",
+        "tests/viewer-stream-reclaim.spec.ts",
+        "tests/preset-surface.spec.ts",
+        "tests/fork-enforcement-unit.spec.ts",
+        "tests/readonly-fork-cold-child.spec.ts",
+        "tests/readonly-fork-enforcement-wiring.spec.ts",
+        "tests/readonly-fork-idempotency.spec.ts",
+        "tests/share-host-fork-wiring.spec.ts",
+        "tests/share-host-listeners.spec.ts",
+        "tests/source-access-lifetime.spec.ts",
+        "tests/source-access-unit.spec.ts",
+        "tests/source-write-routing.spec.ts",
+        "tests/viewer-tier-scope.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/cua"],
+      "paths": [
+        "tests/api.spec.ts",
+        "tests/coordinates.spec.ts",
+        "tests/protocol.spec.ts",
+        "tests/progressive-disclosure.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-code-viewer"],
+      "paths": ["tests/bundle-split.client.spec.ts"],
+      "additionsOnly": true
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/inspector"],
+      "paths": [
+        "tests/source-buffer.host.spec.ts",
+        "tests/source-publisher.client.spec.ts",
+        "tests/cordis-collector.host.spec.ts",
+        "tests/cordis-tree.host.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/session-inspector"],
+      "paths": [
+        "tests/log-chat-target.client.spec.ts",
+        "tests/session-log-groups.client.spec.ts",
+        "tests/session-log.client.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/client-ui-stats"],
+      "paths": ["tests/stats-fold.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-user-questions"],
+      "paths": ["tests/pending-question.client.spec.ts"]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-tool"],
+      "paths": ["tests/session-query-output.ts"],
+      "additionsOnly": true
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["client/ui-sidebar-documentpreview"],
+      "paths": [
+        "tests/config.host.spec.ts",
+        "tests/rpc.client.spec.ts",
+        "tests/pdf-fixture.ts",
+        "tests/pdf-smoke.client.spec.ts"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "packages": ["experimental/client-ui-connectors"],
+      "additionsOnly": true,
+      "skipReactAdditions": true
+    }
+  ],
+  "vendorBatches": [
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "previousPins": {
+        "@deepseek-ai/cosmokit": "1.10.0",
+        "@deepseek-ai/cordis-element": "0.3.1",
+        "@deepseek-ai/cordis-fetch-file": "1.0.4",
+        "@deepseek-ai/cordis-plugin-hmr": "1.2.0",
+        "@deepseek-ai/cordis-plugin-http": "1.6.1",
+        "@deepseek-ai/cordis-plugin-logger-console": "1.2.0"
+      }
+    }
+  ],
+  "splitBatches": [
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "edges": [
+        "@deepseek-ai/dsh-client-ui-chat -> @deepseek-ai/dsh-working-directory",
+        "@deepseek-ai/dsh-experimental-liveshare -> @deepseek-ai/dsh-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-tool -> @deepseek-ai/dsh-working-directory",
+        "@deepseek-ai/dsh-client-ui-chat -> @deepseek-ai/dsh-client-input-trigger",
+        "@deepseek-ai/dsh-client-ui-reference -> @deepseek-ai/dsh-working-directory",
+        "@deepseek-ai/dsh-client-ui-reference -> @deepseek-ai/dsh-client-input-trigger"
+      ]
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "edges": [],
+      "testDependencies": {
+        "experimental/liveshare/tests/preset-surface.spec.ts": [
+          "@deepseek-ai/dsh-tool-registry-ptc",
+          "@deepseek-ai/dsh-tool-fs-search",
+          "@deepseek-ai/dsh-tool-web"
+        ],
+        "experimental/liveshare/tests/readonly-fork-enforcement-wiring.spec.ts": [
+          "@deepseek-ai/dsh-tool-registry-ptc"
+        ],
+        "experimental/cua/tests/progressive-disclosure.spec.ts": ["@deepseek-ai/dsh-tool-skill"],
+        "experimental/client-ui-exec-host/tests/workspace-loader-composition.spec.ts": [
+          "@deepseek-ai/dsh-agent",
+          "@deepseek-ai/dsh-brand",
+          "@deepseek-ai/dsh-session-projection",
+          "@deepseek-ai/dsh-system-prompt",
+          "@deepseek-ai/dsh-exec-host-policy",
+          "@deepseek-ai/dsh-tools",
+          "@deepseek-ai/cordis-plugin-include",
+          "@deepseek-ai/cordis-plugin-loader",
+          "@deepseek-ai/dsh-exec-host-local",
+          "@deepseek-ai/dsh-llm",
+          "@deepseek-ai/dsh-sandbox-local",
+          "@deepseek-ai/dsh-sandbox-policy",
+          "@deepseek-ai/dsh-subprocess-local",
+          "@deepseek-ai/dsh-tool-fs",
+          "@deepseek-ai/dsh-tool-registry-native"
+        ],
+        "experimental/client-ui-exec-host/tests/host.spec.ts": [
+          "@deepseek-ai/dsh-agent",
+          "@deepseek-ai/dsh-brand",
+          "@deepseek-ai/dsh-session-store",
+          "@deepseek-ai/dsh-session-projection",
+          "@deepseek-ai/dsh-system-prompt",
+          "@deepseek-ai/dsh-exec-host-policy",
+          "@deepseek-ai/dsh-tools"
+        ]
+      }
+    },
+    {
+      "from": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+      "to": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "edges": [
+        "@deepseek-ai/dsh-client-ui-conversation -> @deepseek-ai/dsh-client-commands",
+        "@deepseek-ai/dsh-client-ui-conversation -> @deepseek-ai/dsh-client-input-trigger"
+      ],
+      "reviewedServices": [
+        "@deepseek-ai/dsh-client-commands",
+        "@deepseek-ai/dsh-client-input-trigger"
+      ],
+      "followClientInject": true
+    }
+  ],
+  "overlayAliases": {
+    "client/ui-renderer-vue": "client/ui-renderer",
+    "client/ui-vue": "client/ui-react",
+    "experimental/app-cast": "computer-use/app-cast",
+    "experimental/cua": "computer-use/cua",
+    "experimental/cua-animations": "computer-use/cua-animations",
+    "experimental/ui-plugin-market": "client/ui-plugin-market",
+    "extensions/client-ui-cordis": "extensions/ui-cordis",
+    "extensions/deepseek-chat-import": "account/deepseek-chat-import",
+    "extensions/message-quotes": "session/message-quotes",
+    "extensions/session-log-export": "session-query/session-log-export",
+    "vue-ui/primitives": "client/ui-primitives"
+  },
   "policy": "One native Vue UI; preserve official runtime implementations. Exact file import records override module summaries.",
   "features": {
     "application.boot": {
@@ -35,7 +562,7 @@
     },
     "settings": {
       "upstream": "packages/client/ui-settings/src/client/",
-      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.3.0-rc.4.tgz",
+      "local": "build-overrides/tarballs/deepseek-ai-dsh-client-ui-settings-0.4.0-rc.1.tgz",
       "syncStrategy": "s2-hybrid-override"
     },
     "layout": {
@@ -45,7 +572,7 @@
     },
     "store.engine": {
       "upstream": "packages/client/store/src/index.ts",
-      "local": "@deepseek-ai/dsh-client-store@0.3.0-rc.4",
+      "local": "@deepseek-ai/dsh-client-store@0.4.0-rc.1",
       "syncStrategy": "s1-npm-dependency"
     },
     "transport.control-plane": {
@@ -70,10 +597,6 @@
       "reason": "Pinned read-only upstream git submodule; excluded from workspace."
     },
     {
-      "path": "apps/desktop",
-      "reason": "Deferred to Stage 3 Local Host PoC; excluded from pnpm workspace."
-    },
-    {
       "path": "apps/desktop-host",
       "reason": "Deferred to Stage 3 Local Host PoC; excluded from pnpm workspace."
     },
@@ -82,5 +605,339 @@
       "reason": "React UI plugins must be ported to Vue explicitly."
     }
   ],
-  "upgradeDispositions": []
+  "upgradeDispositions": [
+    {
+      "path": "client/ui-user-questions/src/client/QuestionReplyView.module.css",
+      "before": "5abe124469611f57b738fd8eee4bf4671bbbbdcf",
+      "after": "f1968bf7131b3977b40ae2fd9ec5b21e0aa3d7b6",
+      "reason": "Use the same adaptive width and standalone fallback as chat messages."
+    },
+    {
+      "path": "client/ui-creation-recommendations/src/client/Card.module.css",
+      "before": "04c5bdbd8aff176d43867a9362b53534890e8676",
+      "after": "92133726b5910f437755824a51e47abd4304b3dc",
+      "reason": "Style secondary location labels and subsequent card paragraphs."
+    },
+    {
+      "path": "client/ui-settings-account/src/client/AccountSection.module.css",
+      "before": "2d6f0ba7fb067b6fa08a6cb163446e50177675fe",
+      "after": "4dd7076f3f84c9ea767d1cc63a7b762cc7751f32",
+      "reason": "Separate noninitial wallet amounts."
+    },
+    {
+      "path": "client/ui-settings-subagent/src/client/SubagentLimitsFields.module.css",
+      "before": "9b4eff87b3466f11513bfeffb18deda1617d71f1",
+      "after": "dc56d7cbb0f1ccea01092c8bc2804a5b24e8415b",
+      "reason": "Use noninitial depth table rows for separators."
+    },
+    {
+      "path": "experimental/timeline/src/client/timeline.css",
+      "before": "7af7b83ea0a2eba506610c7546fce724eea6fed4",
+      "after": "6ecefecacb445941cc086b6719f6371d58afdfb4",
+      "reason": "Draw task dividers after the first timeline item."
+    },
+    {
+      "path": "client/ui-tool/src/client/tool/components/ToolRow.module.css",
+      "before": "a8a46002ba4272c256a6a61774aac894a12541da",
+      "after": "88d858be87e4c0eed3619ac49dd46fc8935daf71",
+      "reason": "Exclude IO labels and assistive text from tool output selections."
+    },
+    {
+      "path": "client/ui-tool/src/client/tool/components/ToolDetails.module.css",
+      "before": "9d2a53bdca3af191068670b06c7e5ea23a2b2b9d",
+      "after": "9ba8f23b0030a5177667b1cba8b7523213ed0e94",
+      "reason": "Match upstream spacing for noninitial detail rows."
+    },
+    {
+      "path": "client/ui-tool/tests/tool-row-styles.client.spec.ts",
+      "before": "48836efac65aab6d08302fd73242369272e55868",
+      "after": "d744b76495cebb55efd9bf05d086f5ce823cb315",
+      "reason": "Verify selection rules on both tool row labels."
+    },
+    {
+      "path": "client/ui-code-viewer/tests/codemirror-geometry.ts",
+      "before": null,
+      "after": "0b95a11b994d2f4b8d6acfc0344786f8af40486f",
+      "fixture": { "reuse": "client/ui-sidebar-documentpreview/tests/codemirror-geometry.ts" },
+      "reason": "The Vue editor and document preview tests share the same geometry helper."
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/generated-remote-stub.ts",
+      "before": null,
+      "after": "89251b26de45864b1f4efd54220dd0b0debb0809",
+      "fixture": { "unusedAlias": "@deepseek-ai/dsh-client-ui-worktree/remote" },
+      "reason": "Only the upstream Vitest alias needs this generated remote stand-in."
+    },
+    {
+      "path": "client/ui-code-viewer/tests/code-editor.client.spec.ts",
+      "before": null,
+      "after": "6376dbde9274b5a7716890ec6e6a03ed4bc9353c",
+      "testImports": {
+        "vitest": "vite-plus/test",
+        "@testing-library/react": "@testing-library/dom",
+        "./codemirror-geometry.ts": "../../ui-sidebar-documentpreview/tests/codemirror-geometry.ts"
+      },
+      "reason": "The editor tests use DOM events only. Reuse the identical document preview geometry fixture."
+    },
+    {
+      "path": "client/ui-sidebar-documentpreview/src/client/zoom/ZoomViewport.module.css",
+      "before": "51d4cadc24ab4e1df3135692f26e0c96ab3d5b6f",
+      "after": "07db68892b6cb01ca1515215cf566bbd0d120b96",
+      "reason": "PDF.js requires the scroll container to be absolutely positioned."
+    },
+    {
+      "path": "experimental/liveshare/src/host/viewer-upload.ts",
+      "before": null,
+      "after": "f01d518545ee3384037a4e684785313b48eb2d28"
+    },
+    {
+      "path": "experimental/liveshare/tests/viewer-upload.spec.ts",
+      "before": null,
+      "after": "20c3a6c8aa232820590a64827059221a76d632ed"
+    },
+    {
+      "path": "experimental/liveshare/tests/viewer-dispatch.spec.ts",
+      "before": "92339e4558403e20a8f7e9a256ff2c2affd9dae0",
+      "after": "fb144126298e04bb5982e7c01ff519bc70757071"
+    },
+    {
+      "path": "experimental/liveshare/src/host/rpc-channel-plugin.ts",
+      "before": null,
+      "after": "2239f0662033ca5fc151a08b14f126c0f22d5a86"
+    },
+    {
+      "path": "experimental/liveshare/tests/rpc-channel-plugin.spec.ts",
+      "before": null,
+      "after": "bf84e290ff35c9db2b18b93d9a46176800dbecdb"
+    },
+    {
+      "path": "experimental/cua/assets/computer-use.md",
+      "before": "2992abfa4fed8e9988b428be6b3909d3977a3514",
+      "after": "5d6c43a42fd53e3b80dc1ee098ab3ab6a2025855",
+      "addIfMissing": true
+    },
+    {
+      "path": "client/ui-plugin-manager/tests/official-previews.client.spec.ts",
+      "before": null,
+      "after": "fb586b500841140e349daf1d7b61733585a3ba37",
+      "testImports": { "vitest": "vite-plus/test" }
+    },
+    {
+      "path": "client/ui-tool/tests/session-query-output.host.spec.ts",
+      "before": null,
+      "after": "3592d0273e4477d669d902d14c3a8d3c70c8d69e",
+      "testImports": { "vitest": "vite-plus/test" }
+    },
+    {
+      "path": "client/ui-settings-account/src/client/HeroGreeting.module.css",
+      "before": null,
+      "after": "07ac4423c0efd1e448520e5d98ed00c177950805",
+      "reason": "Use the upstream account greeting style for the Vue headline slot."
+    },
+    {
+      "path": "client/ui-workspace/locale/ru.json",
+      "before": "bfca23e851c913d85abc4bd8debd933f3db2f7c0",
+      "after": "21d34a9722e23043b7ed85d1b0fa051e4544e846",
+      "reason": "Use the official workspace picker description."
+    },
+    {
+      "path": "client/ui-workspace/src/client/EditProjectDialog.module.css",
+      "before": null,
+      "after": "23aa1e94a93dd48fd63853ae850646ee9018b2e0",
+      "reason": "Style the extracted Vue project editor."
+    },
+    {
+      "path": "client/ui-workspace/src/client/rows/Rows.module.css",
+      "before": "337de85a04c7139f467054cb834360e260647edd",
+      "after": "aa8c8ae34664e5c276027fc86892b0c32f611233",
+      "reason": "Follow the workspace row and result split."
+    },
+    {
+      "path": "client/ui-workspace/src/client/rows/WorkspaceBrowser.module.css",
+      "before": "c72f0b57224f1f8a452d4f01f5b71309bd5b752f",
+      "after": "bfb75febd8b65648b4b040235fd3f7216f65d67d",
+      "reason": "Follow workspace search results and status presentation."
+    },
+    {
+      "path": "client/ui-plan/tests/plan-resource.client.spec.ts",
+      "before": "de33d17d29be9364307caa7c7e7fa9959f46d44f",
+      "after": "3162b05d8db511db4ffe440640a9812f886488b3",
+      "reason": "Follow session.events pagination and retain cursor, cancellation and failure assertions."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/client/ExecHostMark.module.css",
+      "before": null,
+      "after": "e7c948f5e3dcde743966f054a55e3a4485a07d0f",
+      "reason": "Preserve the accessible host label and compact workspace mark."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/client/AddRemoteWorkspace.module.css",
+      "before": null,
+      "after": "2d01e7a46dd995cef292d4b9b7ef80fbee88c0b8",
+      "reason": "Preserve host picker styling for the Vue sidebar action."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/client/ExecHostConnectDialog.module.css",
+      "before": null,
+      "after": "056e72484413f82e07a0355a4fd2ffe2e8c1d831",
+      "reason": "Reuse upstream connection dialog dimensions, progress bar and log styles."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/client/locales.ts",
+      "before": "630a3ef97755f08a504d68893d0e8dfc27b24e01",
+      "after": "16006690aac2c803f1b840be572780e2b865186a",
+      "reason": "Use remote workspace and connection diagnostics in all shipped languages."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/index.ts",
+      "before": "eae8bd5fe72cf44e60e756a9d3c7a8e5a9681d89",
+      "after": "87fca536bbeba33944331335262da284b61b412c",
+      "reason": "Use upstream execution-host policy and remote workspace Remote."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/types.ts",
+      "before": "3539100316fed13142e4c2727cdb56f5adce1353",
+      "after": "3e22ecd7d47651b8ab33fa1a992453436bc36156",
+      "reason": "Follow remote workspace and connection progress wire types."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/workspaces.ts",
+      "before": null,
+      "after": "2491e0fdc8932cf45687f30677ce8ac77fa4aec1",
+      "reason": "Use upstream remote folder records and placeholder management."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/cordis.patch.yml",
+      "before": "ea78d0be8db9935dea41bb18a5242833115a25c3",
+      "after": "e665f8e90892af9fec9b91312005c3befefdf010",
+      "reason": "Load exec-host-policy instead of the retired tool-exec-host service."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/tests/workspace-loader-composition.spec.ts",
+      "before": null,
+      "after": "1c8755c41c6f74c60296a9ad1c5f52bc81910da1",
+      "testImports": {
+        "vitest": "vite-plus/test",
+        "@deepseek-ai/dsh-exec-host/src/daemon-entry.ts": "@deepseek-ai/dsh-exec-host/daemon.js"
+      }
+    },
+    {
+      "path": "experimental/client-ui-exec-host/tests/fixtures/in-process-registry.ts",
+      "before": null,
+      "after": "c212b4955380efd3d36b3b18e135125f70b7523b",
+      "restoreTest": true,
+      "reason": "The unchanged in-process registry fixture was absent from the Vue mirror."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/tests/host.spec.ts",
+      "before": null,
+      "after": "2b05fbd978496867094d978ad03e46ff4daa406c",
+      "restoreTest": true,
+      "reason": "Exercise the official remote workspace and execution host policy contract."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/src/client/hosts.ts",
+      "before": null,
+      "after": "3b4d72b02fe25eef729de0407153dc0022fec997",
+      "reason": "Share one execution host stream across remote workspace controls."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/tests/fixtures/host-stream.client.ts",
+      "before": null,
+      "after": "e9531eb26f2d4688911fe774825473a96a5605a5",
+      "reason": "Drive host list updates and transport failures without physical hosts."
+    },
+    {
+      "path": "experimental/client-ui-exec-host/tests/hosts.client.spec.ts",
+      "before": null,
+      "after": "3a09170c2ba9bd2a93728a1af484a9471a003c7d",
+      "testImports": {
+        "@deepseek-ai/dsh-client-test-runtime": "@deepseek-ai/dsh-client-test-runtime/src/remote.ts"
+      },
+      "reason": "Retain upstream host stream assertions using the local Remote test runtime."
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/harness.ts",
+      "before": null,
+      "after": "75f1bc1ae35a84171e49713c02719fa68a866f95",
+      "testImports": {
+        "../../worktree/tests/harness.ts": "../../client-ui-forge/tests/worktree-harness.ts",
+        "../../worktree/tests/session-harness.ts": "../../client-ui-forge/tests/session-harness.ts"
+      }
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/controller.host.spec.ts",
+      "before": null,
+      "after": "60307bf93fd9761501d3a81ac399358a628592f4"
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/watch.host.spec.ts",
+      "before": null,
+      "after": "f8eb2b31d1724174e5b73a0d1b8afe4fe1975a4b"
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/mount.client.spec.ts",
+      "before": null,
+      "after": "931e7dbe7b8990988101083afeed55d104d4f897",
+      "testImports": {
+        "@deepseek-ai/dsh-client-ui-renderer/client": "@deepseek-ai/dsh-client-ui-renderer-vue/client",
+        "@deepseek-ai/dsh-client-test-runtime": "@deepseek-ai/dsh-client-test-runtime/src/config-form.ts"
+      },
+      "reason": "Run the original Worktree lifecycle assertions against Vue SlotRegistry."
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/fixtures.client.ts",
+      "before": null,
+      "after": "0d4d846d2fc18fc4fc9ed859c3db39f228ac7db8",
+      "reason": "Worktree stream fixtures moved out of Forge."
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/source.client.spec.ts",
+      "before": null,
+      "after": "841f2be0f09e7b91b025103d20cb8aa698d5c6e2",
+      "reason": "Exercise Worktree stream subscription and teardown with its own fixtures."
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/notices.client.spec.ts",
+      "before": null,
+      "after": "765ba8c7115210f4e14a604f041d0382c2d8993e",
+      "reason": "Cover renderer-independent Worktree notice lifecycle."
+    },
+    {
+      "path": "client/ui-settings-account/tests/config.host.spec.ts",
+      "before": null,
+      "after": "11299374810049aae69872a8eb4cbeea94371a90",
+      "reason": "Check Host bootstrap contact options and listener disposal independent of the renderer."
+    },
+    {
+      "path": "experimental/client-ui-worktree/tests/branch-name.client.spec.ts",
+      "before": null,
+      "after": "98ef8bf23411d79585b6d7e267dd0a2b16fbd092",
+      "reason": "Compare branch naming rules with Git without a React fixture."
+    },
+    {
+      "path": "client/ui-agent-team/src/client/TeamDisableConfirmation.module.css",
+      "before": "5763edbcbce2089fad0445ffddeb01412eaf56a1",
+      "after": "ab7bae85878f87edb5ab634a73671484a10ca3c9",
+      "reason": "Use paragraph position for confirmation copy spacing."
+    },
+    {
+      "path": "client/ui-approval/src/client/ApprovalPanel.module.css",
+      "before": "452811fd489c469f11b88b6c4ad3c79f5bd60a6b",
+      "after": "e745f483701a8db5b436f553dacc73681a34e185",
+      "reason": "Keep the warning divider on the final paragraph only."
+    },
+    {
+      "path": "client/ui-goal/src/client/GoalCommandInputView.module.css",
+      "before": "edd6e0ea1e8f7acf45e0ea2b0d78ac74d59ea7ea",
+      "after": "6c962ec3ad3918c25ec4e81e04fa4e9e4be775d0",
+      "reason": "Match the Vue chat message bubble width token."
+    },
+    {
+      "path": "client/ui-settings-general/src/client/GeneralSection.module.css",
+      "before": "0b184be7f060cc59282ff8f160231f9aef57f7d0",
+      "after": "2715741ee4ee803ade7e5dc5c1c281f83b28662d",
+      "reason": "Draw dividers between populated slot rows without :has()."
+    }
+  ]
 }

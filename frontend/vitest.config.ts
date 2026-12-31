@@ -4,45 +4,18 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInThisContext } from "node:vm";
 import { standardDecoratorPlugin } from "./vitest.shared.ts";
-import ts from "typescript";
+import { testSourceResolver } from "@eap/dsh-overrides/test-paths";
 import { defineConfig, type Plugin } from "vite-plus";
 
 function dshTsconfigPathsPlugin(): Plugin {
-  const rootDir = import.meta.dirname;
-  const basePath = resolve(rootDir, "internal/tsconfig/base.json");
-  const { config } = ts.readConfigFile(basePath, (p) => readFileSync(p, "utf8"));
-  const paths: Record<string, string[]> = config?.compilerOptions?.paths ?? {};
-  const exact = new Map<string, string>();
-  const prefixes: { prefix: string; targetDir: string }[] = [];
-  for (const [key, targets] of Object.entries(paths)) {
-    const rawTarget = targets?.[0];
-    if (
-      !rawTarget ||
-      (!rawTarget.startsWith("./dsh-packages/") && !rawTarget.startsWith("./packages/"))
-    )
-      continue;
-    const absTarget = resolve(rootDir, rawTarget);
-    if (key.endsWith("/*")) {
-      prefixes.push({ prefix: key.slice(0, -1), targetDir: absTarget.slice(0, -1) });
-    } else if (existsSync(absTarget)) {
-      exact.set(key, absTarget);
-    }
-  }
+  const sourcePath = testSourceResolver(import.meta.dirname);
   return {
     name: "dsh-tsconfig-paths",
     enforce: "pre",
     resolveId(source) {
       if (source === "electron") return "\0electron";
       if (source === "luckysheet-preview:assets") return "\0luckysheet-preview:assets";
-      const hit = exact.get(source);
-      if (hit) return hit;
-      for (const { prefix, targetDir } of prefixes) {
-        if (source.startsWith(prefix)) {
-          const candidate = resolve(targetDir, source.slice(prefix.length));
-          if (existsSync(candidate)) return candidate;
-        }
-      }
-      return null;
+      return sourcePath(source);
     },
     load(id) {
       if (id === "\0electron") {
@@ -348,7 +321,12 @@ export default defineConfig({
             "packages/*/tests/**/*.client.spec.{ts,tsx}",
             "packages/*/tests/**/*.spec.tsx",
           ],
-          exclude: ["**/node_modules/**", "**/dist/**", "**/lib/**"],
+          exclude: [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/lib/**",
+            "**/*-node.client.spec.{ts,tsx}",
+          ],
         },
       },
       {
@@ -357,13 +335,28 @@ export default defineConfig({
           name: "host",
           environment: "node",
           testTimeout: 45_000,
+          // Host state transitions can await several real Git processes under parallel load.
+          expect: { poll: { timeout: 5_000 } },
           server: sharedServer,
           include: [
             "dsh-packages/*/*/tests/**/*.spec.{ts,tsx}",
+            "dsh-packages/*/*/tests/**/*-node.client.spec.{ts,tsx}",
             "packages/*/tests/**/*.spec.{ts,tsx}",
+            "modules/*/tests/**/*.spec.ts",
+            "internal/*/tests/**/*.spec.ts",
+            "apps/desktop-publisher/tests/**/*.spec.ts",
+            "portals/*/tests/**/*.spec.ts",
           ],
           exclude: [
+            // This suite validates upstream CI checkouts, not the publisher itself. If either
+            // workflow is introduced, run the suite so partial installations fail visibly.
+            ...(["desktop-rollout", "desktop-publish"].some((name) =>
+              existsSync(resolve(import.meta.dirname, `.github/workflows/${name}.yml`)),
+            )
+              ? []
+              : ["apps/desktop-publisher/tests/workflow.spec.ts"]),
             "**/*.client.spec.{ts,tsx}",
+            "!**/*-node.client.spec.{ts,tsx}",
             "**/*.spec.tsx",
             "**/node_modules/**",
             "**/dist/**",

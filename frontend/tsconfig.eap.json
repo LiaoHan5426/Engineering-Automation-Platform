@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.eap-packages.json" },
+    { "path": "./packages/ui" },
+    { "path": "./packages/layout" },
+    { "path": "./packages/portal-runtime" },
+    { "path": "./portals/portal" },
+    { "path": "./modules/admin" },
+    { "path": "./modules/console" },
+    { "path": "./modules/website" },
+    { "path": "./modules/workspace" }
+  ]
+}

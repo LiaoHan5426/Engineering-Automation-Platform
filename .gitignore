@@ -1,4 +1,5 @@
 # OS / editor
+/.dsh-retired-*/
 .DS_Store
 Thumbs.db
 .idea/

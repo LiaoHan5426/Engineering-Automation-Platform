@@ -7,6 +7,18 @@
     "types": ["node"],
     "paths": {
       "@deepseek-ai/cordis": ["./node_modules/@deepseek-ai/cordis/lib/types/index.d.ts"],
+      "@deepseek-ai/dsh-client-ui-layout-vue/client": [
+        "./dsh-packages/client/ui-layout/src/client/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-action-cards-vue/client": [
+        "./dsh-packages/client/ui-action-cards/src/client/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-plugin-manager/client": [
+        "./dsh-packages/client/ui-plugin-manager/src/client/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-plugin-recommendations-vue/client": [
+        "./dsh-packages/client/ui-plugin-recommendations/src/client/index.ts"
+      ],
       "@deepseek-ai/dsh-client-remote-connection": [
         "./dsh-packages/client/remote-connection/src/index.ts"
       ],
@@ -121,6 +133,15 @@
       "@deepseek-ai/dsh-client-ui-conversation-vue/src/*": [
         "./dsh-packages/client/ui-conversation/src/*"
       ],
+      "@deepseek-ai/dsh-client-ui-code-viewer-vue": [
+        "./dsh-packages/client/ui-code-viewer/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-code-viewer-vue/client": [
+        "./dsh-packages/client/ui-code-viewer/src/client/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-code-viewer-vue/src/*": [
+        "./dsh-packages/client/ui-code-viewer/src/*"
+      ],
       "@deepseek-ai/dsh-client-ui-creation-recommendations-vue": [
         "./dsh-packages/client/ui-creation-recommendations/src/index.ts"
       ],
@@ -197,9 +218,6 @@
       ],
       "@deepseek-ai/dsh-client-ui-input-trigger-vue/client": [
         "./dsh-packages/client/ui-input-trigger/src/client/index.ts"
-      ],
-      "@deepseek-ai/dsh-client-ui-input-trigger-vue/types": [
-        "./dsh-packages/client/ui-input-trigger/src/types.ts"
       ],
       "@deepseek-ai/dsh-client-ui-input-trigger-vue/src/*": [
         "./dsh-packages/client/ui-input-trigger/src/*"
@@ -462,15 +480,6 @@
       "@deepseek-ai/dsh-client-ui-user-questions-vue/src/*": [
         "./dsh-packages/client/ui-user-questions/src/*"
       ],
-      "@deepseek-ai/dsh-client-ui-workflow-run-vue": [
-        "./dsh-packages/client/ui-workflow-run/src/index.ts"
-      ],
-      "@deepseek-ai/dsh-client-ui-workflow-run-vue/client": [
-        "./dsh-packages/client/ui-workflow-run/src/client/index.ts"
-      ],
-      "@deepseek-ai/dsh-client-ui-workflow-run-vue/src/*": [
-        "./dsh-packages/client/ui-workflow-run/src/*"
-      ],
       "@deepseek-ai/dsh-client-ui-workspace-vue": [
         "./dsh-packages/client/ui-workspace/src/index.ts"
       ],
@@ -480,27 +489,36 @@
       "@deepseek-ai/dsh-client-ui-workspace-vue/types": [
         "./dsh-packages/client/ui-workspace/src/types.ts"
       ],
+      "@deepseek-ai/dsh-client-ui-worktree": [
+        "./dsh-packages/experimental/client-ui-worktree/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-worktree/client": [
+        "./dsh-packages/experimental/client-ui-worktree/src/client/index.ts"
+      ],
+      "@deepseek-ai/dsh-client-ui-worktree/src/*": [
+        "./dsh-packages/experimental/client-ui-worktree/src/*"
+      ],
+      "@deepseek-ai/dsh-client-ui-worktree/types": [
+        "./dsh-packages/experimental/client-ui-worktree/src/types.ts"
+      ],
       "@deepseek-ai/dsh-client-ui-workspace-vue/src/*": ["./dsh-packages/client/ui-workspace/src/*"]
     }
   },
   "include": [
     "dsh-packages/client/*/src/**/*.ts",
     "dsh-packages/client/*/src/**/*.tsx",
+    "dsh-packages/experimental/client-ui-exec-host/src/**/*.ts",
+    "dsh-packages/experimental/client-ui-exec-host/src/**/*.tsx",
     "dsh-packages/vue-ui/*/src/**/*.ts",
-    "dsh-packages/vue-ui/*/src/**/*.tsx",
-    "packages/*/src/**/*.ts"
+    "dsh-packages/vue-ui/*/src/**/*.tsx"
   ],
   "exclude": [
-    "packages/ui/**",
-    "packages/layout/**",
-    "packages/portal-runtime/**",
     "dsh-packages/client/ui-slots/**",
     "dsh-packages/client/ui-vue/**",
     "dsh-packages/vue-ui/primitives/**",
     "dsh-packages/client/ui-dockkit/**",
     "dsh-packages/client/ui-theme/**",
     "dsh-packages/client/ui-renderer-vue/**",
-    "dsh-packages/client/ui-plugin-recommendations/**",
     "dsh-packages/client/web/**",
     "dsh-packages/client/ui-trajectory/src/index.ts"
   ],
@@ -522,9 +540,6 @@
     },
     {
       "path": "./dsh-packages/client/ui-renderer-vue"
-    },
-    {
-      "path": "./dsh-packages/client/ui-plugin-recommendations"
     },
     {
       "path": "./dsh-packages/client/web"

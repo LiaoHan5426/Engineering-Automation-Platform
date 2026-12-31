@@ -1,0 +1,12 @@
+{
+  "extends": "@eap/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "ESNext.Disposable"],
+    "paths": {},
+    "emitDeclarationOnly": true,
+    "rewriteRelativeImportExtensions": false,
+    "outDir": ".dsh-build/types/eap-packages"
+  },
+  "include": ["packages/*/src/**/*.ts"],
+  "exclude": ["packages/ui/**", "packages/layout/**", "packages/portal-runtime/**"]
+}
