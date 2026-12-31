@@ -170,11 +170,11 @@ catalog:
   vite-plus: 1.11.1
   "@vitest/coverage-v8": 5.1.2
   "@vitest/spy": 5.1.2
-  vue: 3.5.47
+  vue: 3.5.48
   vue-router: ^5.7.6
-  vue-tsc: 3.4.2
+  vue-tsc: 3.4.5
   typescript: "^6.0.3"
-  "@vitejs/plugin-vue": 6.1.1
+  "@vitejs/plugin-vue": 6.1.2
   "@module-federation/vite": ^1.26.2
   "@module-federation/runtime": ^2.9.7
   "@types/node": "^22.20.1"
@@ -204,13 +204,13 @@ catalog:
   mdast-util-from-markdown: "^2.1.0"
   mdast-util-gfm: "^3.1.0"
   micromark-extension-gfm: "^3.0.0"
-  "@commitlint/cli": "^20.0.0"
+  "@commitlint/cli": "^21.3.0"
   "@types/js-yaml": "^4.0.9"
   "@types/jsdom": "^28.0.3"
   "@types/papaparse": "^5.5.2"
   "@types/semver": "^7.8.0"
   "@types/spdx-expression-parse": "^4.0.0"
-  "@vue/compiler-sfc": 3.5.47
+  "@vue/compiler-sfc": 3.5.48
   "@yao-pkg/pkg": 6.21.0
   "@yarnpkg/cli-dist": 4.18.0
   eslint-plugin-sonarjs: "^4.2.0"
