@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-chat-vue",
   "description": "Chat Conversation target, node definitions, renderers, and details surface (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
@@ -30,7 +30,7 @@
         "@deepseek-ai/dsh-client-connection",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-conversation-vue",
-        "@deepseek-ai/dsh-client-ui-input-trigger-vue",
+        "@deepseek-ai/dsh-client-input-trigger",
         "@deepseek-ai/dsh-client-ui-layout-vue",
         "@deepseek-ai/dsh-client-ui-renderer-vue",
         "@deepseek-ai/dsh-client-ui-session-vue",
@@ -65,7 +65,7 @@
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
     "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-approval-vue": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-input-trigger-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-input-trigger": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
     "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
@@ -78,6 +78,7 @@
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
     "@deepseek-ai/dsh-client-ui-workspace-vue": "workspace:*",
     "@deepseek-ai/dsh-commands": "catalog:dsh",
+    "@deepseek-ai/dsh-working-directory": "catalog:dsh",
     "@deepseek-ai/dsh-compaction": "catalog:dsh",
     "@deepseek-ai/dsh-llm": "catalog:dsh",
     "@deepseek-ai/dsh-llm-retry": "catalog:dsh",
@@ -93,6 +94,7 @@
     "@deepseek-ai/dsh-client-product-analytics": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-file-drag-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
     "@eap/dsh-pack": "workspace:*",
     "vue": "catalog:",
     "clsx": "catalog:",

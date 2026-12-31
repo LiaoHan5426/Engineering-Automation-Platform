@@ -33,6 +33,7 @@ import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-sl
 import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).
 import type {} from './slot-contract.ts'
+import { AuxiliaryModels, auxiliaryActions } from './AuxiliaryModels.tsx'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
 import { deriveKeyRef, PI_AI_PROFILE_PATH, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
 import type { ModelsSettingsStore, ProviderRow } from './store.ts'
@@ -241,6 +242,10 @@ export function ModelsSection(props: ModelsSectionProps): VNodeChild {
 const Loaded = defineComponent(
   (props: { injected: ModelsSectionFace; renderSlot: ModelsRenderSlot }) => {
     const snapshotRef = props.injected.useSnapshot(value => value)
+    const auxiliary = {
+      ...auxiliaryActions(props.injected.controller, props.injected.operations),
+      reload: () => props.injected.controller.reloadAuxiliary(),
+    }
     const hasReadySnapshotRef = shallowRef(snapshotRef.value.status === 'ready')
     const setHasReadySnapshot = (
       value:
@@ -818,6 +823,15 @@ const Loaded = defineComponent(
               ])
               : null,
         ]),
+        state.auxiliary !== undefined
+          ? h(AuxiliaryModels, {
+              ...auxiliary,
+              data: state.auxiliary,
+              readOnly: !state.writable,
+              loading: state.status !== 'ready',
+              t,
+            })
+          : null,
         renderSlot('settings.models.footer', {}),
         h(
           Modal,

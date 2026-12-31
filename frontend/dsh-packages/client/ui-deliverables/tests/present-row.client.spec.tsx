@@ -103,7 +103,7 @@ it("discloses the saved result and offers call inspection", async () => {
   }
   expect(view.getByText("Presented report.txt (4 bytes)")).toBeTruthy();
   {
-    fireEvent.click(view.getByRole("button", { name: "Inspect call" }));
+    fireEvent.click(view.getByRole("button", { name: "Inspect" }));
     await nextTick();
   }
   expect(inspect).toHaveBeenCalledOnce();

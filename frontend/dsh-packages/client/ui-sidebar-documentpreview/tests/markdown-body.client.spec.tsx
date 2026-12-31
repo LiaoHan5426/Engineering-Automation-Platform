@@ -75,7 +75,7 @@ describe("MarkdownBody", () => {
       failure: undefined;
       value: { absolutePath: string; version: string } | undefined;
     }>({ status: "loading", failure: undefined, value: undefined });
-    const useResource = (() => resource.value) as never;
+    const useResource = (() => resource) as never;
     const view = render(
       vueH(MarkdownBody, {
         ...props(content([first], false)),

@@ -489,6 +489,27 @@ describe("Chat inject API", () => {
     );
     await b.runtime.dispose();
   });
+  it("opens files on the current execution host and drops it after switching back", async () => {
+    const b = await bench();
+    try {
+      const { injected } = b.chatViewApi(b.rootReference);
+      await b.runtime.sessions.setProjection(ROOT, "workingDirectoryHost", { id: "build", cwd: "/remote" });
+      expect(injected.resolveFilePath("src/a.ts")).toBe("/remote/src/a.ts");
+      await injected.openFile("src/a.ts", { line: 42 });
+      expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith(
+        "dsh-resource://file/session/root-1//remote/src/a.ts?host=build",
+        { params: { line: 42 } },
+      );
+      await b.runtime.sessions.setProjection(ROOT, "workingDirectoryHost", null);
+      await injected.openFile("src/a.ts");
+      expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith(
+        "dsh-resource://file/session/root-1//proj/src/a.ts",
+      );
+      expect(b.openWorkspacePath).not.toHaveBeenCalled();
+    } finally {
+      await b.runtime.dispose();
+    }
+  });
   it("opens message HTTP(S) links in Sidebar Browser tabs", async () => {
     const b = await bench();
     const { injected } = b.chatViewApi(b.rootReference);

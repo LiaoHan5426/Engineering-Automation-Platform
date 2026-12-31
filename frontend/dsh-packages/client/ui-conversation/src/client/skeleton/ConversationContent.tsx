@@ -36,6 +36,7 @@ export const ConversationContent = defineComponent(
     const useWorkspaces = computed(() => props.useWorkspaces)
     const useInput = computed(() => props.useInput)
     const useComposerBlock = computed(() => props.useComposerBlock)
+    const useWorkspaceMark = computed(() => props.useWorkspaceMark)
     const renderSlot = computed(() => props.renderSlot)
     const renderSlotChain = computed(() => props.renderSlotChain)
     const selectWorkspace = computed(() => props.onWorkspaceSelected)
@@ -45,15 +46,16 @@ export const ConversationContent = defineComponent(
     const Views = useFactorySlot.value('views', ConversationSessionView)
     const WidthControls = useFactorySlot.value('widthControls', NoConversationWidthControls)
     const body = shallowRef<HTMLDivElement | null>(null)
-    const pendingInteraction = useSessionStatus.value(snapshot =>
+    const pendingInteraction = useSessionStatus.value?.(snapshot =>
       sessionId.value === undefined ? undefined : snapshot.get(sessionId.value)?.pendingInteraction,
-    )
+    ) ?? computed(() => undefined)
     const inputState = useInput.value(s => s)
     const cwd = useSessions.value(s =>
       sessionId.value === undefined ? undefined : s.byId[sessionId.value]?.cwd,
     )
     const workspaces = useWorkspaces.value(s => s)
     const composerBlock = useComposerBlock.value(block => block)
+    const marked = useWorkspaceMark.value?.(registered => registered) ?? computed(() => false)
     const pickerOpen = shallowRef(false)
     const setPickerOpen = (
       next:
@@ -131,6 +133,12 @@ export const ConversationContent = defineComponent(
           h(WorkspaceChip, {
             buttonRef: pickerAnchor,
             label: chipTitle.value,
+            renderSlot: renderSlot.value,
+            marked:
+              marked.value &&
+              sessionId.value !== undefined &&
+              chipTitle.value !== undefined &&
+              pendingWorkspace.value === undefined,
             menuOpen: pickerOpen.value,
             onClick: () => {
               setPickerOpen(open => !open)
@@ -200,6 +208,7 @@ export const ConversationContent = defineComponent(
             h(HeroShell, {
               t: t.value,
               renderSlot: renderSlot.value,
+              standalone: true,
             }),
           hero.value && heroWorkspaceRow(),
           zone.value !== undefined && renderSlot.value('conversation.input.dock', zone.value),
@@ -294,6 +303,7 @@ export const ConversationContent = defineComponent(
       'useWorkspaces',
       'useInput',
       'useComposerBlock',
+      'useWorkspaceMark',
       'renderSlot',
       'renderSlotChain',
       'onWorkspaceSelected',

@@ -12,7 +12,9 @@ import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
 import { onTestFinished, vi } from "vite-plus/test";
 import { Context } from "@deepseek-ai/cordis";
 import { ResourceRegistry } from "@deepseek-ai/dsh-client-resources/src/client/resources.ts";
-import type { PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { PropsRenderFactories, PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { CodeViewerInput } from "@deepseek-ai/dsh-client-ui-code-viewer-vue/client";
+import { LazyCodeViewer } from "../../ui-code-viewer/src/client/LazyCodeViewer.tsx";
 import type { Mock } from "vite-plus/test";
 import { act } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { h as createElement, computed, shallowRef, defineComponent, type Ref } from "vue";
@@ -246,7 +248,7 @@ export function harness(
     current.snapshot = meta(current.version, current.failure);
     resource.value = current.snapshot;
   };
-  const useResource = vi.fn(() => resource.value) as never;
+  const useResource = vi.fn(() => resource) as never;
   const controller = new AbortController();
   onTestFinished(() => {
     controller.abort();
@@ -341,6 +343,23 @@ export function harness(
     },
   };
 }
+
+const noopRegisterEditor = () => () => {};
+const emptyFindShortcut = snapshotHook(() => undefined);
+const lightColorScheme = snapshotHook(() => "light" as const);
+const echoTranslate = (key: string): string => key;
+
+/** Factory renderer mounting the real `LazyCodeViewer` for `code.viewer` occurrences without keyboard or theme services. */
+export const codeViewerFactory: PropsRenderFactories["renderFactorySlot"] = (name, input) => {
+  if (name !== "code.viewer") return createElement("div", { "data-navigator-factory": name });
+  return createElement(LazyCodeViewer, {
+    ...(input as CodeViewerInput),
+    registerEditor: noopRegisterEditor,
+    useFindShortcut: emptyFindShortcut,
+    useColorScheme: lightColorScheme,
+    t: echoTranslate,
+  });
+};
 
 /** Native byte result returned by the generated workspace Remote. */
 export function byteResult(data = new Uint8Array([0, 1, 255])): RemoteResult<DocumentFileBytes> {

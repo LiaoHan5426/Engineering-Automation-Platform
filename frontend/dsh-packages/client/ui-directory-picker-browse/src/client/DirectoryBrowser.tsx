@@ -55,9 +55,16 @@ import {
   IconPlusOutlineRegular,
   Modal,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { DirectoryEntry, DirectoryListing } from '@deepseek-ai/dsh-api-remotes/client'
+import type { DirectoryEntry, DirectoryListing as LocalListing } from '@deepseek-ai/dsh-api-remotes/client'
 import type { Translate } from '@deepseek-ai/dsh-client-locale/client'
 import css from './DirectoryBrowser.module.css'
+
+/** Local and remote providers both supply snapshots; the browser never mutates their arrays. */
+export type DirectoryBrowserListing = Readonly<Pick<LocalListing, 'path' | 'home' | 'truncated'>> & {
+  readonly crumbs: readonly DirectoryEntry[]
+  readonly entries: readonly DirectoryEntry[]
+}
+type DirectoryListing = DirectoryBrowserListing
 /** Owner-supplied browser props: browse calls, pick semantics, and copy. */
 export interface DirectoryBrowserProps {
   /** Dialog visibility (owner-local; closed unmounts nothing but resets on reopen). */
@@ -69,6 +76,7 @@ export interface DirectoryBrowserProps {
    * business message over the ordinary Error text.
    */
   listDirectory: (path?: string, signal?: AbortSignal) => Promise<DirectoryListing>
+  title?: string | undefined
   /**
    * Create one child directory under an existing parent. A rejection may
    * carry `{ rpcError: { message: string } }`; the dialog prefers that Host
@@ -127,7 +135,7 @@ const DRAFT_PREVIEW_DEBOUNCE_MS = 250
  * localized Home crumb; outside it the full ancestry shows, the root labeled
  * by its own path.
  */
-function displayCrumbs(listing: DirectoryListing, homeLabel: string): DirectoryEntry[] {
+function displayCrumbs(listing: DirectoryListing, homeLabel: string): readonly DirectoryEntry[] {
   const homeIndex = listing.crumbs.findIndex(crumb => crumb.path === listing.home)
   if (homeIndex === -1) return listing.crumbs
   const tail = listing.crumbs.slice(homeIndex + 1)
@@ -924,7 +932,7 @@ export const DirectoryBrowser = defineComponent(
           onClose: () => {
             if (folderDraft.value === null && !props.busy) props.onClose()
           },
-          title: props.t('browser.title'),
+          title: props.title ?? props.t('browser.title'),
           className: clsx(css.dialog),
           headless: true,
         },
@@ -1304,7 +1312,7 @@ export const DirectoryBrowser = defineComponent(
     }
   },
   {
-    props: ['open', 'listDirectory', 'createDirectory', 'onOpen', 'onClose', 'busy', 't'],
+    props: ['open', 'title', 'listDirectory', 'createDirectory', 'onOpen', 'onClose', 'busy', 't'],
     inheritAttrs: false,
   },
 )

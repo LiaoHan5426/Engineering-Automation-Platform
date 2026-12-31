@@ -61,6 +61,7 @@ async function boot(shortcuts: Partial<Shortcuts> = {}) {
         registered.splice(registered.indexOf(entry), 1);
       };
     }),
+    entries: (name: string) => registered.filter((entry) => entry.name === name),
     entriesOfSlot: vi.fn((name: string) => registered.filter((entry) => entry.name === name)),
     subscribe: vi.fn((_name: string, _listener: () => void) => () => {}),
   };
@@ -219,17 +220,41 @@ describe("ui-sidebar-right apply", () => {
     expect(ctx.sidebarRight.mounted.getSnapshot()).toBeUndefined();
   });
 
+  it('restores the arriving panel before mount and ignores stale reports',async()=>{
+    const {layout,current,seat,injectedOf}=await boot();
+    const handle=seat('rightbar.session').store as ReturnType<typeof createSidebarRightStore>;
+    const injected=injectedOf(seat('rightbar.session')) as SidebarRightInjected;
+    const instance=handle.create(SESSION);
+    instance.actions.setExpanded(SESSION,true);
+    current.set({key:SESSION});
+    expect(layout.openRightbar).toHaveBeenCalledExactlyOnceWith(true,false,true);
+    layout.panelInfo.set({activePanelId:null});
+    expect(layout.openRightbar).toHaveBeenCalledOnce();
+    layout.panelInfo.set({activePanelId:'plugins'});
+    expect(layout.closeRightbar).toHaveBeenLastCalledWith(true);
+    instance.actions.setMode(SESSION,'fullscreen');
+    layout.panelInfo.set({activePanelId:null});
+    expect(layout.openRightbar).toHaveBeenLastCalledWith(true,true,true);
+    current.set({key:'blank' as SessionId});
+    expect(layout.closeRightbar).toHaveBeenCalledTimes(2);
+    injected.syncPresentation(SESSION,{shown:true,track:true,fullscreen:false});
+    expect(layout.openRightbar).toHaveBeenCalledTimes(2);
+    expect(layout.closeRightbar).toHaveBeenCalledTimes(2);
+  });
+
   it("hands the panel seat the frame report, the room rule, the opens, the observable registry, and the Tab domain", async () => {
     const { ctx, layout, current, resources, seat, injectedOf } = await boot();
     const injected = injectedOf(seat("rightbar.session")) as SidebarRightInjected;
     // The frame learns the composition of expanded and presentation, nothing else.
-    injected.syncPresentation({ shown: true, track: true, fullscreen: false });
+    current.set({ key: SESSION });
+    layout.closeRightbar.mockClear();
+    injected.syncPresentation(SESSION, { shown: true, track: true, fullscreen: false });
     expect(layout.openRightbar).toHaveBeenLastCalledWith(true, false);
-    injected.syncPresentation({ shown: true, track: true, fullscreen: true });
+    injected.syncPresentation(SESSION, { shown: true, track: true, fullscreen: true });
     expect(layout.openRightbar).toHaveBeenLastCalledWith(true, true);
-    injected.syncPresentation({ shown: true, track: false, fullscreen: true });
+    injected.syncPresentation(SESSION, { shown: true, track: false, fullscreen: true });
     expect(layout.openRightbar).toHaveBeenLastCalledWith(false, true);
-    injected.syncPresentation({ shown: false, track: false, fullscreen: false });
+    injected.syncPresentation(SESSION, { shown: false, track: false, fullscreen: false });
     expect(layout.closeRightbar).toHaveBeenCalledOnce();
     // The registry, observable: what the seat dispatches a kind to.
     expect(injected.hooks.tabTypes.getSnapshot().find((type) => type.kind === "guide")?.id).toBe(
@@ -282,7 +307,7 @@ describe("ui-sidebar-right apply", () => {
     const layoutOf = () => instance.getSnapshot().bySession[SESSION]?.layout;
     injected.toggleFullscreen();
     expect(layoutOf()?.mode).toBe("fullscreen");
-    injected.reportAutoFullscreen(true);
+    (injectedOf(seat("rightbar")) as { reportAutoFullscreen(value: boolean): void }).reportAutoFullscreen(true);
     injected.toggleFullscreen();
     expect(layoutOf()?.expanded).toBe(false);
     expect(layoutOf()?.mode).toBe("push");

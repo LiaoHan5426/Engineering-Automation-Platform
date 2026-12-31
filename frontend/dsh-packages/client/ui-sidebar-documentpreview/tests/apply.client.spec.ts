@@ -31,6 +31,7 @@ import { IMAGE_BODY_ID } from '../src/client/image/index.ts'
 import { LazyPdfBody } from '../src/client/pdf/LazyPdfBody.tsx'
 import { LazyExcelBody } from '../src/client/excel/LazyExcelBody.tsx'
 import { PDF_BODY_ID } from '../src/client/pdf/index.ts'
+import { PdfPageNoticeAction } from '../src/client/pdf/PageNotice.tsx'
 import { CodeBody } from '../src/client/code/CodeBody.tsx'
 import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/locales.ts'
 import type { textFace } from '../src/client/face.ts'
@@ -105,9 +106,11 @@ describe('ui-sidebar-documentpreview apply', () => {
       ['sidebar.right.tab.document', HTML_BODY_ID, 'documentHtml', HtmlBody],
       ['sidebar.right.tab.document', IMAGE_BODY_ID, 'sidebarImage', ImageBody],
       ['sidebar.right.tab.document', PDF_BODY_ID, 'sidebarPdf', LazyPdfBody],
+      ['sidebar.right.tab.document.action', PDF_BODY_ID, 'sidebarPdf', PdfPageNoticeAction],
       ['sidebar.right.tab.document.action', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/office', 'sidebarOffice', OfficeFontAction],
       ['sidebar.right.tab.document', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/office', 'sidebarOffice', OfficeBody],
       ['sidebar.right.tab.document.office.pdf', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/office', 'sidebarPdf', LazyPdfBody],
+      ['sidebar.right.tab.document.office.pdf.action', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/office', 'sidebarPdf', PdfPageNoticeAction],
       ['sidebar.right.tab.document', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/excel', 'sidebarExcel', LazyExcelBody],
       ['sidebar.right.tab.document.office.spreadsheet', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/office', 'sidebarExcel', LazyExcelBody],
       ['sidebar.right.tab.document', '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/code', 'sidebarCodePreview', CodeBody],
@@ -200,11 +203,11 @@ describe('ui-sidebar-documentpreview apply', () => {
     onTestFinished(() => { controller.abort() })
     face.loadPage(TAB_ID, FILE, 1, controller.signal, 'v1')
     await read.mock.results[0]?.value
-    expect(read).toHaveBeenCalledExactlyOnceWith(FILE.sessionId, FILE.path, { offset: 1 }, controller.signal)
+    expect(read).toHaveBeenCalledExactlyOnceWith(FILE.sessionId, { path: FILE.path }, { offset: 1 }, controller.signal)
     expect(instance.getSnapshot().byTab[TAB_ID]?.pages[1]?.text).toBe('first')
     face.loadAll(TAB_ID, FILE, controller.signal, 'v1')
     await vi.waitFor(() => { expect(instance.getSnapshot().byTab[TAB_ID]?.complete).toBeDefined() })
-    expect(readBytes).toHaveBeenCalledExactlyOnceWith(FILE.sessionId, FILE.path, {}, expect.any(AbortSignal))
+    expect(readBytes).toHaveBeenCalledExactlyOnceWith(FILE.sessionId, { path: FILE.path }, {}, expect.any(AbortSignal))
     expect(instance.getSnapshot().byTab[TAB_ID]?.complete?.data).toEqual(new Uint8Array([0, 1, 255]))
     readBytes.mockResolvedValueOnce({ ok: false, error: new RemoteError('workspace-file/not-found', 'File missing', { path: FILE.path }) })
     face.reloadAll(TAB_ID, FILE, controller.signal, 'v2')

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
-import type { MenuState, TriggerHit } from '../src/core/contract.ts'
-import { exactMatch, MENU_CLOSED, menuReduce, seedGroups } from '../src/core/menu.ts'
+import type { MenuState, TriggerHit } from '@deepseek-ai/dsh-client-input-trigger/client'
+import { exactMatch, MENU_CLOSED, menuReduce, seedGroups } from '@deepseek-ai/dsh-client-input-trigger/src/core/menu.ts'
 
 const hit = (query = ''): TriggerHit => ({
   trigger: '/',

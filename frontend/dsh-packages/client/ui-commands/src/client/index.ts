@@ -33,12 +33,6 @@ export type {
 } from './contract.ts'
 export type { CommandKey } from './locales.ts'
 
-declare module '@deepseek-ai/cordis' {
-  interface Context {
-    commandUi: CommandUiRuntime
-  }
-}
-
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The menu rows' and the popupSelect shell's copy. */
@@ -50,7 +44,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 const NS = 'command'
 
 /** Required services: the '/' source registry, session scopes, commands Remote, and locale registry. */
-export const inject = ['inputTriggers', 'sessions', 'remote', 'remote.commands', 'locale']
+export const inject = ['inputTriggers', 'sessions', 'remote', 'remote:commands', 'locale']
 
 /**
  * Mount the command service and its per-session popupSelect overlay.
@@ -58,9 +52,8 @@ export const inject = ['inputTriggers', 'sessions', 'remote', 'remote.commands',
  */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-commands: dictionaries')
-  ctx.plugin(CommandUiRuntime)
-  ctx.inject(['slots', 'commandUi', 'sessions'], (scope: ClientContext) => {
-    const command = scope.commandUi
+  const command = new CommandUiRuntime(ctx)
+  ctx.inject(['slots', 'sessions'], (scope: ClientContext) => {
     const sessions = scope.get('sessions') as ISessions
     scope.slots.inject('conversation.input.overlay', () => scope.slots.register({
       name: 'conversation.input.overlay',

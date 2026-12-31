@@ -315,6 +315,20 @@ describe("product icon set", () => {
       medium.unmount();
     }
   });
+  it("draws a browser-tab reference as a distinct glyph in both weights", () => {
+    const regular = render(h(reference.ReferenceIconRegular, { kind: "browser-tab", size: 12, className: "tab-ref" }));
+    const tab = regular.container.querySelector("svg");
+    expect(tab?.getAttribute("stroke-width")).toBe("1");
+    expect(tab?.getAttribute("width")).toBe("12");
+    expect(tab?.getAttribute("class")).toBe("tab-ref");
+    const file = render(h(reference.ReferenceIconRegular, { kind: "file", size: 12 }));
+    expect(tab?.innerHTML).not.toBe(file.container.querySelector("svg")?.innerHTML);
+    regular.unmount();
+    file.unmount();
+    const medium = render(h(reference.ReferenceIconMedium, { kind: "browser-tab" }));
+    expect(medium.container.querySelector("svg")?.getAttribute("stroke-width")).toBe("1.3");
+    medium.unmount();
+  });
   it("each glyph defaults to its own drawn size, not one set-wide default", () => {
     const api = render(h(IconApiOutlineRegular, {}));
     expect(api.container.querySelector("svg")!.getAttribute("width")).toBe("14");

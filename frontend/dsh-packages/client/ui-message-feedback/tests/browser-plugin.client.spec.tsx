@@ -73,8 +73,8 @@ async function bench(options: { recordResult?: unknown; recordCarrier?: unknown 
     },
   };
   new RemoteService(ctx);
-  ctx.provide("remote.messageFeedback", messageFeedback);
-  ctx.provide("remote.sessionFeedback", sessionFeedback);
+  ctx.provide("remote:messageFeedback", messageFeedback);
+  ctx.provide("remote:sessionFeedback", sessionFeedback);
   ctx.provide("sessions", {
     using: async (
       _target: unknown,

@@ -21,7 +21,7 @@ import type { ClientPluginModule } from './roster.ts'
 /** The assembly row the proxies stand in for; its generated clients exist only in built `lib/`. */
 export const REMOTES_PACKAGE = '@deepseek-ai/dsh-api-remotes'
 
-const PREFIX = 'remote.'
+const PREFIX = 'remote:'
 
 /** Namespaces a roster package mounts through its own generated Remote client; a proxy would collide with that mount. */
 const SELF_MOUNTED_NAMESPACES: Readonly<Record<string, string>> = {
@@ -39,7 +39,11 @@ const SELF_MOUNTED_NAMESPACES: Readonly<Record<string, string>> = {
 export function remoteNamespacesOf(modules: ReadonlyMap<string, ClientPluginModule>, mock: RemoteMock): readonly string[] {
   const names = new Set<string>()
   for (const module of modules.values()) {
-    for (const service of injectNames(module.inject)) if (service.startsWith(PREFIX)) names.add(service.slice(PREFIX.length))
+    for (const service of injectNames(module.inject)) {
+      if (service.startsWith(PREFIX) || service.startsWith('remote.')) {
+        names.add(service.slice(PREFIX.length))
+      }
+    }
   }
   for (const endpoint of mock.endpoints()) {
     const slash = endpoint.indexOf('/')

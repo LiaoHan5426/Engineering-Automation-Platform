@@ -36,10 +36,10 @@ async function boot() {
       applications: vi.fn(async (_request: { path: string }, _signal?: AbortSignal): Promise<RemoteResult<Applications>> => ({
         ok: true, value: [{ id: 'preview', name: 'Preview', default: true, icon: 'data:image/png;base64,a' }],
       })),
-      open: vi.fn(async () => ({ ok: true as const, value: undefined })),
+      open: vi.fn(async () => ({ ok: true as const, value: { opened: true as const } })),
     },
     workspaceFiles: {
-      stat: vi.fn(async (_sessionId: SessionId, path: string) => ({ ok: true as const, value: { absolutePath: path.startsWith('/') ? path : `/workspace/${path}` } })),
+      stat: vi.fn(async (_sessionId: SessionId, location: { path: string }) => ({ ok: true as const, value: { absolutePath: location.path.startsWith('/') ? location.path : `/workspace/${location.path}` } })),
       readBytes: vi.fn(async () => ({ ok: true as const, value: { data: [...new TextEncoder().encode('<svg/>')] } })),
     },
   }
@@ -235,9 +235,9 @@ it('verifies a file menu once when answers for other files arrive during verific
   const h = await boot()
   let release = () => {}
   const verifying = new Promise<void>((resolve) => { release = resolve })
-  h.remote.workspaceFiles.stat.mockImplementation(async (_sessionId: SessionId, path: string) => {
+  h.remote.workspaceFiles.stat.mockImplementation(async (_sessionId: SessionId, location: { path: string }) => {
     await verifying
-    return { ok: true as const, value: { absolutePath: `/workspace/${path}` } }
+    return { ok: true as const, value: { absolutePath: `/workspace/${location.path}` } }
   })
   const menu = h.registry.resolve({ kind: 'file', value: { sessionId, path: 'notes.txt' } })
   await h.paths.applications('/workspace/other.md', new AbortController().signal)

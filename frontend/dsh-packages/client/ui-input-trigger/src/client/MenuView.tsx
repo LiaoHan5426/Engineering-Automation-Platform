@@ -15,7 +15,7 @@
 import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Fragment, h, defineComponent, shallowRef, watch, watchEffect } from 'vue'
 import clsx from 'clsx'
-import { IconChevronRightOutlineRegular, ReferenceIconRegular, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronRightOutlineRegular, ReferenceIconRegular, useAnchoredMaxHeight, type ReferenceIconKind } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './MenuView.module.css'
 import type { MenuViewInjected } from './slots.ts'
@@ -106,7 +106,7 @@ export const MenuView = defineComponent((props: MenuViewProps) => {
             ev.preventDefault()
             onPick(group.source, index)
           }, 'onMousemove': active ? undefined : () => { onHover(group.source, index) } }, [item.icon !== undefined && (h('span', { 'class': css.itemIcon, 'aria-hidden': true }, [typeof item.icon === 'string'
-            ? h(ReferenceIconRegular, { 'kind': item.icon, 'size': 14 }) : h(item.icon, { 'size': 14 })])), h('span', { 'class': css.itemName }, [item.label ?? item.name]), item.label !== undefined && item.label.toLowerCase() !== item.name.toLowerCase() && (h('span', { 'class': css.itemAlias }, [item.name])), item.description !== undefined && h('span', { 'class': css.itemDescription }, [item.description]), item.drill === true && (h('span', { 'class': css.trailing }, [h('span', { 'class': css.drillHintText, 'aria-hidden': true }, [t('drill.hint')]), h('kbd', { 'class': css.drillHint, 'aria-hidden': true }, [t('drill.key')]), h('span', { 'role': 'button', 'aria-label': t('drill.aria'), 'class': css.drill, 'onMousedown': (ev: MouseEvent) => {
+            ? h(ReferenceIconRegular, { 'kind': item.icon as ReferenceIconKind, 'size': 14 }) : h(item.icon, { 'size': 14 })])), h('span', { 'class': css.itemName }, [item.label ?? item.name]), item.label !== undefined && item.label.toLowerCase() !== item.name.toLowerCase() && (h('span', { 'class': css.itemAlias }, [item.name])), item.description !== undefined && h('span', { 'class': css.itemDescription }, [item.description]), item.drill === true && (h('span', { 'class': css.trailing }, [h('span', { 'class': css.drillHintText, 'aria-hidden': true }, [t('drill.hint')]), h('kbd', { 'class': css.drillHint, 'aria-hidden': true }, [t('drill.key')]), h('span', { 'role': 'button', 'aria-label': t('drill.aria'), 'class': css.drill, 'onMousedown': (ev: MouseEvent) => {
             ev.preventDefault()
             ev.stopPropagation()
             onPick(group.source, index, 'drill')

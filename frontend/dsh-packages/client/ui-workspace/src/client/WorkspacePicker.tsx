@@ -68,23 +68,28 @@ export interface WorkspacePickFlowProps {
   /** Currently active workspace (trailing check in the picker list). */
   selectedId?: WorkspaceId | undefined
 }
+export interface WorkspacePickFlowHandle {
+  adopt: (path: string) => Promise<boolean>
+}
 /**
  * Render the pick menu plus the adoption error dialog.
  * @param props - owner-controlled flow props.
  * @returns menu + dialog elements.
  */
 export const WorkspacePickFlow = defineComponent(
-  (props: WorkspacePickFlowProps) => {
+  (props: WorkspacePickFlowProps, { expose }) => {
     const absentAnchor = shallowRef<HTMLElement | null>(null)
     const workspaceSnapshot = props.useWorkspaces(state => state)
     const workspaces = computed(() => workspaceSnapshot.value.items)
     const errorOpen = shallowRef(false)
     const modalError = shallowRef<string | null>(null)
+    const errorRetryable = shallowRef(true)
     const flowOpen = shallowRef(false)
     const pickingFolder = shallowRef(false)
     const flowBusy = computed(() => flowOpen.value || pickingFolder.value)
+    const adopting = shallowRef(false)
     watch(
-      [() => flowBusy.value, () => props.onBusyChange],
+      () => flowBusy.value,
       () => {
         props.onBusyChange?.(flowBusy.value)
       },
@@ -163,19 +168,33 @@ export const WorkspacePickFlow = defineComponent(
       errorOpen.value = false
       modalError.value = null
     }
-    /** Adopt a picked directory; failures land in the folder-error dialog (Choose again reopens the flow). */
-    const adoptDirectory = (path: string): Promise<void> =>
-      props
+    const adoptDirectory = (path: string, retryable: boolean): Promise<boolean> => {
+      if (adopting.value) return Promise.resolve(false)
+      adopting.value = true
+      pickingFolder.value = true
+      return props
         .createWorkspace({ path })
         .then((workspace) => {
           flowOpen.value = false
           props.onPick(workspace.workspaceId)
+          return true
         })
         .catch((reason: unknown) => {
           modalError.value = reason instanceof Error ? reason.message : String(reason)
+          errorRetryable.value = retryable
           flowOpen.value = false
           errorOpen.value = true
+          return false
         })
+        .finally(() => {
+          adopting.value = false
+          pickingFolder.value = false
+        })
+    }
+    expose({
+      adopt: (path: string) =>
+        flowOpen.value || pickingFolder.value ? Promise.resolve(false) : adoptDirectory(path, false),
+    })
     const openDirectoryFlow = (): void => {
       props.onClose()
       errorOpen.value = false
@@ -216,10 +235,7 @@ export const WorkspacePickFlow = defineComponent(
       open: flowOpen.value,
       busy: pickingFolder.value,
       onPicked: (path) => {
-        pickingFolder.value = true
-        void adoptDirectory(path).finally(() => {
-          pickingFolder.value = false
-        })
+        void adoptDirectory(path, true)
       },
       onCancel: () => {
         flowOpen.value = false
@@ -227,6 +243,7 @@ export const WorkspacePickFlow = defineComponent(
       onError: (message) => {
         flowOpen.value = false
         modalError.value = message
+        errorRetryable.value = true
         errorOpen.value = true
       },
     }))
@@ -269,19 +286,25 @@ export const WorkspacePickFlow = defineComponent(
               h(Fragment, {}, [
                 h(
                   Button,
-                  { variant: 'outline', className: normalizeClass(css.modalAction), onClick: closeModal },
+                  {
+                    variant: errorRetryable.value ? 'outline' : 'primary',
+                    className: normalizeClass(css.modalAction),
+                    onClick: closeModal,
+                  },
                   { default: () => [props.t('cancel')] },
                 ),
-                h(
-                  Button,
-                  {
-                    variant: 'primary',
-                    className: normalizeClass(css.modalAction),
-                    disabled: !flowAvailable.value,
-                    onClick: openDirectoryFlow,
-                  },
-                  { default: () => [props.t('folderError.retry')] },
-                ),
+                errorRetryable.value
+                  ? h(
+                      Button,
+                      {
+                        variant: 'primary',
+                        className: normalizeClass(css.modalAction),
+                        disabled: !flowAvailable.value,
+                        onClick: openDirectoryFlow,
+                      },
+                      { default: () => [props.t('folderError.retry')] },
+                    )
+                  : null,
               ]),
             default: () => [h('div', { class: css.modalError, role: 'alert' }, [modalError.value])],
           },

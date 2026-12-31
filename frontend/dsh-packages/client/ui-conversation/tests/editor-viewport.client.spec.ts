@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Composer caret visibility across page scrolling and virtual-keyboard viewport changes. */
-import { expect, it, onTestFinished, vi } from 'vite-plus/test'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { DraftEditorRuntime } from '../src/client/input/editor/runtime.ts'
 
 function fixture(viewport: { height: number; offsetTop: number; pageTop: number } | undefined, pageScroll: number) {

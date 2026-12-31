@@ -73,6 +73,7 @@ export const ReadImageRow = defineComponent(
       'useContextMenu',
       'useWorkspaces',
       'resolveFilePath',
+      'resolveFileHost',
       't',
       'renderSlot',
       '__renders',

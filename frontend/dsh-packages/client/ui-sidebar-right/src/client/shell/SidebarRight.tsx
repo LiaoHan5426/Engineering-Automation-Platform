@@ -65,6 +65,11 @@ export interface SidebarRightPresentation {
   readonly fullscreen: boolean
 }
 /** What this package needs from its host beyond the framework shares. */
+// Match the Layout drawer threshold without importing another feature plugin at runtime.
+export function isAutoFullscreen(viewportWidth: number): boolean {
+  return viewportWidth < 768
+}
+
 export interface SidebarRightInjected {
   /**
      * Report the panel's presentation to the frame.
@@ -73,7 +78,7 @@ export interface SidebarRightInjected {
      * the composition of the facts this package owns, and is called whenever that
      * composition changes.
      */
-  readonly syncPresentation: (presentation: SidebarRightPresentation) => void
+  readonly syncPresentation: (sessionId: SessionId, presentation: SidebarRightPresentation) => void
   /**
      * Record this seat's room rule for `ctx.sidebarRight`'s splits, replacing its previous one.
      *
@@ -83,20 +88,13 @@ export interface SidebarRightInjected {
      */
   readonly measureRoom: (canSplitPane: (paneId: PaneId) => boolean) => void
   /**
-     * Record whether the frame width this seat renders at presents an expanded panel fullscreen automatically.
-     *
-     * The fullscreen command reads the latest report: while it holds, the command
-     * closes the panel instead of switching its recorded mode.
-     * @param autoFullscreen - whether the frame is narrower than the automatic fullscreen width.
-     */
-  readonly reportAutoFullscreen: (autoFullscreen: boolean) => void
-  /**
      * The navigation face's `openTab`, for the strip's add control: a new tab is
      * the guide opened by kind, through the same path as every other open.
      */
   readonly openTab: (kind: string, options?: SidebarRightOpenTabOptions) => void
   /** Close through the resource owner's cleanup handler. */
   readonly closeTab: (tabId: TabId) => void
+  readonly dropOutside?: DockIntents['dropOutside']
   /** Split through the same controller as keyboard commands. */
   readonly splitPane: (paneId: PaneId) => void
   /** Toggle the dock panel using its current display mode. */
@@ -125,6 +123,7 @@ interface PanelProps {
   readonly renderSlot: Children['renderSlot']
   readonly openTab: SidebarRightInjected['openTab']
   readonly closeTab: SidebarRightInjected['closeTab']
+  readonly dropOutside: DockIntents['dropOutside']
   readonly getTabTriggerProps: NonNullable<DockSurfaceProps['getTabTriggerProps']>
   readonly tabMenuOpen: boolean
   readonly splitPane: SidebarRightInjected['splitPane']
@@ -374,12 +373,13 @@ const SidebarPanel = defineComponent((panel: PanelProps & { width: number; panel
           'minPaneFraction': 0.2,
           'canAddTab': paneId => guideIn(surface.layout, paneId) === undefined,
           'canCloseTab': tabId => canCloseTab(surface, tabId),
-          'intents': intentsFor(sessionId, actions, openTab, panel.closeTab, panel.splitPane),
+          'intents': { ...intentsFor(sessionId, actions, openTab, panel.closeTab, panel.splitPane), dropOutside: panel.dropOutside },
           'labels': dockLabels(t, panel.shortcuts.find(entry => entry.id === 'pane.split'), panel.shortcuts.find(entry => entry.id === 'page.close')),
           'renderTab': bodiesFor(panel),
           'renderTabTitle': titlesFor(panel),
           'active': panel.active,
           'keepMounted': tab => types.value.find(type => type.kind === tab.kind)?.keepMounted === true,
+          'useTabNavigation': panel.useTabNavigation,
           'getTabTriggerProps': panel.getTabTriggerProps,
           'tabMenuOpen': panel.tabMenuOpen,
           'chrome': h(PanelChrome, {
@@ -400,7 +400,7 @@ const SidebarPanel = defineComponent((panel: PanelProps & { width: number; panel
     ]))
 
   }
-}, { name: 'SidebarPanel', props: ['sessionId', 'surface', 'actions', 't', 'renderSlot', 'openTab', 'closeTab', 'getTabTriggerProps', 'tabMenuOpen', 'splitPane', 'toggleFullscreen', 'shortcuts', 'useTabTypes', 'useTabNavigation', 'useStore', 'useFlash', 'occurrence', 'fullscreen', 'autoFullscreen', 'active', 'retainTab', 'reportRoom', 'width', 'panelRef'], inheritAttrs: false })
+}, { name: 'SidebarPanel', props: ['sessionId', 'surface', 'actions', 't', 'renderSlot', 'openTab', 'closeTab', 'dropOutside', 'getTabTriggerProps', 'tabMenuOpen', 'splitPane', 'toggleFullscreen', 'shortcuts', 'useTabTypes', 'useTabNavigation', 'useStore', 'useFlash', 'occurrence', 'fullscreen', 'autoFullscreen', 'active', 'retainTab', 'reportRoom', 'width', 'panelRef'], inheritAttrs: false })
 /**
  * The right column's occupant: stable tab containers, docked or floating.
  * It is also where the frame learns the panel's presentation, because this is
@@ -416,7 +416,7 @@ export const RightbarSeat = defineComponent((props: RightbarSeatProps) => {
   const shortcuts = props.useShortcuts(entries => entries)
   const surface = props.useStore(state => state.bySession[props.sessionId])
   const shown = computed(() => props.active && surface.value !== undefined && surface.value.layout.expanded)
-  const autoFullscreen = computed(() => props.viewportWidth < 768)
+  const autoFullscreen = computed(() => isAutoFullscreen(props.viewportWidth))
   const fullscreen = computed(() => autoFullscreen.value || surface.value?.layout.mode === 'fullscreen')
   const track = computed(() => shown.value && !autoFullscreen.value)
   const panelRef = shallowRef<HTMLDivElement | null>(null)
@@ -429,9 +429,9 @@ export const RightbarSeat = defineComponent((props: RightbarSeatProps) => {
   watchEffect(() => {
     if (shown.value && !fullscreen.value && !props.canShow) props.actions.setExpanded(props.sessionId, false)
   })
-  watchEffect(() => { props.reportAutoFullscreen(autoFullscreen.value) })
   watchEffect((onCleanup) => {
     if (!props.active) return
+    const sessionId = props.sessionId
     const presentation = { shown: shown.value, track: track.value, fullscreen: fullscreen.value }
     const element = panelRef.value
     let disposed = false
@@ -442,19 +442,20 @@ export const RightbarSeat = defineComponent((props: RightbarSeatProps) => {
         ? (element as HTMLDivElement).getAnimations({ subtree: true }).filter(animation =>
           'transitionProperty' in animation && animation.transitionProperty === 'transform'
           && animation.playState !== 'finished' && animation.playState !== 'idle') : []
-      if (entering.length === 0) { props.syncPresentation(presentation); return }
+      if (entering.length === 0) { props.syncPresentation(sessionId, presentation); return }
       void Promise.allSettled(entering.map(animation => animation.finished)).then(reportWhenCovered)
     }
     reportWhenCovered()
   }, { flush: 'post' })
   watchEffect((onCleanup) => {
-    if (props.active) onCleanup(() => { props.syncPresentation({ shown: false, track: false, fullscreen: false }) })
+    const sessionId = props.sessionId
+    if (props.active) onCleanup(() => { props.syncPresentation(sessionId, { shown: false, track: false, fullscreen: false }) })
   })
   return () => {
     if (surface.value === undefined) return null
     const panel: PanelProps = {
       sessionId: props.sessionId, actions: props.actions, t: props.t, renderSlot: props.renderSlot,
-      surface: surface.value, openTab: props.openTab, closeTab: props.closeTab, getTabTriggerProps,
+      surface: surface.value, openTab: props.openTab, closeTab: props.closeTab, dropOutside: props.dropOutside, getTabTriggerProps,
       tabMenuOpen: tabMenuOpen.value, useTabTypes: props.useTabTypes, useTabNavigation: props.useTabNavigation,
       useStore: props.useStore, useFlash: props.useFlash, occurrence: props.occurrence,
       fullscreen: fullscreen.value, autoFullscreen: autoFullscreen.value, reportRoom,
@@ -463,4 +464,4 @@ export const RightbarSeat = defineComponent((props: RightbarSeatProps) => {
     }
     return h(SidebarPanel, { ...panel, width: props.width, panelRef })
   }
-}, { name: 'RightbarSeat', props: ['sessionId', 'width', 'viewportWidth', 'canShow', 'useStore', 'actions', 't', 'renderSlot', '__renders', 'syncPresentation', 'measureRoom', 'reportAutoFullscreen', 'openTab', 'closeTab', 'useContextMenu', 'useContextMenuTarget', 'useTabTypes', 'useTabNavigation', 'occurrence', 'retainTab', 'active', 'useShortcuts', 'splitPane', 'toggleFullscreen', 'useFlash', 'useRemoteAccess', 'useSessions', 'useSessionRetainInfo', 'useSessionAccess', 'usePanelInfo'], inheritAttrs: false })
+}, { name: 'RightbarSeat', props: ['sessionId', 'width', 'viewportWidth', 'canShow', 'useStore', 'actions', 't', 'renderSlot', '__renders', 'syncPresentation', 'measureRoom', 'openTab', 'closeTab', 'dropOutside', 'useContextMenu', 'useContextMenuTarget', 'useTabTypes', 'useTabNavigation', 'occurrence', 'retainTab', 'active', 'useShortcuts', 'splitPane', 'toggleFullscreen', 'useFlash', 'useRemoteAccess', 'useSessions', 'useSessionRetainInfo', 'useSessionAccess', 'usePanelInfo'], inheritAttrs: false })

@@ -50,7 +50,7 @@ export const inject = [
   "locale",
   "sidebarRight",
   "uiSession",
-  "uiSession.sessionStatus",
+  "uiSession:sessionStatus",
 ];
 
 /** Claim the composer when the child mode does not allow follow-ups. */

@@ -1,5 +1,5 @@
 import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu-vue/client'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
 import {
   IconLoadingOutlineRegular,
   IconRefreshOutlineRegular,

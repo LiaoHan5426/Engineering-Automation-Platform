@@ -1,5 +1,6 @@
 {
   "extends": "@eap/tsconfig/browser.json",
+  "references": [{ "path": "../ui-renderer-vue" }],
   "compilerOptions": {
     "outDir": "lib/types",
     "rootDir": "src"

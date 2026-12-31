@@ -67,6 +67,18 @@ export const IconGlobeOutlineRegular = productIcon('globe-outline', 'regular')
 /** Medium IconGlobeOutline artwork with a 1.3px stroke. */
 export const IconGlobeOutlineMedium = productIcon('globe-outline', 'medium')
 
+/** Regular one-pixel IconGitBranchOutline artwork. */
+export const IconGitBranchOutlineRegular = productIcon('git-branch-outline', 'regular')
+
+/** Medium IconGitBranchOutline artwork with a 1.3px stroke. */
+export const IconGitBranchOutlineMedium = productIcon('git-branch-outline', 'medium')
+
+/** Regular one-pixel IconCubeOutline artwork. */
+export const IconCubeOutlineRegular = productIcon('cube-outline', 'regular')
+
+/** Medium IconCubeOutline artwork with a 1.3px stroke. */
+export const IconCubeOutlineMedium = productIcon('cube-outline', 'medium')
+
 /** Regular one-pixel IconSettingsOutline artwork. */
 export const IconSettingsOutlineRegular = productIcon('settings-outline', 'regular')
 
@@ -734,3 +746,23 @@ export const IconWifiOffOutlineMedium = productIcon('wifi-off-outline', 'medium'
 export const IconRemoteConnectionOutlineRegular = productIcon('remote-connection-outline', 'regular')
 /** Medium remote connection phone artwork; both weights preserve its filled contours. */
 export const IconRemoteConnectionOutlineMedium = productIcon('remote-connection-outline', 'medium')
+
+/** Package with an add mark, using the regular product stroke. */
+export const IconPackageAddOutlineRegular = productIcon('package-add-outline', 'regular')
+/** Package with an add mark, using the medium product stroke. */
+export const IconPackageAddOutlineMedium = productIcon('package-add-outline', 'medium')
+
+/** Regular one-pixel IconArrowBigUpOutline artwork. */
+export const IconArrowBigUpOutlineRegular = productIcon('arrow-big-up-outline', 'regular')
+/** Medium IconArrowBigUpOutline artwork with a 1.3px stroke. */
+export const IconArrowBigUpOutlineMedium = productIcon('arrow-big-up-outline', 'medium')
+
+/** Regular IconEnableFill artwork. */
+export const IconEnableFillRegular = productIcon('enable-fill', 'regular')
+/** Medium IconEnableFill artwork. */
+export const IconEnableFillMedium = productIcon('enable-fill', 'medium')
+
+/** Regular one-pixel IconDisableOutline artwork. */
+export const IconDisableOutlineRegular = productIcon('disable-outline', 'regular')
+/** Medium IconDisableOutline artwork with a 1.3px stroke. */
+export const IconDisableOutlineMedium = productIcon('disable-outline', 'medium')

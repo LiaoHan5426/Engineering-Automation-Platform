@@ -18,7 +18,7 @@
  * scrollbar indirection away while it is elsewhere, so a list the user is not
  * pointing at carries no bar.
  */
-import { computed, defineComponent, h, nextTick, ref, shallowRef, useId, watch, type ShallowRef } from 'vue'
+import { computed, defineComponent, h, nextTick, ref, shallowRef, unref, useId, watch } from 'vue'
 import clsx from 'clsx'
 import { FishLogo, IconAppsAddOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular, IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys, Toast, Tooltip, useModalLayer, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -157,7 +157,8 @@ export const SidebarRoot = defineComponent((props: SidebarRootComponentProps) =>
   const hasEntryActions = props.useEntryActions(registered => registered)
   const shortcut = props.useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
   const newShortcut = props.useShortcuts(rows => rows.find(row => row.id === 'session.new'))
-  const canStartSession = props.useRemoteAccess('session/create') as unknown as Readonly<ShallowRef<boolean>>
+  const rawCanStartSession = props.useRemoteAccess('session/create')
+  const canStartSession = computed(() => Boolean(unref(rawCanStartSession)))
   const toggleLabel = computed(() => props.collapsed ? props.t('toggle.open') : props.t('toggle.collapse'))
   const settled = ref(props.collapsed)
   watch(() => [props.collapsed, props.drawer] as const, ([collapsed, drawer], _old, onCleanup) => {
@@ -201,12 +202,11 @@ export const SidebarRoot = defineComponent((props: SidebarRootComponentProps) =>
       if (opener !== null && opener.isConnected && opener.closest('[inert], [hidden]') === null && !isBehindModal(opener)) focusWithoutRing(opener, { preventScroll: true })
     })
   }, { flush:'pre' })
-  const pointerInside = ref(false)
   // Fixed descendants and teleported surfaces can extend beyond the column.
   const trackPointer = (event: PointerEvent) => {
     const rect = (event.currentTarget as HTMLDivElement).getBoundingClientRect()
-    pointerInside.value = event.clientX >= rect.left && event.clientX < rect.right
-      && event.clientY >= rect.top && event.clientY < rect.bottom
+    scrollHandoff.setPointerInside(event.clientX >= rect.left && event.clientX < rect.right
+      && event.clientY >= rect.top && event.clientY < rect.bottom)
   }
   const buildVersion = localBuildVersion()
   const copiedToast = ref<number | null>(null)
@@ -256,11 +256,11 @@ export const SidebarRoot = defineComponent((props: SidebarRootComponentProps) =>
       'aria-modal': props.drawer && !props.collapsed ? true : undefined,
       'aria-label': props.drawer ? props.t('navigation.label') : undefined,
       'tabindex': props.drawer ? -1 : undefined,
-      'class': clsx(css.root, !wide.value && css.collapsed, !wide.value && animateRail && css.railIn, !props.drawer && props.collapsed && wide.value && css.fading, !pointerInside.value && css.quietBars),
+      'class': clsx(css.root, !wide.value && css.collapsed, !wide.value && animateRail && css.railIn, !props.drawer && props.collapsed && wide.value && css.fading),
       'style': wide.value ? { width: `${!props.drawer && props.collapsed ? lastWideWidth : props.width}px` } : undefined,
       'onPointerenter': trackPointer,
       'onPointermove': trackPointer,
-      'onPointerleave': () => { pointerInside.value = false },
+      'onPointerleave': () => { scrollHandoff.setPointerInside(false) },
     }, [
       darwinDesktop && h('div', {
         'class': css.topStrip,

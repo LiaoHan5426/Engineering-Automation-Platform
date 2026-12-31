@@ -335,6 +335,9 @@ async function mount(
         [opts?.children],
       );
     }
+    if (key === "conversation.hero.headline") {
+      return opts?.children ?? null;
+    }
     if (key === "conversation.session.header.views.actions") {
       actionsOwner = owner as ConversationViewActionsOwnerProps;
       return h(
@@ -563,6 +566,8 @@ async function mount(
     useSession: sessionId === undefined ? () => shallowRef(undefined) : useSession,
     useConversation: sessionId === undefined ? () => shallowRef(undefined) : useConversation,
     useSessions: bindSnapshotSelector(sessions),
+    useSessionStatus: bindSnapshotSelector(createSnapshotStore(new Map())),
+    useWorkspaceMark: bindSnapshotSelector(createSnapshotStore(false)),
     useSessionRetainInfo: () => computed(() => undefined),
     useContextMenu: contextMenuHook(),
     useResource,

@@ -102,12 +102,22 @@ it("patches exactly the vendored struct-field rule and rejects a grammar without
   const before = grammars[0]?.repository.struct_variables_types_fields?.patterns;
   const patched = patchGoGrammar([...grammars, other]);
   const after = patched[0]?.repository.struct_variables_types_fields?.patterns;
-  const changed = after?.flatMap((rule, index) =>
-    rule === before?.[index] ? [] : [[before?.[index]?.match, rule.match]],
+  const alreadyPatched = before?.some(
+    (rule) =>
+      typeof rule.match === "string" &&
+      (rule.match.includes('(?<=\\{)([^"/`]*[^"/`\\s])') ||
+        rule.match.includes('(?<=\\{)([^/\\`"]*[^\\s/\\`"])')),
   );
-  expect(changed).toEqual([
-    [expect.stringContaining('[^"/`\\s]+;?'), '(?:(?<=\\{)([^/\\`"]*[^\\s/\\`"])\\s*(?=\\}))'],
-  ]);
+  if (alreadyPatched) {
+    expect(patched[0]).toBe(grammars[0]);
+  } else {
+    const changed = after?.flatMap((rule, index) =>
+      rule === before?.[index] ? [] : [[before?.[index]?.match, rule.match]],
+    );
+    expect(changed).toEqual([
+      [expect.stringContaining('[^"/`\\s]+;?'), '(?:(?<=\\{)([^/\\`"]*[^\\s/\\`"])\\s*(?=\\}))'],
+    ]);
+  }
   expect(patched[1]).toBe(other);
   for (const repository of [{}, { struct_variables_types_fields: {} }]) {
     expect(() =>

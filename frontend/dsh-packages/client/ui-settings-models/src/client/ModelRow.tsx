@@ -1,11 +1,10 @@
-import { h, defineComponent, nextTick } from 'vue'
+import { h, defineComponent } from 'vue'
 /** Shared model fields and actions for both adapter catalog editors. */
 import {
   IconChevronDownOutlineRegular,
   IconChevronRightOutlineRegular,
-  IconDragHandleOutlineRegular,
+  IconDragDotsFillRegular,
   IconTrashOutlineRegular,
-  Tooltip,
   useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
@@ -91,6 +90,9 @@ export const ModelRow = defineComponent(
             }),
           ],
         )
+      const id = typeof model.id === 'string' ? model.id : ''
+      const name = typeof model.name === 'string' ? model.name : ''
+      const draggable = !disabled && !props.expanded
       return h(
         'div',
         {
@@ -98,6 +100,20 @@ export const ModelRow = defineComponent(
           'data-row-key': props.rowKey,
           'data-dragging': props.order.dragging || undefined,
           'data-drop-target': props.order.dragging ? undefined : props.order.target,
+          draggable: draggable || undefined,
+          onDragstart: draggable
+            ? (event: DragEvent) => {
+                if (event.dataTransfer !== null) {
+                  event.dataTransfer.effectAllowed = 'move'
+                  event.dataTransfer.setData('application/x-dsh-model-order', String(position))
+                }
+                props.order.onStart()
+                preview.start(event)
+              }
+            : undefined,
+          onDragend: () => {
+            if (preview.clear()) props.order.onEnd()
+          },
           onDragover: (event: DragEvent) => {
             if (!props.order.canDrop) return
             event.preventDefault()
@@ -118,70 +134,25 @@ export const ModelRow = defineComponent(
             props.order.onDrop(rowHalf(event))
           },
         },
-        h('div', { class: styles['modelRow'], 'data-expanded': props.expanded || undefined }, [
-          h(
-            Tooltip,
-            { label: t('reorderModelHelp' as never), portal: true },
-            {
-              default: () =>
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    class: `${styles['iconButton']} ${styles['modelDragHandle']}`,
-                    'aria-label': `${t('reorderModel' as never)} ${String(position)}`,
-                    'aria-keyshortcuts': 'ArrowUp ArrowDown',
-                    'aria-description': t('reorderModelHelp' as never),
-                    disabled: disabled,
-                    draggable: !disabled,
-                    onDragstart: (event: DragEvent) => {
-                      if (event.dataTransfer !== null) event.dataTransfer.effectAllowed = 'move'
-                      event.dataTransfer?.setData(
-                        'application/x-dsh-model-order',
-                        String(position),
-                      )
-                      props.order.onStart()
-                      preview.start(
-                        event,
-                        (event.currentTarget as HTMLElement).closest<HTMLElement>(
-                          '[data-row-key]',
-                        ) ?? undefined,
-                      )
-                    },
-                    onDragend: () => {
-                      if (preview.clear()) props.order.onEnd()
-                    },
-                    onKeydown: (event: KeyboardEvent) => {
-                      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-                      event.preventDefault()
-                      event.stopPropagation()
-                      const handle = event.currentTarget
-                      const focused =
-                        handle instanceof HTMLButtonElement &&
-                        handle.ownerDocument.activeElement === handle
-                      props.order.onMove(event.key === 'ArrowUp' ? -1 : 1)
-                      if (focused)
-                        void nextTick(() => {
-                          const doc = handle.ownerDocument
-                          // Moving a keyed row can blur its retained handle during DOM insertion.
-                          if (
-                            !handle.isConnected ||
-                            handle.disabled ||
-                            !doc.hasFocus() ||
-                            doc.activeElement !== doc.body
-                          )
-                            return
-                          handle.focus({ preventScroll: true })
-                          handle.scrollIntoView({ block: 'nearest' })
-                        })
-                    },
-                  },
-                  h(IconDragHandleOutlineRegular, { size: 14 }),
-                ),
-            },
-          ),
-          modelField('id'),
-          modelField('name'),
+        [
+          draggable
+            ? h('span', { class: styles['modelGrip'], 'aria-hidden': 'true' }, h(IconDragDotsFillRegular))
+            : null,
+          h('div', { class: styles['modelRow'], 'data-expanded': props.expanded || undefined }, [
+            ...(props.expanded
+              ? [modelField('id'), modelField('name')]
+              : [
+                  h('div', { class: styles['modelSummary'], onClick: props.onToggle }, [
+                    h(
+                      'span',
+                      { class: styles['modelSummaryId'], 'data-unnamed': id.length === 0 || undefined },
+                      id.length === 0 ? t('modelId') : id,
+                    ),
+                    ...(name.length === 0
+                      ? []
+                      : [' ', h('span', { class: styles['modelSummaryName'] }, name)]),
+                  ]),
+                ]),
           h(
             'button',
             {
@@ -254,6 +225,7 @@ export const ModelRow = defineComponent(
             ])
             : null,
         ]),
+        ],
       )
     }
   },

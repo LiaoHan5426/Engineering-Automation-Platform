@@ -69,9 +69,9 @@ const remote = {
     open: vi.fn(async () => ({ ok: true as const, value: { opened: true as const } })),
   },
   workspaceFiles: {
-    stat: vi.fn(async (_sessionId: SessionId, path: string) => ({
+    stat: vi.fn(async (_sessionId: SessionId, target: string | { readonly path: string }) => ({
       ok: true as const,
-      value: { absolutePath: `/w/${path}` },
+      value: { absolutePath: `/w/${typeof target === "string" ? target : target.path}` },
     })),
   },
 };
@@ -135,8 +135,8 @@ async function bench() {
   ctx.provide("fileActions", {} as never);
   ctx.provide("sidebarRight", {} as never);
   ctx.provide("sidebarRightTabs", {} as never);
-  ctx.provide("remote.desktopFiles", remote.desktopFiles as never);
-  ctx.provide("remote.workspaceFiles", remote.workspaceFiles as never);
+  ctx.provide("remote:desktopFiles", remote.desktopFiles as never);
+  ctx.provide("remote:workspaceFiles", remote.workspaceFiles as never);
   const fiber = ctx.plugin({ inject: [...inject], apply });
   await fiber.await();
   return { ctx, fiber, list, commands, layout, notify };
@@ -457,8 +457,8 @@ describe("open-in-app browser half", () => {
       "slots",
       "locale",
       "remote",
-      "remote.desktopFiles",
-      "remote.workspaceFiles",
+      "remote:desktopFiles",
+      "remote:workspaceFiles",
       "shortcuts",
       "layout",
     ]);
@@ -574,7 +574,7 @@ describe("open-in-app browser half", () => {
     await menu.ready;
     expect(remote.workspaceFiles.stat).toHaveBeenCalledWith(
       "files",
-      "notes.txt",
+      { path: "notes.txt" },
       expect.any(AbortSignal),
     );
     expect(remote.desktopFiles.applications).toHaveBeenCalledWith(

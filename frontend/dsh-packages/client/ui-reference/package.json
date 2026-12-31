@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-reference-vue",
   "description": "Unified Web @file and @session reference source (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
@@ -30,7 +30,7 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-conversation-vue",
         "@deepseek-ai/dsh-client-ui-renderer-vue",
-        "@deepseek-ai/dsh-client-ui-input-trigger-vue",
+        "@deepseek-ai/dsh-client-input-trigger",
         "@deepseek-ai/dsh-client-ui-sidebar-right-vue",
         "@deepseek-ai/dsh-client-ui-context-menu-vue"
       ],
@@ -50,7 +50,7 @@
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
     "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-input-trigger-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-input-trigger": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
     "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
@@ -60,6 +60,7 @@
     "@deepseek-ai/dsh-session-reference": "catalog:dsh",
     "@deepseek-ai/dsh-typert-protocol": "catalog:dsh",
     "@deepseek-ai/dsh-util-workspace-path": "catalog:dsh",
+    "@deepseek-ai/dsh-working-directory": "catalog:dsh",
     "@deepseek-ai/cordis": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-sidebar-right-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-context-menu-vue": "workspace:*",

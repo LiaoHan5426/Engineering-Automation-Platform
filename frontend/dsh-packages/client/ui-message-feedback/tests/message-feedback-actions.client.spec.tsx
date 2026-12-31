@@ -418,11 +418,17 @@ describe("MessageFeedbackActions", () => {
     window.removeEventListener("error", onError);
     expect(errors).toEqual([]);
   });
-  it("surfaces a failed list load next to the controls", async () => {
+  it("stays quiet when the Session feedback cannot be read", () => {
+    // A subagent child whose Agent is gone has no Session to read; one
+    // unavailable control beside features that are equally unavailable is
+    // noise, not a report.
     const ui = mount({ status: "error" });
-    expect(ui.getByText((zh as Record<string, string>)["error.load"]!)).toBeTruthy();
+
+    expect(ui.queryByText(zh["error.generic"])).toBeNull();
+    expect(ui.queryByText(zh["error.conflict"])).toBeNull();
+    expect(ui.getByLabelText(zh["action.like"])).toBeTruthy();
   });
-  it("prefers the action failure over the load notice", async () => {
+  it("surfaces a rejected retraction even while the read failed", async () => {
     const ui = mount({
       status: "error",
       current: item({ rating: "positive" }),
@@ -435,6 +441,5 @@ describe("MessageFeedbackActions", () => {
     await waitFor(() => {
       expect(ui.getByText(zh["error.generic"])).toBeTruthy();
     });
-    expect(ui.queryByText((zh as Record<string, string>)["error.load"]!)).toBeNull();
   });
 });

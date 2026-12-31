@@ -183,8 +183,6 @@ const UserStyleBubble = defineComponent((props: {
   pending?: boolean
   /** Whether this is a local submission echo (invisible marker; the echo renders exactly like its durable replacement). */
   echo?: boolean
-  /** Whether this admitted steering row starts its claim's batch and keeps the Turn tail slot above it. */
-  batchStart?: boolean
   /** Exact session mention labels associated by the adjacent recall node. */
   referenceLabels?: readonly string[]
   /** Skill names the step's `skill-invocation` injections loaded for this message. */
@@ -196,7 +194,7 @@ const UserStyleBubble = defineComponent((props: {
 } & Pick<ChatNodeOwnerProps, 'loadImage'> & Pick<UserContentInput, 'interactive'>) => {
   return () => {
     const { node, renderSlotChain, content, loadImage, renderFactorySlot, actions, pending = false, echo = false,
-      batchStart = false, referenceLabels, skillNames, previewAttachments, facts: inputFacts = EMPTY_TEXT_FACTS,
+      referenceLabels, skillNames, previewAttachments, facts: inputFacts = EMPTY_TEXT_FACTS,
       interactive = false } = props
     const parts = (() => contentParts(content))()
     const prepared = (() => ({
@@ -210,7 +208,7 @@ const UserStyleBubble = defineComponent((props: {
       ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
       ...(skillNames === undefined ? {} : { skillNames }),
     }))()
-    return (h('div', { 'class': css.userRow, 'data-pending-steering': pending || undefined, 'data-submission-echo': echo || undefined, 'data-chat-steering-batch': batchStart ? 'start' : undefined }, [
+    return (h('div', { 'class': css.userRow, 'data-pending-steering': pending || undefined, 'data-submission-echo': echo || undefined }, [
       renderSlotChain('conversation.chat.user.before', { source: node.data.source, kind: node.kind }, { fallback: null }),
       renderFactorySlot('conversation.chat.user.content', {
         content: prepared,
@@ -221,7 +219,7 @@ const UserStyleBubble = defineComponent((props: {
       actions?.(prepared.text),
     ]))
   }
-}, { name: 'UserStyleBubble', inheritAttrs: false, props: ['node', 'renderSlotChain', 'content', 'loadImage', 'renderFactorySlot', 'actions', 'pending', 'echo', 'batchStart', 'referenceLabels', 'skillNames', 'previewAttachments', 'facts', 'interactive'] })
+}, { name: 'UserStyleBubble', inheritAttrs: false, props: ['node', 'renderSlotChain', 'content', 'loadImage', 'renderFactorySlot', 'actions', 'pending', 'echo', 'referenceLabels', 'skillNames', 'previewAttachments', 'facts', 'interactive'] })
 /**
  * Render one Host-authoritative pending steering item with the same visual
  * language as its eventual durable transcript node.
@@ -284,7 +282,7 @@ export const UserMessageNodeView = defineComponent((props: ChatNodeViewProps<'us
   return () => {
     const { node, renderFactorySlot, loadImage, renderSlotChain, t } = props
     const data = node.data
-    return (h(UserStyleBubble, { 'node': node, 'renderSlotChain': renderSlotChain, 'content': data.content, 'interactive': true, 'renderFactorySlot': renderFactorySlot, 'loadImage': loadImage, 'batchStart': node.kind === 'steering' && node.data.batchStart === true, ...data.referenceLabels === undefined ? {} : { referenceLabels: data.referenceLabels }, ...data.skillNames === undefined ? {} : { skillNames: data.skillNames }, 'actions': text => (h(MessageIconActions, { 'text': text, 'time': data.time, 'clock': 'start', 'className': css.actions ?? '', 't': t })) }))
+    return (h(UserStyleBubble, { 'node': node, 'renderSlotChain': renderSlotChain, 'content': data.content, 'interactive': true, 'renderFactorySlot': renderFactorySlot, 'loadImage': loadImage, ...data.referenceLabels === undefined ? {} : { referenceLabels: data.referenceLabels }, ...data.skillNames === undefined ? {} : { skillNames: data.skillNames }, 'actions': text => (h(MessageIconActions, { 'text': text, 'time': data.time, 'clock': 'start', 'className': css.actions ?? '', 't': t })) }))
   }
 }, { name: 'UserMessageNodeView', inheritAttrs: false, props: ['node', 'renderFactorySlot', 'loadImage', 'renderSlotChain', 't'] })
 /** Injected-context keyed Chat renderer. */

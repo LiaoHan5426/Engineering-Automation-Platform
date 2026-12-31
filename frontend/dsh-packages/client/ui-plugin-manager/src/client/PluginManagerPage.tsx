@@ -1,25 +1,34 @@
 import {
+  type MaybeRef,
   type VNodeChild,
   Teleport,
   defineComponent,
   computed,
+  isRef,
+  ref,
   shallowRef,
   watch,
   h,
   Fragment,
   useId,
   onMounted,
+  onBeforeUnmount,
 } from 'vue'
 import type { PluginInstallFailureKind, Registry } from '@deepseek-ai/dsh-api-remotes/client'
 import {
   Button,
+  focusWithoutRing,
+  IconArrowBigUpOutlineRegular,
   IconCheckCircleFillRegular,
   IconChevronDownOutlineRegular,
   IconChevronLeftOutlineMedium,
   IconChevronRightOutlineRegular,
   IconCloseOutlineMedium,
+  IconDisableOutlineRegular,
   IconDownloadOutlineRegular,
-  IconInfoOutlineRegular,
+  IconEnableFillMedium,
+  IconEllipsisOutlineRegular,
+  IconPackageAddOutlineRegular,
   IconPlusOutlineRegular,
   IconRefreshOutlineRegular,
   IconTrashOutlineRegular,
@@ -48,14 +57,18 @@ import {
 import type {
   InjectFace,
   PropsLocale,
+  PropsRenderFactories,
   PropsRenderSlots,
   PropsRuntime,
   PropsStore,
+  SlotFactoryMap,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { DESKTOP_ONLY_BUNDLES, EXTENSION_BUNDLES, HIDDEN_BUNDLES, MORE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+import { CONNECTOR_BUNDLES, EXTENSION_BUNDLES, MORE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+import { listedInPlugins } from '@deepseek-ai/dsh-plugin-manager/catalog'
 import { localizedValues, TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import type { createNavigationStore } from './navigation-store.ts'
-import type { PluginHeaderLayoutFace } from './header-scroll.ts'
+import type { PluginSectionsFace } from './section-ledger.ts'
 import { rowConfigKey, type OfficialItem } from './config-ledger.ts'
 import {
   INSTALL_GIT_EXAMPLE,
@@ -92,35 +105,92 @@ import {
 import type { PluginPackageRef, PluginRowRef, PluginsSubject } from './slot-contract.ts'
 import type { ConfigPageForm } from './slot-contract.ts'
 import { UpdateDialog, VersionSection } from './versions.tsx'
-import { BundleDetailSection } from './BundleDetailSection.tsx'
+import { BundleDetailSection, bundleDocumentHasOverview, bundleDocumentImage, type BundleDetailSectionProps, type BundleDocumentImage } from './BundleDetailSection.tsx'
+import { bundleDetailKey } from './detail-store.ts'
+import { OFFICIAL_PREVIEW_DOCUMENT, officialPreviewFile } from './official-previews.ts'
 import { ClientSyncNotice } from './ClientSyncNotice.tsx'
+import { PackageErrorNotice } from './PackageErrorNotice.tsx'
+import { MyPluginsWorkspace, type MyPluginGroup } from './MyPluginsWorkspace.tsx'
+import { PluginDetailHero } from './PluginDetailShell.tsx'
+import { PluginDetailSkeleton } from './PluginDetailSkeleton.tsx'
+import { useDetailInformation } from './use-detail-information.ts'
 import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SettingsSectionItem } from './config-ledger.ts'
+import my from './MyPluginsWorkspace.module.css'
+import unified from './UnifiedPluginDetail.module.css'
 import css from './PluginManagerPage.module.css'
 /** Full component props assembled by the main slot renderer. */
 export type PluginManagerPageProps = PropsRuntime<'main'> &
   PropsLocale<'pluginManager'> &
   PropsRenderSlots<
     | 'plugins.item'
+    | 'plugins.item.preview'
     | 'plugins.item.control'
-    | 'plugins.bundle.config'
     | 'plugins.row.config'
+    | 'plugins.bundle.config'
+    | 'plugins.bundle.settings'
     | 'plugins.bundle.activation'
     | 'plugins.add.actions'
     | 'plugins.tab'
+    | 'plugins.section.detail'
     | 'plugins.detail.actions'
     | 'plugins.detail.badge'
     | 'plugins.detail.section'
   > &
-  PropsRenderFactories & InjectFace<ClientSyncFace> &
-  InjectFace<PluginManagerFace & PluginHeaderLayoutFace> &
+  PropsRenderFactories &
+  InjectFace<ClientSyncFace> &
+  InjectFace<PluginManagerFace & PluginSectionsFace> &
   PropsStore<ReturnType<typeof createNavigationStore>> & {
     readonly explicitPluginConfiguration?: boolean
     readonly deploymentBuiltins?: () => readonly OfficialItem[]
     readonly unavailableBuiltinDescription?: () => string
   }
+
+function WorkspaceEmptyState({ title, hint, colorScheme }: {
+  readonly title: string
+  readonly hint: string
+  readonly colorScheme: 'light' | 'dark'
+}): VNodeChild {
+  return h('div', { class: my.empty }, [
+    h('span', { class: my.emptyArtwork, 'data-plugin-empty-artwork': '', 'data-color-scheme': colorScheme, 'aria-hidden': 'true' }),
+    h('h2', null, title),
+    h('p', null, hint),
+  ])
+}
+
+export const PluginEnableButton = defineComponent(
+  (props: SlotFactoryMap['plugins.detail.toggle']['props'] & PropsLocale<'pluginManager'>) => {
+    const toggle = () => {
+      props.onChange(!props.checked)
+    }
+    return () => {
+      let icon: VNodeChild = h(IconEnableFillMedium, { size: 13 })
+      if (props.busy) icon = h(StateDot, { state: 'ongoing' })
+      else if (props.checked) icon = h(IconDisableOutlineRegular, { size: 13 })
+      return h(
+        Button,
+        {
+          variant: !props.checked && props.primary ? 'primary' : 'outline',
+          size: 'md',
+          className: unified.actionControl ?? '',
+          role: 'switch',
+          'aria-checked': props.checked,
+          'aria-label': props.label,
+          ...(props.title === undefined ? {} : { title: props.title }),
+          'aria-busy': props.busy || undefined,
+          disabled: props.busy || props.disabled,
+          onClick: toggle,
+        },
+        {
+          icon: () => icon,
+          default: () => props.t(props.checked ? 'unifiedDisablePlugin' : 'unifiedEnablePlugin'),
+        },
+      )
+    }
+  },
+  { props: ['checked', 'disabled', 'label', 'onChange', 'primary', 'busy', 'title', 't'] },
+)
 /** The page's slot renderer, narrowed to the configuration slots. */
 export interface ClientSyncFace {
  readonly hooks: { readonly clientSync: ObservableSnapshot<ClientEntryState> }
@@ -352,15 +422,7 @@ const PHASE_STATES = {
 } satisfies Record<RowPhase, StateDotState>
 /** The count line over a pack's components: the total, then only the states that occur. */
 function partsSummary(rows: readonly PackageRow[], t: Translate): string {
-  const failed = rows.filter(row => row.phase === 'failed').length
-  const off = rows.filter(row => !row.enabled).length
-  const running = rows.filter(row => row.enabled && row.phase === 'active').length
-  return [
-    t('partsCountTotal', { count: String(rows.length) }),
-    ...(running > 0 ? [t('partsCountRunning', { count: String(running) })] : []),
-    ...(off > 0 ? [t('partsCountOff', { count: String(off) })] : []),
-    ...(failed > 0 ? [t('partsCountFailed', { count: String(failed) })] : []),
-  ].join(' · ')
+  return t('partsCountTotal', { count: String(rows.length) })
 }
 /** Switching for a pack's rows: which rows have a write in flight, and the write. */
 interface RowToggles {
@@ -484,10 +546,9 @@ function MetadataError({
 /** A failed component keeps its current Host diagnostic beside its controls. */
 function RuntimeError({
   error,
-  t,
 }: {
   readonly error: string | undefined
-  readonly t: Translate
+  readonly t?: Translate
 }): VNodeChild {
   return error === undefined
     ? null
@@ -498,7 +559,7 @@ function RuntimeError({
         role: 'status',
         'data-plugin-runtime-error': true,
       },
-      [t('reasonLabel'), ': ', error],
+      [error],
     )
 }
 const RowsSection = defineComponent(
@@ -1118,7 +1179,7 @@ function DetailTop({
   readonly crumbLabel: string
   readonly crumbText: string
   readonly onBack: () => void
-  readonly icon: VNodeChild
+  readonly icon?: VNodeChild
   readonly actions?: VNodeChild
 }): VNodeChild {
   return h(
@@ -1144,55 +1205,33 @@ function DetailTop({
           h('span', null, [crumbText]),
         ],
       ),
-      h(
-        'div',
-        {
-          class: css.detailHead,
-        },
-        [
-          h(
-            'span',
+      icon !== undefined || actions !== undefined
+        ? h(
+            'div',
             {
-              class: css.cardIcon,
-              'aria-hidden': 'true',
+              class: css.detailHead,
             },
-            [icon],
-          ),
-          actions,
-        ],
-      ),
+            [
+              icon !== undefined
+                ? h(
+                    'span',
+                    {
+                      class: css.cardIcon,
+                      'aria-hidden': 'true',
+                    },
+                    [icon],
+                  )
+                : null,
+              actions,
+            ],
+          )
+        : null,
     ],
   )
 }
 /** The registry version a finished version check offers for a package, when it offers one. */
 function versionUpdate(check: VersionCheck | undefined): string | undefined {
   return check?.phase === 'done' ? updateCandidate(check.list)?.version : undefined
-}
-/** The list toolbar's sentence about the last update check of every registry package. */
-function updatesNote(
-  packages: readonly PackageView[],
-  versions: PluginManagerState['versions'],
-  t: Translate,
-):
-  | {
-    text: string
-    tone?: 'info' | 'error'
-  }
-  | undefined {
-  const checks = packages
-    .filter(pkg => pkg.update === 'registry')
-    .map(pkg => versions[pkg.name])
-  if (
-    checks.length === 0 ||
-    checks.some(check => check === undefined || check.phase === 'checking')
-  )
-    return undefined
-  const available = checks.filter(check => versionUpdate(check) !== undefined).length
-  if (available > 0)
-    return { text: t('updatesAvailable', { count: String(available) }), tone: 'info' }
-  if (checks.some(check => check?.phase === 'done' && check.list.status === 'refused'))
-    return { text: t('updatesFailed'), tone: 'error' }
-  return { text: t('updatesNone') }
 }
 function updateAvailable(pkg: PackageView): boolean {
   const target = pkg.installTarget
@@ -1350,7 +1389,7 @@ function ItemCard({
         t: t,
         onOpen: onOpen,
         icon: itemArtwork(item.id, icon),
-        end: renderSlot('plugins.item.control', {}, { entryKey: item.id }),
+        end: renderSlot('plugins.item.control', { view: 'sidebar' }, { entryKey: item.id }),
         description: renderSlot('plugins.item', { view: 'summary' }, { only: item.id }),
       }),
     ],
@@ -1372,100 +1411,201 @@ function packageRef(pkg: PackageView): PluginPackageRef {
     rows: pkg.rows.map(rowRef),
   }
 }
-/**
- * An official plugin's page: the crumb back to the cards, its icon with the
- * contributed actions, its title with the contributed badges over its
- * one-liner, the form the entry renders, and the contributed sections.
- */
+function scrollHighlightedEntry(rail: HTMLElement, entry: Element): void {
+  if (rail.hasAttribute('data-mobile')) {
+    if (typeof entry.scrollIntoView === 'function') entry.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    return
+  }
+  const entryRect = entry.getBoundingClientRect()
+  const railRect = rail.getBoundingClientRect()
+  const target = Math.max(0, rail.scrollTop + entryRect.top - railRect.top - (rail.clientHeight - entryRect.height) / 2)
+  if (typeof rail.scrollTo === 'function') rail.scrollTo({ top: target, behavior: 'smooth' })
+  else rail.scrollTop = target
+}
+
+function refreshAnnouncement(progress: PluginManagerState['refreshProgress'], t: Translate): string | undefined {
+  if (progress?.phase === 'loading') return t('loading')
+  if (progress?.phase === 'checking') return t('refreshChecking', { current: String(progress.current), total: String(progress.total) })
+  return undefined
+}
+
+function needsInstallation(pkg: PackageView): boolean {
+  return !pkg.installed && pkg.availability === 'missing'
+}
+
+function PackageFacts({ pkg, t }: { readonly pkg: PackageView; readonly t: Translate }): VNodeChild {
+  return h('dl', { class: css.facts, 'data-plugin-source': '' }, [
+    pkg.version === undefined
+      ? null
+      : h('div', null, [h('dt', null, t('sourceVersion')), h('dd', null, pkg.version)]),
+    h('div', null, [
+      h('dt', null, t('sourceSpec')),
+      h(
+        'dd',
+        null,
+        pkg.source !== undefined
+          ? [h('code', null, pkg.source)]
+          : pkg.availability === 'missing'
+            ? t(pkg.installed ? 'statusMissingFiles' : 'sourceNotInstalled')
+            : t('sourceBuiltIn'),
+      ),
+    ]),
+    h('div', null, [
+      h('dt', null, t('sourcePackageName')),
+      h('dd', null, [h('code', { 'data-plugin-name': '' }, pkg.name)]),
+    ]),
+    pkg.installTarget === undefined ||
+    pkg.name === '@deepseek-ai/dsh-subagent-codex' ||
+    pkg.name === '@deepseek-ai/dsh-subagent-claude-code'
+      ? null
+      : h(Fragment, null, [
+          h('div', null, [
+            h('dt', null, t('sourceTargetSpec')),
+            h('dd', null, [h('code', null, pkg.installTarget.spec)]),
+          ]),
+          h('div', null, [
+            h('dt', null, t('sourceTargetVersion')),
+            h('dd', null, pkg.installTarget.version),
+          ]),
+        ]),
+  ])
+}
+
+const PackageMoreMenu = defineComponent(
+  (props: { readonly t: Translate; readonly busy: boolean; readonly onUninstall: () => void }) => {
+    const open = shallowRef(false)
+    const anchorRef = shallowRef<HTMLButtonElement | null>(null)
+    const close = () => {
+      open.value = false
+    }
+    const toggle = () => {
+      open.value = !open.value
+    }
+    const uninstall = () => {
+      open.value = false
+      props.onUninstall()
+    }
+    return () =>
+      h(Fragment, null, [
+        h(
+          Button,
+          {
+            elementRef: (el) => { anchorRef.value = el },
+            variant: 'outline',
+            size: 'md',
+            className: `${unified.actionControl} ${unified.moreAction}`,
+            'aria-label': props.t('moreAction'),
+            'aria-haspopup': 'menu',
+            'aria-expanded': open.value,
+            disabled: props.busy,
+            onClick: toggle,
+            onKeydown: (event: KeyboardEvent) => {
+              if (!open.value && event.key === 'ArrowDown') {
+                event.preventDefault()
+                open.value = true
+              }
+            },
+          },
+          { default: () => h(IconEllipsisOutlineRegular, { size: 16, 'aria-hidden': 'true' }) },
+        ),
+        h(
+          Menu,
+          { open: open.value, onClose: close, align: 'end', portal: true, autoFocus: true, anchorRef },
+          {
+            default: () =>
+              h(
+                MenuItemButton,
+                { danger: true, disabled: props.busy, onSelect: uninstall },
+                {
+                  icon: () => h(IconTrashOutlineRegular, { size: 16 }),
+                  default: () => props.t('uninstall'),
+                },
+              ),
+          },
+        ),
+      ])
+  },
+  { props: ['t', 'busy', 'onUninstall'] },
+)
+
+const ActionFailureDialog = defineComponent(
+  (props: {
+    readonly title: string
+    readonly target?: string | undefined
+    readonly detail: string
+    readonly t: Translate
+    readonly onClose: () => void
+  }) => {
+    const copied = shallowRef(false)
+    const onCopy = () => {
+      void navigator.clipboard.writeText(props.detail).then(() => {
+        copied.value = true
+        setTimeout(() => {
+          copied.value = false
+        }, 2000)
+      })
+    }
+    return () =>
+      h(
+        Modal,
+        { open: true, title: props.title, closeLabel: props.t('close'), onClose: props.onClose },
+        {
+          footer: () =>
+            h(Fragment, null, [
+              h(
+                Button,
+                { variant: 'outline', onClick: onCopy },
+                { default: () => props.t(copied.value ? 'terminalCopied' : 'terminalCopy') },
+              ),
+              h(Button, { variant: 'primary', onClick: props.onClose }, { default: () => props.t('close') }),
+            ]),
+          default: () => [
+            props.target ? h('div', { class: css.failureTarget }, props.target) : null,
+            h('div', { class: css.actionDiagnostic }, props.detail),
+          ],
+        },
+      )
+  },
+  { props: ['title', 'target', 'detail', 't', 'onClose'] },
+)
+
 function ItemDetail({
   item,
   icon,
-  t,
-  onBack,
   renderSlot,
   form,
 }: {
   readonly icon?: string | undefined
   readonly item: OfficialItem
-  readonly t: Translate
-  readonly onBack: () => void
   readonly renderSlot: RenderConfig
   readonly form: ConfigPageForm | undefined
 }): VNodeChild {
   const subject: PluginsSubject = { kind: 'item', id: item.id }
-  return h(
-    'div',
-    {
-      class: css.detail,
-      'data-plugin-item-detail': item.id,
-    },
-    [
-      h(DetailTop, {
-        crumbLabel: t('backToList'),
-        crumbText: t('crumbRoot'),
-        onBack: onBack,
-        icon: itemArtwork(item.id, icon),
-        actions: h(
-          'div',
-          {
-            class: css.detailActions,
-          },
-          [
-            renderSlot('plugins.item.control', {}, { entryKey: item.id }),
-            renderSlot('plugins.detail.actions', { subject }),
-          ],
-        ),
-      }),
-      h(
-        'div',
-        {
-          class: css.detailMain,
-        },
-        [
-          h(
-            'div',
-            {
-              class: css.titleRow,
-            },
-            [
-              h(
-                'h3',
-                {
-                  class: css.detailTitle,
-                },
-                [item.label],
-              ),
-              renderSlot('plugins.detail.badge', { subject }),
-            ],
-          ),
-          h(
-            'p',
-            {
-              class: css.detailDesc,
-            },
-            [renderSlot('plugins.item', { view: 'summary' }, { only: item.id })],
-          ),
-        ],
-      ),
-      h(
-        'div',
-        {
-          class: css.detailSections,
-        },
-        [
-          h(
-            'section',
-            {
-              class: css.detailSection,
-              'data-plugin-config': true,
-            },
-            [renderSlot('plugins.item', { view: 'page', form }, { only: item.id })],
-          ),
-          renderSlot('plugins.detail.section', { subject }),
-        ],
-      ),
-    ],
-  )
+  return h('div', { class: unified.detail, 'data-plugin-item-detail': item.id }, [
+    h('div', { class: unified.hero }, [
+      h('div', { class: unified.identity }, [
+        h('span', { class: unified.icon, 'aria-hidden': 'true' }, [itemArtwork(item.id, icon)]),
+        h('div', { class: unified.headingRow }, [
+          h('h3', null, item.label),
+          renderSlot('plugins.detail.badge', { subject }),
+        ]),
+        h('p', { class: unified.description }, [renderSlot('plugins.item', { view: 'summary' }, { only: item.id })]),
+        h('div', { class: unified.actions }, [
+          renderSlot('plugins.item.control', { view: 'detail' }, { entryKey: item.id }),
+          renderSlot('plugins.detail.actions', { subject }),
+        ]),
+      ]),
+      renderSlot('plugins.item.preview', {}, { entryKey: item.id }),
+    ]),
+    h('div', { class: unified.columns, 'data-compact': 'true' }, [
+      h('div', { class: unified.main }, [
+        h('section', { class: unified.section, 'data-plugin-config': '' }, [
+          renderSlot('plugins.item', { view: 'page', form }, { only: item.id }),
+        ]),
+        renderSlot('plugins.detail.section', { subject }),
+      ]),
+    ]),
+  ])
 }
 /**
  * A row's configuration page keeps its technical identity beside local package
@@ -1602,326 +1742,392 @@ function RowDetail({
  * configuration the bundle registered for itself; its rows with their switches
  * and configure controls, unless the Host reports an error and no rows; and where it comes from.
  */
-function PackageDetail({
-  pkg,
-  t,
-  resolveText,
-  busy,
-  rowBusy,
-  configured,
-  configure,
-  sections,
-  renderFactory,
-  renderSlot,
-  inMore,
-  versions,
-  detail,
-  onBack,
-  onSetEnabled,
-  onUninstall,
-  onUpdate,
-  onSetRowEnabled,
-  onEnsureVersions,
-  onCheckVersions,
-  onUpdateVersion,
-}: {
-  readonly pkg: PackageView
-  /** The package's version check, when one started. */
-  readonly versions: VersionCheck | undefined
-  /** The bundle's detail document section, shown first among the page's sections. */
-  readonly detail: VNodeChild
-  readonly t: Translate
-  readonly resolveText: ResolveText
-  readonly busy: boolean
-  /** Whether a row has a write in flight. */
-  readonly rowBusy: (row: PackageRow) => boolean
-  /** Whether the bundle registered a configuration of its own. */
-  readonly configured: boolean
-  readonly configure: RowConfigure
-  readonly sections: readonly SettingsSectionItem[]
-  readonly renderFactory: RenderFactory
-  readonly renderSlot: RenderConfig
-  readonly inMore: boolean
-  readonly onBack: () => void
-  readonly onSetEnabled: (enabled: boolean) => void
-  readonly onUninstall: () => void
-  readonly onUpdate: () => void
-  readonly onSetRowEnabled: (row: PackageRow, enabled: boolean) => void
-  /** Check a package's versions unless a check already started. */
-  readonly onEnsureVersions: (packageName: string) => void
-  readonly onCheckVersions: () => void
-  /** Ask before installing one listed newer version. */
-  readonly onUpdateVersion: (version: string) => void
-}): VNodeChild {
-  const { title, description, beta } = packageText(pkg, resolveText)
-  const newer = versionUpdate(versions)
-  const status = packageStatus(pkg)
-  const subject: PluginsSubject = { kind: 'bundle', pkg: packageRef(pkg) }
-  return h(
-    'div',
-    {
-      class: css.detail,
-      'data-plugin-detail': pkg.name,
-    },
-    [
-      h(DetailTop, {
-        crumbLabel: inMore ? t('backToPackage', { name: t('moreTitle') }) : t('backToList'),
-        crumbText: t(inMore ? 'moreTitle' : 'crumbRoot'),
-        onBack: onBack,
-        icon: h(PackageArtwork, {
-          ...(pkg.meta?.icon === undefined ? {} : { key: pkg.meta.icon }),
-          src: pkg.meta?.icon,
-        }),
-        actions: h(
-          'div',
-          {
-            class: css.detailActions,
-          },
-          [
-            renderSlot('plugins.detail.actions', { subject }),
-            updateAvailable(pkg)
+const PackageDetail = defineComponent(
+  (props: {
+    readonly pkg: PackageView
+    readonly versions: VersionCheck | undefined
+    readonly document: BundleDetailSectionProps
+    readonly section: 'overview' | 'settings'
+    readonly onSection: (section: 'overview' | 'settings') => void
+    readonly t: Translate
+    readonly resolveText: ResolveText
+    readonly busy: boolean
+    readonly rowBusy: (row: PackageRow) => boolean
+    readonly configured: boolean
+    readonly configure: RowConfigure
+    readonly sections: readonly SettingsSectionItem[]
+    readonly renderSlot: RenderConfig
+    readonly renderFactory: RenderFactory
+    readonly returnCrumb?: boolean
+    readonly onBack: () => void
+    readonly onSetEnabled: (enabled: boolean) => void
+    readonly onUninstall: () => void
+    readonly onUpdate: () => void
+    readonly onSetRowEnabled: (row: PackageRow, enabled: boolean) => void
+    readonly onEnsureVersions: (packageName: string) => void
+    readonly onCheckVersions: () => void
+    readonly onUpdateVersion: (version: string) => void
+  }) => {
+    const tabsId = useId()
+    watch(
+      [
+        () => bundleDetailKey(props.document.name, props.document.version, props.document.language),
+        () => props.document.details,
+      ],
+      () => {
+        props.document.load(
+          props.document.name,
+          props.document.version,
+          props.document.language,
+          props.document.fromNpm,
+        )
+      },
+      { immediate: true },
+    )
+    const information = useDetailInformation(
+      () => {
+        const hasOverview = bundleDocumentHasOverview(props.document, true)
+        const hasFiles = props.pkg.availability !== 'missing'
+        return hasOverview && (props.section === 'overview' || !hasFiles) ? 'overview' : 'settings'
+      },
+      next => props.onSection(next),
+    )
+
+    return () => {
+      const {
+        pkg, t, resolveText, busy, rowBusy, configured, configure, sections, renderSlot, renderFactory,
+        versions, document, section, returnCrumb, onBack, onSetEnabled, onUninstall, onUpdate,
+        onSetRowEnabled, onEnsureVersions, onCheckVersions, onUpdateVersion,
+      } = props
+      const { title, description, beta } = packageText(pkg, resolveText)
+      const newer = versionUpdate(versions)
+      const status = packageStatus(pkg)
+      const subject: PluginsSubject = { kind: 'bundle', pkg: packageRef(pkg) }
+      const canUseOfficialPreview = pkg.official || CONNECTOR_BUNDLES.some(bundle => bundle === pkg.name)
+      const officialPreview = canUseOfficialPreview ? officialPreviewFile(pkg.name, document.language) : undefined
+      const officialPreviewSrc =
+        officialPreview === undefined
+          ? undefined
+          : document.image(pkg.name, OFFICIAL_PREVIEW_DOCUMENT, officialPreview, document.fromNpm)
+      const docImage = canUseOfficialPreview ? bundleDocumentImage(document) : undefined
+      const preview: BundleDocumentImage | undefined =
+        officialPreviewSrc === undefined ? undefined : { src: officialPreviewSrc, alt: docImage?.alt ?? '' }
+      const hasOverview = bundleDocumentHasOverview(document, preview !== undefined)
+      const hasFiles = pkg.availability !== 'missing'
+      const hasMain = hasFiles || hasOverview
+      const visibleSection: 'overview' | 'settings' =
+        hasOverview && (section === 'overview' || !hasFiles) ? 'overview' : 'settings'
+      const compactInfo = hasMain && information.compact.value
+      const needsInstall = needsInstallation(pkg)
+      const hasUpdate = updateAvailable(pkg)
+      let primaryAction: 'install' | 'upgrade' | 'update' | 'enable' = 'enable'
+      if (needsInstall) primaryAction = 'install'
+      else if (newer !== undefined) primaryAction = 'upgrade'
+      else if (hasUpdate) primaryAction = 'update'
+      const enableDisabled =
+        busy ||
+        pkg.readOnlyReason !== undefined ||
+        (!pkg.enabled &&
+          pkg.error !== undefined &&
+          (pkg.error.code === 'unsupported-platform' ||
+            !(pkg.availability === 'missing' && pkg.installTarget !== undefined)))
+      const canUninstall = pkg.removable && pkg.readOnlyReason === undefined
+      const directUninstall =
+        pkg.error !== undefined &&
+        pkg.installed &&
+        canUninstall &&
+        !pkg.official &&
+        pkg.availability !== 'installation' &&
+        pkg.installTarget === undefined
+      const skippedRows = pkg.availability === 'missing' || (pkg.error !== undefined && pkg.rows.length === 0)
+      const sectionTab = <T extends 'settings' | 'overview' | 'information'>(value: T, label: string) => ({
+        value,
+        label: h('span', { class: css.tabLabel, 'data-text': label }, label),
+        id: `${tabsId}-${value}`,
+        panelId: `${tabsId}-${value}-panel`,
+      })
+      const tabItems = [
+        ...(hasFiles ? [sectionTab('settings', t('unifiedSettings'))] : []),
+        ...(hasOverview ? [sectionTab('overview', t('unifiedOverview'))] : []),
+        ...(compactInfo ? [sectionTab('information', t('versionsTitle'))] : []),
+      ]
+      const [firstTab, ...restTabs] = tabItems
+      const showTabs = firstTab !== undefined
+
+      return h('div', { class: unified.detail, 'data-plugin-detail': pkg.name }, [
+        returnCrumb
+          ? h('div', { class: my.detailBackBar }, [
+              h(
+                'button',
+                { type: 'button', class: css.crumb, 'aria-label': t('backToList'), onClick: onBack },
+                [
+                  h(IconChevronDownOutlineRegular, { className: css.crumbIcon, 'aria-hidden': 'true' }),
+                  h('span', null, t('crumbRoot')),
+                ],
+              ),
+            ])
+          : null,
+        h(PluginDetailHero, {
+          iconSrc: pkg.meta?.icon,
+          title,
+          badges: h(Fragment, null, [
+            pkg.version === undefined
+              ? null
+              : h(Tag, { className: css.versionTag ?? '', tone: 'neutral' }, { default: () => t('versionTag', { version: pkg.version }) }),
+            beta ? h(Tag, { className: css.statusTag ?? '', tone: 'info' }, { default: () => t('statusBeta') }) : null,
+            h(StatusTag, { status, t }),
+            pkg.availability === 'missing'
+              ? h(Tag, { className: css.statusTag ?? '' }, { default: () => t(pkg.installed ? 'statusMissingFiles' : 'statusNotInstalled') })
+              : null,
+            renderSlot('plugins.detail.badge', { subject }),
+          ]),
+          description,
+          actions: h(Fragment, null, [
+            pkg.error === undefined ? null : h(PackageErrorNotice, { key: pkg.name, error: pkg.error, t, canUninstall }),
+            hasUpdate
               ? h(
-                Button,
-                {
-                  variant: 'outline',
-                  size: 'sm',
-                  disabled: busy,
-                  'aria-label': t('updateLabel', { name: title }),
-                  onClick: onUpdate,
-                },
-                {
-                  default: () => [t('update')],
-                  icon: () =>
-                    h(IconRefreshOutlineRegular, {
-                      size: 13,
-                    }),
-                },
-              )
+                  Button,
+                  {
+                    variant: primaryAction === 'update' ? 'primary' : 'outline',
+                    size: 'md',
+                    className: unified.actionControl ?? '',
+                    disabled: busy,
+                    'aria-label': t('updateLabel', { name: title }),
+                    onClick: onUpdate,
+                  },
+                  {
+                    icon: () => h(IconArrowBigUpOutlineRegular, { size: 13 }),
+                    default: () => t('update'),
+                  },
+                )
               : null,
             newer === undefined
               ? null
               : h(
-                Button,
-                {
-                  variant: 'primary',
-                  size: 'sm',
-                  disabled: busy,
-                  'aria-label': t('versionsUpdateLabel', { version: newer }),
-                  onClick: () => {
-                    onUpdateVersion(newer)
+                  Button,
+                  {
+                    variant: 'primary',
+                    size: 'md',
+                    className: unified.actionControl ?? '',
+                    disabled: busy,
+                    'aria-label': t('versionsUpdateLabel', { version: newer }),
+                    onClick: () => {
+                      onUpdateVersion(newer)
+                    },
                   },
-                },
-                {
-                  default: () => [t('versionsUpdateLabel', { version: newer })],
-                  icon: () =>
-                    h(IconRefreshOutlineRegular, {
-                      size: 13,
-                    }),
-                },
-              ),
-            pkg.installed || pkg.removable
+                  {
+                    icon: () => h(IconArrowBigUpOutlineRegular, { size: 13 }),
+                    default: () => t('versionsUpdateLabel', { version: newer }),
+                  },
+                ),
+            needsInstall
               ? h(
-                Button,
-                {
-                  variant: 'outline',
-                  size: 'sm',
-                  className: css.danger ?? '',
-                  'aria-label': t('uninstallLabel', { name: title }),
-                  disabled: busy || !pkg.removable || pkg.readOnlyReason !== undefined,
-                  onClick: onUninstall,
-                },
-                {
-                  default: () => [t('uninstall')],
-                  icon: () =>
-                    h(IconTrashOutlineRegular, {
-                      size: 13,
-                    }),
-                },
-              )
+                  Button,
+                  {
+                    variant: 'primary',
+                    size: 'md',
+                    className: unified.actionControl ?? '',
+                    'aria-label': t('installActionLabel', { name: title }),
+                    disabled: enableDisabled || pkg.installTarget === undefined,
+                    onClick: onUpdate,
+                  },
+                  {
+                    icon: () => h(IconPackageAddOutlineRegular, { size: 16 }),
+                    default: () => t('unifiedInstallPlugin'),
+                  },
+                )
               : null,
-            h(EnableSwitch, {
-              pkg: pkg,
-              title: title,
-              t: t,
-              busy: busy,
-              onSetEnabled: onSetEnabled,
-            }),
-          ],
+            (!needsInstall || pkg.enabled) && (!directUninstall || pkg.enabled)
+              ? h(Fragment, null, [
+                  h('span', { class: css.progressAnnouncement, role: 'status' }, [
+                    busy ? h(StateDot, { state: 'ongoing' }) : null,
+                    busy ? t('applyingChange', { name: title }) : '',
+                  ]),
+                  h(PluginEnableButton, {
+                    key: pkg.name,
+                    t,
+                    checked: pkg.enabled,
+                    primary: primaryAction === 'enable',
+                    label: t('enableToggle', { name: title }),
+                    busy,
+                    disabled: enableDisabled,
+                    onChange: onSetEnabled,
+                    title: pkg.readOnlyReason === undefined ? undefined : managementText({ code: pkg.readOnlyReason }, t),
+                  }),
+                ])
+              : null,
+            directUninstall
+              ? h(
+                  Button,
+                  {
+                    variant: 'outline',
+                    size: 'md',
+                    className: `${css.danger} ${unified.actionControl}`,
+                    'aria-label': t('uninstallLabel', { name: title }),
+                    'aria-busy': busy || undefined,
+                    disabled: busy,
+                    onClick: onUninstall,
+                  },
+                  {
+                    icon: () => (busy ? h(StateDot, { state: 'ongoing' }) : h(IconTrashOutlineRegular, { size: 13 })),
+                    default: () => t('uninstall'),
+                  },
+                )
+              : null,
+            !directUninstall && canUninstall
+              ? h('span', { class: unified.secondaryActions }, [
+                  h(PackageMoreMenu, { key: pkg.name, t, busy, onUninstall }),
+                ])
+              : null,
+            h('div', { class: unified.slotActions }, [renderSlot('plugins.detail.actions', { subject })]),
+          ]),
+          preview,
+          previewKey: pkg.name,
+          t,
+        }),
+        h(MetadataError, { error: pkg.meta?.error, t }),
+        pkg.readOnlyReason === undefined || pkg.readOnlyReason === 'management-required'
+          ? null
+          : h('p', { class: css.reason, role: 'status' }, managementText({ code: pkg.readOnlyReason }, t)),
+        h(
+          'div',
+          {
+            ref: information.navigationRef,
+            class: unified.sectionNavigation,
+            'data-tabs': showTabs ? 'visible' : 'hidden',
+          },
+          showTabs
+            ? [
+                h(SegmentedTabs, {
+                  className: unified.tabs,
+                  label: title,
+                  value: information.value.value,
+                  onChange: information.select,
+                  items: [firstTab, ...restTabs],
+                }),
+              ]
+            : undefined,
         ),
-      }),
-      h(
-        'div',
-        {
-          class: css.detailMain,
-        },
-        [
+        h('div', { class: unified.columns, 'data-compact': information.compact.value }, [
           h(
             'div',
             {
-              class: css.titleRow,
+              class: unified.main,
+              hidden: !hasMain || (compactInfo && information.value.value === 'information'),
             },
             [
-              h(
-                'h3',
-                {
-                  class: css.detailTitle,
-                },
-                [title],
-              ),
-              pkg.version === undefined
-                ? null
-                : h(
-                  Tag,
-                  {
-                    className: css.versionTag ?? '',
-                    tone: 'neutral',
-                  },
-                  {
-                    default: () => [t('versionTag', { version: pkg.version })],
-                  },
-                ),
-              beta
+              hasFiles
                 ? h(
-                  Tag,
-                  {
-                    className: css.statusTag ?? '',
-                    tone: 'info',
-                  },
-                  {
-                    default: () => [t('statusBeta')],
-                  },
-                )
-                : null,
-              h(StatusTag, {
-                status: status,
-                t: t,
-              }),
-              pkg.availability === 'missing'
-                ? h(
-                  Tag,
-                  {
-                    className: css.statusTag ?? '',
-                  },
-                  {
-                    default: () => [
-                      t(pkg.installed ? 'statusMissingFiles' : 'statusNotInstalled'),
+                    'div',
+                    {
+                      class: unified.panel,
+                      hidden: visibleSection !== 'settings',
+                      role: 'tabpanel',
+                      id: `${tabsId}-settings-panel`,
+                      'aria-labelledby': `${tabsId}-settings`,
+                    },
+                    [
+                      configured
+                        ? h('section', { class: unified.section, 'data-plugin-config': '' }, [
+                            renderSlot('plugins.bundle.config', { view: 'page' }, { entryKey: pkg.name }),
+                          ])
+                        : null,
+                      ...sections.map(entry =>
+                        h('section', { key: entry.id, class: unified.section, 'data-plugin-config': '' }, [
+                          renderFactory('settings.section.view', { id: entry.id, close: onBack }),
+                        ]),
+                      ),
+                      !skippedRows ? renderSlot('plugins.bundle.settings', { subject }) : null,
+                      !skippedRows
+                        ? h('div', { class: unified.components }, [
+                            h(RowsSection, {
+                              rows: pkg.rows,
+                              t,
+                              resolveText,
+                              toggle: pkg.enabled ? { busy: row => busy || rowBusy(row), onSetEnabled: onSetRowEnabled } : undefined,
+                              configure,
+                            }),
+                          ])
+                        : null,
+                      !configured && sections.length === 0 && skippedRows
+                        ? h('p', { class: unified.noSettings }, t('unifiedNoSettings'))
+                        : null,
                     ],
-                  },
-                )
+                  )
                 : null,
-              updateAvailable(pkg) || newer !== undefined
+              hasOverview
                 ? h(
-                  Tag,
-                  {
-                    className: css.statusTag ?? '',
-                    tone: 'info',
-                  },
-                  {
-                    default: () => [t('statusUpdateAvailable')],
-                  },
-                )
+                    'div',
+                    {
+                      class: unified.panel,
+                      hidden: visibleSection !== 'overview',
+                      role: 'tabpanel',
+                      id: `${tabsId}-overview-panel`,
+                      'aria-labelledby': `${tabsId}-overview`,
+                    },
+                    [h('div', { class: unified.document }, [h(BundleDetailSection, document)])],
+                  )
                 : null,
-              renderSlot('plugins.detail.badge', { subject }),
             ],
           ),
           h(
-            'p',
+            'aside',
             {
-              class: css.detailName,
+              class: unified.rail,
+              'data-package-info': '',
+              hidden: compactInfo && information.value.value !== 'information',
+              role: compactInfo ? 'tabpanel' : 'complementary',
+              id: `${tabsId}-information-panel`,
+              'aria-labelledby': compactInfo ? `${tabsId}-information` : undefined,
             },
             [
-              h(
-                'code',
-                {
-                  'data-plugin-name': true,
-                },
-                [pkg.name],
-              ),
+              h('section', { class: `${css.detailSection} ${css.versionInformation}`, 'data-plugin-versions': '' }, [
+                h(VersionSection, {
+                  pkg,
+                  check: versions,
+                  t,
+                  busy,
+                  onEnsure: onEnsureVersions,
+                  onCheck: onCheckVersions,
+                  onUpdate: onUpdateVersion,
+                }),
+                h(PackageFacts, { pkg, t }),
+              ]),
             ],
           ),
-          description === undefined
-            ? null
-            : h(
-              'p',
-              {
-                class: css.detailDesc,
-              },
-              [description],
-            ),
-        ],
-      ),
-      h(MetadataError, {
-        error: pkg.meta?.error,
-        t: t,
-      }),
-      pkg.error === undefined
-        ? null
-        : h(
-          'p',
-          {
-            class: css.reason,
-            role: 'status',
-          },
-          [t('reasonLabel'), ': ', managementText(pkg.error, t)],
-        ),
-      pkg.readOnlyReason === undefined
-        ? null
-        : h(
-          'p',
-          {
-            class: css.reason,
-            role: 'status',
-          },
-          [managementText({ code: pkg.readOnlyReason }, t)],
-        ),
-      h(
-        'div',
-        {
-          class: css.detailSections,
-        },
-        [
-          detail,
-          configured
-            ? h(
-              'section',
-              {
-                class: css.detailSection,
-                'data-plugin-config': true,
-              },
-              [renderSlot('plugins.bundle.config', { view: 'page' }, { entryKey: pkg.name })],
-            )
-            : null,
-          ...sections.map(section => h('section', { key: section.id, class: css.detailSection, 'data-plugin-config': true }, [renderFactory('settings.section.view', { id: section.id, close: onBack })])),
-          pkg.availability === 'missing' || (pkg.error !== undefined && pkg.rows.length === 0)
-            ? null
-            : h(RowsSection, {
-              rows: pkg.rows,
-              t: t,
-              resolveText: resolveText,
-              toggle: pkg.enabled
-                ? { busy: row => busy || rowBusy(row), onSetEnabled: onSetRowEnabled }
-                : undefined,
-              configure: configure,
-            }),
-          h(VersionSection, {
-            pkg: pkg,
-            check: versions,
-            t: t,
-            busy: busy,
-            onEnsure: onEnsureVersions,
-            onCheck: onCheckVersions,
-            onUpdate: onUpdateVersion,
-          }),
-          h(SourceSection, {
-            pkg: pkg,
-            t: t,
-          }),
-          renderSlot('plugins.detail.section', { subject }),
-        ],
-      ),
+        ]),
+        renderSlot('plugins.detail.section', { subject }),
+      ])
+    }
+  },
+  {
+    props: [
+      'pkg',
+      'versions',
+      'document',
+      'section',
+      'onSection',
+      't',
+      'resolveText',
+      'busy',
+      'rowBusy',
+      'configured',
+      'configure',
+      'sections',
+      'renderSlot',
+      'renderFactory',
+      'returnCrumb',
+      'onBack',
+      'onSetEnabled',
+      'onUninstall',
+      'onUpdate',
+      'onSetRowEnabled',
+      'onEnsureVersions',
+      'onCheckVersions',
+      'onUpdateVersion',
     ],
-  )
-}
+  },
+)
 /** Output lines an install run's terminal shows before its middle folds: the first and last six of a long pnpm log. */
 const INSTALL_TERMINAL_LINES = 12
 /** The install terminal's display copy, from the tab's dictionary. */
@@ -3465,7 +3671,7 @@ const InstallDialog = defineComponent(
                     phase.value !== 'done'
                       ? null
                       : install.value.installed !== null &&
-                          install.value.subject?.selection === undefined
+                          install.value.subject?.selection !== true
                         ? h(
                           Button,
                           {
@@ -3574,8 +3780,11 @@ export const PluginManagerPage = defineComponent(
     const t = computed(() => props.t)
     const ensure = computed(() => props.ensure)
     const renderSlot = computed(() => props.renderSlot)
+    const language = props.useLocale(snapshot => snapshot.active)
+    const colorScheme = props.useTheme(snapshot => snapshot.active.colorScheme)
     const resolveText = computed(() => {
       void language.value
+      void t.value
       return (text: Parameters<ResolveText>[0]) => props.resolveText(text)
     })
     const configurations = props.useConfigurations(snapshot => snapshot.view?.namespaces)
@@ -3584,26 +3793,45 @@ export const PluginManagerPage = defineComponent(
       const form = props.configForm<Record<string, unknown>>(id)
       return { state: form.getSnapshot(), mutate: (ops, revision) => form.mutate(ops, revision) }
     }
+    const view = props.useStore(snapshot => snapshot.view)
+    const setView = computed(() => props.actions.setView)
+    const setTab = computed(() => props.actions.setTab)
+    const rawMineCompact = props.useMediaQuery('(max-width: 767px)') as unknown as MaybeRef<boolean>
+    const mineCompact = isRef(rawMineCompact) ? rawMineCompact : ref(rawMineCompact)
+    const mineMobileDetail = shallowRef(view.value.kind !== 'list' && view.value.kind !== 'empty')
+    const mineWorkspace = shallowRef<HTMLDivElement | null>(null)
+    const mineBack = shallowRef<HTMLButtonElement | null>(null)
+    const pageBody = shallowRef<HTMLDivElement | null>(null)
+    let mineListScroll = 0
+    let mineFocus: 'list' | 'detail' | null = null
+
     const state = props.usePluginManager(snapshot => snapshot)
     const ledger = props.useConfigLedger(snapshot => snapshot)
-    const clientSync = props.useClientSync(snapshot => snapshot)
-    const sectionsOf = (pkg: PackageView, row: PackageRow): readonly SettingsSectionItem[] => props.explicitPluginConfiguration || ledger.value.rows.has(rowConfigKey(pkg.name, row.rowId)) ? [] : ledger.value.sections.filter(section => section.module === row.moduleName)
-    const bundleSections = (pkg: PackageView): readonly SettingsSectionItem[] => {
-      if (props.explicitPluginConfiguration) return []
-      const rowModules = new Set(listed.value.flatMap(item => item.rows.map(row => row.moduleName)))
-      return ledger.value.bundles.has(pkg.name) || rowModules.has(pkg.name) ? [] : ledger.value.sections.filter(section => section.module === pkg.name)
-    }
-    const view = props.useStore(snapshot => snapshot.view)
-    const projection1 = computed(() => props.actions)
-    const setView = computed(() => projection1.value.setView)
-    const setTab = computed(() => projection1.value.setTab)
+    const sync = props.useClientSync(snapshot => snapshot)
+    const detailTabs = props.useStore(snapshot => snapshot.detailTabs)
+    const expandedGroupIds = props.useStore(snapshot => snapshot.expandedGroups)
+    const expandedGroups = computed(() => new Set(expandedGroupIds.value))
+    const navScrollTop = props.useStore(snapshot => snapshot.navScrollTop)
+    const detailScrollTop = props.useStore(snapshot => snapshot.detailScrollTop)
+    const sidebarWidth = props.useStore(snapshot => snapshot.sidebarWidth)
+    let detailScroll = detailScrollTop.value
+    let detailScrollRestored = false
+
     const tabs = props.usePluginTabs(snapshot => snapshot)
+    const sections = props.useSections(snapshot => snapshot)
     const bundleDetails = props.useBundleDetails(snapshot => snapshot)
-    const language = props.useLocale(snapshot => snapshot.active)
     const selectedTab = props.useStore(snapshot => snapshot.tab)
     const tab = computed(() =>
       tabs.value.some(item => item.id === selectedTab.value) ? selectedTab.value : INSTALLED_TAB,
     )
+    watch(
+      [tab, selectedTab],
+      ([nextTab, currentSelected]) => {
+        if (nextTab !== currentSelected) setTab.value(nextTab)
+      },
+      { immediate: true },
+    )
+
     const tabsId = useId()
     const activation = shallowRef<string | null>(null)
     const setActivation = (
@@ -3611,428 +3839,593 @@ export const PluginManagerPage = defineComponent(
     ) => {
       activation.value = typeof next === 'function' ? next(activation.value) : next
     }
-    const headerRef = props.createHeaderRef()
-    const setHeaderRef = (value: Element | import('vue').ComponentPublicInstance | null) => {
-      headerRef(value instanceof HTMLDivElement ? value : null)
+    onMounted(() => {
+      ensure.value()
+    })
+
+    let previousMineView = view.value
+    watch(
+      [() => view.value, () => mineCompact.value],
+      ([currentView, compact]) => {
+        const changed = previousMineView !== currentView
+        previousMineView = currentView
+        if (!changed) return
+        if (!compact) {
+          detailScroll = 0
+          if (pageBody.value) pageBody.value.scrollTop = 0
+        }
+        if (currentView.kind === 'list' || currentView.kind === 'empty') {
+          mineMobileDetail.value = false
+          return
+        }
+        if (compact) mineFocus = 'detail'
+        mineMobileDetail.value = true
+      },
+      { flush: 'post' },
+    )
+
+    watch(
+      [() => mineCompact.value, () => mineMobileDetail.value],
+      ([compact, mobileDetail]) => {
+        const workspace = mineWorkspace.value
+        const intent = mineFocus
+        mineFocus = null
+        if (workspace === null || pageBody.value === null) return
+        const active = document.activeElement
+        const hiddenFocus =
+          active instanceof HTMLElement && active.closest('[hidden]') !== null && workspace.contains(active)
+        if (intent === null && !hiddenFocus) return
+        if (compact && intent !== null) {
+          pageBody.value.scrollTop = intent === 'list' ? mineListScroll : 0
+        }
+        const target =
+          compact && mobileDetail
+            ? mineBack.value
+            : (workspace.querySelector<HTMLElement>('nav [aria-current="page"]') ??
+                workspace.querySelector<HTMLElement>('nav button'))
+        if (target !== null) focusWithoutRing(target, { preventScroll: true })
+      },
+      { flush: 'post' },
+    )
+
+    watch(
+      () => state.value.highlight,
+      (highlight, _prev, onCleanup) => {
+        if (highlight === null) return
+        const navigation = mineWorkspace.value?.querySelector<HTMLElement>('nav') ?? null
+        if (navigation !== null && !navigation.hidden) {
+          const rail = navigation.hasAttribute('data-mobile')
+            ? navigation
+            : navigation.querySelector<HTMLElement>('[data-plugin-scroll-list]')
+          const entry = rail?.querySelector(`[data-plugin-package="${highlight}"]`) ?? null
+          if (rail !== null && entry !== null) scrollHighlightedEntry(rail, entry)
+        }
+        const timer = setTimeout(props.clearHighlight, HIGHLIGHT_MS)
+        onCleanup(() => {
+          clearTimeout(timer)
+        })
+      },
+      { flush: 'post' },
+    )
+
+    const failureDialog = shallowRef<{ title: string; target: string | undefined; detail: string } | null>(null)
+    const closeFailure = () => {
+      failureDialog.value = null
     }
-    const projection2 = computed(() => ({
-      highlight: state.value.highlight,
-      clearHighlight: props.clearHighlight,
-    }))
-    const highlight = computed(() => projection2.value.highlight)
-    const clearHighlight = computed(() => projection2.value.clearHighlight)
     const noticeLine = computed(() =>
       state.value.notice === null || state.value.notice.kind === 'refresh-failed'
         ? null
         : noticeText(state.value.notice, t.value),
     )
+
     const desktop = 'dshDesktop' in globalThis
     const listed = computed(() =>
-      state.value.packages.filter(
-        pkg =>
-          !HIDDEN_BUNDLES.has(pkg.name) &&
-          (desktop || !DESKTOP_ONLY_BUNDLES.has(pkg.name)) &&
-          (pkg.listedByDefault !== false || pkg.enabled || pkg.installed || rowsRunning(pkg)) &&
-          (pkg.installed || pkg.official || pkg.error !== undefined),
+      state.value.packages.filter(pkg =>
+        listedInPlugins({ ...pkg, enabled: pkg.enabled || rowsRunning(pkg) }, desktop),
       ),
     )
+    const listedByName = computed(() => new Map(listed.value.map(pkg => [pkg.name, pkg])))
+    const ownedBySections = computed(
+      () => new Set(sections.value.flatMap(section => section.snapshot.ownedPackages ?? [])),
+    )
     const mine = computed(() => listed.value.filter(pkg => !pkg.official))
+    const installedMine = computed(() => mine.value.filter(pkg => !ownedBySections.value.has(pkg.name)))
     const official = computed(() => listed.value.filter(pkg => pkg.official))
     const ordered = computed(() => orderOptionalBundles(official.value))
-    const pinned = computed(
-      () => new Set(official.value.filter(pinnedToMainList).map(pkg => pkg.name)),
-    )
-    const extensions = computed(() => ordered.value.filter(pkg => pinned.value.has(pkg.name)))
-    const more = computed(() => ordered.value)
+    const rowModules = computed(() => new Set(listed.value.flatMap(pkg => pkg.rows.map(row => row.moduleName))))
+    const sectionsOf = (pkg: PackageView, row: PackageRow): readonly SettingsSectionItem[] =>
+      props.explicitPluginConfiguration || ledger.value.rows.has(rowConfigKey(pkg.name, row.rowId))
+        ? []
+        : ledger.value.sections.filter(section => section.module === row.moduleName)
+    const bundleSections = (pkg: PackageView): readonly SettingsSectionItem[] =>
+      props.explicitPluginConfiguration || ledger.value.bundles.has(pkg.name) || rowModules.value.has(pkg.name)
+        ? []
+        : ledger.value.sections.filter(section => section.module === pkg.name)
+
     const loaded = computed(() => state.value.status === 'ready' || state.value.status === 'error')
-    const refreshing = computed(() => state.value.refreshStatus === 'refreshing')
+    const refreshing = computed(() => state.value.refreshStatus !== 'idle')
+    const retrying = computed(() => state.value.refreshStatus === 'retrying')
+    const onInstalled = computed(() => tab.value === INSTALLED_TAB)
+    onBeforeUnmount(() => {
+      if (onInstalled.value && !mineCompact.value) props.actions.setDetailScrollTop(detailScroll)
+    })
+
+    let wasInstalled = onInstalled.value
+    watch(
+      [() => onInstalled.value, () => mineCompact.value, () => loaded.value, () => detailScrollTop.value, pageBody],
+      ([installed, compact, isLoaded, scrollTop, body]) => {
+        if (!installed || compact) {
+          detailScrollRestored = false
+          wasInstalled = installed
+          return
+        }
+        if (!isLoaded || detailScrollRestored || !body) return
+        const returning = !wasInstalled
+        wasInstalled = installed
+        detailScrollRestored = true
+        detailScroll = scrollTop
+        if (returning || scrollTop !== 0) body.scrollTop = scrollTop
+      },
+      { immediate: true, flush: 'post' },
+    )
+
+    const showPendingLanding = computed(
+      () =>
+        (state.value.status === 'idle' || state.value.status === 'loading') &&
+        (view.value.kind === 'list' || view.value.kind === 'empty'),
+    )
+    const activeSection = computed(() =>
+      view.value.kind === 'section' ? sections.value.find(s => s.id === (view.value as { sectionId: string }).sectionId) : undefined,
+    )
+    const activeSectionEntry = computed(() =>
+      view.value.kind === 'section'
+        ? activeSection.value?.snapshot.entries.find(e => e.id === (view.value as { entryId: string }).entryId)
+        : undefined,
+    )
+    const activeSectionPkg = computed(() =>
+      activeSectionEntry.value?.packageName === undefined
+        ? undefined
+        : listedByName.value.get(activeSectionEntry.value.packageName),
+    )
+
     const openPkg = computed(() => {
       const current = view.value
       return current.kind === 'package' || current.kind === 'row'
-        ? listed.value.find(pkg => pkg.name === current.name)
-        : undefined
+        ? listedByName.value.get(current.name)
+        : activeSectionPkg.value
     })
-    const openItem = computed(() => {
-      const current = view.value
-      return current.kind === 'item'
-        ? ledger.value.items.find(item => item.id === current.id)
-        : undefined
-    })
-    const openRow = computed(() => {
-      const current = view.value
-      const pkg = openPkg.value
-      return current.kind === 'row' && pkg !== undefined
-        ? pkg.rows.find(row => row.rowId === current.rowId)
-        : undefined
-    })
-    const onInstalled = computed(() => tab.value === INSTALLED_TAB)
-    const showsCards = computed(
-      () => !onInstalled.value || (openPkg.value === undefined && openItem.value === undefined),
+    const openItem = computed(() =>
+      view.value.kind === 'item' ? ledger.value.items.find(item => item.id === (view.value as { id: string }).id) : undefined,
     )
-    const detailFromMore = computed(
-      () =>
-        (view.value.kind === 'package' || view.value.kind === 'row') &&
-        (view.value.from === 'more' ||
-          (openPkg.value !== undefined &&
-            MORE_BUNDLES.includes(view.value.name) &&
-            !pinned.value.has(view.value.name))),
+    const openRow = computed(() =>
+      view.value.kind === 'row' && openPkg.value !== undefined
+        ? openPkg.value.rows.find(row => row.rowId === (view.value as { rowId: string }).rowId)
+        : undefined,
     )
-    const showsMoreList = computed(
-      () =>
-        onInstalled.value &&
-        showsCards.value &&
-        (view.value.kind === 'more' || detailFromMore.value),
+    const openSection = computed(() =>
+      view.value.kind === 'section' && activeSection.value !== undefined && activeSectionPkg.value === undefined
+        ? { sectionId: activeSection.value.id, entryId: (view.value as { entryId: string }).entryId }
+        : undefined,
     )
-    const showsMainList = computed(() => showsCards.value && !showsMoreList.value)
-    const installedCards = computed(() => onInstalled.value && showsCards.value)
-    const openPkgInMore = computed(
-      () => openPkg.value !== undefined && openPkg.value.official && detailFromMore.value,
+
+    watch(
+      [loaded, () => state.value.status, () => state.value.install.open, () => state.value.versions, mine, openPkg],
+      ([isLoaded, status, installOpen, versions, minePkgs, currentPkg]) => {
+        if (!isLoaded || status !== 'ready' || installOpen) return
+        for (const pkg of minePkgs) {
+          if (pkg.name !== currentPkg?.name && pkg.installed && pkg.update === 'registry' && versions[pkg.name] === undefined) {
+            props.ensureVersions(pkg.name)
+          }
+        }
+      },
+      { immediate: true, flush: 'post' },
+    )
+
+    const contributedTab = computed(() => (onInstalled.value ? undefined : tabs.value.find(item => item.id === tab.value)))
+    const tabPage = computed(() =>
+      view.value.kind === 'tabPage' && view.value.tab === tab.value ? view.value.page : undefined,
     )
     const returnTab = computed(() =>
-      view.value.kind === 'package' || view.value.kind === 'row' ? view.value.returnTab : undefined,
+      (view.value.kind === 'package' || view.value.kind === 'row') && 'returnTab' in view.value
+        ? view.value.returnTab
+        : undefined,
     )
-    const backToMore = computed(() => openPkgInMore.value && returnTab.value === undefined)
-    const pkgOrigin = computed(() =>
-      returnTab.value !== undefined
-        ? { returnTab: returnTab.value }
-        : backToMore.value
-          ? { from: 'more' as const }
-          : {},
+    const validReturnTab = computed(() =>
+      returnTab.value !== undefined && tabs.value.some(item => item.id === returnTab.value)
+        ? returnTab.value
+        : undefined,
     )
-    const installedPanel = computed(() =>
-      tabs.value.length === 0 || showsMoreList.value
-        ? {}
-        : {
-          role: 'tabpanel',
-          id: `${tabsId}-${INSTALLED_TAB}-panel`,
-          'aria-labelledby': `${tabsId}-${INSTALLED_TAB}`,
-        },
-    )
+
+    let activationJump: string | null = null
     const activated = computed(() =>
       listed.value.find(
-        pkg =>
-          pkg.name === activation.value && pkg.enabled && !state.value.busy.includes(pkg.name),
+        pkg => pkg.name === activation.value && pkg.enabled && !state.value.busy.includes(pkg.name),
       ),
     )
+    watch(
+      [activation, activated, () => state.value.install.open, onInstalled],
+      ([act, actPkg, installOpen, installed]) => {
+        if (act === null) {
+          activationJump = null
+          return
+        }
+        if (!actPkg || installOpen || !installed || activationJump === actPkg.name) return
+        activationJump = actPkg.name
+        props.actions.setDetailTab(actPkg.name, 'settings')
+        setView.value({ kind: 'package', name: actPkg.name })
+        if (pageBody.value) pageBody.value.scrollTop = 0
+      },
+      { flush: 'post' },
+    )
+
     const setBundleEnabled = (name: string, enabled: boolean): void => {
       setActivation(enabled ? name : null)
       props.setEnabled(name, enabled)
     }
     const setRowEnabled = (row: PackageRow, enabled: boolean): void => {
-      /* v8 ignore next -- a row without a live entry has its switch disabled */
       if (row.entryId !== undefined) props.setRowEnabled(row.entryId, enabled)
     }
     const configure = (pkg: PackageView): RowConfigure => ({
       has: row => ledger.value.rows.has(rowConfigKey(pkg.name, row.rowId)) || sectionsOf(pkg, row).length > 0,
       open: (row) => {
-        setView.value({ kind: 'row', name: pkg.name, rowId: row.rowId, ...pkgOrigin.value })
+        activationJump = pkg.name
+        setTab.value(INSTALLED_TAB)
+        setView.value({
+          kind: 'row',
+          name: pkg.name,
+          rowId: row.rowId,
+          ...(returnTab.value === undefined ? {} : { returnTab: returnTab.value }),
+        })
       },
     })
-    const updates = computed(() => updatesNote(mine.value, state.value.versions, t.value))
+
     const updatePkg = computed(() =>
       state.value.update === null
         ? undefined
         : state.value.packages.find(pkg => pkg.name === state.value.update?.packageName),
     )
     const packageBusy = (pkg: PackageView): boolean => bundleBusy(state.value, pkg.name)
-    const packageCard = (pkg: PackageView): VNodeChild =>
-      h(PackageCard, {
-        key: pkg.name,
-        pkg: pkg,
-        t: t.value,
-        resolveText: resolveText.value,
-        busy: packageBusy(pkg),
-        highlighted: state.value.highlight === pkg.name,
-        newer: versionUpdate(state.value.versions[pkg.name]),
-        onOpen: () => {
-          setActivation(null)
-          setView.value({
-            kind: 'package',
-            name: pkg.name,
-            ...(showsMoreList.value ? { from: 'more' } : {}),
-          })
-        },
-        onSetEnabled: (enabled) => {
-          setBundleEnabled(pkg.name, enabled)
-        },
-      })
-    const basicItemCard = (item: OfficialItem): VNodeChild =>
-      h(ItemCard, {
-        key: `item:${item.id}`,
-        item: item,
-        t: t.value,
-        renderSlot: renderSlot.value,
-        onOpen: () => {
-          setView.value({ kind: 'item', id: item.id })
-        },
-      })
-    const builtinCards = (): VNodeChild[] => {
-      const items = ledger.value.items
-      const unavailable = (props.deploymentBuiltins?.() ?? [])
-        .filter(item => !items.some(configurable => configurable.id === item.id))
-      return [
-        ...items.map(basicItemCard),
-        ...unavailable.map(item => h('li', { key: item.id, class: css.card, 'data-plugin-item': item.id }, [
-          h(CardHead, {
-            title: item.label,
-            t: t.value,
-            icon: itemArtwork(item.id),
-            description: props.unavailableBuiltinDescription?.(),
-          }),
-        ])),
-      ]
+
+    const selectSectionEntry = (sectionId: string, entryId: string): void => {
+      if (mineCompact.value) {
+        mineListScroll = pageBody.value?.scrollTop ?? 0
+        mineFocus = 'detail'
+      }
+      mineMobileDetail.value = true
+      setActivation(null)
+      setTab.value(INSTALLED_TAB)
+      setView.value({ kind: 'section', sectionId, entryId })
     }
-    const renderGroup = (
-      id: 'basic' | 'extensions' | 'bundles',
-      heading: string,
-      cards: VNodeChild[],
-    ): VNodeChild => {
-      const offersMore = id === 'extensions' && more.value.length > 0
-      if (cards.length === 0 && !offersMore) return null
-      return h(
-        'section',
-        {
-          class: css.group,
-          'data-plugin-scope': 'global',
-          'data-plugin-group': id,
-        },
-        [
-          h(
-            'div',
-            {
-              class: css.groupHead,
-            },
-            [
-              h(
-                'h3',
-                {
-                  class: css.groupTitle,
-                },
-                [heading],
-              ),
-              offersMore
-                ? h(
-                  Button,
-                  {
-                    size: 'sm',
-                    className: css.groupMore ?? '',
-                    onClick: () => {
-                      setView.value({ kind: 'more' })
-                    },
-                  },
-                  {
-                    default: () => [
-                      t.value('moreAction'),
-                      h(IconChevronRightOutlineRegular, {
-                        size: 14,
-                        'aria-hidden': 'true',
-                      }),
-                    ],
-                  },
-                )
-                : null,
-            ],
+
+    const rowIcons = computed(
+      () =>
+        new Map(
+          state.value.packages.flatMap(pkg =>
+            pkg.rows.flatMap(row => (row.meta?.icon ? [[row.rowId, row.meta.icon] as const] : [])),
           ),
-          cards.length > 0
-            ? h(
-              'ul',
-              {
-                class: css.cards,
-              },
-              [cards],
-            )
-            : null,
-        ],
-      )
+        ),
+    )
+
+    const selectMine = (id: string, section: 'overview' | 'settings' = 'settings'): void => {
+      if (id.startsWith('section:')) {
+        const rest = id.slice(8)
+        const separator = rest.indexOf(':')
+        selectSectionEntry(rest.slice(0, separator), rest.slice(separator + 1))
+        return
+      }
+      if (mineCompact.value) {
+        mineListScroll = pageBody.value?.scrollTop ?? 0
+        mineFocus = 'detail'
+      }
+      mineMobileDetail.value = true
+      setActivation(null)
+      if (id.startsWith('item:')) {
+        setTab.value(INSTALLED_TAB)
+        setView.value({ kind: 'item', id: id.slice(5) })
+        return
+      }
+      const separator = id.indexOf(':')
+      const name = id.slice(separator + 1)
+      props.actions.setDetailTab(name, section)
+      setTab.value(INSTALLED_TAB)
+      setView.value({ kind: 'package', name })
     }
-    onMounted(() =>
-      watch(
-        [() => tab.value, () => selectedTab.value, () => setTab.value],
-        (_value, _previous) => {
-          (() => {
-            if (tab.value !== selectedTab.value) setTab.value(tab.value)
-          })()
-        },
-        { immediate: true, flush: 'post' },
-      ),
-    )
-    onMounted(() =>
-      watch(
-        [() => ensure.value],
-        (_value, _previous) => {
-          (() => {
-            ensure.value()
-          })()
-        },
-        { immediate: true, flush: 'post' },
-      ),
-    )
-    onMounted(() =>
-      watch(
-        [() => highlight.value, () => clearHighlight.value],
-        (_value, _previous, onCleanup) => {
-          const cleanup = (() => {
-            if (highlight.value === null) return
-            const card = document.querySelector(`[data-plugin-package="${highlight.value}"]`)
-            if (card !== null && typeof card.scrollIntoView === 'function')
-              card.scrollIntoView({ block: 'center', behavior: 'smooth' })
-            const timer = setTimeout(clearHighlight.value, HIGHLIGHT_MS)
-            return () => {
-              clearTimeout(timer)
-            }
-          })()
-          if (typeof cleanup === 'function') onCleanup(cleanup)
-        },
-        { immediate: true, flush: 'post' },
-      ),
-    )
+
+    const leaveDetail = (): void => {
+      if (returnTab.value !== undefined) {
+        setTab.value(validReturnTab.value ?? INSTALLED_TAB)
+        setView.value({ kind: 'list' })
+        return
+      }
+      if (mineCompact.value) {
+        mineFocus = 'list'
+        mineMobileDetail.value = false
+      }
+    }
+
     return () => {
-      const packageNow = openPkg.value
+      const failure = state.value.notice?.kind === 'failed' ? state.value.notice : undefined
+      const error = failure?.error
+      const detail = error?.code === 'operation-error' ? error.diagnostic?.trim() || undefined : undefined
+      const announcement = refreshAnnouncement(state.value.refreshProgress, t.value)
+      const installedPanel =
+        tabs.value.length === 0
+          ? {}
+          : { role: 'tabpanel', id: `${tabsId}-${INSTALLED_TAB}-panel`, 'aria-labelledby': `${tabsId}-${INSTALLED_TAB}` }
+      const tabPanel =
+        tabPage.value === undefined
+          ? { role: 'tabpanel', id: `${tabsId}-${tab.value}-panel`, 'aria-labelledby': `${tabsId}-${tab.value}` }
+          : {}
+
+      const packageEntry = (
+        pkg: PackageView,
+        prefix: 'package' | 'experimental',
+        overrides?: { readonly label?: string; readonly iconSrc?: string | undefined },
+      ) => {
+        const { title } = packageText(pkg, resolveText.value)
+        return {
+          id: `${prefix}:${pkg.name}`,
+          label: overrides?.label ?? title,
+          packageName: pkg.name,
+          searchTitles: localizedValues(pkg.meta?.title),
+          enabled: pkg.enabled,
+          needsInstall: needsInstallation(pkg),
+          status: packageStatus(pkg),
+          iconSrc: pkg.meta?.icon ?? overrides?.iconSrc,
+          highlighted: state.value.highlight === pkg.name,
+          hasUpdate: updateAvailable(pkg) || versionUpdate(state.value.versions[pkg.name]) !== undefined,
+        }
+      }
+
+      const mineGroups: MyPluginGroup[] = [
+        {
+          id: 'installed',
+          label: t.value('bundlesTitle'),
+          initiallyVisibleCount: 10,
+          entries: installedMine.value.map(pkg => packageEntry(pkg, 'package')),
+        },
+        {
+          id: 'builtin',
+          label: t.value('basicTitle'),
+          entries: ledger.value.items.map(item => ({
+            id: `item:${item.id}`,
+            label: item.label,
+            itemId: item.id,
+            iconSrc: rowIcons.value.get(item.id),
+            iconKind: item.id,
+          })),
+        },
+        ...sections.value.map((section) => {
+          const { action, initiallyVisibleCount } = section.snapshot
+          let headerAction: MyPluginGroup['headerAction']
+          if (action !== undefined) {
+            headerAction =
+              action.items === undefined
+                ? {
+                    label: action.label,
+                    active: openSection.value?.sectionId === section.id && openSection.value.entryId === action.entryId,
+                    onClick: () => {
+                      selectSectionEntry(section.id, action.entryId)
+                    },
+                  }
+                : { label: action.label, items: action.items }
+          }
+          return {
+            id: section.id,
+            label: section.snapshot.label,
+            keepWhenEmpty: action !== undefined,
+            ...(initiallyVisibleCount === undefined ? {} : { initiallyVisibleCount, pinEnabled: true }),
+            ...(headerAction === undefined ? {} : { headerAction }),
+            entries: section.snapshot.entries.map((entry) => {
+              const pkg = entry.packageName === undefined ? undefined : listedByName.value.get(entry.packageName)
+              if (pkg !== undefined) return packageEntry(pkg, 'package', { label: entry.label, iconSrc: entry.iconSrc })
+              return {
+                id: `section:${section.id}:${entry.id}`,
+                label: entry.label,
+                ...(entry.packageName === undefined ? {} : { packageName: entry.packageName }),
+                ...(entry.enabled === undefined ? {} : { enabled: entry.enabled }),
+                iconSrc: entry.iconSrc,
+                customToggle: entry.toggle,
+              }
+            }),
+          }
+        }),
+        {
+          id: 'experimental',
+          label: t.value('extensionsTitle'),
+          initiallyVisibleIds: ordered.value.filter(pinnedToMainList).map(pkg => `experimental:${pkg.name}`),
+          entries: ordered.value.map(pkg => packageEntry(pkg, 'experimental')),
+        },
+      ]
+
+      let mineSelected: string | undefined
+      if (openPkg.value !== undefined) {
+        mineSelected = `${openPkg.value.official ? 'experimental' : 'package'}:${openPkg.value.name}`
+      } else if (openItem.value !== undefined) {
+        mineSelected = `item:${openItem.value.id}`
+      } else if (openSection.value !== undefined) {
+        mineSelected = `section:${openSection.value.sectionId}:${openSection.value.entryId}`
+      }
+
+      const hasAnyEntries =
+        installedMine.value.length > 0 ||
+        ledger.value.items.length > 0 ||
+        ordered.value.length > 0 ||
+        sections.value.some(section => section.snapshot.entries.length > 0 || section.snapshot.action !== undefined)
+      const showEmptyNotice =
+        loaded.value && !hasAnyEntries && state.value.status !== 'error' && sync.value.failures.length === 0
+
+      let workspaceDetail: VNodeChild = null
+      if (showPendingLanding.value) {
+        workspaceDetail = WorkspaceEmptyState({
+          title: t.value('mineSelectTitle'),
+          hint: t.value('mineSelectHint'),
+          colorScheme: colorScheme.value,
+        })
+      } else if (!loaded.value) {
+        if (state.value.status === 'loading') {
+          workspaceDetail = h(PluginDetailSkeleton, { label: t.value('loading') })
+        } else if (state.value.status === 'unavailable') {
+          workspaceDetail = h('p', { class: `${css.status} ${css.statusWithDot}`, role: 'status' }, [
+            h(StateDot, { state: 'idle' }),
+            t.value('unavailable'),
+          ])
+        }
+      } else if (openPkg.value !== undefined && openRow.value !== undefined) {
+        const pkg = openPkg.value
+        const row = openRow.value
+        workspaceDetail = h(RowDetail, {
+          pkg,
+          row,
+          form: formFor(row.rowId),
+          sections: sectionsOf(pkg, row),
+          renderFactory: props.renderFactorySlot,
+          t: t.value,
+          resolveText: resolveText.value,
+          renderSlot: renderSlot.value,
+          onBack: () => {
+            setView.value({
+              kind: 'package',
+              name: pkg.name,
+              ...(returnTab.value === undefined ? {} : { returnTab: returnTab.value }),
+            })
+          },
+        })
+      } else if (openPkg.value !== undefined) {
+        const pkg = openPkg.value
+        workspaceDetail = h(PackageDetail, {
+          key: pkg.name,
+          pkg,
+          t: t.value,
+          resolveText: resolveText.value,
+          busy: packageBusy(pkg),
+          rowBusy: row => row.entryId !== undefined && state.value.busy.includes(rowKey(row.entryId)),
+          configured: ledger.value.bundles.has(pkg.name),
+          configure: configure(pkg),
+          sections: bundleSections(pkg),
+          renderFactory: props.renderFactorySlot,
+          renderSlot: renderSlot.value,
+          section: detailTabs.value[pkg.name] ?? 'settings',
+          onSection: nextSection => {
+            props.actions.setDetailTab(pkg.name, nextSection)
+          },
+          returnCrumb: returnTab.value !== undefined,
+          document: {
+            name: pkg.name,
+            version: pkg.version,
+            fromNpm: pkg.availability === 'missing',
+            language: language.value,
+            details: bundleDetails.value,
+            t: t.value,
+            load: props.loadDetail,
+            retry: props.retryDetail,
+            image: props.detailImage,
+          },
+          onBack: leaveDetail,
+          onSetEnabled: enabled => {
+            setBundleEnabled(pkg.name, enabled)
+          },
+          onUninstall: () => {
+            props.uninstall(pkg.name)
+          },
+          onUpdate: () => {
+            props.update(pkg.name)
+          },
+          onSetRowEnabled: setRowEnabled,
+          versions: state.value.versions[pkg.name],
+          onEnsureVersions: props.ensureVersions,
+          onCheckVersions: () => {
+            props.checkVersions(pkg.name)
+          },
+          onUpdateVersion: version => {
+            props.openUpdate(pkg.name, version)
+          },
+        })
+      } else if (openItem.value !== undefined) {
+        workspaceDetail = ItemDetail({
+          icon: rowIcons.value.get(openItem.value.id),
+          form: formFor(openItem.value.id),
+          item: openItem.value,
+          renderSlot: renderSlot.value,
+        })
+      } else if (openSection.value !== undefined) {
+        const currentSection = openSection.value
+        workspaceDetail = h('div', { 'data-plugin-section-detail': currentSection.sectionId }, [
+          renderSlot.value(
+            'plugins.section.detail',
+            {
+              entryId: currentSection.entryId,
+              install: props.installFrom,
+              openPackage: (name) => {
+                props.actions.setDetailTab(name, 'settings')
+                setTab.value(INSTALLED_TAB)
+                setView.value({ kind: 'package', name })
+              },
+              selectEntry: entryId => {
+                selectSectionEntry(currentSection.sectionId, entryId)
+              },
+              clearSelection: () => {
+                setView.value({ kind: 'empty' })
+              },
+            },
+            { entryKey: currentSection.sectionId },
+          ),
+        ])
+      } else if (showEmptyNotice) {
+        workspaceDetail = h('p', { class: css.empty }, t.value('empty'))
+      } else {
+        workspaceDetail = WorkspaceEmptyState({
+          title: t.value(hasAnyEntries ? 'mineSelectTitle' : 'mineEmptyTitle'),
+          hint: t.value(hasAnyEntries ? 'mineSelectHint' : 'mineEmptyHint'),
+          colorScheme: colorScheme.value,
+        })
+      }
+
       return h(
         'section',
         {
           class: css.page,
-          'data-plugin-panel': true,
+          'data-plugin-panel': '',
           'aria-busy': state.value.status === 'loading' || refreshing.value,
         },
         [
-          showsMoreList.value
-            ? h(
-              'header',
-              {
-                class: css.moreHead,
-                'data-window-drag': true,
-              },
-              [
-                h(
-                  Button,
-                  {
-                    size: 'sm',
-                    className: css.moreBack ?? '',
-                    'aria-label': t.value('backToList'),
-                    onClick: () => {
-                      setView.value({ kind: 'list' })
-                    },
-                  },
-                  {
-                    default: () => [
-                      h(IconChevronLeftOutlineMedium, {
-                        size: 20,
-                        'aria-hidden': 'true',
-                      }),
-                    ],
-                  },
-                ),
-                h(
-                  'h1',
-                  {
-                    class: css.pageTitle,
-                  },
-                  [t.value('moreTitle')],
-                ),
-              ],
-            )
-            : null,
           h(
             'div',
             {
               class: css.pageBody,
-              'data-plugin-body': true,
+              ref: pageBody,
+              'data-plugin-body': '',
+              onScroll: (event: Event) => {
+                if (onInstalled.value && !mineCompact.value) {
+                  detailScroll = (event.currentTarget as HTMLDivElement).scrollTop
+                }
+              },
             },
             [
-              showsMainList.value
+              tabPage.value === undefined
                 ? h(
-                  'div',
-                  {
-                    class: `${css.pageBar}${tabs.value.length > 0 ? ` ${css.pageBarWithTabs}` : ''}`,
-                    'data-plugin-bar': true,
-                    ref: setHeaderRef,
-                  },
-                  [
-                    h(
-                      'header',
-                      {
-                        class: css.pageHead,
-                        'data-window-drag': true,
-                      },
-                      [
-                        h(
-                          'div',
-                          {
-                            class: css.pageHeading,
-                          },
-                          [
-                            h(
-                              'h1',
-                              {
-                                class: css.pageTitle,
-                                'data-plugin-header-part': 'title',
-                              },
-                              [t.value('title')],
-                            ),
-                            h(
-                              'div',
-                              {
-                                class: css.pageIntro,
-                                'data-plugin-header-part': 'intro',
-                              },
-                              [
-                                h('span', null, [t.value('intro')]),
-                                h(
-                                  Tooltip,
-                                  {
-                                    label: t.value('infoDescription'),
-                                    side: 'bottom',
-                                    delayMs: 300,
-                                    maxWidth: 300,
-                                    portal: true,
-                                    openOnClick: true,
-                                  },
-                                  {
-                                    default: () => [
-                                      h(
-                                        Button,
-                                        {
-                                          variant: 'ghost',
-                                          size: 'sm',
-                                          className: css.infoButton ?? '',
-                                          'aria-label': t.value('infoLabel'),
-                                        },
-                                        {
-                                          default: () => [
-                                            h(IconInfoOutlineRegular, {
-                                              size: 11,
-                                              'aria-hidden': 'true',
-                                            }),
-                                          ],
-                                        },
-                                      ),
-                                    ],
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                    'div',
+                    {
+                      class: `${css.pageBar} ${css.pageBarWorkspace}${tabs.value.length > 0 ? ` ${css.pageBarWithTabs}` : ''}`,
+                      'data-plugin-bar': '',
+                    },
+                    [
+                      h('header', { class: css.pageHead, 'data-window-drag': '' }, [
+                        h('div', { class: css.pageHeading }, [
+                          h('h1', { class: css.pageTitle, 'data-plugin-header-part': 'title' }, t.value('title')),
+                        ]),
                         h(
                           'div',
                           {
                             class: css.toolbar,
-                            'data-plugin-toolbar': true,
+                            'data-plugin-toolbar': '',
                             'data-plugin-header-part': 'toolbar',
                             hidden: !onInstalled.value,
                           },
                           [
-                            updates.value === undefined
+                            announcement === undefined
                               ? null
-                              : h(
-                                'span',
-                                {
-                                  class: css.updatesNote,
-                                  'data-tone': updates.value.tone,
-                                },
-                                [updates.value.text],
-                              ),
+                              : h('span', { role: 'status', class: css.progressAnnouncement }, announcement),
                             h(
                               Tooltip,
                               {
@@ -4044,7 +4437,7 @@ export const PluginManagerPage = defineComponent(
                                 disabled: !loaded.value || refreshing.value,
                               },
                               {
-                                default: () => [
+                                default: () =>
                                   h(
                                     Button,
                                     {
@@ -4054,459 +4447,305 @@ export const PluginManagerPage = defineComponent(
                                       'aria-label': t.value('refresh'),
                                       'aria-busy': refreshing.value,
                                       disabled: !loaded.value || refreshing.value,
-                                      onClick: () => {
-                                        if (loaded.value && !refreshing.value) props.refresh()
-                                      },
+                                      onClick: props.refresh,
                                     },
                                     {
-                                      default: () => [
-                                        h(
-                                          'span',
-                                          {
-                                            class: css.toolbarLabel,
-                                          },
-                                          [t.value('refresh')],
-                                        ),
-                                      ],
                                       icon: () =>
                                         refreshing.value
-                                          ? h(StateDot, {
-                                            state: 'ongoing',
-                                            size: 13,
-                                          })
-                                          : h(IconRefreshOutlineRegular, {
-                                            size: 13,
-                                          }),
+                                          ? h(StateDot, { state: 'ongoing', size: 13 })
+                                          : h(IconRefreshOutlineRegular, { size: 13 }),
+                                      default: () =>
+                                        state.value.refreshProgress?.phase === 'checking'
+                                          ? h(
+                                              'span',
+                                              { class: `${css.toolbarLabel} ${css.refreshCount}` },
+                                              t.value('refreshCount', {
+                                                current: String(state.value.refreshProgress.current),
+                                                total: String(state.value.refreshProgress.total),
+                                              }),
+                                            )
+                                          : h('span', { class: css.toolbarLabel }, t.value('refresh')),
                                     },
                                   ),
-                                ],
                               },
                             ),
                             state.value.install.requestId === undefined
                               ? h(AddPluginMenu, {
-                                t: t.value,
-                                disabled: !loaded.value,
-                                openInstall: props.openInstall,
-                                renderSlot: renderSlot.value,
-                              })
-                              : h(
-                                Tooltip,
-                                {
-                                  label: t.value('installViewTask'),
-                                  side: 'bottom',
-                                  delayMs: 500,
-                                  focusDelayMs: 500,
-                                  portal: true,
+                                  t: t.value,
                                   disabled: !loaded.value,
-                                },
-                                {
-                                  default: () => [
-                                    h(
-                                      Button,
-                                      {
-                                        variant: 'primary',
-                                        size: 'sm',
-                                        className: css.addButton ?? '',
-                                        'aria-label': t.value('installViewTask'),
-                                        disabled: !loaded.value,
-                                        onClick: props.openInstall,
-                                      },
-                                      {
-                                        default: () => [
-                                          h(
-                                            'span',
-                                            {
-                                              class: css.toolbarLabel,
-                                            },
-                                            [t.value('installViewTask')],
-                                          ),
-                                        ],
-                                        icon: () =>
-                                          h(IconPlusOutlineRegular, {
-                                            size: 13,
-                                          }),
-                                      },
-                                    ),
-                                  ],
-                                },
-                              ),
+                                  openInstall: props.openInstall,
+                                  renderSlot: renderSlot.value,
+                                })
+                              : h(
+                                  Tooltip,
+                                  {
+                                    label: t.value('installViewTask'),
+                                    side: 'bottom',
+                                    delayMs: 500,
+                                    focusDelayMs: 500,
+                                    portal: true,
+                                    disabled: !loaded.value,
+                                  },
+                                  {
+                                    default: () =>
+                                      h(
+                                        Button,
+                                        {
+                                          variant: 'primary',
+                                          size: 'sm',
+                                          className: css.addButton ?? '',
+                                          'aria-label': t.value('installViewTask'),
+                                          disabled: !loaded.value,
+                                          onClick: props.openInstall,
+                                        },
+                                        {
+                                          icon: () => h(IconPlusOutlineRegular, { size: 13 }),
+                                          default: () => h('span', { class: css.toolbarLabel }, t.value('installViewTask')),
+                                        },
+                                      ),
+                                  },
+                                ),
                           ],
                         ),
                         tabs.value.length > 0
-                          ? h(
-                            'div',
-                            {
-                              class: css.pageTabs,
-                              'data-plugin-header-part': 'tabs',
-                            },
-                            [
+                          ? h('div', { class: css.pageTabs, 'data-plugin-header-part': 'tabs' }, [
                               h(SegmentedTabs, {
-                                size: 'sm',
-                                className: css.pageTabList ?? '',
+                                className: css.pageTabList,
                                 label: t.value('tabsLabel'),
                                 value: tab.value,
-                                onChange: (next) => {
+                                onChange: next => {
+                                  if (next === INSTALLED_TAB) mineMobileDetail.value = false
                                   setTab.value(next)
                                 },
                                 items: [
                                   {
                                     value: INSTALLED_TAB,
-                                    label: t.value('installedTab'),
+                                    label: h('span', { class: css.tabLabel, 'data-text': t.value('installedTab') }, t.value('installedTab')),
                                     id: `${tabsId}-${INSTALLED_TAB}`,
                                     panelId: `${tabsId}-${INSTALLED_TAB}-panel`,
                                   },
                                   ...tabs.value.map(item => ({
                                     value: item.id,
-                                    label: item.label,
+                                    label: h('span', { class: css.tabLabel, 'data-text': item.label }, item.label),
                                     id: `${tabsId}-${item.id}`,
                                     panelId: `${tabsId}-${item.id}-panel`,
                                   })),
                                 ],
                               }),
-                            ],
-                          )
+                            ])
                           : null,
-                      ],
-                    ),
-                  ],
-                )
+                      ]),
+                    ],
+                  )
                 : null,
-              h(ClientSyncNotice, { sync: clientSync.value, t: t.value, retry: props.retryClient }),
-              !onInstalled.value
+              contributedTab.value !== undefined
                 ? h(
-                  'div',
-                  {
-                    role: 'tabpanel',
-                    id: `${tabsId}-${tab.value}-panel`,
-                    'aria-labelledby': `${tabsId}-${tab.value}`,
-                    class: css.tabPanel,
-                  },
-                  [
-                    renderSlot.value(
-                      'plugins.tab',
-                      {
-                        install: props.installFrom,
-                        update: props.openGitUpdate,
-                        openPackage: (name) => {
-                          const origin = tab.value
-                          setTab.value(INSTALLED_TAB)
-                          setView.value({ kind: 'package', name, returnTab: origin })
-                        },
-                        page: undefined,
-                        openPage: () => {},
-                        closePage: () => {
-                          setView.value({ kind: 'list' })
-                        },
-                      },
-                      { only: tab.value },
-                    ),
-                  ],
-                )
-                : null,
-              installedCards.value && !loaded.value
-                ? h(
-                  'div',
-                  {
-                    class: css.installedPanel,
-                    ...installedPanel.value,
-                  },
-                  [
-                    state.value.status === 'loading'
-                      ? h(ListSkeleton, {
-                        label: t.value('loading'),
-                      })
-                      : null,
-                    state.value.status === 'unavailable'
-                      ? h(
-                        'p',
-                        {
-                          class: `${css.status} ${css.statusWithDot}`,
-                          role: 'status',
-                        },
-                        [
-                          h(StateDot, {
-                            state: 'idle',
-                          }),
-                          t.value('unavailable'),
-                        ],
-                      )
-                      : null,
-                  ],
-                )
-                : null,
-              state.value.notice === null || noticeLine.value === null
-                ? null
-                : h(Toast, {
-                  key: state.value.notice.seq,
-                  text: noticeLine.value,
-                  icon: h(IconWarningOutlineRegular, null),
-                  holdMs: toastHoldMs(noticeLine.value),
-                  onDone: props.dismissNotice,
-                }),
-              !showsCards.value && state.value.status === 'error' && !refreshing.value
-                ? h(
-                  'div',
-                  {
-                    class: css.failure,
-                  },
-                  [
-                    h(
-                      'p',
-                      {
-                        class: css.statusWithDot,
-                        role: 'alert',
-                      },
-                      [
-                        h(StateDot, {
-                          state: 'error',
-                        }),
-                        t.value(
-                          state.value.refreshStatus === 'failed' ? 'refreshError' : 'error',
-                        ),
-                      ],
-                    ),
-                    h(
-                      Button,
-                      {
-                        variant: 'outline',
-                        size: 'sm',
-                        onClick: () => {
-                          if (loaded.value && !refreshing.value) props.refresh()
-                        },
-                      },
-                      {
-                        default: () => [t.value('retry')],
-                      },
-                    ),
-                  ],
-                )
-                : null,
-              onInstalled.value &&
-              loaded.value &&
-              packageNow !== undefined &&
-              openRow.value !== undefined
-                ? h(RowDetail, {
-                  pkg: packageNow,
-                  row: openRow.value,
-                  form: formFor(openRow.value.rowId),
-                  sections: sectionsOf(packageNow, openRow.value),
-                  renderFactory: props.renderFactorySlot,
-                  t: t.value,
-                  resolveText: resolveText.value,
-                  renderSlot: renderSlot.value,
-                  onBack: () => {
-                    setView.value({ kind: 'package', name: packageNow.name, ...pkgOrigin.value })
-                  },
-                })
-                : null,
-              onInstalled.value &&
-              loaded.value &&
-              packageNow !== undefined &&
-              openRow.value === undefined
-                ? h(PackageDetail, {
-                  pkg: packageNow,
-                  t: t.value,
-                  resolveText: resolveText.value,
-                  busy: packageBusy(packageNow),
-                  rowBusy: row =>
-                    row.entryId !== undefined && state.value.busy.includes(rowKey(row.entryId)),
-                  configured: ledger.value.bundles.has(packageNow.name),
-                  sections: bundleSections(packageNow),
-                  renderFactory: props.renderFactorySlot,
-                  configure: configure(packageNow),
-                  renderSlot: renderSlot.value,
-                  inMore: backToMore.value,
-                  detail: h(BundleDetailSection, {
-                    name: packageNow.name,
-                    version: packageNow.version,
-                    fromNpm: packageNow.availability === 'missing',
-                    language: language.value,
-                    details: bundleDetails.value,
-                    t: t.value,
-                    load: props.loadDetail,
-                    retry: props.retryDetail,
-                    image: props.detailImage,
-                  }),
-                  onBack: () => {
-                    const origin = returnTab.value
-                    const more = backToMore.value
-                    setView.value({ kind: more ? 'more' : 'list' })
-                    if (origin !== undefined) setTab.value(origin)
-                  },
-                  onSetEnabled: (enabled) => {
-                    setBundleEnabled(packageNow.name, enabled)
-                  },
-                  onUninstall: () => {
-                    props.uninstall(packageNow.name)
-                  },
-                  onUpdate: () => {
-                    props.update(packageNow.name)
-                  },
-                  onSetRowEnabled: setRowEnabled,
-                  versions: state.value.versions[packageNow.name],
-                  onEnsureVersions: props.ensureVersions,
-                  onCheckVersions: () => {
-                    props.checkVersions(packageNow.name)
-                  },
-                  onUpdateVersion: (version) => {
-                    props.openUpdate(packageNow.name, version)
-                  },
-                })
-                : null,
-              onInstalled.value && loaded.value && openItem.value !== undefined
-                ? h(ItemDetail, {
-                  form: formFor(openItem.value.id),
-                  item: openItem.value,
-                  t: t.value,
-                  renderSlot: renderSlot.value,
-                  onBack: () => {
-                    setView.value({ kind: 'list' })
-                  },
-                })
-                : null,
-              loaded.value && installedCards.value
-                ? ledger.value.items.length === 0 &&
-                  official.value.length === 0 &&
-                  mine.value.length === 0 &&
-                  state.value.status !== 'error'
-                  ? h(
                     'div',
                     {
-                      class: css.installedPanel,
-                      ...installedPanel.value,
+                      class: tabPage.value === undefined ? css.tabPanel : css.tabPage,
+                      ...tabPanel,
                     },
                     [
-                      h(
-                        'p',
+                      tabPage.value !== undefined
+                        ? h(DetailTop, {
+                            crumbLabel: t.value('backToPackage', { name: contributedTab.value.label }),
+                            crumbText: contributedTab.value.label,
+                            onBack: () => {
+                              setView.value({ kind: 'list' })
+                            },
+                          })
+                        : null,
+                      renderSlot.value(
+                        'plugins.tab',
                         {
-                          class: css.empty,
+                          install: props.installFrom,
+                          update: props.openGitUpdate,
+                          openPackage: (name) => {
+                            const fromTab = tab.value
+                            props.actions.setDetailTab(name, 'settings')
+                            setTab.value(INSTALLED_TAB)
+                            setView.value({ kind: 'package', name, returnTab: fromTab })
+                          },
+                          page: tabPage.value,
+                          openPage: page => {
+                            setView.value({ kind: 'tabPage', tab: tab.value, page })
+                          },
+                          closePage: () => {
+                            setView.value({ kind: 'list' })
+                          },
                         },
-                        [t.value('empty')],
+                        { only: tab.value },
                       ),
                     ],
                   )
-                  : h(
+                : null,
+              onInstalled.value
+                ? h(
                     'div',
                     {
-                      class: css.installedPanel,
-                      ...installedPanel.value,
+                      ref: mineWorkspace,
+                      class: `${my.workspace} ${css.myWorkspace}`,
+                      'data-compact': mineCompact.value || undefined,
+                      style:
+                        !mineCompact.value && sidebarWidth.value !== null
+                          ? { '--mine-sidebar-width': `${String(sidebarWidth.value)}px` }
+                          : undefined,
+                      ...installedPanel,
                     },
                     [
-                      showsMoreList.value
-                        ? h(
-                          'section',
-                          {
-                            class: css.group,
-                            'data-plugin-scope': 'global',
-                            'data-plugin-group': 'more',
-                          },
-                          [
-                            h(
-                              'ul',
-                              {
-                                class: css.cards,
-                              },
-                              [more.value.map(packageCard)],
-                            ),
-                          ],
-                        )
-                        : h(Fragment, null, [
-                          renderGroup(
-                            'basic',
-                            t.value('basicTitle'),
-                            builtinCards(),
-                          ),
-                          renderGroup(
-                            'extensions',
-                            t.value('extensionsTitle'),
-                            extensions.value.map(packageCard),
-                          ),
-                          renderGroup(
-                            'bundles',
-                            t.value('bundlesTitle'),
-                            mine.value.map(packageCard),
-                          ),
-                        ]),
-                      state.value.status === 'error' && !refreshing.value
-                        ? h(
+                      !showEmptyNotice
+                        ? h(MyPluginsWorkspace, {
+                            loading: state.value.status === 'loading' && state.value.packages.length === 0,
+                            notices: h(Fragment, null, [
+                              retrying.value || (state.value.status === 'error' && !refreshing.value)
+                                ? h('div', { class: `${css.failure} ${css.readError}` }, [
+                                    h('p', { class: css.failureText, role: 'alert' }, t.value('error')),
+                                    h(
+                                      Button,
+                                      {
+                                        variant: 'outline',
+                                        size: 'sm',
+                                        disabled: retrying.value,
+                                        'aria-busy': retrying.value ? 'true' : undefined,
+                                        onClick: props.refresh,
+                                      },
+                                      {
+                                        default: () => [
+                                          retrying.value ? h(StateDot, { state: 'ongoing' }) : null,
+                                          t.value('retry'),
+                                        ],
+                                      },
+                                    ),
+                                  ])
+                                : null,
+                              h(ClientSyncNotice, { sync: sync.value, t: t.value, retry: props.retryClient }),
+                            ]),
+                            announceLoading: mineCompact.value || showPendingLanding.value,
+                            compact: mineCompact.value,
+                            hidden: mineCompact.value && mineMobileDetail.value,
+                            groups: mineGroups,
+                            selected: mineSelected,
+                            onSelect: selectMine,
+                            expandedGroups: expandedGroups.value,
+                            onToggleGroup: props.actions.toggleGroup,
+                            initialScrollTop: navScrollTop.value,
+                            onScrollTopChange: props.actions.setNavScrollTop,
+                            sidebarWidth: sidebarWidth.value,
+                            onResizeSidebar: props.actions.setSidebarWidth,
+                            t: t.value,
+                          })
+                        : null,
+                      h('div', { class: my.detailPane, hidden: mineCompact.value && !mineMobileDetail.value }, [
+                        mineCompact.value
+                          ? h('div', { class: my.mobileBar }, [
+                              h(
+                                'button',
+                                {
+                                  ref: mineBack,
+                                  type: 'button',
+                                  class: my.back,
+                                  onClick: () => {
+                                    mineFocus = 'list'
+                                    mineMobileDetail.value = false
+                                  },
+                                },
+                                [
+                                  h(IconChevronLeftOutlineMedium, { size: 18, 'aria-hidden': 'true' }),
+                                  h('span', null, t.value('mineBackToList')),
+                                ],
+                              ),
+                            ])
+                          : null,
+                        h(
                           'div',
                           {
-                            class: css.failure,
+                            class: my.content,
+                            'data-empty':
+                              showPendingLanding.value ||
+                              (loaded.value &&
+                                openPkg.value === undefined &&
+                                openItem.value === undefined &&
+                                openSection.value === undefined &&
+                                !showEmptyNotice) ||
+                              undefined,
                           },
                           [
-                            h(
-                              'p',
-                              {
-                                class: css.statusWithDot,
-                                role: 'alert',
-                              },
-                              [
-                                h(StateDot, {
-                                  state: 'error',
-                                }),
-                                t.value(
-                                  state.value.refreshStatus === 'failed'
-                                    ? 'refreshError'
-                                    : 'error',
-                                ),
-                              ],
-                            ),
-                            h(
-                              Button,
-                              {
-                                variant: 'outline',
-                                size: 'sm',
-                                onClick: () => {
-                                  if (loaded.value && !refreshing.value) props.refresh()
-                                },
-                              },
-                              {
-                                default: () => [t.value('retry')],
-                              },
-                            ),
+                            workspaceDetail,
+                            activated.value !== undefined && !state.value.install.open
+                              ? renderSlot.value(
+                                  'plugins.bundle.activation',
+                                  {
+                                    packageName: activated.value.name,
+                                    onDismiss: () => {
+                                      setActivation(null)
+                                    },
+                                    onOpenDetails: () => {
+                                      const name = activated.value?.name
+                                      if (name === undefined) return
+                                      setActivation(null)
+                                      props.actions.setDetailTab(name, 'settings')
+                                      setView.value({ kind: 'package', name })
+                                    },
+                                  },
+                                  { entryKey: activated.value.name },
+                                )
+                              : null,
                           ],
-                        )
-                        : null,
+                        ),
+                      ]),
                     ],
                   )
                 : null,
-              onInstalled.value && activated.value !== undefined && !state.value.install.open
-                ? renderSlot.value(
-                  'plugins.bundle.activation',
-                  {
-                    packageName: activated.value.name,
-                    onDismiss: () => {
-                      setActivation(null)
-                    },
-                    onOpenDetails: () => {
-                      const name = activated.value?.name
-                      if (name === undefined) return
-                      setActivation(null)
-                      setView.value({
-                        kind: 'package',
-                        name,
-                        ...(showsMoreList.value ? { from: 'more' } : {}),
-                      })
-                    },
-                  },
-                  { entryKey: activated.value.name },
-                )
+              state.value.notice !== null && noticeLine.value !== null
+                ? h(Toast, {
+                    key: state.value.notice.seq,
+                    text: noticeLine.value,
+                    icon: h(IconWarningOutlineRegular),
+                    ...(detail === undefined
+                      ? {}
+                      : {
+                          actions: [
+                            {
+                              prefix: t.value('failureDetailsPrefix'),
+                              label: t.value('packageErrorShow'),
+                              onClick: () => {
+                                failureDialog.value = {
+                                  title: noticeLine.value as string,
+                                  target: failure?.packageName,
+                                  detail,
+                                }
+                                props.dismissNotice()
+                              },
+                            },
+                          ],
+                        }),
+                    holdMs: toastHoldMs(noticeLine.value),
+                    onDone: props.dismissNotice,
+                  })
                 : null,
             ],
           ),
+          failureDialog.value
+            ? h(ActionFailureDialog, {
+                ...failureDialog.value,
+                t: t.value,
+                onClose: closeFailure,
+              })
+            : null,
           state.value.update === null
             ? null
             : h(UpdateDialog, {
-              update: state.value.update,
-              title:
+                update: state.value.update,
+                title:
                   updatePkg.value === undefined
                     ? state.value.update.packageName
                     : packageText(updatePkg.value, resolveText.value).title,
-              t: t.value,
-              onRun: props.runUpdate,
-              onClose: props.closeUpdate,
-              onToggleOutput: props.toggleUpdateOutput,
-            }),
+                t: t.value,
+                onRun: props.runUpdate,
+                onClose: props.closeUpdate,
+                onToggleOutput: props.toggleUpdateOutput,
+                onApproveBuilds: props.approveUpdateBuildsAndRetry,
+              }),
           h(InstallDialog, {
             install: state.value.install,
             t: t.value,
@@ -4529,16 +4768,16 @@ export const PluginManagerPage = defineComponent(
           state.value.confirm === null
             ? null
             : h(ConfirmDialog, {
-              name: packageText(
-                state.value.packages.find(
-                  pkg => pkg.name === state.value.confirm?.packageName,
-                ) ?? { name: state.value.confirm.packageName },
-                resolveText.value,
-              ).title,
-              t: t.value,
-              onConfirm: props.confirm,
-              onCancel: props.cancelConfirm,
-            }),
+                name: packageText(
+                  state.value.packages.find(
+                    pkg => pkg.name === state.value.confirm?.packageName,
+                  ) ?? { name: state.value.confirm.packageName },
+                  resolveText.value,
+                ).title,
+                t: t.value,
+                onConfirm: props.confirm,
+                onCancel: props.cancelConfirm,
+              }),
         ],
       )
     }
@@ -4559,12 +4798,14 @@ export const PluginManagerPage = defineComponent(
       'configForm',
       'usePluginManager',
       'useConfigLedger',
+      'useSections',
+      'useTheme',
+      'useMediaQuery',
       'useStore',
       'actions',
       'usePluginTabs',
       'useBundleDetails',
       'useLocale',
-      'createHeaderRef',
       'clearHighlight',
       'setEnabled',
       'setRowEnabled',
@@ -4592,6 +4833,7 @@ export const PluginManagerPage = defineComponent(
       'toggleInstallDetails',
       'enableInstalled',
       'approveBuildsAndRetry',
+      'approveUpdateBuildsAndRetry',
       'toggleRegistryOptions',
       'chooseRegistry',
       'changeRegistry',
@@ -4602,7 +4844,6 @@ export const PluginManagerPage = defineComponent(
     inheritAttrs: false,
   },
 )
-
 RowSwitch.inheritAttrs = false
 
 MetadataError.inheritAttrs = false
@@ -4626,8 +4867,6 @@ ItemCard.inheritAttrs = false
 ItemDetail.inheritAttrs = false
 
 RowDetail.inheritAttrs = false
-
-PackageDetail.inheritAttrs = false
 
 SubjectBlock.inheritAttrs = false
 

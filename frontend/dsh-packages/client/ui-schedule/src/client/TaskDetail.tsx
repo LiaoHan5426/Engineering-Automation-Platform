@@ -524,7 +524,7 @@ const TaskDetailView = defineComponent(
             class: css.detail,
             id: props.id,
             'aria-busy': pending.value || deletingTask.value,
-            'aria-label': props.t(props.task === undefined ? 'host.manualCreate' : 'detail.label'),
+            'aria-label': props.t(props.task === undefined ? 'host.createTitle' : 'detail.label'),
             onKeydown: (event) => {
               if (pending.value && event.key === 'Escape' && !event.defaultPrevented) {
                 event.preventDefault()
@@ -533,9 +533,9 @@ const TaskDetailView = defineComponent(
             },
           },
           [
-            h('div', { class: css.detailTabsBar }, [
+            h('div', { class: [css.detailTabsBar, props.task === undefined && css.createBar] }, [
               props.task === undefined
-                ? h('h2', { class: css.createTitle }, [props.t('host.manualCreate')])
+                ? h('h2', { class: css.readonlyName }, [props.t('host.createTitle')])
                 : h(
                   'div',
                   {
@@ -910,7 +910,7 @@ const TaskDetailView = defineComponent(
                       if (props.task === undefined) props.onClose?.()
                     },
                   },
-                  { default: () => [props.t('rule.cancel')] },
+                  { default: () => [props.t(props.task === undefined ? 'host.cancelCreate' : 'rule.cancel')] },
                 ),
                 h(
                   Button,

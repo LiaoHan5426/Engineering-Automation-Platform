@@ -181,8 +181,8 @@ describe("GeneralSection", () => {
   }
   it("renders the item slot as the section body", async () => {
     const { renderSlot } = mount();
-    expect(renderSlot).toHaveBeenCalledWith("settings.general.item", {});
-    expect(screen.getByTestId("slot-settings.general.item")).toBeTruthy();
+    expect(renderSlot).toHaveBeenCalledWith("settings.general.group", {});
+    expect(screen.getByTestId("slot-settings.general.group")).toBeTruthy();
   });
 });
 describe("SettingsDocumentAction", async () => {
@@ -480,7 +480,7 @@ it("shows channel load errors and waits for an explicit selection to settle", as
     expect(screen.queryByRole("menu")).toBeNull();
   });
   await act(() => fireEvent.click(control));
-  await act(() => fireEvent.click(screen.getByRole("menuitem", { name: "Development" })));
+  await act(() => fireEvent.click(screen.getByRole("menuitem", { name: "Nightly" })));
   await waitFor(() => {
     expect(select).toHaveBeenLastCalledWith("nightly");
   });
@@ -497,7 +497,7 @@ it("shows channel load errors and waits for an explicit selection to settle", as
     store.set(state);
   });
   await waitFor(() => {
-    expect(control.textContent).toBe("Development");
+    expect(control.textContent).toBe("Nightly");
   });
 });
 it("keeps the failure toast after Settings unmounts and rolls back the remounted selector", async () => {
@@ -532,7 +532,7 @@ it("keeps the failure toast after Settings unmounts and rolls back the remounted
   try {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Update channel" }).textContent).toBe(
-        "Development",
+        "Nightly",
       );
     });
     await act(() => fireEvent.click(screen.getByRole("button", { name: "Update channel" })));
@@ -547,7 +547,7 @@ it("keeps the failure toast after Settings unmounts and rolls back the remounted
       expect(screen.getByRole("alert").textContent).toBe("Could not save: permission denied");
     });
     render(h(DesktopChannelRow, { ...kit, t: t, useChannel: useChannel, select: select }));
-    expect(screen.getByRole("button", { name: "Update channel" }).textContent).toBe("Development");
+    expect(screen.getByRole("button", { name: "Update channel" }).textContent).toBe("Nightly");
   } finally {
     source.dispose();
     toast.unmount();

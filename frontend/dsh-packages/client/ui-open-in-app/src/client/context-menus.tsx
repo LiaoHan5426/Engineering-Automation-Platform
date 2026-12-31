@@ -77,7 +77,7 @@ export function registerContextMenus(
     signal: AbortSignal,
   ): Promise<string | undefined> => {
     try {
-      const result = await ctx.remote.workspaceFiles.stat(sessionId, path, signal)
+      const result = await ctx.remote.workspaceFiles.stat(sessionId, { path }, signal)
       return result.ok ? result.value.absolutePath : undefined
     } catch (_error) {
       // An unavailable metadata carrier disables path actions; URL and clipboard actions remain independent.

@@ -182,7 +182,7 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
     props.anchorRef?.value, () => rootRef.value, () => listRef.value], (_v, _p, onCleanup) => {
     const dispose = (() => {
       const trigger = props.returnFocus?.() ?? props.anchorRef?.value ?? rootRef.value?.querySelector<HTMLElement>('button:not([role="menuitem"])')
-      if (!props.open || !props.contextual || trigger == null)
+      if (!props.open || !(props.contextual || props.portal) || trigger == null)
         return
       const previous = trigger.getAttribute('aria-controls')
       trigger.setAttribute('aria-controls', [previous, menuId].filter(Boolean).join(' '))
@@ -551,7 +551,7 @@ export const Menu = defineComponent({ name: 'Menu', props: { open: { type: Boole
         ? h('div', { class: css.footer, role: 'presentation' }, [props.footer.map(entry => renderEntry(entry, footerColumns.value))])
         : null,
     ]
-    const list = props.open && positioned.value && (h(MenuSurface, { 'compact': props.compact, 'id': props.contextual ? menuId : undefined, 'elementRef': (element) => { listRef.value = element }, 'className': clsx(css.list, props.listClassName, props.dense && css.denseList, props.compact && css.compactList, css.scrollable, submenu.page && css.parentPage, props.portal && css.portal, props.side === 'top' && !props.portal && css.sideTop, props.align === 'end' && !props.portal && css.alignEnd), ...(Object.keys(cardStyle).length > 0 ? { style: cardStyle } : {}), 'data-anchor-side': props.portal ? props.side : undefined, 'data-anchor-align': props.portal ? props.align : undefined, 'data-match-anchor-width': props.portal && props.minWidthFromAnchor ? '' : undefined, 'data-menu-popup': visible && hasSearch.value ? '' : undefined, 'role': visible && !hasSearch.value ? 'menu' : undefined, 'aria-hidden': visible ? undefined : true, 'data-context-menu': props.contextual ? '' : undefined, ...(props.contextual ? { phase: props.exiting ?? 'enter' } : {}), 'onClick': (e: MouseEvent) => {
+    const list = props.open && positioned.value && (h(MenuSurface, { 'compact': props.compact, 'id': props.contextual || props.portal ? menuId : undefined, 'elementRef': (element) => { listRef.value = element }, 'className': clsx(css.list, props.listClassName, props.dense && css.denseList, props.compact && css.compactList, css.scrollable, submenu.page && css.parentPage, props.portal && css.portal, props.side === 'top' && !props.portal && css.sideTop, props.align === 'end' && !props.portal && css.alignEnd), ...(Object.keys(cardStyle).length > 0 ? { style: cardStyle } : {}), 'data-anchor-side': props.portal ? props.side : undefined, 'data-anchor-align': props.portal ? props.align : undefined, 'data-match-anchor-width': props.portal && props.minWidthFromAnchor ? '' : undefined, 'data-menu-popup': visible && hasSearch.value ? '' : undefined, 'role': visible && !hasSearch.value ? 'menu' : undefined, 'aria-hidden': visible ? undefined : true, 'data-context-menu': props.contextual ? '' : undefined, ...(props.contextual ? { phase: props.exiting ?? 'enter' } : {}), 'onClick': (e: MouseEvent) => {
       e.stopPropagation()
       const row = e.target instanceof Element ? e.target.closest('button[role="menuitem"]') : null
       if (row !== null && row.getAttribute('aria-haspopup') !== 'menu')

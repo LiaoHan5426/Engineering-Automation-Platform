@@ -273,7 +273,10 @@ async function openCustomMode() {
 }
 /** Open one model row's advanced fold, where the capacities live. */
 async function expandModel(index: number) {
-  await act(() => fireEvent.click(screen.getByLabelText(`${en.modelAdvanced} ${index}`)));
+  const toggle = screen.getByLabelText(`${en.modelAdvanced} ${index}`);
+  if (toggle.getAttribute("aria-expanded") === "false") {
+    await act(() => fireEvent.click(toggle));
+  }
 }
 /** The button carrying `label`, typed so its disabled/title state is readable. */
 function buttonNamed(label: string): HTMLButtonElement {
@@ -581,8 +584,9 @@ describe("model list editing", () => {
     // Removing the expanded row itself drops that state rather than handing it
     // to whichever row slides into the position.
     await act(() => fireEvent.click(screen.getByLabelText(`${en.removeModel} 1`)));
-    expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`).value).toBe("third");
     expect(screen.queryByLabelText(`${en.contextWindow} 1`)).toBeNull();
+    await expandModel(1);
+    expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`).value).toBe("third");
   });
   it("separates emptying the list from restoring the adapter defaults", async () => {
     const { mutate } = await mountSection({
@@ -777,15 +781,15 @@ describe("endpoint interrogation", () => {
     await act(() => fireEvent.click(screen.getByText(en.fetchModels)));
     await screen.findByText(en.fetchTitle);
     expect(screen.queryByRole("checkbox", { name: "Fresh" })).toBeNull();
-    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const boxes = [...screen.getByRole("dialog").querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(boxes.map((box) => box.checked)).toEqual([true, false]);
     await act(() =>
       fireEvent.click(screen.getByRole<HTMLInputElement>("checkbox", { name: "fresh" })),
     );
     await act(() => fireEvent.click(screen.getByText(en.fetchAdopt)));
+    await expandModel(2);
     expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 2`).value).toBe("fresh");
     expect(screen.getByLabelText<HTMLInputElement>(`${en.modelName} 2`).value).toBe("Fresh");
-    await expandModel(2);
     expect(screen.getByLabelText<HTMLInputElement>(`${en.contextWindow} 2`).value).toBe("4096");
     expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 2`).value).toBe("2048");
     expect(
@@ -858,7 +862,7 @@ describe("endpoint interrogation", () => {
     await act(async () => {
       reply.resolve(ok([{ id: "a" }, { id: "b" }, { id: "c" }]));
     });
-    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const boxes = [...screen.getByRole("dialog").querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(boxes.map((box) => box.checked)).toEqual([true, true, false]);
     await act(() => fireEvent.click(screen.getByText(en.fetchAdopt)));
     await act(() => fireEvent.click(screen.getByText(en.apply)));
@@ -887,6 +891,7 @@ describe("endpoint interrogation", () => {
     await act(() => fireEvent.click(screen.getByRole("checkbox", { name: "c" })));
     expect(adopt.disabled).toBe(false);
     await act(() => fireEvent.click(adopt));
+    await expandModel(1);
     expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`).value).toBe("c");
     expect(screen.queryByLabelText(`${en.modelId} 2`)).toBeNull();
   });
@@ -905,6 +910,7 @@ describe("endpoint interrogation", () => {
     ).toEqual([true]);
     await act(() => fireEvent.click(screen.getByText(en.fetchAdopt)));
     expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`).value).toBe("");
+    await expandModel(2);
     expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 2`).value).toBe("x");
     expect(screen.queryByLabelText(`${en.modelId} 3`)).toBeNull();
   });
@@ -984,7 +990,7 @@ describe("endpoint interrogation", () => {
     expect(screen.queryByLabelText(`${en.contextWindow} 1`)).toBeNull();
     await expandModel(1);
     expect(screen.getByLabelText(`${en.contextWindow} 1`)).toBeTruthy();
-    await expandModel(1);
+    await act(() => fireEvent.click(screen.getByLabelText(`${en.modelAdvanced} 1`)));
     expect(screen.queryByLabelText(`${en.contextWindow} 1`)).toBeNull();
   });
   it("closes the picker without adopting anything on cancel", async () => {
@@ -1006,7 +1012,7 @@ describe("endpoint interrogation", () => {
     await openEditor("openai");
     await act(() => fireEvent.click(screen.getByText(en.fetchModels)));
     await screen.findByText(en.fetchTitle);
-    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const boxes = [...screen.getByRole("dialog").querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     const first = boxes[0] as HTMLInputElement;
     await act(() => fireEvent.click(first));
     await act(() => fireEvent.click(first));
@@ -2103,7 +2109,7 @@ describe("hand-declared providers", () => {
       }),
     );
     await act(() => fireEvent.click(screen.getByRole("button", { name: en.addModel })));
-    await act(() => fireEvent.click(screen.getByRole("button", { name: `${en.modelAdvanced} 1` })));
+    await expandModel(1);
     await act(() =>
       fireEvent.click(screen.getByRole("switch", { name: `${en.modelReasoning} 1` })),
     );

@@ -7,6 +7,7 @@ const LoadedPdfBody = defineAsyncComponent(() => import('./pdf.tsx').then(module
 
 /** Mount the package-local PDF renderer with its localized loading view. */
 export const LazyPdfBody = defineComponent((props: PdfBodyProps) => () => {
-  const loading = h(LoadingIndicator, { label: props.t('loading') })
-  return h(Suspense, null, { default: () => h(LoadedPdfBody, { ...props, loading }), fallback: () => loading })
-}, { name: 'LazyPdfBody', inheritAttrs: false, props: ['addResource','setResources','resourceAddress','content','wrap','scrollportRef','useTabInfo','useSession','sessionId','useProjection','useAccess','useConversation','useInput','inputActions','useRemoteAccess','useSessions','useSessionRetainInfo','useSessionAccess','usePanelInfo','useContextMenu','useResource','useWorkspaces','t','useStore','actions','retainTab','ZoomViewport','zoomSurfaceClass'] })
+  // Suspense and the resolved reader must not share a mounted VNode.
+  const loading = () => h(LoadingIndicator, { label: props.t('loading') })
+  return h(Suspense, null, { default: () => h(LoadedPdfBody, { ...props, loading: loading() }), fallback: loading })
+}, { name: 'LazyPdfBody', inheritAttrs: false, props: ['addResource','setResources','resourceAddress','content','wrap','scrollportRef','useTabInfo','useSession','sessionId','useProjection','useAccess','useConversation','useInput','inputActions','useRemoteAccess','useSessions','useSessionRetainInfo','useSessionAccess','usePanelInfo','useContextMenu','useResource','useWorkspaces','t','useStore','actions','retainTab','ZoomViewport'] })

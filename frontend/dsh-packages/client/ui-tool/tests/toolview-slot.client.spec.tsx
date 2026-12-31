@@ -199,7 +199,7 @@ describe("keyed toolview hole through the real machinery", () => {
             const fileEntry = b.runtime.slots
                 .entries("tool.call.toolview")
                 .find((entry) => entry.options.key === "read")!;
-            const resolveFilePath = fileEntry.inject!(SID as never).resolveFilePath as (path: string) => string;
+            const fileReaders = fileEntry.inject!(SID as never);
             const props = {
                 ...toolSeats,
                 sessionId: SID,
@@ -211,7 +211,7 @@ describe("keyed toolview hole through the real machinery", () => {
                 useContextMenu: contextMenuHook((target, point) => {
                     b.runtime.ctx.contextMenus.open(target, point);
                 }),
-                resolveFilePath,
+                ...fileReaders,
                 openFile: vi.fn(),
                 t: b.runtime.ctx.locale.bind("conversation")
             } as InstanceType<typeof ReadRow>["$props"];
@@ -243,6 +243,11 @@ describe("keyed toolview hole through the real machinery", () => {
             }, {
                 x: 0, y: 0
             });
+            await b.runtime.sessions.setProjection(SID, "workingDirectoryHost", { id: "build", cwd: "/remote" });
+            await act(async () => await fireEvent.contextMenu(file, { clientX: 12, clientY: 34 }));
+            expect(opened).toHaveBeenLastCalledWith({
+                kind: "file", value: { sessionId: SID, path: "/remote/src/a.ts", hostId: "build", line: 42 }
+            }, { x: 12, y: 34 });
             expect(props.openFile).not.toHaveBeenCalled();
             expect(view.container.querySelector("[aria-expanded=\"true\"]")).toBeNull();
             await act(async () => {
@@ -268,7 +273,7 @@ describe("keyed toolview hole through the real machinery", () => {
             }, {
                 x: 0, y: 0
             });
-            expect(opened).toHaveBeenCalledTimes(4);
+            expect(opened).toHaveBeenCalledTimes(5);
             expect(view.container.querySelector("[aria-expanded=\"true\"]")).toBeNull();
             const absent = toolFileInject(b.runtime.ctx)("missing" as SessionId);
             expect(absent.resolveFilePath("file.ts")).toBe("file.ts");

@@ -730,7 +730,7 @@ describe("plan entry points and document", () => {
       h(PlanPreview, {
         ...({
           ...props,
-          useResource: (() => resource.value) as unknown as GlobalStandardProps["useResource"],
+          useResource: (() => resource) as unknown as GlobalStandardProps["useResource"],
         } satisfies InstanceType<typeof PlanPreview>["$props"]),
       }),
     );

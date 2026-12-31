@@ -28,7 +28,7 @@ import { TextTitle } from './TextTitle.tsx'
 import { TEXTPREVIEW_ID, textDefinition } from './definition.ts'
 import { FILES_PAGE_KIND } from './directory-handoff.ts'
 import { textFace } from './face.ts'
-import { createReadPage } from './rpc.ts'
+import { createReadPage, locationOf } from './rpc.ts'
 import { createTextStore } from './store.ts'
 import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
 import { DocumentPreviewRegistry } from './document/registry.ts'
@@ -39,7 +39,6 @@ import { apply as registerHtml } from './html/index.ts'
 import { apply as registerImage } from './image/index.ts'
 import { apply as registerPdf } from './pdf/index.ts'
 import { apply as registerCode } from './code/index.ts'
-import { apply as registerSource } from './source/index.ts'
 import { apply as registerOffice } from './office/index.ts'
 import { apply as registerExcel } from './excel/index.ts'
 import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -90,7 +89,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
  * Required browser services: the tab registry, the slot registry, copy, and the
  * workspace Remote for bytes and paged text reads.
  */
-export const inject = ['slots', 'locale', 'sidebarRightTabs', 'remote', 'remote.workspaceFiles', 'configForms', 'resources', 'fileDrag']
+export const inject = ['slots', 'locale', 'sidebarRightTabs', 'remote', 'remote:workspaceFiles', 'configForms', 'resources', 'fileDrag']
 
 /**
  * Client plugin body: register the type, its dictionaries, its body, and its chip title.
@@ -107,7 +106,7 @@ export function apply(ctx: ClientContext, config: SyncedConfig<DocumentPreviewCo
   const store = createTextStore()
   const face = textFace(
     createReadPage(ctx.remote),
-    (file, signal) => ctx.remote.workspaceFiles.readBytes(file.sessionId, file.path, {}, signal),
+    (file, signal) => ctx.remote.workspaceFiles.readBytes(file.sessionId, locationOf(file), {}, signal),
     ctx.resources,
   )
   const source = { getSnapshot: previews.getSnapshot, subscribe: previews.subscribe }
@@ -144,7 +143,6 @@ export function apply(ctx: ClientContext, config: SyncedConfig<DocumentPreviewCo
   registerOffice(ctx, config?.office?.get() ?? OFFICE_DEFAULTS)
   registerExcel(ctx, config?.excel?.get() ?? EXCEL_DEFAULTS)
   registerCode(ctx)
-  if (config?.newFilePreview !== undefined) registerSource(ctx, config.newFilePreview)
   const summaryId = '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/compaction'
   const t = ctx.locale.bind('documentMarkdown')
   ctx.effect(() => ctx.sidebarRightTabs.register({

@@ -34,11 +34,11 @@ import {
 } from "lexical";
 import type { SessionSnapshot } from "@deepseek-ai/dsh-api-session-controller/client";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
-import { InputTriggerService } from "@deepseek-ai/dsh-client-ui-input-trigger-vue/client";
+import { InputTriggerService } from "@deepseek-ai/dsh-client-input-trigger/src/client/index.ts";
 import type {
   ClientSessionContext,
   SubmitEnvelope,
-} from "@deepseek-ai/dsh-client-ui-input-trigger-vue/client";
+} from "@deepseek-ai/dsh-client-input-trigger/client";
 import type {
   CommandClaim,
   PickOutcome,

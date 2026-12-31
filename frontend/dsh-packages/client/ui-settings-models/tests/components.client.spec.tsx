@@ -48,8 +48,14 @@ const DEEPSEEK_TARGET = { provider: "deepseek-official", displayName: "DeepSeek"
 const deepSeekCopy = (template: string): string => providerCopy(template, DEEPSEEK_TARGET);
 /** Open one row's capacity disclosure (1-based, as the labels read). */
 async function expandRow(position: number) {
-  await act(() =>
-    fireEvent.click(screen.getByLabelText(`${en.modelAdvanced} ${String(position)}`)),
+  const toggle = screen.getByLabelText(`${en.modelAdvanced} ${String(position)}`);
+  if (toggle.getAttribute("aria-expanded") === "false") {
+    await act(() => fireEvent.click(toggle));
+  }
+}
+function foldedModelIds(): (string | null)[] {
+  return [...document.querySelectorAll('[data-row-key] [class*="modelSummaryId"]')].map(
+    (id) => id.textContent,
   );
 }
 /** The capacity inputs of every open row, in row order. */
@@ -1258,20 +1264,18 @@ describe("ModelsSection", () => {
     });
     await act(() => fireEvent.click(screen.getByText(en.customized)));
     expect(screen.getByText(en.modelsInherited)).toBeTruthy();
-    expect(
-      screen
-        .getAllByLabelText(new RegExp(en.modelId))
-        .map((input) => (input as HTMLInputElement).value),
-    ).toEqual(["deepseek-v4-flash", "deepseek-v4-pro"]);
+    expect(foldedModelIds()).toEqual(["deepseek-v4-flash", "deepseek-v4-pro"]);
     await act(() => fireEvent.click(screen.getByText(en.addModel)));
-    const ids = screen.getAllByLabelText(new RegExp(en.modelId));
-    const names = screen.getAllByLabelText(new RegExp(en.modelName));
     await expandRow(3);
     await act(() =>
-      fireEvent.input(ids[2] as HTMLInputElement, { target: { value: "private-preview" } }),
+      fireEvent.input(screen.getByLabelText(`${en.modelId} 3`), {
+        target: { value: "private-preview" },
+      }),
     );
     await act(() =>
-      fireEvent.input(names[2] as HTMLInputElement, { target: { value: "Private Preview" } }),
+      fireEvent.input(screen.getByLabelText(`${en.modelName} 3`), {
+        target: { value: "Private Preview" },
+      }),
     );
     // Only row 3 is open, so its capacity is addressed by its own label.
     await act(() =>
@@ -1353,6 +1357,7 @@ describe("ModelsSection", () => {
         target: { value: "https://messages.example/anthropic" },
       }),
     );
+    await expandRow(1);
     await act(() =>
       fireEvent.input(screen.getByLabelText(`${en.modelName} 1`), {
         target: { value: "Messages Flash" },
@@ -1384,9 +1389,11 @@ describe("ModelsSection", () => {
     const { mutate } = await mountDeepSeekCard();
     await act(() => fireEvent.click(screen.getByText(en.customized)));
     await act(() => fireEvent.click(screen.getByText(en.addModel)));
-    const ids = screen.getAllByLabelText(new RegExp(en.modelId));
+    await expandRow(3);
     await act(() =>
-      fireEvent.input(ids[2] as HTMLInputElement, { target: { value: "deepseek-v4-flash" } }),
+      fireEvent.input(screen.getByLabelText(`${en.modelId} 3`), {
+        target: { value: "deepseek-v4-flash" },
+      }),
     );
     await act(() => fireEvent.click(screen.getByText(en.apply)));
     await screen.findByText(`Model 3: ${en.modelIdDuplicate}`, {
@@ -1563,18 +1570,10 @@ describe("ModelsSection", () => {
     );
     await act(() => fireEvent.click(screen.getByText(en.customized)));
     expect(screen.getByText(en.modelsCustomized)).toBeTruthy();
-    expect(
-      screen
-        .getAllByLabelText(new RegExp(en.modelId))
-        .map((input) => (input as HTMLInputElement).value),
-    ).toEqual(["user-only-model"]);
+    expect(foldedModelIds()).toEqual(["user-only-model"]);
     await act(() => fireEvent.click(screen.getByText(en.resetModels)));
     expect(screen.getByText(en.modelsInherited)).toBeTruthy();
-    expect(
-      screen
-        .getAllByLabelText(new RegExp(en.modelId))
-        .map((input) => (input as HTMLInputElement).value),
-    ).toEqual(
+    expect(foldedModelIds()).toEqual(
       base === undefined ? ["deepseek-v4-flash", "deepseek-v4-pro"] : ["pinned-by-deployment"],
     );
   });
@@ -1678,7 +1677,9 @@ describe("ModelsSection", () => {
     );
     expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 1`).value).toBe("64K");
     // The disclosure closes on a second press.
-    await expandRow(1);
+    await act(() =>
+      fireEvent.click(screen.getByLabelText(`${en.modelAdvanced} 1`)),
+    );
     expect(screen.queryByLabelText(`${en.maxTokens} 1`)).toBeNull();
     await act(() => fireEvent.click(screen.getByText(en.apply)));
     await waitFor(() => {
@@ -1699,17 +1700,18 @@ describe("ModelsSection", () => {
   it("settles a pasted id and refuses whitespace that would never match", async () => {
     await mountDeepSeekCard();
     await act(() => fireEvent.click(screen.getByText(en.customized)));
-    const ids = screen.getAllByLabelText<HTMLInputElement>(new RegExp(en.modelId));
+    await expandRow(1);
+    const id1 = screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`);
     await act(() =>
-      fireEvent.input(ids[0] as HTMLInputElement, {
+      fireEvent.input(id1, {
         target: { value: "  deepseek-v4-flash  " },
       }),
     );
-    await act(() => fireEvent.blur(ids[0] as HTMLInputElement));
-    expect((ids[0] as HTMLInputElement).value).toBe("deepseek-v4-flash");
+    await act(() => fireEvent.blur(id1));
+    expect(id1.value).toBe("deepseek-v4-flash");
     // A settled id needs no second trim.
-    await act(() => fireEvent.blur(ids[0] as HTMLInputElement));
-    expect((ids[0] as HTMLInputElement).value).toBe("deepseek-v4-flash");
+    await act(() => fireEvent.blur(id1));
+    expect(id1.value).toBe("deepseek-v4-flash");
     // An id that is only whitespace is as absent as an empty one, and a padded
     // id is a duplicate of its trimmed twin.
     expect(validateDeepSeekModels([{ id: "   " }])).toEqual({ index: 0, key: "modelIdRequired" });
@@ -1731,8 +1733,8 @@ describe("ModelsSection", () => {
         onReset: vi.fn(),
       }),
     );
-    expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`).value).toBe("");
     await expandRow(1);
+    expect(screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`).value).toBe("");
     expect(screen.getByLabelText<HTMLInputElement>(`${en.contextWindow} 1`).placeholder).toBe(
       en.contextWindowPlaceholder,
     );
@@ -1752,11 +1754,13 @@ describe("ModelsSection", () => {
     expect(screen.getByText(en.modelsEmpty)).toBeTruthy();
     await act(() => fireEvent.click(screen.getByText(en.resetModels)));
     expect(screen.getByText(en.modelsInherited)).toBeTruthy();
-    const names = screen.getAllByLabelText(new RegExp(en.modelName));
     await expandRow(1);
-    const windows = capacityInputs(en.contextWindow);
-    await act(() => fireEvent.input(names[0] as HTMLInputElement, { target: { value: "" } }));
-    await act(() => fireEvent.input(windows[0] as HTMLInputElement, { target: { value: "" } }));
+    await act(() =>
+      fireEvent.input(screen.getByLabelText(`${en.modelName} 1`), { target: { value: "" } }),
+    );
+    await act(() =>
+      fireEvent.input(screen.getByLabelText(`${en.contextWindow} 1`), { target: { value: "" } }),
+    );
     await act(() => fireEvent.click(screen.getByText(en.apply)));
     await waitFor(() => {
       expect(mutate).toHaveBeenCalledTimes(1);

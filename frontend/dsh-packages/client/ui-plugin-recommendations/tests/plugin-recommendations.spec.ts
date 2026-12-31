@@ -35,12 +35,12 @@ describe('@deepseek-ai/dsh-client-ui-plugin-recommendations-vue', () => {
     const openBundle = vi.fn()
 
     ctx.provide('remote', { $mount, pluginRecommendations: { describe: describeRemote } })
-    ctx.provide('remote.pluginRecommendations', { describe: describeRemote })
+    ctx.provide('remote:pluginRecommendations', { describe: describeRemote })
     ctx.provide('locale', { register: registerLocale, resolveText: (text: { en?: string }) => text.en ?? '' })
     ctx.provide('actionCards', { register: registerBody })
     ctx.provide('pluginNavigation', { openBundle })
 
-    expect(inject).toContain('remote.pluginRecommendations')
+    expect(inject).toContain('remote:pluginRecommendations')
 
     const fiber = ctx.plugin({ inject, apply })
     cleanups.push(() => { void fiber.dispose() })

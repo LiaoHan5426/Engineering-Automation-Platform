@@ -18,6 +18,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer-vue/client'
 // Type-only: pulls the ctx.remote merge and the forwarded-event key face
 // (settings/credentials invalidations ride the allowlist) into this program.
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
+import { auxiliaryActions } from './AuxiliaryModels.tsx'
+import { registerPluginModels } from './PluginModels.tsx'
 import { ModelsSection } from './ModelsSection.tsx'
 import type { ModelsSectionInjected } from './ModelsSection.tsx'
 import { DeepSeekOnboardingDialog } from './DeepSeekOnboardingDialog.tsx'
@@ -70,7 +72,7 @@ export function refreshIfLoaded(controller: ModelsSettingsStore): void {
  * constrained; registration depends on each slot through `slots.inject()`.
  */
 export const inject = [
-  'slots', 'locale', 'remote', 'remote.credentials', 'remote.llm', 'remote.settings', 'remote.models',
+  'slots', 'locale', 'remote', 'remote:credentials', 'remote:llm', 'remote:settings', 'remote:models',
   'configForms', 'settingsSchema',
 ]
 
@@ -98,6 +100,16 @@ export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): v
   // Registration-time text (the nav label thunk) and the inject faces share
   // one bound translate; copy freshness rides the locale revision.
   const t = ctx.locale.bind(NS) as ModelsSectionInjected['t']
+  ctx.inject(['modelDirectories'], (child) => {
+    const settings = child.configForms.describe()
+    const catalog = child.modelDirectories.catalogState
+    registerPluginModels(child, {
+      ...auxiliaryActions(controller, operations),
+      t,
+      hooks: { settings, catalog },
+      reload: () => controller.reloadAuxiliary(),
+    })
+  })
   const injected = (): ModelsSectionInjected => ({
     controller,
     hooks: { snapshot: controller.store },
@@ -133,6 +145,8 @@ export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): v
       ctx.remote.$on('credentials/record-updated', refreshModels),
       ctx.remote.$on('credentials/reference-updated', refreshModels),
       ctx.remote.$on('llm/adapters-updated', refreshModels),
+      ctx.remote.$on('llm/models-updated', refreshModels),
+      ctx.remote.$on('auxiliary-model/changed', refreshModels),
       ctx.on('connection/reset', refreshModels),
     ]
     return () => {

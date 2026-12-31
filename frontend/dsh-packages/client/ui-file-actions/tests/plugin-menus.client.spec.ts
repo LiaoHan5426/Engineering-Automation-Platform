@@ -52,7 +52,7 @@ it('contributes file and image operations without open-in-app and withdraws them
     downloading.select('file-actions.file/download')
     await vi.waitFor(() => { expect(notify).toHaveBeenCalledWith('menu.downloadStarted', true, undefined) })
     expect(save).toHaveBeenCalledOnce()
-    expect(readBytes).toHaveBeenCalledWith(brandString<SessionId>('files'), 'report.txt', {}, expect.any(AbortSignal))
+    expect(readBytes).toHaveBeenCalledWith(brandString<SessionId>('files'), { path: 'report.txt' }, {}, expect.any(AbortSignal))
     save.mockRestore()
     const image = registry.resolve({ kind: 'image', value: { url: 'https://example.com/image.png' } })
     await image.ready

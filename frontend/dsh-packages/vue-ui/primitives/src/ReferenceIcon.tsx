@@ -1,9 +1,14 @@
 import { h, type VNodeChild } from 'vue'
 import { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE } from './icons/index.tsx'
 import type { IconProps } from './icons/props.ts'
-import { BrowseOutlineArtwork, ChatLinesOutlineArtwork, FolderCloseArtwork } from './icons/shared-artwork.tsx'
+import {
+  BrowseOutlineArtwork,
+  ChatLinesOutlineArtwork,
+  FolderCloseArtwork,
+  GlobeOutlineArtwork,
+} from './icons/shared-artwork.tsx'
 /** Reference domains with distinct composer and transcript glyphs. */
-export type ReferenceIconKind = 'session' | 'file' | 'folder'
+export type ReferenceIconKind = 'session' | 'file' | 'folder' | 'browser-tab'
 /** Props shared by inline reference glyphs. */
 export interface ReferenceIconProps extends IconProps {
   kind: ReferenceIconKind
@@ -18,6 +23,7 @@ interface WeightedReferenceIconProps extends ReferenceIconProps {
 */
 function ReferenceIconArtwork({ kind, size = 16, className, strokeWidth }: WeightedReferenceIconProps): VNodeChild {
   switch (kind) {
+    case 'browser-tab': return h(GlobeOutlineArtwork, { 'size': size, 'className': className, 'strokeWidth': strokeWidth })
     case 'session': return h(ChatLinesOutlineArtwork, { 'size': size, 'className': className, 'strokeWidth': strokeWidth })
     case 'file': return h(BrowseOutlineArtwork, { 'size': size, 'className': className, 'strokeWidth': strokeWidth })
     case 'folder': return h(FolderCloseArtwork, { 'size': size, 'className': className, 'strokeWidth': strokeWidth })

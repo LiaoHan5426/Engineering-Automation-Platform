@@ -11,7 +11,8 @@ import { HoverCardGroup, Tooltip } from "@deepseek-ai/dsh-client-ui-primitives/c
 import type { PropsRenderSlots } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { zh as commonZh } from "@deepseek-ai/dsh-client-locale/src/locales/zh.ts";
 import type { RowDragProps } from "../src/client/rows/Rows.tsx";
-import { ProjectRowItem as ProjectRowItemComponent, SearchResultItem, SessionNodeItem as SessionNodeItemComponent } from "../src/client/rows/Rows.tsx";
+import { ProjectRowItem as ProjectRowItemComponent, SessionNodeItem as SessionNodeItemComponent } from "../src/client/rows/Rows.tsx";
+import { SearchResultItem } from "../src/client/rows/SearchResultItem.tsx";
 import type { GroupNode, SearchResultNode, SessionNode } from "../src/client/tree.ts";
 import { en, zh } from "../src/client/locales.ts";
 import rowCss from "../src/client/rows/Rows.module.css";
@@ -549,7 +550,7 @@ describe("workspace browser rows", () => {
         }));
         const row = screen.getByRole("treeitem");
         expect(row.getAttribute("aria-selected")).toBe("true");
-        expect(screen.getByText("Workspace context")).toBeTruthy();
+        expect(screen.queryByText("Workspace context")).toBeNull();
         expect(screen.getByText("matching message excerpt")).toBeTruthy();
         expect(row.querySelector("[data-state=\"ongoing\"]")).toBeTruthy();
         expect(screen.getByText("\u8FDB\u884C\u4E2D")).toBeTruthy();

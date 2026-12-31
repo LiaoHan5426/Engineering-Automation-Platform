@@ -203,6 +203,7 @@ const Surface = defineComponent({
                 const target = hitTest(root, released.clientX, released.clientY, tabId, canSplit, fits.value, dropZones)
                 if (target === undefined) {
                   if (containsPoint(root.getBoundingClientRect(), released.clientX, released.clientY)) return
+                  if (intents.dropOutside?.(tabId, released.clientX, released.clientY) === true) return
                   intents.floatTab(tabId, floatRectAt(released.clientX, released.clientY, FLOAT_DEFAULT_SIZE))
                   return
                 }
@@ -286,10 +287,11 @@ export const DockLayout: DefineComponent<DockLayoutProps> = defineComponent((pro
       preview,
       intents: props.intents,
       keepMounted: props.keepMounted,
+      useTabNavigation: props.useTabNavigation,
       active: props.active,
     })
   return () => h(Surface as unknown as DefineComponent<DockSurfaceProps & { draw: typeof draw }>, { ...props, draw })
 }, {
   name: 'DockLayout',
-  props: ['state', 'canSplit', 'hideSplitWhenBlocked', 'dropZones', 'minPaneFraction', 'canAddTab', 'canCloseTab', 'intents', 'labels', 'renderTab', 'renderTabTitle', 'tabMenuOpen', 'getTabTriggerProps', 'renderTabMenuItems', 'chrome', 'onRoom', 'keepMounted', 'active'],
+  props: ['state', 'canSplit', 'hideSplitWhenBlocked', 'dropZones', 'minPaneFraction', 'canAddTab', 'canCloseTab', 'intents', 'labels', 'renderTab', 'renderTabTitle', 'tabMenuOpen', 'getTabTriggerProps', 'renderTabMenuItems', 'chrome', 'onRoom', 'keepMounted', 'useTabNavigation', 'active'],
 }) as unknown as DefineComponent<DockLayoutProps>

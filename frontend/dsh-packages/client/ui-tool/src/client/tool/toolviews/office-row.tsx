@@ -4,7 +4,7 @@ import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
 // result's text blocks; rendered page images reach the model but are not displayed.
 import { IconBrowseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Context } from '@deepseek-ai/cordis'
-import { toolFileInject } from '../file-menu.ts'
+import { toolFileTarget, toolFileInject } from '../file-menu.ts'
 import { officeRowModel } from '../models/office-card-model.ts'
 import { toolRowModel } from '../models/tool-call-model.ts'
 import { ToolRow } from '../components/ToolRow.tsx'
@@ -28,6 +28,7 @@ export const OfficeRow = defineComponent(
         home,
         openFile,
         resolveFilePath,
+        resolveFileHost,
         sessionId,
         inspect,
         useDisclosure,
@@ -48,10 +49,7 @@ export const OfficeRow = defineComponent(
           fileContextMenuProps: getTriggerProps(
             path === undefined
               ? undefined
-              : () => ({
-                kind: 'file',
-                value: { sessionId, path: resolveFilePath(path) },
-              }),
+              : () => toolFileTarget(sessionId, path, resolveFilePath, resolveFileHost),
           ),
           useDisclosure: useDisclosure,
           t: t,
@@ -101,6 +99,7 @@ export const OfficeRow = defineComponent(
       'useContextMenu',
       'useWorkspaces',
       'resolveFilePath',
+      'resolveFileHost',
       't',
     ],
   },

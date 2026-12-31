@@ -89,7 +89,8 @@ async function harness(config: Partial<OfficeLimits> = {}, missing?: 'remote' | 
   const [read, describeFailure] = vi.mocked(officeFace).mock.calls.at(-1)!
   return { ctx, registry, instance, injected, describeFailure, recorded, locale, removeLocale, render, rendererGeneration,
     stat, readBytes, register, removeNotice,
-    read: (signal = new AbortController().signal, path = file.path) => read({ ...file, path }, signal),
+    read: (signal = new AbortController().signal, path = file.path, hostId?: string) =>
+      read({ ...file, path, ...(hostId === undefined ? {} : { hostId }) }, signal),
     close: () => fiber.dispose(),
   }
 }
@@ -113,7 +114,10 @@ it.each(['remote', 'render', 'files'] as const)('keeps Word and PowerPoint regis
   expect(h.register).toHaveBeenCalledWith(expect.objectContaining({
     name: 'sidebar.right.tab.document', key: '@deepseek-ai/dsh-client-ui-sidebar-documentpreview-vue/office', locale: 'sidebarOffice',
   }), OfficeBody)
-  expect(h.removeNotice).toHaveBeenCalledTimes(3)
+  expect(h.register).toHaveBeenCalledWith(expect.objectContaining({
+    name: 'sidebar.right.tab.document.office.pdf.action', locale: 'sidebarPdf',
+  }), expect.anything())
+  expect(h.removeNotice).toHaveBeenCalledTimes(4)
 })
 
 it('requests a Host PDF with source identity and borrows the same binary cache result', async () => {
@@ -125,7 +129,7 @@ it('requests a Host PDF with source identity and borrows the same binary cache r
     expect(await h.read()).toBe(result)
     expect(h.stat).toHaveBeenCalledTimes(2)
     expect(h.readBytes).toHaveBeenCalledTimes(2)
-    expect(h.readBytes).toHaveBeenCalledWith(file.sessionId, file.path, { range: { offset: 0, length: 1 } }, expect.any(AbortSignal))
+    expect(h.readBytes).toHaveBeenCalledWith(file.sessionId, { path: file.path }, { range: { offset: 0, length: 1 } }, expect.any(AbortSignal))
     expect(h.render).toHaveBeenCalledOnce()
   } finally { await h.close() }
 })
@@ -297,7 +301,10 @@ it.each([undefined, 'render'] as const)('routes workbooks through Office without
     expect(h.readBytes).not.toHaveBeenCalled()
     h.readBytes.mockResolvedValueOnce({ ok: true, value: source })
     expect(await h.read(undefined, 'book.xlsx')).toEqual({ ok: true, value: source })
-    expect(h.readBytes).toHaveBeenCalledExactlyOnceWith(file.sessionId, 'book.xlsx', {}, expect.any(AbortSignal))
+    expect(h.readBytes).toHaveBeenCalledExactlyOnceWith(file.sessionId, { path: 'book.xlsx' }, {}, expect.any(AbortSignal))
+    h.readBytes.mockResolvedValueOnce({ ok: true, value: source })
+    expect(await h.read(undefined, '/repo/book.xlsx', 'build')).toEqual({ ok: true, value: source })
+    expect(h.readBytes).toHaveBeenLastCalledWith(file.sessionId, { hostId: 'build', path: '/repo/book.xlsx' }, {}, expect.any(AbortSignal))
     expect(h.render).not.toHaveBeenCalled()
     expect(h.rendererGeneration).not.toHaveBeenCalled()
     h.readBytes.mockResolvedValueOnce({ ok: true, value: source })
@@ -307,4 +314,16 @@ it.each([undefined, 'render'] as const)('routes workbooks through Office without
     h.readBytes.mockResolvedValueOnce(tooLarge)
     expect(await h.read(undefined, 'book.xlsx')).toEqual(tooLarge)
   } finally { await excel.dispose(); await h.close() }
+})
+
+it('rejects remote conversion before consulting a same-path local cache', async () => {
+  const h = await harness()
+  try {
+    const local = await h.read()
+    h.readBytes.mockClear()
+    await expect(h.read(undefined, file.path, 'build')).rejects.toThrow(en.unavailable)
+    expect(h.readBytes).not.toHaveBeenCalled()
+    expect(await h.read()).toBe(local)
+    expect(h.render).toHaveBeenCalledOnce()
+  } finally { await h.close() }
 })

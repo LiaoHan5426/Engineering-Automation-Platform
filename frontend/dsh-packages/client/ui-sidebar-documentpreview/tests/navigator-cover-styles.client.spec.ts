@@ -19,6 +19,13 @@ function declarationsOf(selector: string): string {
 
 const NAVIGATOR = "[data-slot-factory='sidebar.files.navigator']"
 
+it('lets the embedded code viewer own scrolling inside the preview column', () => {
+  const body = declarationsOf('.body:has([data-code-viewer])')
+  expect(body).toContain('display: flex')
+  expect(body).toContain('flex-direction: column')
+  expect(body).toContain('overflow: hidden')
+})
+
 describe('preview content row under a filling navigator', () => {
   it('hides the row\'s other children while the navigator reports the filled layout', () => {
     expect(declarationsOf('.content > *')).toContain('visibility: var(--navigator-covered, inherit)')

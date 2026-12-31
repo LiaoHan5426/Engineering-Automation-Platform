@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-tool-vue",
   "description": "Client Tool call-tree renderer and keyed per-tool presentation slot (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
@@ -69,6 +69,7 @@
     "@deepseek-ai/dsh-client-ui-session-vue": "workspace:*",
     "@deepseek-ai/dsh-util-values": "catalog:dsh",
     "@deepseek-ai/dsh-util-workspace-path": "catalog:dsh",
+    "@deepseek-ai/dsh-working-directory": "catalog:dsh",
     "@deepseek-ai/dsh-attachment": "catalog:dsh",
     "clsx": "catalog:",
     "@deepseek-ai/dsh-ptc-runtime": "catalog:dsh",

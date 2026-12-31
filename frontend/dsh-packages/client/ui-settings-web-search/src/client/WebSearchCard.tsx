@@ -74,6 +74,7 @@ export const WebSearchCard = defineComponent((props: WebSearchCardProps) => {
       'field': 'searchProvider',
       'onSelect': props.selectProvider,
       'providersFailed': state.providersFailed,
+      'providersRetrying': state.providersRetrying,
       'onRetry': props.retryProviders,
       'description': describe(search),
       'hint': search.kind === 'deepseek'
@@ -153,6 +154,7 @@ export const WebSearchCard = defineComponent((props: WebSearchCardProps) => {
       'field': 'fetchProvider',
       'onSelect': props.selectProvider,
       'providersFailed': state.providersFailed,
+      'providersRetrying': state.providersRetrying,
       'onRetry': props.retryProviders,
       'description': describe(fetch),
       'hint': fetch.kind === 'plugin' ? t('pluginProviderHint') : undefined,
@@ -274,6 +276,7 @@ function BillingField(props: {
 function ReadFailure(props: {
   message: string
   retry: string
+  retrying: boolean
   onRetry: () => void
 }) {
   return (h('div', {
@@ -282,6 +285,7 @@ function ReadFailure(props: {
   }, [h('span', {}, [props.message]), h(Button, {
     'variant': 'outline',
     'size': 'sm',
+    'disabled': props.retrying,
     'onClick': props.onRetry,
   }, { default: () => [props.retry] })]))
 }
@@ -306,6 +310,7 @@ function ProviderSelect(props: {
   hint: VNodeChild
   /** Whether the latest provider list read failed. */
   providersFailed: boolean
+  providersRetrying: boolean
   onRetry: WebSearchCardFace['retryProviders']
 }) {
   const { t, section } = props
@@ -331,6 +336,7 @@ function ProviderSelect(props: {
   }, [props.hint]), props.providersFailed && h(ReadFailure, {
     'message': t('providersFailed'),
     'retry': t('retry'),
+    'retrying': props.providersRetrying,
     'onRetry': props.onRetry,
   })]))
 }

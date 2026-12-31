@@ -7,7 +7,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vite-plus/test'
 import type { UserTextNode, UserTextRule, UserTextTransformContext } from '@deepseek-ai/dsh-client-ui-conversation-vue/client'
 import { UserTextRegistry } from '@deepseek-ai/dsh-client-ui-conversation-vue/src/client/conversation/user-text-registry.ts'
 import { collapseWhitespaceRule, trimWhitespaceRule } from '@deepseek-ai/dsh-client-ui-conversation-vue/src/client/user-text/whitespace-rules.ts'
-import { formatTables } from '../src/client/format-tables.ts'
+import { formatTables } from '@deepseek-ai/dsh-util-text-secrets/src/format-tables.ts'
 import { createSecretRule } from '../src/client/secret-rule.ts'
 
 // Samples are assembled at run time so the repository holds no literal in a credential format.

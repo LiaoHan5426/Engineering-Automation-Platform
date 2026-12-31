@@ -2,9 +2,15 @@ import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '
 
 /** Copy owned by the PDF renderer. */
 export const zh = {
+  viewFailedPages: '{count} 页无法显示，点击查看',
+  failedPagesTitle: '无法显示的页面',
+  failedPagesDescription: '以下页面无法渲染，其余页面仍可正常预览',
+  failedPagesCount: '{count} 页',
+  closeDetails: '关闭页面详情',
   ...zoomZh,
   title: 'PDF',
   pageImage: 'PDF 第 {page} 页',
+  pageFailed: 'PDF 第 {page} 页无法显示',
   loading: '文档渲染中...',
   rendering: '正在绘制页面…',
   failed: '无法显示 PDF：{message}',
@@ -19,9 +25,15 @@ export type PdfLocaleKey = keyof typeof zh
 
 /** English PDF-renderer dictionary. */
 export const en = {
+  viewFailedPages: 'Pages that could not be displayed: {count}. Click to view.',
+  failedPagesTitle: 'Pages that could not be displayed',
+  failedPagesDescription: 'These pages could not be rendered. Other pages remain available.',
+  failedPagesCount: 'Pages: {count}',
+  closeDetails: 'Close page details',
   ...zoomEn,
   title: 'PDF',
   pageImage: 'PDF page {page}',
+  pageFailed: 'PDF page {page} could not be displayed',
   loading: 'Rendering document...',
   rendering: 'Rendering page…',
   failed: 'Cannot display PDF: {message}',
@@ -40,9 +52,15 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'viewFailedPages': '表示できないページ: {count}。クリックして表示。',
+  'failedPagesTitle': '表示できないページ',
+  'failedPagesDescription': 'これらのページはレンダリングできませんでした。他のページは引き続き表示できます。',
+  'failedPagesCount': 'ページ: {count}',
+  'closeDetails': 'ページの詳細を閉じる',
   ...zoomJa,
   'title': 'PDF',
   'pageImage': 'PDFページ {page}',
+  'pageFailed': 'PDFページ {page} を表示できませんでした',
   'loading': 'ドキュメントをレンダリング中...',
   'rendering': 'ページをレンダリング中…',
   'failed': 'PDFを表示できません: {message}',
@@ -54,9 +72,15 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  viewFailedPages: 'Páginas que no se pudieron mostrar: {count}. Haga clic para ver.',
+  failedPagesTitle: 'Páginas que no se pudieron mostrar',
+  failedPagesDescription: 'No se pudieron renderizar estas páginas. Las demás páginas siguen disponibles.',
+  failedPagesCount: 'Páginas: {count}',
+  closeDetails: 'Cerrar detalles de páginas',
   ...zoomEs,
   title: 'PDF',
   pageImage: 'Página PDF {page}',
+  pageFailed: 'No se pudo mostrar la página PDF {page}',
   loading: 'Representando documento...',
   rendering: 'Página de renderizado...',
   failed: 'No se puede mostrar PDF: {message}',
@@ -68,9 +92,15 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  viewFailedPages: 'Pages impossibles à afficher : {count}. Cliquez pour voir.',
+  failedPagesTitle: 'Pages impossibles à afficher',
+  failedPagesDescription: "Ces pages n'ont pas pu être rendues. Les autres pages restent disponibles.",
+  failedPagesCount: 'Pages : {count}',
+  closeDetails: 'Fermer les détails des pages',
   ...zoomFr,
   title: 'PDF',
   pageImage: 'Page PDF {page}',
+  pageFailed: "Impossible d'afficher la page PDF {page}",
   loading: 'Rendu du document...',
   rendering: 'Page de rendu…',
   failed: "Impossible d'afficher le PDF : {message}",
@@ -82,9 +112,15 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  viewFailedPages: 'Seiten, die nicht angezeigt werden konnten: {count}. Klicken Sie zum Anzeigen.',
+  failedPagesTitle: 'Seiten, die nicht angezeigt werden konnten',
+  failedPagesDescription: 'Diese Seiten konnten nicht gerendert werden. Andere Seiten bleiben verfügbar.',
+  failedPagesCount: 'Seiten: {count}',
+  closeDetails: 'Seitendetails schließen',
   ...zoomDe,
   title: 'PDF',
   pageImage: 'PDF-Seite {page}',
+  pageFailed: 'PDF-Seite {page} konnte nicht angezeigt werden',
   loading: 'Dokument wird gerendert...',
   rendering: 'Rendering-Seite…',
   failed: 'PDF kann nicht angezeigt werden: {message}',
@@ -96,9 +132,15 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  viewFailedPages: 'Не удалось отобразить страниц: {count}. Нажмите, чтобы просмотреть.',
+  failedPagesTitle: 'Страницы, которые не удалось отобразить',
+  failedPagesDescription: 'Эти страницы не удалось отобразить. Остальные страницы остаются доступными.',
+  failedPagesCount: 'Страниц: {count}',
+  closeDetails: 'Закрыть сведения о страницах',
   ...zoomRu,
   title: 'PDF',
   pageImage: 'PDF-страница {page}',
+  pageFailed: 'Не удалось отобразить PDF-страницу {page}',
   loading: 'Оформление документа...',
   rendering: 'Отображение страницы…',
   failed: 'Невозможно отобразить PDF: {message}',
@@ -110,9 +152,15 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  viewFailedPages: 'Páginas que não puderam ser exibidas: {count}. Clique para visualizar.',
+  failedPagesTitle: 'Páginas que não puderam ser exibidas',
+  failedPagesDescription: 'Não foi possível renderizar estas páginas. As outras páginas continuam disponíveis.',
+  failedPagesCount: 'Páginas: {count}',
+  closeDetails: 'Fechar detalhes das páginas',
   ...zoomPt,
   title: 'PDF',
   pageImage: 'Página PDF {page}',
+  pageFailed: 'Não foi possível exibir a página PDF {page}',
   loading: 'Renderizando documento...',
   rendering: 'Página de renderização…',
   failed: 'Não é possível exibir PDF: {message}',

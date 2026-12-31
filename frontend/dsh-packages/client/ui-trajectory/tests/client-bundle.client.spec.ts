@@ -3,8 +3,8 @@
  * Real tsdown artifact shape: lib/client.js hands off through
  * window.__ModuleLoader__.load, resolves externals through the injected
  * require, returns the exports (apply + inject), and a mounted apply
- * registers the view tab into a real SlotRegistry ring. Skips when dist/ is
- * not built (`pnpm --filter @deepseek-ai/dsh-client-ui-trajectory-vue bundle`).
+ * registers the view tab into a real SlotRegistry ring. Skips only before
+ * building lib/ (`vp run --filter @deepseek-ai/dsh-client-ui-trajectory-vue stub`).
  */
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
 import { readFileSync } from "node:fs";
@@ -35,11 +35,10 @@ type Win = { __ModuleLoader__?: { load(h: Handoff): void } };
 
 function readBundle(): string | undefined {
   try {
-    // import.meta.url is http-scheme in the jsdom pool; vitest runs from the
-    // repo root, so resolve the artifact repo-relatively instead.
-    return readFileSync(resolve("packages/vue-ui/chat/ui-trajectory/lib/client.js"), "utf8");
-  } catch {
-    return undefined;
+    return readFileSync(resolve(import.meta.dirname, "../lib/client.js"), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
   }
 }
 
@@ -72,8 +71,8 @@ describe("tsdown client artifact", () => {
         await import("@deepseek-ai/dsh-client-ui-conversation-vue/client"),
       ],
       [
-        "@deepseek-ai/dsh-client-ui-primitives",
-        await import("@deepseek-ai/dsh-client-ui-primitives"),
+        "@deepseek-ai/dsh-client-ui-primitives/client",
+        await import("@deepseek-ai/dsh-client-ui-primitives/client"),
       ],
     ]);
     const exports = handoff!.factory((spec) => {
@@ -96,7 +95,7 @@ describe("tsdown client artifact", () => {
         "uiConversation",
         "locale",
         "remote",
-        "remote.toolResults",
+        "remote:toolResults",
       ]);
     },
   );
@@ -127,7 +126,7 @@ describe("tsdown client artifact", () => {
       const { events, views } = uiConversation;
       ctx.provide("connection", { api: { settings: {} }, isLoopback: false } as never);
       ctx.provide("remote", { $on: () => () => {} } as never);
-      ctx.provide("remote.toolResults", {});
+      ctx.provide("remote:toolResults", {});
       ctx.provide("configForms", {
         developerTools: { enabled: createSnapshotStore(true) },
         get: () => stubConfigForm().scope,

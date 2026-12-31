@@ -196,7 +196,7 @@ describe("Workspace header actions under the page access snapshot", () => {
             const grantedMenu = runtime.ctx.contextMenus.resolve(target);
             await grantedMenu.ready;
             expect(grantedMenu.source.getSnapshot().map((item) => item.id)).toEqual([
-                "workspace.rename/rename"
+                "workspace.edit/edit"
             ]);
             await act(() => {
                 access.replace({

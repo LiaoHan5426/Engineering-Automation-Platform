@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-settings-account-vue",
   "description": "Manage DeepSeek login and open Platform billing pages",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
@@ -33,6 +33,7 @@
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-chat-vue",
+        "@deepseek-ai/dsh-client-ui-conversation-vue",
         "@deepseek-ai/dsh-client-ui-layout-vue",
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-theme",
@@ -56,6 +57,7 @@
     "@deepseek-ai/dsh-client-product-analytics": "catalog:dsh",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-chat-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-layout-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
     "@deepseek-ai/dsh-client-ui-renderer-vue": "workspace:*",

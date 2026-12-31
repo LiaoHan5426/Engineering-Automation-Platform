@@ -92,6 +92,10 @@ const NS = 'sidebarRight'
 export const inject = ['contextMenus', 'slots', 'layout', 'locale', 'resources', 'sessions', 'uiSession', 'shortcuts', 'uiResponsive']
 
 declare module '@deepseek-ai/cordis' {
+  interface Events {
+    /** @mode bail */
+    'sidebar-right/drop-outside'(sessionId: SessionId, tabId: TabId, x: number, y: number): true | undefined
+  }
   interface Context {
     /** Right-Sidebar navigation and presentation face. */
     sidebarRight: SidebarRightController
@@ -129,7 +133,7 @@ export function apply(ctx: ClientContext): void {
   // The automatic fullscreen rule as the seats last rendered it: the frame
   // hands them its width as owner props, and every seat reports the same rule.
   let autoFullscreen = false
-  const { controller, adopt, forget, show, measure } = createSidebarRightController(
+  const { controller, adopt, forget, show, measure, recorded } = createSidebarRightController(
     tabs,
     (address, signal) => { ctx.resources.pin(address, signal) },
     {
@@ -137,6 +141,7 @@ export function apply(ctx: ClientContext): void {
       openWithFocus: (sessionId, open) => { openWithPaneFocus(document, sessionId, open) },
       closeWithFocus: (sessionId, paneId, close) => { closeWithPaneFocus(document, sessionId, paneId, close) },
     },
+    (sessionId, untilMount) => views.retain(sessionId, untilMount),
   )
   ctx.effect(() => ctx.slots.inject('contextMenu.icon', () => ctx.slots.register({
     name: 'contextMenu.icon', key: 'sidebar.close',
@@ -164,14 +169,19 @@ export function apply(ctx: ClientContext): void {
     children: { 'sidebar.right.tab.menu.item': { kind: 'list', scope: 'session' } },
     inject: () => ({ hooks: { views: views.source } }),
   }, TabMenuContent)), 'sidebar: menu extensions')
-  // The Session on screen: the selected one while the Conversation fills the
-  // main column. Both sources notify before React renders their change, so the
-  // service names the arriving Session before any component of that commit
-  // reads it, and its seat mints the Session's store in the same render.
+  // Restore the arriving Session before Vue commits its seat, without animating the switch.
   ctx.effect(() => {
+    const drawn = (name: 'rightbar' | 'rightbar.session'): boolean =>
+      ctx.slots.entries(name).length === 0 || ctx.slots.entriesOfSlot(name).length > 0
+    const present = (sessionId: SessionId | undefined): void => {
+      if (!show(sessionId)) return
+      const arriving = sessionId !== undefined && drawn('rightbar') && drawn('rightbar.session') ? recorded(sessionId) : undefined
+      if (arriving?.expanded === true) layout.openRightbar(!autoFullscreen, autoFullscreen || arriving.mode === 'fullscreen', true)
+      else layout.closeRightbar(true)
+    }
     const sync = (): void => {
       const selected = views.source.getSnapshot().find(view => view.selected)
-      show(layout.panelInfo.getSnapshot().activePanelId === null ? selected?.sessionId : undefined)
+      present(layout.panelInfo.getSnapshot().activePanelId === null ? selected?.sessionId : undefined)
     }
     const unsubscribeViews = views.source.subscribe(sync)
     const unsubscribePanel = layout.panelInfo.subscribe(sync)
@@ -179,7 +189,7 @@ export function apply(ctx: ClientContext): void {
     return () => {
       unsubscribeViews()
       unsubscribePanel()
-      show(undefined)
+      present(undefined)
     }
   }, 'ui-sidebar-right: on-screen Session')
   const disposeRegistry = ctx.reflect.provide('sidebarRightTabs', tabs)
@@ -221,11 +231,11 @@ export function apply(ctx: ClientContext): void {
       },
     }
     const injected: Omit<SidebarRightInjected, 'keyedHooks' | 'occurrence' | 'closeTab' | 'measureRoom' | 'hooks'> = {
-      syncPresentation({ shown, track, fullscreen }) {
+      syncPresentation(sessionId, { shown, track, fullscreen }) {
+        if (controller.mounted.getSnapshot() !== sessionId) return
         if (shown) layout.openRightbar(track, fullscreen)
         else layout.closeRightbar()
       },
-      reportAutoFullscreen: (value) => { autoFullscreen = value },
       splitPane: (paneId) => { controller.split(paneId) },
       toggleFullscreen: () => { const target = controller.commandTarget(); if (target !== undefined) controller.toggleFullscreen(target) },
       openTab: (kind, options) => { controller.openTab(kind, options) },
@@ -240,6 +250,7 @@ export function apply(ctx: ClientContext): void {
         inject: (): RightbarRootInjected => ({
           hooks: { views: views.source },
           mountView: reference => views.mount(reference),
+          reportAutoFullscreen: value => { autoFullscreen = value },
         }),
       }, RightbarRoot)
       yield ctx.slots.register({
@@ -256,6 +267,7 @@ export function apply(ctx: ClientContext): void {
             contextMenuTarget: ctx.contextMenus.active, shortcuts: ctx.shortcuts.catalog, tabTypes, flash: controller.flashOf(sessionId),
           },
           measureRoom: (canSplitPane) => { measure(sessionId, canSplitPane) },
+          dropOutside: (tabId, x, y) => ctx.bail('sidebar-right/drop-outside', sessionId, tabId, x, y) === true,
           closeTab: (tabId) => {
             try { controller.closeIn(sessionId, tabId) }
             catch (error) { console.error('Sidebar tab close failed:', error) }

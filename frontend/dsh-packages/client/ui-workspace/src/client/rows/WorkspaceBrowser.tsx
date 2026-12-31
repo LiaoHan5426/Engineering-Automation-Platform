@@ -46,7 +46,9 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   SessionListState,
-  SessionSearchResultItem,
+  SessionSearchArchived,
+  SessionSearchFrame,
+  SessionSearchItem,
 } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
@@ -64,6 +66,7 @@ import {
   deriveFlat,
   deriveGroups,
   deriveSearchResults,
+  matchSessionMetadata,
   orderByRecency,
   sessionSearchIndex,
   owningGroupKey,
@@ -73,9 +76,10 @@ import {
   sessionMemberIds,
   UNGROUPED_KEY,
 } from '../tree.ts'
-import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
+import { ProjectRowItem, SessionNodeItem } from './Rows.tsx'
+import { SearchResultItem } from './SearchResultItem.tsx'
 import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
-import { WorkspacePickFlow } from '../WorkspacePicker.tsx'
+import { WorkspacePickFlow, type WorkspacePickFlowHandle } from '../WorkspacePicker.tsx'
 import css from './WorkspaceBrowser.module.css'
 /**
  * Column slide length (--ds-transition-duration-slow): rail-search focus waits it out —
@@ -83,8 +87,8 @@ import css from './WorkspaceBrowser.module.css'
  */
 const EXPAND_SLIDE_MS = 300
 /** Pause between the latest keystroke and a Host content-search request. */
-const SEARCH_DEBOUNCE_MS = 250
-/** `session.search` wire bound, measured in JavaScript UTF-16 code units. */
+const SEARCH_DEBOUNCE_MS = 150
+/** `session.searchStream` wire bound, measured in JavaScript UTF-16 code units. */
 const SEARCH_QUERY_MAX_CODE_UNITS = 500
 /** Non-blank Session rows visible per Workspace while no Session raises its watermark. */
 const SESSION_WATERMARK_BASE = 5
@@ -1148,37 +1152,42 @@ const FlatList = defineComponent(
 )
 interface RemoteSearchState {
   query: string
-  status: 'idle' | 'loading' | 'ready' | 'error'
-  items: readonly SessionSearchResultItem[]
+  status: 'idle' | 'loading' | 'ready' | 'unavailable' | 'error'
+  items: readonly SessionSearchItem[]
   hasMore: boolean
+  progress?: Extract<SessionSearchFrame, { type: 'done' }>['progress']
+  complete: boolean
+}
+const ARCHIVED_SEARCH: Record<ArchivedFilter, SessionSearchArchived> = {
+  default: 'exclude',
+  show: 'include',
+  only: 'only',
 }
 const SearchResults = defineComponent(
   (
     props: Pick<
       WorkspaceBrowserProps,
-      'useSessions' | 'useSessionStatus' | 'open' | 't' | 'usePanelInfo' | 'useSessionAccess'
+      'useSessions' | 'useSessionStatus' | 'open' | 't' | 'usePanelInfo' | 'useSessionAccess' | 'renderSlot'
     > & {
+      home?: string | undefined
       workspaces: readonly WorkspaceView[]
       archivedSessionIds: readonly SessionNode['id'][]
-      /** Search matches follow the archived filter selected for the list. */
       archivedFilter: ArchivedFilter
-      /** Unarchive an archived result row in place. */
       onUnarchive: (id: SessionNode['id']) => void
       query: string
       remote: RemoteSearchState
       resultLimit: number
+      showMore: () => void
     },
   ) => {
     const panelActive = props.usePanelInfo(info => info.activePanelId !== null)
     const list = props.useSessions(s => s)
     const statuses = props.useSessionStatus(s => s)
-    const currentRemote = computed(() =>
+    const currentRemote = computed<RemoteSearchState>(() =>
       props.remote.query === props.query
         ? props.remote
-        : { query: props.query, status: 'loading' as const, items: [], hasMore: false },
+        : { query: props.query, status: 'loading' as const, items: [], hasMore: false, complete: true },
     )
-    // The Session list republishes while replies run; each republish updates the
-    // previous index so unchanged titles, labels, and ids keep their preparation.
     let previousIndex: ReturnType<typeof sessionSearchIndex> | undefined
     const index = computed(() => {
       previousIndex = sessionSearchIndex(
@@ -1190,18 +1199,9 @@ const SearchResults = defineComponent(
       )
       return previousIndex
     })
+    const local = computed(() => matchSessionMetadata(index.value, props.query))
     const results = computed(() =>
-      deriveSearchResults(
-        list.value,
-        props.workspaces,
-        props.query,
-        props.archivedSessionIds,
-        props.archivedFilter,
-        statuses.value,
-        currentRemote.value,
-        props.resultLimit,
-        index.value,
-      ),
+      deriveSearchResults(local.value, statuses.value, currentRemote.value, props.resultLimit),
     )
     const pending = computed(() => currentRemote.value.status === 'loading')
     const currentId = computed(() =>
@@ -1211,6 +1211,7 @@ const SearchResults = defineComponent(
           ?.id,
     )
     return () => {
+      const now = Date.now()
       return h('div', { class: clsx(css.treeBody, css.wide) }, [
         h('div', { class: css.list }, [
           h(
@@ -1220,11 +1221,15 @@ const SearchResults = defineComponent(
               results.value.items.map(result =>
                 h(SearchResultItem, {
                   key: result.id,
-                  result: result,
+                  result,
+                  query: props.query,
                   currentId: currentId.value,
                   onOpen: props.open,
                   onUnarchive: props.onUnarchive,
                   useSessionAccess: props.useSessionAccess,
+                  now,
+                  renderSlot: props.renderSlot,
+                  home: props.home,
                   t: props.t,
                 }),
               ),
@@ -1246,9 +1251,11 @@ const SearchResults = defineComponent(
             results.value.items.length === 0 &&
             h('div', { class: css.empty }, [props.t('search.noMatches')]),
           results.value.hasMore &&
-            h('div', { class: css.searchStatus }, [
-              props.t('search.hasMore', { n: props.resultLimit }),
-            ]),
+            h(
+              'button',
+              { type: 'button', class: css.showMore, onClick: props.showMore },
+              [props.t('search.more')],
+            ),
         ]),
       ])
     }
@@ -1261,6 +1268,8 @@ const SearchResults = defineComponent(
       'useSessionStatus',
       'usePanelInfo',
       'useSessions',
+      'renderSlot',
+      'home',
       'workspaces',
       'archivedSessionIds',
       'archivedFilter',
@@ -1268,6 +1277,7 @@ const SearchResults = defineComponent(
       'query',
       'remote',
       'resultLimit',
+      'showMore',
     ],
   },
 )
@@ -1507,6 +1517,7 @@ export const WorkspaceBrowser = defineComponent(
       status: 'idle',
       items: [],
       hasMore: false,
+      complete: true,
     })
     const searchRoot = shallowRef<HTMLDivElement | null>(null)
     const searchInput = shallowRef<HTMLInputElement | null>(null)
@@ -1520,6 +1531,23 @@ export const WorkspaceBrowser = defineComponent(
     // states; the menu anchors on this button).
     const wsPickerOpen = computed(() => shortcutState.value.addRequested)
     const wsPlusRef = shallowRef<HTMLButtonElement | null>(null)
+    const pickFlowRef = shallowRef<WorkspacePickFlowHandle | null>(null)
+    const pickFlowBusy = shallowRef(false)
+    const handlePickFlowBusyChange = (busy: boolean): void => {
+      pickFlowBusy.value = busy
+      props.setDirectoryBusy(busy)
+    }
+    const shownSearchLimit = shallowRef(props.searchResultLimit)
+    watch(
+      [() => normalizedQuery.value, () => archivedFilter.value, () => props.searchResultLimit],
+      () => {
+        shownSearchLimit.value = props.searchResultLimit
+      },
+      { immediate: true },
+    )
+    const showMoreSearchResults = () => {
+      shownSearchLimit.value += props.searchResultLimit
+    }
     const workspaceActionRequest = props.useWorkspaceActionRequest(value => value)
     const openSearchResult = (sessionId: SessionId): void => {
       if (archivedSessionIds.value.includes(sessionId)) {
@@ -1618,41 +1646,62 @@ export const WorkspaceBrowser = defineComponent(
       { immediate: true, flush: 'post' },
     )
     watch(
-      [() => normalizedQuery.value, () => props.searchSessions],
+      [() => normalizedQuery.value, () => archivedFilter.value, () => props.searchSessions],
       (_value, _previous, onCleanup) => {
         const cleanup: void | (() => void) = (() => {
-          if (normalizedQuery.value === '') {
-            remoteSearch.value = { query: '', status: 'idle', items: [], hasMore: false }
+          const q = normalizedQuery.value
+          if (q === '') {
+            remoteSearch.value = { query: '', status: 'idle', items: [], hasMore: false, complete: true }
             return
           }
           const controller = new AbortController()
           remoteSearch.value = {
-            query: normalizedQuery.value,
+            query: q,
             status: 'loading',
             items: [],
             hasMore: false,
+            complete: true,
           }
           const timer = window.setTimeout(() => {
-            props
-              .searchSessions(normalizedQuery.value, controller.signal)
-              .then((result) => {
-                if (controller.signal.aborted) return
-                remoteSearch.value = {
-                  query: normalizedQuery.value,
-                  status: 'ready',
-                  items: result.items,
-                  hasMore: result.hasMore,
+            void (async () => {
+              const items: SessionSearchItem[] = []
+              try {
+                for await (const frame of props.searchSessions(
+                  { query: q, archived: ARCHIVED_SEARCH[archivedFilter.value] },
+                  controller.signal,
+                )) {
+                  if (controller.signal.aborted) return
+                  if (frame.type === 'matches') {
+                    items.push(...frame.items)
+                    remoteSearch.value = {
+                      query: q,
+                      status: 'loading',
+                      items: [...items],
+                      hasMore: false,
+                      complete: true,
+                    }
+                  } else if (frame.type === 'done') {
+                    remoteSearch.value = {
+                      query: q,
+                      status: frame.available ? 'ready' : 'unavailable',
+                      items: [...items],
+                      hasMore: frame.hasMore,
+                      ...(frame.progress === undefined ? {} : { progress: frame.progress }),
+                      complete: frame.complete,
+                    }
+                  }
                 }
-              })
-              .catch(() => {
+              } catch {
                 if (controller.signal.aborted) return
                 remoteSearch.value = {
-                  query: normalizedQuery.value,
+                  query: q,
                   status: 'error',
                   items: [],
                   hasMore: false,
+                  complete: true,
                 }
-              })
+              }
+            })()
           }, SEARCH_DEBOUNCE_MS)
           return () => {
             window.clearTimeout(timer)
@@ -1821,6 +1870,11 @@ export const WorkspaceBrowser = defineComponent(
                     onArchivedFilterPick: props.actions.setArchivedFilter,
                     t: props.t,
                   }),
+                props.wide &&
+                  props.renderSlot('sidebar.workspaces.header.action', {
+                    busy: pickFlowBusy.value,
+                    adopt: path => pickFlowRef.value?.adopt(path) ?? Promise.resolve(false),
+                  }),
                 directoryFlowAvailable.value &&
                   h(
                     Tooltip,
@@ -1855,6 +1909,7 @@ export const WorkspaceBrowser = defineComponent(
               ],
             ),
             h(WorkspacePickFlow, {
+              ref: pickFlowRef,
               t: props.t,
               open: wsPickerOpen.value,
               anchorRef: wsPlusRef,
@@ -1864,7 +1919,7 @@ export const WorkspaceBrowser = defineComponent(
               renderDirectoryFlow: owner =>
                 props.renderSlot('sidebar.workspaces.directoryFlow', owner),
               addOnly: true,
-              onBusyChange: props.setDirectoryBusy,
+              onBusyChange: handlePickFlowBusyChange,
               side: 'right',
               onPick: (workspaceId) => {
                 props.closeAddWorkspace()
@@ -1927,6 +1982,8 @@ export const WorkspaceBrowser = defineComponent(
                   useSessionAccess: props.useSessionAccess,
                   useSessions: props.useSessions,
                   useSessionStatus: props.useSessionStatus,
+                  renderSlot: props.renderSlot,
+                  home: home.value,
                   open: openSearchResult,
                   onUnarchive: onSessionUnarchive,
                   workspaces: workspaces.value,
@@ -1934,7 +1991,8 @@ export const WorkspaceBrowser = defineComponent(
                   archivedFilter: archivedFilter.value,
                   query: normalizedQuery.value,
                   remote: remoteSearch.value,
-                  resultLimit: props.searchResultLimit,
+                  resultLimit: shownSearchLimit.value,
+                  showMore: showMoreSearchResults,
                   t: props.t,
                 })
                 : groupBy.value === 'flat'
@@ -1997,7 +2055,6 @@ export const WorkspaceBrowser = defineComponent(
             key: `${workspaceActionRequest.value.action}/${workspaceActionRequest.value.workspaceId}`,
             request: workspaceActionRequest.value,
             workspaces: workspaces.value,
-            renameWorkspace: props.renameWorkspace,
             deleteWorkspace: props.deleteWorkspace,
             settleWorkspaceAction: props.settleWorkspaceAction,
             t: props.t,
@@ -2035,7 +2092,6 @@ export const WorkspaceBrowser = defineComponent(
       'searchResultLimit',
       'requestSessionRename',
       'notifyArchivedNotOpenable',
-      'renameWorkspace',
       'deleteWorkspace',
       'insertWorkspaceBefore',
       'unarchiveSession',
@@ -2043,6 +2099,9 @@ export const WorkspaceBrowser = defineComponent(
       'useWorkspaceActionRequest',
       'useContextMenuTarget',
       'useHostInfo',
+      'useSearchRetryMs',
+      'useSearchRetryMaxMs',
+      'useHeaderActionCount',
       'useWorkspaceShortcuts',
       'useShortcuts',
       't',

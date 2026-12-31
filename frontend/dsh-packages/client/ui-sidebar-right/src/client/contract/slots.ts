@@ -27,7 +27,7 @@ import type { RightbarOwnerProps } from '@deepseek-ai/dsh-client-ui-layout-vue/c
 // The locale plugin's own merge carries the shared `common` vocabulary that the
 // lookup chain consults after this namespace misses.
 import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type { PaneId, TabId, TabRecord } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { PaneId, TabId, TabNavigation, TabOpenMode, TabRecord } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { SlotHookFactory } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TabHookContext } from '../tab-info.ts'
 import type { SidebarRightKey } from '../locales.ts'
@@ -108,7 +108,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 }
 
 /** Where a tab was last navigated to: what the `open` that created or revealed it carried. */
-export interface SidebarRightTabNavigation {
+export interface SidebarRightTabNavigation extends TabNavigation {
   /** The address opened; for a tab record this is its `contentId`. */
   readonly address: string
   /** The opener's `params` (see `contract/params.ts`); `undefined` when it gave none. */
@@ -130,6 +130,7 @@ export type SidebarRightDestination = 'sidebar' | 'float'
 
 /** Where an open from a tab lands. Without any of these it lands in the pane holding the tab at call time. */
 export interface SidebarRightTabPlacement {
+  readonly openMode?: TabOpenMode
   /** Land a new tab in this pane instead. */
   readonly paneId?: PaneId
   /** Prefer a new pane for new content; use the target pane when splitting is unavailable. */

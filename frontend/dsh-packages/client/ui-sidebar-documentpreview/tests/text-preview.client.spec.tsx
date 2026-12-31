@@ -15,7 +15,7 @@ import { contextMenuHook } from "@deepseek-ai/dsh-client-test-runtime";
  * set to. Both are the browser's job; the specs assert the body's arithmetic
  * over them.
  */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { act, cleanup, render } from "../../../test-support/client-runtime/src/vue-test.ts";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import { RemoteError } from "@deepseek-ai/dsh-client-test-runtime";
@@ -25,10 +25,11 @@ import type { OwnerOf } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { TextPreviewFixture as TextPreview } from "./fixtures.client.ts";
 import type { TextPreviewProps } from "../src/client/TextPreview.tsx";
 import { CodeBody } from "../src/client/code/CodeBody.tsx";
+import { installCodeMirrorGeometry } from "./codemirror-geometry.ts";
 import type { DocumentPreviewDefinition } from "../src/client/document/registry.ts";
 import { TextBody } from "../src/client/text/TextBody.tsx";
 import { PLAIN_BODY_ID } from "../src/client/text/index.ts";
-import { documentSlots, ABSOLUTE_PATH, ADDRESS, PATH, SESSION, TAB_ID, failure, harness, page, settle } from "./fixtures.client.ts";
+import { codeViewerFactory, documentSlots, ABSOLUTE_PATH, ADDRESS, PATH, SESSION, TAB_ID, failure, harness, page, settle } from "./fixtures.client.ts";
 const LINE_HEIGHT = 20;
 const originals = {
     offsetTop: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop"),
@@ -41,10 +42,7 @@ beforeAll(() => {
             const line = this.getAttribute("data-textpreview-line");
             if (line !== null)
                 return (Number(line) - 1) * LINE_HEIGHT;
-            if (!this.matches("[data-code-preview] pre .line"))
-                return 0;
-            const rows = this.closest("[data-code-preview]")?.querySelectorAll("pre .line") ?? [];
-            return Array.from(rows).indexOf(this) * LINE_HEIGHT;
+            return 0;
         }
     });
     Object.defineProperty(HTMLElement.prototype, "scrollTop", {
@@ -124,6 +122,7 @@ function codeProps(h: ReturnType<typeof harness>, navigation: {
     params?: unknown;
     revision: number;
 }): TextPreviewProps {
+    installCodeMirrorGeometry();
     const props = h.props(navigation);
     const definition: DocumentPreviewDefinition = {
         id: "code",
@@ -143,7 +142,7 @@ function codeProps(h: ReturnType<typeof harness>, navigation: {
         renderSlot: documentSlots((_key, owner) => vueH(CodeBody, {
             ...props,
             ...(owner as unknown as OwnerOf<"sidebar.right.tab.document">),
-            t: (key) => key
+            renderFactorySlot: codeViewerFactory
         }))
     };
 }
@@ -154,7 +153,7 @@ function body(container: HTMLElement): HTMLElement {
     return element;
 }
 function scrollport(container: HTMLElement): HTMLElement {
-    return container.querySelector<HTMLElement>("[data-code-block-content]") ?? body(container);
+    return container.querySelector<HTMLElement>(".cm-scroller") ?? body(container);
 }
 function lines(container: HTMLElement): string[] {
     return Array.from(container.querySelectorAll("[data-textpreview-line]"), (row) => row.textContent ?? "");
@@ -197,7 +196,7 @@ describe("TextPreview \u2014 pages", () => {
         const path = view.container.querySelector("[data-textpreview-path]");
         expect(path?.textContent).toBe(absolutePath);
         expect(path?.getAttribute("title")).toBe(absolutePath);
-        expect(h.read).toHaveBeenCalledWith(SESSION, PATH, 1, h.controller.signal);
+        expect(h.read).toHaveBeenCalledWith(SESSION, { path: PATH }, 1, h.controller.signal);
     });
     it("shows the requested path until Host metadata supplies its absolute path", async () => {
         const h = harness({
@@ -240,7 +239,7 @@ describe("TextPreview \u2014 pages", () => {
         await settle();
         expect(view.queryByRole("status")).toBeNull();
         expect(h.read).toHaveBeenCalledTimes(1);
-        expect(h.read).toHaveBeenCalledWith(SESSION, PATH, 1, h.controller.signal);
+        expect(h.read).toHaveBeenCalledWith(SESSION, { path: PATH }, 1, h.controller.signal);
         expect(lines(view.container)).toEqual([
             "one\n",
             "two\n",
@@ -288,7 +287,7 @@ describe("TextPreview \u2014 pages", () => {
         await settle();
         await click(view.container, "[data-textpreview-more]");
         await settle();
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 4, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 4, h.controller.signal);
         expect(lines(view.container)).toEqual([
             "a\n",
             "b\n",
@@ -350,7 +349,7 @@ describe("TextPreview \u2014 pages", () => {
         ], true));
         await click(view.container, "[data-textpreview-retry]");
         await settle();
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 1, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 1, h.controller.signal);
         expect(lines(view.container)).toEqual([
             "one\n"
         ]);
@@ -479,7 +478,7 @@ describe("TextPreview \u2014 pages", () => {
         await click(view.container, "[data-textpreview-reload-now]");
         expect(h.read).toHaveBeenCalledTimes(2);
         await settle();
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 1, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 1, h.controller.signal);
         expect(lines(view.container)).toEqual([
             "A\n",
             "B\n",
@@ -755,7 +754,7 @@ describe("TextPreview \u2014 the file's metadata", () => {
         ]);
         await click(view.container, "[data-textpreview-more]");
         await settle();
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 2, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 2, h.controller.signal);
         expect(lines(view.container)).toEqual([
             "\n"
         ]);
@@ -764,6 +763,10 @@ describe("TextPreview \u2014 the file's metadata", () => {
 });
 describe("TextPreview \u2014 navigation and view", () => {
     it("rebinds scrolling when the selected Slot body is replaced without changing the renderer id", async () => {
+        const height = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(1000);
+        onTestFinished(() => {
+            height.mockRestore();
+        });
         const h = harness({
             1: page(1, [
                 "a",
@@ -794,9 +797,14 @@ describe("TextPreview \u2014 navigation and view", () => {
         await view.rerender(vueH(TextPreview, {
             ...code
         }));
+        await waitFor(() => {
+            expect(view.container.querySelector(".cm-scroller")).not.toBeNull();
+        });
         const inner = scrollport(view.container);
         expect(inner).not.toBe(outer);
-        expect(inner.scrollTop).toBe(120);
+        await waitFor(() => {
+            expect(inner.scrollTop).toBe(120);
+        });
         await act(async () => await fireEvent.scroll(inner, {
             target: {
                 scrollTop: 240
@@ -993,13 +1001,11 @@ describe("TextPreview \u2014 navigation and view", () => {
         expect(body(view.container).scrollTop).toBe(2 * LINE_HEIGHT);
     });
     it("lands on code lines before and after syntax highlighting is ready", async () => {
-        PendingIntersectionObserver.instances = [];
-        vi.stubGlobal("IntersectionObserver", PendingIntersectionObserver);
         const h = harness({
             1: page(1, [
-                "const a = 1",
-                "const b = 2",
-                "const c = 3"
+                "# a",
+                "# b",
+                "# c"
             ], true)
         });
         const view = render(vueH(TextPreview, {
@@ -1010,44 +1016,30 @@ describe("TextPreview \u2014 navigation and view", () => {
             })
         }));
         await settle();
-        expect(view.container.querySelector("[data-code-preview] pre.shiki")).toBeNull();
-        expect(view.container.querySelectorAll("[data-code-preview] pre .line")).toHaveLength(3);
-        expect(body(view.container).scrollTop).toBe(0);
+        await waitFor(() => {
+            expect(view.container.querySelector(".cm-scroller")).not.toBeNull();
+        });
         const codeScrollport = scrollport(view.container);
-        expect(codeScrollport.scrollTop).toBe(LINE_HEIGHT);
+        expect(body(view.container).scrollTop).toBe(0);
+        const viewerMarks = () => Array.from(view.container.querySelectorAll<HTMLElement>("[data-code-viewer-mark]"));
+        expect(viewerMarks().map((mark) => mark.dataset.codeViewerMark)).toEqual(["2"]);
         expect(h.instance.getSnapshot().byTab[TAB_ID]?.revision).toBe(1);
         await act(async () => await fireEvent.scroll(body(view.container), {
             target: {
                 scrollTop: 300
             }
         }));
-        expect(h.instance.getSnapshot().byTab[TAB_ID]?.scrollTop).toBe(LINE_HEIGHT);
+        expect(h.instance.getSnapshot().byTab[TAB_ID]?.scrollTop).toBe(0);
         await act(async () => await fireEvent.scroll(codeScrollport, {
             target: {
                 scrollTop: 300
             }
         }));
         expect(h.instance.getSnapshot().byTab[TAB_ID]?.scrollTop).toBe(300);
-        const block = view.container.querySelector("[data-code-preview] .md-code-block")!;
-        await act(() => {
-            PendingIntersectionObserver.instances[0]!.intersect(block);
-        });
         await waitFor(() => {
-            expect(view.container.querySelector("[data-code-preview] pre.shiki")).not.toBeNull();
+            expect(view.container.querySelector(".cm-line span")).not.toBeNull();
         });
         expect(scrollport(view.container)).toBe(codeScrollport);
-        // The band lives in the scrollport, so the highlighted swap keeps it.
-        expect(marks(view.container).map((mark) => [
-            mark.parentElement,
-            mark.dataset.textpreviewMark,
-            mark.style.top
-        ])).toEqual([
-            [
-                codeScrollport,
-                "2",
-                `${LINE_HEIGHT}px`
-            ]
-        ]);
         await view.rerender(vueH(TextPreview, {
             ...codeProps(h, {
                 params: {
@@ -1055,10 +1047,9 @@ describe("TextPreview \u2014 navigation and view", () => {
                 }, revision: 2
             })
         }));
-        expect(codeScrollport.scrollTop).toBe(2 * LINE_HEIGHT);
-        expect(marks(view.container).map((mark) => mark.dataset.textpreviewMark)).toEqual([
-            "3"
-        ]);
+        await waitFor(() => {
+            expect(viewerMarks().map((mark) => mark.dataset.codeViewerMark)).toEqual(["3"]);
+        });
         expect(h.instance.getSnapshot().byTab[TAB_ID]?.revision).toBe(2);
     });
     it("loads until the navigated line is held, then jumps to it once and marks it", async () => {
@@ -1084,7 +1075,7 @@ describe("TextPreview \u2014 navigation and view", () => {
         // The first page does not reach line 5, so the body asks for the next on its own.
         await settle();
         expect(h.read).toHaveBeenCalledTimes(2);
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 4, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 4, h.controller.signal);
         expect(body(view.container).scrollTop).toBe(4 * LINE_HEIGHT);
         expect(target(view.container)).toBe("5");
         const [mark] = marks(view.container);
@@ -1319,7 +1310,7 @@ describe("TextPreview \u2014 header controls", () => {
         await click(view.container, "[data-textpreview-tool=\"reload\"]");
         expect(h.read).toHaveBeenCalledTimes(2);
         await settle();
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 1, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 1, h.controller.signal);
         expect(lines(view.container)).toEqual([
             "uno\n"
         ]);
@@ -1514,7 +1505,7 @@ describe("TextPreview \u2014 reading position across reloads", () => {
             reloaded.resolve(page(1, numbered(1, 10), false, "v2"));
         });
         await settle();
-        expect(h.read).toHaveBeenLastCalledWith(SESSION, PATH, 11, h.controller.signal);
+        expect(h.read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 11, h.controller.signal);
         expect(scrolled.scrollTop).toBe(300);
     });
     it("keeps the remembered offset while a shorter file holds the view at its end", async () => {

@@ -10,12 +10,13 @@ import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { createScope, scopeOf } from '@deepseek-ai/dsh-api-session-controller/client'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer-vue/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { apply, inject, InputTriggerService } from '@deepseek-ai/dsh-client-ui-input-trigger-vue/client'
+import { apply, inject } from '@deepseek-ai/dsh-client-ui-input-trigger-vue/client'
+import { InputTriggerService } from '@deepseek-ai/dsh-client-input-trigger/src/client/index.ts'
 import type { MenuViewInjected } from '@deepseek-ai/dsh-client-ui-input-trigger-vue/client'
 
 const sid = (k: string): SessionId => k as SessionId
 
-async function bench() {
+async function bench(withProvider = true) {
   const ctx = new Context()
   await ctx.plugin(SlotRegistry).await()
   const slots = ctx.get('slots') as SlotRegistry
@@ -42,10 +43,29 @@ async function bench() {
   // comes from FALLBACK_LOCALE (en): state the asserted locale explicitly.
   locale.setLocale('zh')
   ctx.provide('locale', locale)
-  return { ctx, slots, locale }
+  const provider = withProvider ? ctx.plugin(InputTriggerService) : undefined
+  await provider?.await()
+  return { ctx, slots, locale, provider }
 }
 
 describe('apply', () => {
+  it('does not install a competing trigger service when the menu loads before the provider', async () => {
+    const { ctx, slots } = await bench(false)
+    const menu = ctx.plugin({ inject: [...inject], apply })
+    await menu.await()
+    expect(ctx.get('inputTriggers')).toBeUndefined()
+    expect(slots.entries('conversation.input.overlay')).toHaveLength(0)
+    await ctx.plugin(InputTriggerService).await()
+    const service = ctx.get('inputTriggers')
+    expect(service).toBeInstanceOf(InputTriggerService)
+    const session = ctx.sessions.scope(sid('a'))!
+    const controller = service!.sessionOf(session)
+    expect(slots.entries('conversation.input.overlay')).toHaveLength(1)
+    await menu.dispose()
+    expect(ctx.get('inputTriggers')!.sessionOf(session)).toBe(controller)
+    expect(slots.entries('conversation.input.overlay')).toHaveLength(0)
+  })
+
   it('declares the sessions and locale dependencies (scope tree + localized menu copy)', () => {
     expect(inject).toEqual(['sessions', 'locale'])
   })
@@ -103,13 +123,15 @@ describe('apply', () => {
   })
 
   it('fiber teardown removes the overlay entry', async () => {
-    const { ctx, slots } = await bench()
+    const { ctx, slots, provider } = await bench()
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
     expect(slots.entries('conversation.input.overlay')).toHaveLength(1)
 
     await fiber.dispose()
     expect(slots.entries('conversation.input.overlay')).toHaveLength(0)
+    expect(ctx.get('inputTriggers')).toBeInstanceOf(InputTriggerService)
+    await provider!.dispose()
     expect(ctx.get('inputTriggers')).toBeUndefined()
   })
 })

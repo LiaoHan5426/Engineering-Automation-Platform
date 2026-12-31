@@ -2,7 +2,7 @@
 import { defineComponent, h, ref, watch, type DefineComponent, type PropType } from 'vue'
 import clsx from 'clsx'
 import type { DockIntents } from '../contract/adapter.ts'
-import type { LayoutState, PaneId, PaneNode, TabId, TabRecord } from '../contract/types.ts'
+import type { LayoutState, PaneId, PaneNode, TabId, TabNavigation, TabRecord } from '../contract/types.ts'
 import { findTabPane, floatRect, getNode, getPane } from '../engine/tree.ts'
 import type { SizePreview } from './PaneTree.ts'
 import type { PaneCallbacks } from './render.ts'
@@ -12,6 +12,7 @@ import { PaneDropHints, TabPanel, TabStrip } from './TabPanel.ts'
 import css from './dockkit.module.css'
 
 export interface TabRetention {
+  readonly useTabNavigation?: ((id: TabId) => { readonly value: TabNavigation | undefined }) | undefined
   readonly keepMounted?: ((tab: TabRecord) => boolean) | undefined
   readonly active?: boolean | undefined
 }
@@ -22,6 +23,8 @@ interface LayoutProps extends TabRetention {
   readonly preview: SizePreview | undefined
   readonly intents: DockIntents
 }
+
+const navigationProp = { type: Function as PropType<TabRetention['useTabNavigation']>, default: undefined }
 
 const TabHost = defineComponent({
   name: 'TabHost',
@@ -36,11 +39,15 @@ const TabHost = defineComponent({
     getFocusRequest: { type: Function as PropType<() => { readonly tabId: TabId; readonly origin: Element | null } | undefined>, required: true },
     clearFocusRequest: { type: Function as PropType<() => void>, required: true },
     offsets: { type: Object as PropType<Map<PaneId, number>>, required: true },
+    useTabNavigation: navigationProp,
     keepMounted: { type: Function as PropType<((tab: TabRecord) => boolean) | undefined>, default: undefined },
     active: { type: Boolean, default: true },
   },
   setup(props) {
     const visited = ref(false)
+    // TabHost is keyed by tab id; subscribe once for its entire lifetime.
+    const navigation = props.useTabNavigation?.(props.tab.id)
+    let shownRevision: number | undefined
     const host = ref<HTMLElement | null>(null)
     const body = ref<HTMLDivElement | null>(null)
 
@@ -53,7 +60,6 @@ const TabHost = defineComponent({
     watch(
       () => [isVisible(), props.tab.id, host.value] as const,
       ([visible, tabId, section]) => {
-        if (visible && !visited.value) visited.value = true
         if (section === null) return
         section.inert = !visible
         const focused = document.activeElement
@@ -91,7 +97,10 @@ const TabHost = defineComponent({
       const selected = floating || pane.activeTabId === tab.id
       const visible = isVisible()
       const retained = props.keepMounted?.(tab) ?? false
-      if (visible && !visited.value) visited.value = true
+      const current = navigation?.value
+      const eager = current?.openMode === 'background-eager' && current.revision !== shownRevision
+      if (visible && eager) shownRevision = current.revision
+      if ((visible || eager) && !visited.value) visited.value = true
 
       const activePreview = floats.preview.value
       const lifted = floating && activePreview?.paneId === pane.id ? activePreview.rect : undefined
@@ -144,7 +153,7 @@ const TabHost = defineComponent({
             class: clsx(css.tabHostBody, floating ? css.floatBody : css.paneBody),
             'data-dockkit-pane-body': floating ? undefined : '',
           }, [
-            visited.value && (retained || (props.active && selected))
+            eager || (visited.value && (retained || (props.active && selected)))
               ? h(TabBody, { tab, renderTab: callbacks.renderTab })
               : null,
             !floating ? h(PaneDropHints, { pane, callbacks }) : null,
@@ -170,6 +179,7 @@ export const TabLayout: DefineComponent<LayoutProps> = defineComponent({
     preview: { type: Object as PropType<SizePreview | undefined>, default: undefined },
     intents: { type: Object as PropType<DockIntents>, required: true },
     keepMounted: { type: Function as PropType<((tab: TabRecord) => boolean) | undefined>, default: undefined },
+    useTabNavigation: navigationProp,
     active: { type: Boolean, default: true },
   },
   setup(props) {
@@ -216,6 +226,7 @@ export const TabLayout: DefineComponent<LayoutProps> = defineComponent({
             clearFocusRequest: () => { focusRequest = undefined },
             offsets,
             keepMounted: props.keepMounted,
+            useTabNavigation: props.useTabNavigation,
             active: props.active,
           })
         }),

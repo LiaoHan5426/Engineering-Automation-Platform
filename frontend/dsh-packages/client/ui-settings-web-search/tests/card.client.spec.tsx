@@ -84,6 +84,7 @@ function shipped(): WebSearchCardState {
     ...settled,
     selectionBlocked: false,
     providersFailed: false,
+    providersRetrying: false,
     search: {
       selected: "deepseek-search-api",
       options: SEARCH_OPTIONS,
@@ -616,6 +617,15 @@ describe("WebSearchCard", () => {
       await nextTick();
     }
     expect(actions.selectProvider).toHaveBeenCalledTimes(1);
+  });
+  it("disables both provider retries while the shared list reloads", () => {
+    const { actions } = renderPage({ ...shipped(), providersFailed: true, providersRetrying: true });
+    for (const name of [en.searchSection, en.fetchSection]) {
+      const button = region(name).getByRole("button", { name: en.retry }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+      button.click();
+    }
+    expect(actions.retryProviders).not.toHaveBeenCalled();
   });
   it("reports a failed provider list read in each section and retries it", async () => {
     const { actions } = renderPage({ ...shipped(), providersFailed: true });

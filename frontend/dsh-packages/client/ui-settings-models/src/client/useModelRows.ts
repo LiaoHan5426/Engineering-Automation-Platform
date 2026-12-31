@@ -34,9 +34,13 @@ interface ModelRows {
   reset: () => void
 }
 
+function unnamed(model: DeepSeekModelDraft | undefined): boolean {
+  return typeof model?.id !== 'string' || model.id.trim().length === 0
+}
+
 /** One editor-local identity; editing a model ID never replaces its controls. */
-function createRow(key: number): RowState {
-  return { key, expanded: false, editing: new Map() }
+function createRow(key: number, expanded = false): RowState {
+  return { key, expanded, editing: new Map() }
 }
 
 /**
@@ -58,9 +62,10 @@ export function useModelRows(
   watch(
     () => toValue(models).length,
     (length) => {
+      const current = toValue(models)
       stored.value = Array.from(
         { length },
-        (_, index) => stored.value[index] ?? createRow(nextKey++),
+        (_, index) => stored.value[index] ?? createRow(nextKey++, unnamed(current[index])),
       )
     },
     { flush: 'sync' },

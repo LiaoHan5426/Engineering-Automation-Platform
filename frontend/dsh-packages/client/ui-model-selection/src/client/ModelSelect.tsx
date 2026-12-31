@@ -76,7 +76,7 @@ import type {
 } from './slots.ts'
 import css from './ModelSelect.module.css'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
-import { orderModelProviders } from './provider-order.ts'
+import { pickerGroups } from './provider-order.ts'
 /** Which pane the dropdown shows: the root menu, one drilled-in list, or a plugin-owned detail pane. */
 type Pane =
   | {
@@ -178,11 +178,11 @@ export const ModelSelect = defineComponent(
     }
     const accountProviderName = computed(() => props.t('provider.account'))
     const groups = computed(() =>
-      orderModelProviders(state.value.groups).map(group => ({
+      pickerGroups(state.value.groups, accountProviderName.value).map(group => ({
         ...group,
         provider: {
           id: group.id,
-          name: group.id === 'deepseek-account' ? accountProviderName.value : group.name,
+          name: group.name,
         },
       })),
     )

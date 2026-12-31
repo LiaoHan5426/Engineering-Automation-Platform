@@ -2,7 +2,7 @@
  * Display forms of credential ranges. Every mark comes from a slice of a shared
  * string, so a one-line mask is one slice and a multi-line mask one slice per line.
  */
-import { ADDRESS, PREFIXED } from './credential-formats.ts'
+import type { CredentialKind } from '@deepseek-ai/dsh-util-text-secrets'
 
 /** Character that replaces each hidden credential character in `masked`. */
 export const MASK = '*'
@@ -27,9 +27,9 @@ export class CredentialMasks {
    * @param end - offset after the range.
    * @returns the mask; line breaks stay in place, one mark per code point.
    */
-  masked(text: string, kind: number, plain: boolean, start: number, end: number): string {
-    if (kind === ADDRESS) return this.range(text, start, end)
-    if (kind === PREFIXED) {
+  masked(text: string, kind: CredentialKind, plain: boolean, start: number, end: number): string {
+    if (kind === 'address-password') return this.range(text, start, end)
+    if (kind === 'prefixed-key') {
       const prefix = text.slice(start, start + VISIBLE_PREFIX)
       return prefix + (plain ? this.marks(end - start - VISIBLE_PREFIX) : this.range(text, start + VISIBLE_PREFIX, end))
     }

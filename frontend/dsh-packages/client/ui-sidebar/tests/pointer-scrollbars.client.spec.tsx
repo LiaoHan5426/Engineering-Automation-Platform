@@ -2,10 +2,8 @@
 import { h as vueH, shallowRef } from "vue";
 import { contextMenuHook, responsiveHooks, themeHooks } from "@deepseek-ai/dsh-client-test-runtime";
 /**
- * Pointer-revealed scrollbars, the shell's half: which class state the column
- * carries as the pointer crosses it. The stylesheet rule that state drives is
- * asserted in scrollbar-quiet-styles.spec.ts (node environment — a jsdom spec
- * has no file: module URL to read the sheet through).
+ * The column tracks the pointer and updates the bound workspace list.
+ * The workspace package tests the corresponding CSS transitions.
  */
 import type { GlobalStandardProps, SnapshotSelectorHook } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -70,9 +68,10 @@ function mountColumn(): {
         trackEntryClick: vi.fn(),
         t: t,
         renderFactorySlot: () => null,
-        renderSlot: ((_key: string, owner: SidebarSectionOwnerProps) => vueH("div", {
-            "data-testid": "region", "data-wide": owner.wide
-        }, [])) as SidebarRootComponentProps["renderSlot"]
+        renderSlot: ((key: string, owner: SidebarSectionOwnerProps, options: { hookContext: { useSectionScroller(): { value: { bindScrollerRef(node: HTMLElement | null): void } } } }) => key !== 'sidebar.workspaces' ? null : vueH('div', {
+            'data-testid': 'region', 'data-wide': owner.wide,
+            ref: (node) => options.hookContext.useSectionScroller().value.bindScrollerRef(node instanceof HTMLElement ? node : null),
+        })) as SidebarRootComponentProps["renderSlot"]
     }, {
         default: () => []
     }));
@@ -94,21 +93,8 @@ function mountColumn(): {
             toJSON: () => ({})
         })
     });
-    // CSS-module locals are hashed in this bench, so the state is read as a
-    // substring of the class list rather than as an exact local name.
-    return {
-        column, quiet: () => [
-            ...column.classList
-        ].some((name) => name.includes("quietBars"))
-    };
+    return { column, quiet: () => view.getByTestId('region').hasAttribute('data-sidebar-scrollbar-quiet') };
 }
-/**
- * Cross the pointer into or out of the column. React synthesizes
- * `pointerenter`/`pointerleave` from `pointerover`/`pointerout`, so the raw
- * enter and leave events it does not listen to would assert nothing.
- * @param column - the sidebar column element.
- * @param direction - `in` to enter the column, `out` to leave it.
- */
 async function movePointer(column: HTMLElement, direction: "in" | "out") {
     const outside = document.body;
     if (direction === "in")

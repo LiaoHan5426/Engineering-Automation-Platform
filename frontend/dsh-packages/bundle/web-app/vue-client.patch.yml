@@ -30,6 +30,8 @@
   disabled: true
 - id: ui-chat
   disabled: true
+- id: ui-code-viewer
+  disabled: true
 - id: ui-commands
   disabled: true
 - id: ui-connector-account
@@ -120,8 +122,6 @@
   disabled: true
 - id: ui-user-questions
   disabled: true
-- id: ui-workflow-run
-  disabled: true
 - id: ui-workspace
   disabled: true
 - insert:
@@ -139,8 +139,6 @@
       name: "@deepseek-ai/dsh-client-ui-entry-customization-vue"
     - id: message-quotes-vue
       name: "@deepseek-ai/dsh-message-quotes-vue"
-    - id: session-delete-vue
-      name: "@deepseek-ai/dsh-session-delete-vue"
     - id: session-log-download-vue
       name: "@deepseek-ai/dsh-session-log-export-vue"
     - id: ui-account-notifications-vue
@@ -157,6 +155,8 @@
       name: "@deepseek-ai/dsh-client-ui-brand-official-vue"
     - id: ui-chat-vue
       name: "@deepseek-ai/dsh-client-ui-chat-vue"
+    - id: ui-code-viewer-vue
+      name: "@deepseek-ai/dsh-client-ui-code-viewer-vue"
     - id: ui-commands-vue
       name: "@deepseek-ai/dsh-client-ui-commands-vue"
     - id: ui-connector-account-vue
@@ -248,7 +248,5 @@
       name: "@deepseek-ai/dsh-client-ui-trajectory-vue"
     - id: ui-user-questions-vue
       name: "@deepseek-ai/dsh-client-ui-user-questions-vue"
-    - id: ui-workflow-run-vue
-      name: "@deepseek-ai/dsh-client-ui-workflow-run-vue"
     - id: ui-workspace-vue
       name: "@deepseek-ai/dsh-client-ui-workspace-vue"

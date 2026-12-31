@@ -57,6 +57,7 @@ export const ReadRow = defineComponent(
       'useContextMenu',
       'useWorkspaces',
       'resolveFilePath',
+      'resolveFileHost',
       't',
     ],
   },

@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue'
-import { toolFileInject, type ToolFileInjected } from '../file-menu.ts'
+import { toolFileTarget, toolFileInject, type ToolFileInjected } from '../file-menu.ts'
 import type { Context } from '@deepseek-ai/cordis'
 import { IconEditOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -45,6 +45,7 @@ export const FileMutationRow = defineComponent(
         openFile,
         sessionId,
         resolveFilePath,
+        resolveFileHost,
         inspect,
         useDisclosure,
         t,
@@ -61,10 +62,7 @@ export const FileMutationRow = defineComponent(
           fileContextMenuProps: getTriggerProps(
             path === undefined
               ? undefined
-              : () => ({
-                kind: 'file',
-                value: { sessionId, path: resolveFilePath(path) },
-              }),
+              : () => toolFileTarget(sessionId, path, resolveFilePath, resolveFileHost),
           ),
           useDisclosure: useDisclosure,
           t: t,
@@ -81,10 +79,7 @@ export const FileMutationRow = defineComponent(
           filePath: model.filePath,
           fileTargets: model.fileTargets,
           fileTargetContextMenuProps: target =>
-            getTriggerProps(() => ({
-              kind: 'file',
-              value: { sessionId, path: resolveFilePath(target) },
-            })),
+            getTriggerProps(() => toolFileTarget(sessionId, target, resolveFilePath, resolveFileHost)),
           onOpenFile: openFile,
           inspect: inspect,
         },
@@ -121,6 +116,7 @@ export const FileMutationRow = defineComponent(
       'useContextMenu',
       'useWorkspaces',
       'resolveFilePath',
+      'resolveFileHost',
       't',
     ],
   },

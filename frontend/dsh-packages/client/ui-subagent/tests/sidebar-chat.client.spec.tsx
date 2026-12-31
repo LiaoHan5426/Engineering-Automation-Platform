@@ -412,7 +412,7 @@ describe("Sidebar chat components", () => {
       );
       expect(renderFactorySlot).toHaveBeenCalledWith(
         "conversation.content",
-        { variant: "embedded", ...expected },
+        { variant: "embedded", onWorkspaceSelected: expect.any(Function), ...expected },
         { slots: { views: FixedChatConversationView } },
       );
     },

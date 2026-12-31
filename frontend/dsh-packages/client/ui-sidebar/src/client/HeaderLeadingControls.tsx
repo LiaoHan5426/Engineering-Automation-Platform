@@ -1,4 +1,4 @@
-import { defineComponent, h, type ShallowRef } from 'vue'
+import { defineComponent, h, computed, unref } from 'vue'
 /** Window-chrome controls for the fully hidden sidebar (frame shell.leading seat). */
 import { IconNewChatOutlineRegular, IconPanelLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -17,7 +17,8 @@ export type HeaderLeadingControlsProps = PropsRuntime<'shell.leading'> & InjectF
  */
 export const HeaderLeadingControls = defineComponent((props: HeaderLeadingControlsProps) => {
   // A page whose access snapshot excludes starting a Session keeps only the sidebar toggle here.
-  const canStartSession = props.useRemoteAccess('session/create') as unknown as Readonly<ShallowRef<boolean>>
+  const rawCanStartSession = props.useRemoteAccess('session/create')
+  const canStartSession = computed(() => Boolean(unref(rawCanStartSession)))
   const desktop = document.documentElement.hasAttribute('data-platform')
   const shortcut = props.useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
   const newShortcut = props.useShortcuts(rows => rows.find(row => row.id === 'session.new'))

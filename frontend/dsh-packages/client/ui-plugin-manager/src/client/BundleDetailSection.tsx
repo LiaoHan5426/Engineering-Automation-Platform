@@ -47,6 +47,28 @@ export interface BundleDetailSectionProps {
     fromNpm: boolean,
   ) => string | undefined
 }
+export interface BundleDocumentImage {
+  readonly src: string
+  readonly alt: string
+}
+export function bundleDocumentImage(props: BundleDetailSectionProps): BundleDocumentImage | undefined {
+  const state = props.details[bundleDetailKey(props.name, props.version, props.language)]
+  if (state?.status !== 'ready' || state.detail.status !== 'found') return undefined
+  const text = state.detail.markdown.trim()
+  const match = /^!\[[^\]]*\]\(([^\s)]+)\)\s*$/u.exec(text)
+  if (match?.[1] === undefined) return undefined
+  const src = props.image(props.name, state.detail.path, match[1], props.fromNpm)
+  return src === undefined ? undefined : { src, alt: text.slice(2, text.indexOf('](')) }
+}
+export function bundleDocumentHasOverview(props: BundleDetailSectionProps, hasHeroPreview: boolean): boolean {
+  const state = props.details[bundleDetailKey(props.name, props.version, props.language)]
+  if (state === undefined) return false
+  if (state.status === 'loading') return state.retrying === true
+  if (state.status === 'error') return true
+  if (state.detail.status !== 'found') return false
+  if (hasHeroPreview && bundleDocumentImage(props) !== undefined) return false
+  return state.detail.markdown.trim().length > 0
+}
 /**
  * Read and render a bundle's detail document in the active language; relative images load from the Host beside it.
  * @param props - the bundle, the language, the reads, and the page's callbacks.

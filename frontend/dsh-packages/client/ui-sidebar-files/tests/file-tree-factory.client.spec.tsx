@@ -118,7 +118,11 @@ it("composes independent local accessories and preserves their state across inpu
     const sibling = view.container.querySelector(
       `[data-case="${variant}"] [data-files-path] button`,
     )?.nextElementSibling;
-    expect(sibling?.childElementCount).toBe(0);
+    const leafCount =
+      variant === "default"
+        ? sibling?.childElementCount
+        : (sibling?.firstElementChild?.childElementCount ?? 0);
+    expect(leafCount).toBe(0);
     expect(sibling?.textContent).toBe("");
   }
   input = { ...input, entries: [{ path: "pr/a", name: "renamed" }] };

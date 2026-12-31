@@ -8,7 +8,7 @@ import type { DirectoryListing } from '@deepseek-ai/dsh-api-remotes/client'
 import type { Translate } from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: the owner contract of the directory-flow holes.
 import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace-vue/client'
-import { DirectoryBrowser } from './DirectoryBrowser.tsx'
+import { DirectoryBrowser, type DirectoryBrowserListing } from './DirectoryBrowser.tsx'
 
 /** Injected face: the browse wire calls and copy the dialog drives (bound in apply's closure). */
 export interface BrowseFlowInjected {
@@ -57,9 +57,10 @@ export const BrowseDirectoryFlow = defineComponent(
 )
 
 export interface DirectoryBrowserDialogProps {
+  readonly title?: string | undefined
   readonly open: boolean
   readonly busy: boolean
-  readonly listDirectory: (path?: string, signal?: AbortSignal) => Promise<DirectoryListing>
+  readonly listDirectory: (path?: string, signal?: AbortSignal) => Promise<DirectoryBrowserListing>
   readonly createDirectory?: ((path: string, name: string) => Promise<string>) | undefined
   readonly onOpen: (path: string) => void
   readonly onClose: () => void
@@ -74,6 +75,7 @@ export const DirectoryBrowserDialog = defineComponent(
     return h(DirectoryBrowser, {
       open: props.open,
       busy: props.busy,
+      title: props.title,
       listDirectory: props.listDirectory,
       createDirectory: props.createDirectory,
       t: props.t,
@@ -82,7 +84,7 @@ export const DirectoryBrowserDialog = defineComponent(
     })
   },
   {
-    props: ['open', 'busy', 'listDirectory', 'createDirectory', 't', 'onOpen', 'onClose'],
+    props: ['open', 'busy', 'title', 'listDirectory', 'createDirectory', 't', 'onOpen', 'onClose'],
     inheritAttrs: false,
   },
 )

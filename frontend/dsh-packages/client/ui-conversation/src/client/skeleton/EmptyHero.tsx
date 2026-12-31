@@ -1,4 +1,4 @@
-import { defineComponent, computed, shallowRef, h, type Ref, type VNodeChild } from 'vue'
+import { defineComponent, computed, shallowRef, h, useId, type Ref, type VNodeChild } from 'vue'
 import {
   FISH_LOGO_PATH,
   FISH_LOGO_VIEWBOX,
@@ -35,16 +35,22 @@ export function workspaceLabel(cwd: string): string {
 export function WorkspaceChip({
   buttonRef,
   label,
+  renderSlot,
+  marked = false,
   menuOpen = false,
   onClick,
   t,
 }: {
   buttonRef?: Ref<HTMLButtonElement | null>
   label?: string | undefined
+  renderSlot?: ConversationContentProps['renderSlot']
+  marked?: boolean
   menuOpen?: boolean
   onClick?: () => void
   t: HeroTranslate
 }) {
+  const id = useId()
+  const markId = `${id}-mark`
   return h(
     'button',
     {
@@ -52,11 +58,15 @@ export function WorkspaceChip({
       type: 'button',
       class: css.workspace,
       'aria-label': t('hero.chooseWorkspace'),
+      ...(marked ? { id, 'aria-labelledby': `${markId} ${id}` } : {}),
       'aria-haspopup': 'menu',
       'aria-expanded': menuOpen,
       onClick: onClick,
     },
     [
+      marked && renderSlot !== undefined
+        ? h('span', { id: markId, class: css.workspaceMarks }, [renderSlot('conversation.hero.workspace.mark', {})])
+        : null,
       label === undefined
         ? h(IconFolderCloseRegular, {
           className: css.folder ?? '',
@@ -84,8 +94,12 @@ export function WorkspaceChip({
 export interface HeroShellProps {
   /** The owner's locale seat, passed down as a plain prop. */
   t: HeroTranslate
-  /** Authorized renderer for the hero brand-mark slot. */
+  /** Authorized renderer for the hero brand-mark and headline slots. */
   renderSlot: ConversationContentProps['renderSlot']
+  /** Text shown instead of the default headline and preview badge. */
+  headline?: string | undefined
+  /** True for the standalone, non-embedded home. */
+  standalone?: boolean
   /** Overlay content after the stack (modals). */
   children?: VNodeChild
 }
@@ -219,14 +233,19 @@ export const HeroShell = defineComponent(
                       class: css.titleGroup,
                     },
                     [
-                      h('span', null, [t.value('hero.headline')]),
-                      h(
-                        'span',
-                        {
-                          class: css.previewBadge,
-                        },
-                        [t.value('hero.preview')],
-                      ),
+                      props.headline !== undefined
+                        ? h('span', null, [props.headline])
+                        : props.standalone
+                          ? renderSlot.value('conversation.hero.headline', {}, { children: h('span', null, [t.value('hero.headline')]) })
+                          : h('span', null, [t.value('hero.headline')]),
+                      props.headline === undefined &&
+                        h(
+                          'span',
+                          {
+                            class: css.previewBadge,
+                          },
+                          [t.value('hero.preview')],
+                        ),
                     ],
                   ),
                 ],
@@ -241,7 +260,7 @@ export const HeroShell = defineComponent(
       )
   },
   {
-    props: ['t', 'renderSlot', 'children'],
+    props: ['t', 'renderSlot', 'headline', 'standalone', 'children'],
     inheritAttrs: false,
   },
 )

@@ -164,7 +164,7 @@ async function bench(
     }
   }
   const remote = new RemoteService(ctx);
-  ctx.provide("remote.goals", {
+  ctx.provide("remote:goals", {
     get get() {
       return activeGoals?.get;
     },

@@ -294,7 +294,7 @@ describe("FilesBody", () => {
     await act(() => {});
     expect(script.list).not.toHaveBeenCalled();
     await act(() => script.watches.ready(ROOT));
-    expect(script.list).toHaveBeenCalledWith(SESSION, ROOT, expect.any(AbortSignal));
+    expect(script.list).toHaveBeenCalledWith(SESSION, { path: ROOT }, expect.any(AbortSignal));
     expect(view.container.querySelector('[data-files-row="loading"]')).not.toBeNull();
     await act(() => script.settle({ ok: true, value: ROOT_LEVEL }));
     expect(
@@ -418,7 +418,7 @@ describe("FilesBody", () => {
     });
     expect(script.list).toHaveBeenCalledTimes(1);
     const childStream = await act(() => script.watches.ready(`${ROOT}/src`));
-    expect(script.list).toHaveBeenLastCalledWith(SESSION, `${ROOT}/src`, expect.any(AbortSignal));
+    expect(script.list).toHaveBeenLastCalledWith(SESSION, { path: `${ROOT}/src` }, expect.any(AbortSignal));
     expect(dir.getAttribute("aria-expanded")).toBe("true");
     await act(() =>
       script.settle({
@@ -592,8 +592,8 @@ describe("FilesBody", () => {
           });
         else tabActions.bindCommands.mock.calls.at(-1)![0].refresh!();
       });
-      expect(script.list.mock.calls.slice(2).map((call) => call[1])).toEqual([ROOT]);
-      expect(script.list).toHaveBeenLastCalledWith(SESSION, ROOT, rootStream.signal);
+      expect(script.list.mock.calls.slice(2).map((call) => call[1])).toEqual([{ path: ROOT }]);
+      expect(script.list).toHaveBeenLastCalledWith(SESSION, { path: ROOT }, rootStream.signal);
       // A level listed again keeps its entries, marked as refreshing.
       expect(instance.getSnapshot().byPane[PANE]!.tree!.levels).toEqual({
         ...cached.levels,
@@ -604,7 +604,7 @@ describe("FilesBody", () => {
         await script.settle({ ok: true, value: ROOT_LEVEL });
         await script.waitForList(3);
       });
-      expect(script.list.mock.calls.slice(2).map((call) => call[1])).toEqual([ROOT, child]);
+      expect(script.list.mock.calls.slice(2).map((call) => call[1])).toEqual([{ path: ROOT }, { path: child }]);
       expect(instance.getSnapshot().byPane[PANE]!.tree!.levels).toEqual({
         ...cached.levels,
         [child]: { ...cached.levels[child], refreshing: true },

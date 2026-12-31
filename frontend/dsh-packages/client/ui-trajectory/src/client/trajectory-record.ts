@@ -1,7 +1,7 @@
 /** Shared trajectory record data and formatting contracts. */
 
 import type { HTMLAttributes } from 'vue'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
 import type { ConversationPromptSnapshot } from '@deepseek-ai/dsh-client-ui-conversation-vue/client'
 import type { TrajectoryTranslate } from './locales.ts'
 

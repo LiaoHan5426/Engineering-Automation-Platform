@@ -4,7 +4,6 @@ import {
   DisclosureRow,
   IconAgentsOutlineRegular,
   IconApiOutlineRegular,
-  IconBranchOutlineRegular,
   IconBrowseOutlineRegular,
   IconChecklistOutlineRegular,
   IconClockOutlineRegular,
@@ -48,7 +47,6 @@ const ACTIVITY_ICONS: Record<SubCallActivity, () => VNodeChild> = {
   skills: () => h(IconSkillOutlineRegular, { size: 14 }),
   deliverables: () => h(IconDeliverDocRegular, { size: 14 }),
   plugins: () => h(IconCordisPluginOutlineRegular, { size: 14 }),
-  workflows: () => h(IconBranchOutlineRegular, { size: 14 }),
 }
 
 export const ProgramCallRow = defineComponent({

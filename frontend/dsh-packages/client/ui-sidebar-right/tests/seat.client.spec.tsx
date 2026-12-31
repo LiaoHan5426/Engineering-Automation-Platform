@@ -326,6 +326,66 @@ async function mountSeat(viewportWidth = 1440, canShow = true, entryCount = 0, o
         openerView: () => openerView!
     };
 }
+it('offers an outside drop to the session destination before falling back to a float', async () => {
+    const h = await mountSeat();
+    await act(() => { h.controller.openTab('guide'); });
+    const tab = h.controller.active()!;
+    const drop = () => act(() => {
+        const chip = element(h.view.container, `[data-dockkit-tab="${tab.id}"]`);
+        const pointer = (type: string, x: number, y: number) => Object.assign(
+            new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }), { pointerId: 7 });
+        chip.dispatchEvent(pointer('pointerdown', 1, 1));
+        window.dispatchEvent(pointer('pointermove', 1800, 800));
+        window.dispatchEvent(pointer('pointerup', 2000, 900));
+    });
+    const accept = vi.fn(() => true as const);
+    const dispose = h.runtime.ctx.on('sidebar-right/drop-outside', accept);
+    await drop();
+    expect(accept).toHaveBeenCalledExactlyOnceWith(SESSION, tab.id, 2000, 900);
+    expect(h.layout().floats).toHaveLength(0);
+    dispose();
+    await drop();
+    expect(accept).toHaveBeenCalledOnce();
+    expect(h.layout().floats.some(id => getPane(h.layout(), id).tabs.includes(tab.id))).toBe(true);
+});
+it('releases an unretained body after display and mounts again for a new eager revision', async () => {
+    const h = await mountSeat();
+    await act(async () => {
+        h.runtime.ctx.sidebarRightTabs.register({ id: 'test/temporary', kind: 'temporary', title: () => 'Temporary' });
+        h.runtime.slots.register({ name: 'sidebar.right.pane.tab', key: 'test/temporary' }, () => vueH('input', { 'data-temporary-body': '' }));
+    });
+    const body = () => document.querySelector('[data-temporary-body]');
+    await act(() => { h.controller.openTab('guide'); });
+    for (let revision = 0; revision < 2; revision++) {
+        await act(() => { h.controller.openTab('temporary', {openMode:'background-eager'}); });
+        const mounted = body();
+        expect(mounted).not.toBeNull();
+        const tab = h.controller.tabsIn(SESSION).find(item => item.kind === 'temporary')!;
+        await act(() => { h.actions.focusTab(SESSION, tab.id); });
+        expect(body()).toBe(mounted);
+        await act(() => { h.controller.openTab('guide'); });
+        expect(body()).toBeNull();
+    }
+});
+it('mounts a lazy tab only on eager reuse and reveals the same body', async () => {
+    const h = await mountSeat();
+    await act(async () => {
+        h.runtime.ctx.sidebarRightTabs.register({ id: 'test/eager', kind: 'eager', keepMounted: true, title: () => 'Eager' });
+        h.runtime.slots.register({ name: 'sidebar.right.pane.tab', key: 'test/eager' }, () => vueH('input', { 'data-eager-body': '' }));
+    });
+    const body = () => document.querySelector('[data-eager-body]');
+    await act(() => { h.controller.openTab('guide'); });
+    const foreground = h.controller.active()!.id;
+    await act(() => { h.controller.openTab('eager', {openMode:'background-lazy'}); });
+    expect(body()).toBeNull();
+    await act(() => { h.controller.openTab('eager', {openMode:'background-eager'}); });
+    const mounted = body();
+    expect(mounted).not.toBeNull();
+    expect(h.controller.active()?.id).toBe(foreground);
+    await act(() => { h.controller.openTab('eager'); });
+    expect(h.controller.active()?.kind).toBe('eager');
+    expect(body()).toBe(mounted);
+});
 it("keeps duplicate Session Tabs independent and preserves a body through docking and float focus", async () => {
     const h = await mountSeat();
     await act(async () => {

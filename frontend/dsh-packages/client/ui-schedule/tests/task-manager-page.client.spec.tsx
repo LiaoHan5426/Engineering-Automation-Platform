@@ -2872,6 +2872,7 @@ describe("Task manager details", () => {
         expect(detail.querySelector(`.${css.detailScroll}`)?.contains(footer)).toBe(false);
         // The overflow menu and the close control sit in the top strip, not in the heading row.
         const strip = detail.querySelector(`.${css.detailTabsBar}`)!;
+        expect(strip.classList.contains(css.createBar!)).toBe(false);
         expect(strip.contains(within(detail).getByRole("button", {
             name: dictionary["detail.more"]
         }))).toBe(true);

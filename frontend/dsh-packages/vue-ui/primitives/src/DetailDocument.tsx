@@ -1,4 +1,4 @@
-import { computed, h, type ComputedRef, type VNodeChild } from 'vue'
+import { computed, defineComponent, h, ref, watchEffect, type ComputedRef, type PropType, type VNodeChild } from 'vue'
 import { Button } from './Button.tsx'
 import { MarkdownText, type MarkdownLabels, type MarkdownPathImages } from './markdown/MarkdownText.tsx'
 import { StateDot } from './StateDot.tsx'
@@ -91,25 +91,79 @@ export interface DetailDocumentLabels {
  * @param props.onRetry - reads the document again after a failure.
  * @returns the section, or null.
  */
-export function DetailDocument({ state, labels, images, onRetry }: {
-  readonly state: DetailDocumentState
-  readonly labels: DetailDocumentLabels
-  readonly images?: MarkdownPathImages | undefined
-  readonly onRetry: () => void
-}): VNodeChild {
-  if (state.status === 'none')
-    return null
-  let body: VNodeChild
-  switch (state.status) {
-    case 'found':
-      body = (h('div', { 'class': css.document, 'role': 'region', 'aria-label': labels.title, 'tabIndex': 0 }, [h(MarkdownText, { 'text': state.markdown, 'labels': labels.markdown, ...(images === undefined ? {} : { pathImages: images }), 'omitHtml': true }, undefined)]))
-      break
-    case 'error':
-      body = (h('div', { 'class': css.failure }, [h('p', { 'class': css.error, 'role': 'alert' }, [h(StateDot, { 'state': 'error' }, undefined), state.message]), h(Button, { 'variant': 'outline', 'size': 'sm', 'onClick': onRetry }, { default: () => [labels.retry] })]))
-      break
-    case 'loading':
-      body = (h('div', { 'class': css.skeleton, 'role': 'status', 'aria-label': labels.loading, 'aria-busy': 'true' }, [h('span', { 'class': `${css.bar} ${css.long}` }, undefined), h('span', { 'class': `${css.bar} ${css.long}` }, undefined), h('span', { 'class': `${css.bar} ${css.short}` }, undefined)]))
-      break
-  }
-  return (h('section', { 'class': css.section, 'data-detail-document': true }, [body]))
-}
+export const DetailDocument = defineComponent(
+  (props: {
+    readonly state: DetailDocumentState
+    readonly labels: DetailDocumentLabels
+    readonly images?: MarkdownPathImages | undefined
+    readonly onRetry: () => void
+  }) => {
+    const settledMessage = ref<string | undefined>(undefined)
+    const retrying = ref(false)
+    watchEffect(() => {
+      if (props.state.status === 'error') {
+        settledMessage.value = props.state.message
+        retrying.value = false
+      } else if (props.state.status !== 'loading') {
+        settledMessage.value = undefined
+        retrying.value = false
+      }
+    })
+    const handleRetry = () => {
+      retrying.value = true
+      props.onRetry()
+    }
+    return () => {
+      const { state, labels, images } = props
+      if (state.status === 'none') return null
+      const message =
+        state.status === 'error'
+          ? state.message
+          : state.status === 'loading' && retrying.value
+            ? settledMessage.value
+            : undefined
+      let body: VNodeChild
+      if (message !== undefined) {
+        const busy = state.status === 'loading'
+        body = h('div', { class: css.failure }, [
+          h('p', { class: css.error, role: 'alert' }, [h(StateDot, { state: 'error' }, undefined), message]),
+          h(
+            Button,
+            {
+              variant: 'outline',
+              size: 'sm',
+              disabled: busy,
+              'aria-busy': busy ? 'true' : undefined,
+              onClick: handleRetry,
+            },
+            {
+              default: () => [
+                busy ? h(StateDot, { state: 'ongoing' }, undefined) : null,
+                labels.retry,
+              ],
+            },
+          ),
+        ])
+      } else if (state.status === 'found') {
+        body = h('div', { class: css.document, role: 'region', 'aria-label': labels.title, tabIndex: 0 }, [
+          h(MarkdownText, { text: state.markdown, labels: labels.markdown, ...(images === undefined ? {} : { pathImages: images }), omitHtml: true }, undefined),
+        ])
+      } else {
+        body = h('div', { class: css.skeleton, role: 'status', 'aria-label': labels.loading, 'aria-busy': 'true' }, [
+          h('span', { class: `${css.bar} ${css.long}` }, undefined),
+          h('span', { class: `${css.bar} ${css.long}` }, undefined),
+          h('span', { class: `${css.bar} ${css.short}` }, undefined),
+        ])
+      }
+      return h('section', { class: css.section, 'data-detail-document': true }, [body])
+    }
+  },
+  {
+    props: {
+      state: { type: Object as PropType<DetailDocumentState>, required: true },
+      labels: { type: Object as PropType<DetailDocumentLabels>, required: true },
+      images: { type: Object as PropType<MarkdownPathImages | undefined>, default: undefined },
+      onRetry: { type: Function as PropType<() => void>, required: true },
+    },
+  },
+)

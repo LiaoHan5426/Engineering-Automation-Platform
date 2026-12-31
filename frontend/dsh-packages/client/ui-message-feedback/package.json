@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-message-feedback-vue",
   "description": "The Web feedback surface: per-message Like/Dislike in the assistant-message action strip and the feedback dialog behind both ratings and /feedback, backed by the messageFeedback and sessionFeedback Host Remotes (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
@@ -29,7 +29,7 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-conversation-vue",
         "@deepseek-ai/dsh-client-ui-renderer-vue",
-        "@deepseek-ai/dsh-client-ui-commands-vue"
+        "@deepseek-ai/dsh-client-commands"
       ],
       "platform": "web"
     }
@@ -55,6 +55,7 @@
     "@deepseek-ai/cordis": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-chat-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-session-vue": "workspace:*",
+    "@deepseek-ai/dsh-client-commands": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-commands-vue": "workspace:*",
     "@deepseek-ai/dsh-command-feedback": "catalog:dsh",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",

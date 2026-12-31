@@ -1107,6 +1107,10 @@ describe("MessageItem arms", () => {
       h(CompactionNodeView, {
         t: t,
         openCompaction,
+        useCompactionPreview: ((select: (value: boolean) => unknown = (value) => value) =>
+          computed(() => select(true))) as InstanceType<
+          typeof CompactionNodeView
+        >["$props"]["useCompactionPreview"],
         node: {
           key: "fixture:compaction:5",
           kind: "compaction",

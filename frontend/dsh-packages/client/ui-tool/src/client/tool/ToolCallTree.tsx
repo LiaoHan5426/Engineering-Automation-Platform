@@ -5,6 +5,7 @@ import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-chat-vue/client'
 import { DisclosureRow, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallOwnerProps, ToolCallPhaseProps, ToolTreeProps } from '../contract/slots.ts'
 import { ProgramCallRow } from './components/ProgramCallRow.tsx'
+import { toolFileTarget } from './file-menu.ts'
 import { classifyTool, toolRowModel } from './models/tool-call-model.ts'
 import { GenericToolCard } from './toolviews/GenericToolCard.tsx'
 import css from './ToolCallTree.module.css'
@@ -236,10 +237,7 @@ export const ToolCallTree = defineComponent(
   (props: ToolTreeProps) => {
     const { getTriggerProps } = props.useContextMenu()
     const getFileTriggerProps = (path: string) =>
-      getTriggerProps(() => ({
-        kind: 'file',
-        value: { sessionId: props.sessionId, path: props.resolveFilePath(path) },
-      }))
+      getTriggerProps(() => toolFileTarget(props.sessionId, path, props.resolveFilePath, props.resolveFileHost))
     const renderFallback = (owner: ToolCallOwnerProps) =>
       h(GenericToolCard, {
         ...owner,
@@ -298,6 +296,7 @@ export const ToolCallTree = defineComponent(
       'SessionProvider',
       't',
       'resolveFilePath',
+      'resolveFileHost',
       'usePresentation',
       'useHostInfo',
     ],

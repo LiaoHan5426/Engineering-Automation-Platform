@@ -22,6 +22,13 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       hookContext: UseSidebarRightTabInfo
       inject: { hooks: { tabInfo: SlotHookFactory<'sidebar.right.tab.document', UseSidebarRightTabInfo> } }
     }
+    'sidebar.right.tab.document.office.pdf.action': {
+      kind: 'keyed'
+      scope: 'session'
+      owner: { readonly content: DocumentPreviewProps['content'] }
+      hookContext: UseSidebarRightTabInfo
+      inject: { hooks: { tabInfo: SlotHookFactory<'sidebar.right.tab.document', UseSidebarRightTabInfo> } }
+    }
     /** PDF presentation supplied with Office-owned converted bytes. */
     'sidebar.right.tab.document.office.pdf': {
       kind: 'keyed'

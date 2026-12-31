@@ -237,6 +237,7 @@ function setup() {
       return vueH(OfficeFontAction, {
         ...({
           ...(input as OwnerOf<"sidebar.right.tab.document.action">),
+          renderSlot: () => null,
           useTabInfo: options?.hookContext,
           useStore: useOffice,
           actions: office.actions,

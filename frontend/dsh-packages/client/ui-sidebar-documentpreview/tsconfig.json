@@ -1,8 +1,9 @@
 {
   "extends": "../../../tsconfig.client.json",
   "compilerOptions": {
-    "outDir": "./lib",
-    "rootDir": "./src"
+    "outDir": "lib/types",
+    "rootDir": "./src",
+    "noEmit": true
   },
   "include": [
     "src/**/*.ts",

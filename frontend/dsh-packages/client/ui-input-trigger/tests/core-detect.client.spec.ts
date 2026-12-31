@@ -4,8 +4,8 @@
 // non-whitespace char (scheme separator) — this is the concrete rule chosen
 // to honor "no trigger inside URLs".
 import { describe, expect, it } from 'vite-plus/test'
-import { detectTrigger } from '../src/core/detect.ts'
-import type { TriggerGuard } from '../src/types.ts'
+import { detectTrigger } from '@deepseek-ai/dsh-client-input-trigger/src/core/detect.ts'
+import type { TriggerGuard } from '@deepseek-ai/dsh-client-input-trigger/client'
 
 const plain: TriggerGuard = { tier: 'plain' }
 const claimed: TriggerGuard = { tier: 'claimed' }

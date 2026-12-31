@@ -182,8 +182,8 @@ async function boot() {
             return () => vueH("div", {
                 "data-renderer": id,
                 "data-renderer-tab": info.value.tab.id,
-                "data-renderer-path": resource.value?.absolutePath,
-                "data-renderer-version": resource.value?.version
+                "data-renderer-path": resource.value?.value?.absolutePath,
+                "data-renderer-version": resource.value?.value?.version
             }, [
                 props.content.kind === "text"
                     ? props.content.text
@@ -243,7 +243,7 @@ describe("document extension seat", () => {
         expect(h.read.mock.calls).toEqual([
             [
                 "address-session",
-                path,
+                { path },
                 {
                     offset: 1
                 },

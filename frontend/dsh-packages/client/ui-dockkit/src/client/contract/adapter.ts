@@ -74,6 +74,8 @@ export interface DockIntents {
   readonly duplicateTab: (tabId: TabId) => void
   /** Float a tab, at `rect` when the release point decided one (a drag released clear of the surface). */
   readonly floatTab: (tabId: TabId, rect?: FloatRect) => void
+  /** A destination accepting the viewport drop leaves the original tab docked. */
+  readonly dropOutside?: ((tabId: TabId, x: number, y: number) => boolean) | undefined
   /** Return a floating panel's tab to the docked tree. */
   readonly unfloatPane: (paneId: PaneId) => void
   /**

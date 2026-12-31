@@ -21,7 +21,6 @@ import {
   IconNewChatOutlineRegular,
   IconPinFillRegular,
   IconTriangleRightFillRegular,
-  IconUnarchiveOutlineRegular,
   relativeTime,
   StateDot,
   Tooltip,
@@ -32,7 +31,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
 import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
-import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
+import type { GroupNode, SessionNode } from '../tree.ts'
 import css from './Rows.module.css'
 /** Sidebar-owned layout values needed by row copies mounted outside the sidebar. */
 const DRAG_PREVIEW_PROPERTIES = [
@@ -41,7 +40,7 @@ const DRAG_PREVIEW_PROPERTIES = [
   '--dsh-sidebar-paint-inset',
 ] as const
 /** The standard locale seat, prop-passed from the browser root. */
-type RowTranslate = WorkspaceBrowserProps['t']
+export type RowTranslate = WorkspaceBrowserProps['t']
 /**
  * Child-seat renderer threaded from the browser root: the row's action lists,
  * its leading and trailing decorations, and its hover-card section. The leading
@@ -427,7 +426,7 @@ interface SessionStatus {
  * Session status presentation; pending interaction is primary and live activity
  * outranks completion reminders.
  */
-function sessionStatuses(
+export function sessionStatuses(
   node: Pick<
     SessionNode,
     'pendingInteraction' | 'running' | 'runningSubagentCount' | 'completed' | 'failed'
@@ -489,7 +488,7 @@ function sessionStatuses(
   if (node.completed) return [completion]
   return [{ state: 'idle', label: t('status.idle') }]
 }
-const SessionStatusDots = defineComponent(
+export const SessionStatusDots = defineComponent(
   (props: { statuses: readonly [SessionStatus, ...SessionStatus[]] }) => {
     return () => {
       return h(Fragment, {}, [
@@ -515,7 +514,7 @@ const PinnedIndicator = defineComponent(
   },
   { props: ['t'] },
 )
-const SessionHoverContent = defineComponent(
+export const SessionHoverContent = defineComponent(
   (props: {
     node: SessionNode
     /** Display working directory; absent omits the line. */
@@ -554,110 +553,6 @@ const SessionHoverContent = defineComponent(
     }
   },
   { props: ['node', 'cwd', 'now', 'renderSlot', 't'] },
-)
-/**
- * One flat search result: title, Workspace context, and optional content
- * excerpt. Search navigation opens the session only; it does not address an
- * event inside the conversation. Archived rows carry a hover unarchive
- * button, because search is where the filter surfaces them for recovery.
- * @param props.result - merged local/content search row.
- * @param props.currentId - selected session id.
- * @param props.onOpen - open the selected session.
- * @param props.onUnarchive - unarchive an archived result row.
- * @param props.useSessionAccess - the browser root's Session access Hook; the restore control
- * appears only while the snapshot allows `workspace/unarchiveSession` for that Session.
- * @param props.t - Workspace-browser translation seat.
- * @returns the result row.
- */
-export const SearchResultItem = defineComponent(
-  (
-    props: {
-      result: SearchResultNode
-      currentId: string | undefined
-      onOpen: (id: SearchResultNode['id']) => void
-      onUnarchive: (id: SearchResultNode['id']) => void
-      t: RowTranslate
-    } & Pick<WorkspaceBrowserProps, 'useSessionAccess'>,
-  ) => {
-    const selected = computed(() => props.result.id === props.currentId)
-    const canUnarchive = props.useSessionAccess(
-      computed(() => props.result.id),
-      'workspace/unarchiveSession',
-    )
-    const statuses = computed(() => sessionStatuses(props.result, props.t))
-    const primaryStatus = computed(() => statuses.value[0])
-    return () => {
-      return h(
-        'div',
-        {
-          class: clsx(
-            css.searchResultRow,
-            selected.value && css.selected,
-            props.result.archived && css.archived,
-          ),
-          role: 'treeitem',
-          'aria-selected': selected.value,
-          'aria-description': props.result.archived
-            ? props.t('toast.archivedNotOpenable')
-            : undefined,
-          onClick: () => {
-            props.onOpen(props.result.id)
-          },
-        },
-        [
-          h('span', { class: css.searchResultHeading }, [
-            h('span', { class: css.slot }, [
-              !props.result.archived &&
-                primaryStatus.value.state !== 'idle' &&
-                h(SessionStatusDots, { statuses: statuses.value }),
-            ]),
-            h('span', { class: css.searchResultTitle }, [
-              props.result.title || props.t('session.untitled'),
-            ]),
-            props.result.archived &&
-              canUnarchive.value &&
-              h('span', { class: css.rowActions }, [
-                h(
-                  Tooltip,
-                  {
-                    label: props.t('actions.unarchive'),
-                    side: 'bottom',
-                    align: 'end',
-                    delayMs: 500,
-                    portal: true,
-                  },
-                  {
-                    default: () => [
-                      h(
-                        'button',
-                        {
-                          type: 'button',
-                          class: css.iconButton,
-                          'aria-label': props.t('menu.unarchiveSession'),
-                          onClick: (e) => {
-                            e.stopPropagation()
-                            props.onUnarchive(props.result.id)
-                          },
-                        },
-                        [h(IconUnarchiveOutlineRegular, { size: 14 })],
-                      ),
-                    ],
-                  },
-                ),
-              ]),
-          ]),
-          h('span', { class: css.searchResultMeta }, [
-            h('span', { class: css.searchResultWorkspace }, [
-              props.result.workspace || props.t('group.ungrouped'),
-            ]),
-            props.result.snippet !== undefined &&
-              h('span', { class: css.searchResultSnippet }, [props.result.snippet]),
-          ]),
-        ],
-      )
-    }
-  },
-  { props: ['result', 'currentId', 'onOpen', 'onUnarchive', 't', 'useSessionAccess'] },
 )
 /**
  * One top-level 32px session row: leading 16px cell (status dot, or the

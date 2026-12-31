@@ -2,7 +2,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
 import { computed, defineComponent, h, ref, shallowRef, useId, watchEffect } from 'vue'
 import type { VNode } from 'vue'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
 import type { PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {

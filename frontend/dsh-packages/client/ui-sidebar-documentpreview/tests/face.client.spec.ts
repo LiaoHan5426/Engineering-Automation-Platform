@@ -164,11 +164,19 @@ describe("textFace", () => {
     expect(source).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the remote host on subsequent pages", async () => {
+    const { read, face, settle } = bench();
+    const { signal } = new AbortController();
+    face.loadPage(TAB_1, { ...FILE, hostId: "build" }, 4, signal);
+    expect(read).toHaveBeenCalledWith(SESSION, { path: PATH, hostId: "build" }, 4, signal);
+    await settle(page(4, ["remote"], true));
+  });
+
   it("marks the read in flight, then keeps the page", async () => {
     const { read, face, settle, tab } = bench();
     const controller = new AbortController();
     face.loadPage(TAB_1, FILE, 1, controller.signal);
-    expect(read).toHaveBeenCalledWith(SESSION, PATH, 1, controller.signal);
+    expect(read).toHaveBeenCalledWith(SESSION, { path: PATH }, 1, controller.signal);
     expect(tab()?.loading).toBe(true);
     await settle(page(1, ["a", "b"], false));
     expect(tab()).toMatchObject({
@@ -225,7 +233,7 @@ describe("textFace", () => {
       loading: true,
       scrollTop: 77,
     });
-    expect(read).toHaveBeenLastCalledWith(SESSION, PATH, 1, controller.signal);
+    expect(read).toHaveBeenLastCalledWith(SESSION, { path: PATH }, 1, controller.signal);
   });
 
   it("drops a page that settles after a reload retired it, whichever lands first", async () => {
@@ -528,13 +536,13 @@ describe("textFace", () => {
       second.face.reloadPages(TAB_1, secondFile, second.controller.signal);
       expect(first.read).toHaveBeenCalledExactlyOnceWith(
         firstFile.sessionId,
-        firstFile.path,
+        { path: firstFile.path },
         1,
         first.controller.signal,
       );
       expect(second.read).toHaveBeenCalledExactlyOnceWith(
         secondFile.sessionId,
-        secondFile.path,
+        { path: secondFile.path },
         1,
         second.controller.signal,
       );

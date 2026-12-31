@@ -8,12 +8,20 @@ const PINCH_SETTLE_DELAY_MS = 120
 const CONTROLS_HIDE_DELAY_MS = 420
 const CONTROLS_REVEAL_HEIGHT_PX = 72
 
-interface PointerAnchor {
+export interface ZoomOrigin {
+  readonly clientX: number
+  readonly clientY: number
+}
+
+export interface ZoomApplyOptions {
+  readonly origin?: ZoomOrigin
+  readonly autoFit?: boolean
+}
+
+interface PointerAnchor extends ZoomOrigin {
   readonly surface: HTMLElement
   readonly x: number
   readonly y: number
-  readonly clientX: number
-  readonly clientY: number
 }
 
 function pointerAnchor(clientX: number, clientY: number): PointerAnchor | undefined {
@@ -39,7 +47,8 @@ export interface ZoomViewportProps {
   readonly horizontalInset?: number
   readonly labels: ZoomLabels
   readonly signal: AbortSignal
-  readonly scrollportRef: (element: HTMLElement | null) => void
+  readonly scrollportRef?: (element: HTMLElement | null) => void
+  readonly applyZoom?: (zoom: number, options?: ZoomApplyOptions) => void
   readonly onPreference: (preference: ZoomPreference) => void
   /** Resolved scale after a gesture settles or fit-width measurement changes. */
   readonly onRenderZoom?: (zoom: number) => void
@@ -62,6 +71,7 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
   const scrollport = shallowRef<HTMLDivElement | null>(null)
   const controls = shallowRef<ZoomControlsHandle | null>(null)
   const pinchTimer = { value: undefined as ReturnType<typeof setTimeout> | undefined }
+  let pinchTarget: number | undefined
   const controlsHideTimer = { value: undefined as ReturnType<typeof setTimeout> | undefined }
   const pointerInRevealZone = { value: false }
   const controlsActive = { value: false }
@@ -100,22 +110,36 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
   })
   const attachFrame = ((node: HTMLElement | null): void => {
     frame.value = node
-    node?.style.setProperty('--document-zoom', String(zoomRef.value))
+    if (!props.applyZoom) node?.style.setProperty('--document-zoom', String(zoomRef.value))
   })
   const attachScrollport = ((node: HTMLDivElement | null): void => {
     if (scrollport.value === node) return
     scrollport.value = node
-    props.scrollportRef(node)
+    props.scrollportRef?.(node)
   })
   watch(() => props.scrollportRef, (next, previous) => {
-    previous(null)
-    next(scrollport.value)
+    previous?.(null)
+    next?.(scrollport.value)
   }, { flush: 'post' })
-  const showZoom = ((next: number, clientX?: number, clientY?: number): number => {
+  const display = (next: number, mode: ZoomPreference['kind'], origin?: ZoomOrigin): void => {
+    zoomRef.value = next
+    modeRef.value = mode
+    frame.value?.setAttribute('data-document-zoom-mode', mode)
+    controls.value?.showZoom(next)
+    if (props.applyZoom) props.applyZoom(next, origin ? { origin } : { autoFit: mode === 'fit-width' })
+    else frame.value?.style.setProperty('--document-zoom', String(next))
+  }
+  const showZoom = ((next: number, origin?: ZoomOrigin): number => {
     const node = scrollport.value as HTMLDivElement
     const previous = zoomRef.value
-    next = Math.min(DOCUMENT_ZOOM.maximum, Math.max(DOCUMENT_ZOOM.minimum, next))
+    if (props.applyZoom && origin) next = Math.round(next * 100) / 100
+    else next = Math.min(DOCUMENT_ZOOM.maximum, Math.max(DOCUMENT_ZOOM.minimum, next))
     if (next === previous) return previous
+    if (props.applyZoom) {
+      display(next, 'fixed', origin)
+      return next
+    }
+    const { clientX, clientY } = origin ?? {}
     const bounds = node.getBoundingClientRect()
     const x = clientX === undefined ? node.clientWidth / 2 : clientX - bounds.left
     const y = clientY === undefined ? node.clientHeight / 2 : clientY - bounds.top
@@ -123,11 +147,7 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
     const previousScrollLeft = node.scrollLeft
     const previousScrollTop = node.scrollTop
     const ratio = next / previous
-    zoomRef.value = next
-    modeRef.value = 'fixed'
-    frame.value?.setAttribute('data-document-zoom-mode', 'fixed')
-    frame.value?.style.setProperty('--document-zoom', String(next))
-    controls.value?.showZoom(next)
+    display(next, 'fixed')
     if (anchor === undefined) {
       node.scrollLeft = (previousScrollLeft + x) * ratio - x
       node.scrollTop = (previousScrollTop + y) * ratio - y
@@ -139,6 +159,7 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
     return next
   })
   const setZoom = ((next: number): void => {
+    pinchTarget = undefined
     clearTimeout(pinchTimer.value)
     pinchTimer.value = undefined
     props.onPreference({ kind: 'fixed', scale: showZoom(next) })
@@ -146,12 +167,8 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
   const fitWidth = ((): void => {
     clearTimeout(pinchTimer.value)
     pinchTimer.value = undefined
-    const node = frame.value
-    zoomRef.value = fitZoom.value
-    modeRef.value = 'fit-width'
-    node?.setAttribute('data-document-zoom-mode', 'fit-width')
-    node?.style.setProperty('--document-zoom', String(fitZoom.value))
-    controls.value?.showZoom(fitZoom.value)
+    pinchTarget = undefined
+    if (!props.applyZoom) display(fitZoom.value, 'fit-width')
     props.onPreference(FIT_WIDTH)
   })
 
@@ -164,13 +181,10 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
     observer.observe(node)
     onScopeDispose(() => { observer.disconnect() })
   })
-  watch([zoom, () => props.preference.kind, () => props.onRenderZoom, frame, controls], () => {
-    if (pinchTimer.value !== undefined) return
-    zoomRef.value = zoom.value
-    modeRef.value = props.preference.kind
-    frame.value?.setAttribute('data-document-zoom-mode', props.preference.kind)
-    frame.value?.style.setProperty('--document-zoom', String(zoom.value))
-    controls.value?.showZoom(zoom.value)
+  const measurable = computed(() => !props.applyZoom || viewportWidth.value > 0)
+  watch([zoom, measurable, () => props.preference.kind, () => props.applyZoom, () => props.onRenderZoom, frame, controls], () => {
+    if (!measurable.value || pinchTimer.value !== undefined || props.signal.aborted) return
+    display(zoom.value, props.preference.kind)
     props.onRenderZoom?.(zoom.value)
   }, { flush: 'post', immediate: true })
   watch([scrollport, () => props.signal], (_, _previous, onCleanup) => {
@@ -178,6 +192,7 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
     if (node === null) return
     const signal = props.signal
     const clearPendingPinch = (): void => {
+      pinchTarget = undefined
       clearTimeout(pinchTimer.value)
       pinchTimer.value = undefined
       clearControlsHide()
@@ -189,9 +204,18 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
       const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
         : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? node.clientHeight : 1
       const delta = Math.max(-40, Math.min(40, event.deltaY * unit))
-      showZoom(zoomRef.value * Math.exp(-delta * 0.01), event.clientX, event.clientY)
+      const base = pinchTarget ?? zoomRef.value
+      if (props.applyZoom && delta > 0 && base <= DOCUMENT_ZOOM.minimum) {
+        scheduleControlsHide()
+        return
+      }
+      // PDF.js clamps gesture scales at 10%. Keep fractional deltas until the gesture settles.
+      const minimum = props.applyZoom ? Math.min(DOCUMENT_ZOOM.minimum, Math.max(0.1, zoomRef.value)) : DOCUMENT_ZOOM.minimum
+      pinchTarget = Math.min(DOCUMENT_ZOOM.maximum, Math.max(minimum, base * Math.exp(-delta * 0.01)))
+      showZoom(pinchTarget, { clientX: event.clientX, clientY: event.clientY })
       clearTimeout(pinchTimer.value)
       pinchTimer.value = setTimeout(() => {
+        pinchTarget = undefined
         pinchTimer.value = undefined
         props.onPreference({ kind: 'fixed', scale: zoomRef.value })
         scheduleControlsHide()
@@ -208,7 +232,7 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
 
   return () => h('section', { ref: (node) => { attachFrame(node instanceof HTMLElement ? node : null) },
     class: css.frame, 'data-document-zoom-frame': '', 'data-document-zoom-mode': modeRef.value,
-    style: { '--document-zoom': zoomRef.value, '--document-zoom-reveal-height': `${String(CONTROLS_REVEAL_HEIGHT_PX)}px` },
+    style: { '--document-zoom': props.applyZoom ? undefined : zoomRef.value, '--document-zoom-reveal-height': `${String(CONTROLS_REVEAL_HEIGHT_PX)}px` },
     onPointermove: handlePointerMove, onPointerleave: handlePointerLeave }, [
     h('div', { ref: (node) => { attachScrollport(node instanceof HTMLDivElement ? node : null) },
       class: css.scrollport, 'data-document-zoom-scrollport': '' }, [props.children]),
@@ -217,7 +241,7 @@ export const ZoomViewport = defineComponent((props: ZoomViewportProps) => {
       fit: { label: props.labels.fitWidth, selected: modeRef.value === 'fit-width', onSelect: fitWidth },
       labels: props.labels, visible: controlsVisible.value, onZoom: setZoom, onActiveChange: handleControlsActive }),
   ])
-}, { name: 'ZoomViewport', inheritAttrs: false, props: ['preference','intrinsicWidth','horizontalInset','labels','signal','scrollportRef','onPreference','onRenderZoom','children'] })
+}, { name: 'ZoomViewport', inheritAttrs: false, props: ['preference','intrinsicWidth','horizontalInset','labels','signal','scrollportRef','onPreference','onRenderZoom','applyZoom','children'] })
 
 /** Shared surface class for actual-size and fit-width layout. */
 export const zoomSurfaceClass = css.surface as string

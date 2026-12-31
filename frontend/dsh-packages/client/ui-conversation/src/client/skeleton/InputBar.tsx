@@ -75,6 +75,8 @@ export const InputBar = defineComponent(
     const stopKeys = useStopShortcut.value(keys => keys)
     const promptDeniedSource1 = useAccess.value('session/prompt')
     const promptDenied = computed(() => promptDeniedSource1.value === false)
+    const resumeAccess = useAccess.value('session/resumeQueue')
+    const resumingQueue = shallowRef(false)
     const cancelDeniedSource2 = useAccess.value('session/cancel')
     const cancelDenied = computed(() => cancelDeniedSource2.value === false)
     const uploadDeniedSource3 = useAccess.value('fileUploads/upload')
@@ -362,10 +364,17 @@ export const InputBar = defineComponent(
         input.value.phase === 'plain' &&
         retry.value !== undefined,
     )
+    const primaryResumesQueue = computed(() =>
+      !running.value && steeringAvailable.value && empty.value && !disabled.value &&
+      !machineBusy.value && input.value?.phase === 'plain' && input.value.queue.length > 0 &&
+      props.resumeQueue !== undefined && resumeAccess.value !== false,
+    )
+    const primaryContinues = computed(() => primaryRetries.value || primaryResumesQueue.value)
     const primaryDisabled = computed(() =>
       primaryStops.value
         ? stopAction.value === undefined
-        : (!primaryRetries.value && empty.value) ||
+        : (!primaryContinues.value && empty.value) ||
+          (primaryResumesQueue.value && resumingQueue.value) ||
           disabled.value ||
           machineBusy.value ||
           uploadsPending.value,
@@ -380,7 +389,7 @@ export const InputBar = defineComponent(
       () =>
         !empty.value && input.value?.phase === 'plain' && !draft.value.trimStart().startsWith('/'),
     )
-    const primaryLabel = computed(() =>
+    const labelWithoutResume = computed(() =>
       primaryStops.value
         ? t.value('input.stop')
         : sending.value
@@ -397,7 +406,15 @@ export const InputBar = defineComponent(
               )
               : t.value('input.send'),
     )
+    const primaryLabel = computed(() => primaryResumesQueue.value ? t.value('queue.resume') : labelWithoutResume.value)
     const onPrimary = (): void => {
+      if (primaryResumesQueue.value && props.resumeQueue) {
+        if (primaryDisabled.value) return
+        resumingQueue.value = true
+        void props.resumeQueue().catch(() => showToast(t.value('queue.resumeFailed')))
+          .finally(() => { resumingQueue.value = false })
+        return
+      }
       if (primaryStops.value) {
         stopAction.value?.()
         return
@@ -704,27 +721,29 @@ export const InputBar = defineComponent(
                   },
                   [accessory.value],
                 ),
-              renderSlot.value('conversation.input.attachments', {
-                attachments: attachments.value,
-                canAcceptDrop: canAcceptDrop.value,
-                onAddFiles: intakeFiles,
-                onRemoveAttachment: (id) => {
-                  removeAttachment.value?.(id)
-                },
-                uploads: uploads.value,
-                onRetryFile: (id) => {
-                  retryFileUpload.value?.(id)
-                },
-                uploadFailureText: reason =>
-                  attachmentErrorText(t.value, reason, imageLimits.value),
-                dropLimits:
-                  imageLimits.value === undefined
-                    ? undefined
-                    : {
-                      count: imageLimits.value.maxImagesPerMessage,
-                      size: imageSizeText(imageLimits.value.maxImageBytes),
-                    },
-              }),
+              h('div', { class: css.attachments }, [
+                renderSlot.value('conversation.input.attachments', {
+                  attachments: attachments.value,
+                  canAcceptDrop: canAcceptDrop.value,
+                  onAddFiles: intakeFiles,
+                  onRemoveAttachment: (id) => {
+                    removeAttachment.value?.(id)
+                  },
+                  uploads: uploads.value,
+                  onRetryFile: (id) => {
+                    retryFileUpload.value?.(id)
+                  },
+                  uploadFailureText: reason =>
+                    attachmentErrorText(t.value, reason, imageLimits.value),
+                  dropLimits:
+                    imageLimits.value === undefined
+                      ? undefined
+                      : {
+                        count: imageLimits.value.maxImagesPerMessage,
+                        size: imageSizeText(imageLimits.value.maxImageBytes),
+                      },
+                }),
+              ]),
               h(DraftEditor, {
                 classNames: css,
                 editor: editor.value,
@@ -835,9 +854,11 @@ export const InputBar = defineComponent(
                             : renderSlot.value('conversation.input.right', {}),
                           sessionId.value === undefined
                             ? null
-                            : renderSlot.value('conversation.input.model', {
-                              locked: modelSeatLocked.value,
-                            }),
+                            : h('div', { class: css.model }, [
+                              renderSlot.value('conversation.input.model', {
+                                locked: modelSeatLocked.value,
+                              }),
+                            ]),
                         ],
                       ),
                       input.value === undefined || sessionId.value === undefined
@@ -903,7 +924,7 @@ export const InputBar = defineComponent(
                             ],
                           },
                         ),
-                      (primaryStops.value ? cancelDenied.value : promptDenied.value)
+                      (primaryStops.value ? cancelDenied.value : promptDenied.value && !primaryResumesQueue.value)
                         ? null
                         : h(
                           Tooltip,
@@ -981,7 +1002,7 @@ export const InputBar = defineComponent(
                                           }),
                                         ],
                                       )
-                                      : primaryRetries.value
+                                      : primaryContinues.value
                                         ? h(IconTriangleRightFillRegular, {
                                           size: 16,
                                           className: css.continueIcon ?? '',
@@ -1049,6 +1070,7 @@ export const InputBar = defineComponent(
       'toggleCommandMenu',
       'stop',
       'retry',
+      'resumeQueue',
       't',
       'renderSlot',
       'useBusyEnter',

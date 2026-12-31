@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-commands-vue",
   "description": "Client command surface: global directory cache, '/' source, three command UI kinds, popupSelect registry (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
@@ -26,9 +26,10 @@
       "inject": [
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-input-trigger-vue",
+        "@deepseek-ai/dsh-client-input-trigger",
         "@deepseek-ai/dsh-client-ui-conversation-vue"
       ],
+      "external": ["@deepseek-ai/dsh-client-commands/client"],
       "platform": "web"
     }
   },
@@ -37,6 +38,8 @@
     "@deepseek-ai/cordis": "^4.2.0"
   },
   "devDependencies": {
+    "@deepseek-ai/dsh-client-commands": "catalog:dsh",
+    "@deepseek-ai/dsh-client-input-trigger": "catalog:dsh",
     "@deepseek-ai/dsh-brand": "catalog:dsh",
     "@deepseek-ai/dsh-api-remotes": "catalog:dsh",
     "@deepseek-ai/dsh-client-connection": "catalog:dsh",

@@ -407,7 +407,6 @@ export const ModelListEditor = defineComponent(
             ),
           ]),
         ]),
-        models.length === 0 ? h('p', { class: styles['modelEmpty'] }, t('modelsEmpty')) : null,
         h(
           AnimatedRows,
           {

@@ -1288,7 +1288,7 @@ describe("plugin registration", () => {
       $host: { home: undefined, isLoopback: false },
       session,
     } as never);
-    ctx.provide("remote.session", session as never);
+    ctx.provide("remote:session", session as never);
     ctx.provide("configForms", {
       developerTools: { enabled: createSnapshotStore(true) },
       get: () => stubConfigForm().scope,

@@ -55,10 +55,15 @@ const LANGS = [langTs, langBash, langJson]
  * `struct_variables_types_fields`, or that entry has no or several such rules.
  * The lazy load then rejects unhandled and Go code renders as plain text.
  */
+const PATCHED_GO_FIELD_RULE = '(?:(?<=\\{)([^/\\`"]*[^\\s/\\`"])\\s*(?=\\}))'
+
 export function patchGoGrammar(grammars: LangModule['default']): LangModule['default'] {
   const go = grammars.find(grammar => grammar.name === 'go')
   const fields = go?.repository.struct_variables_types_fields
   const patterns = fields?.patterns ?? []
+  if (patterns.some(rule => typeof rule.match === 'string' && (rule.match.includes('(?<=\\{)([^"/`]*[^"/`\\s])') || rule.match.includes('(?<=\\{)([^/\\`"]*[^\\s/\\`"])')))) {
+    return grammars
+  }
   const rules = patterns.filter(rule => typeof rule.match === 'string' && rule.match.includes('[^"/`\\s]+;?'))
   if (go === undefined || fields === undefined || rules.length !== 1) {
     throw new Error(`ui-primitives: expected exactly one Go struct-field rule to patch for worlpaker/go-syntax#25, found ${
@@ -68,7 +73,7 @@ export function patchGoGrammar(grammars: LangModule['default']): LangModule['def
   repository.struct_variables_types_fields = {
     ...fields,
     patterns: patterns.map(rule => rule === rules[0]
-      ? { ...rule, match: '(?:(?<=\\{)([^/\\`"]*[^\\s/\\`"])\\s*(?=\\}))' }
+      ? { ...rule, match: PATCHED_GO_FIELD_RULE }
       : rule),
   }
   return grammars.map(grammar => grammar === go ? { ...go, repository } : grammar)

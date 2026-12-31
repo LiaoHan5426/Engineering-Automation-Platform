@@ -1,26 +1,134 @@
-/** Incrementally highlighted source; the document owner supplies the accumulated text and wrap preference. */
-import { defineComponent, h } from 'vue'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { CodeBlock, languageForPath } from '@deepseek-ai/dsh-client-ui-primitives/client'
+/**
+ * Code body: delegates read-only code rendering to the `code.viewer` Component Factory, falling back to the plain-text
+ * body when the factory is absent or reports a load or mount failure.
+ */
+import { defineComponent, h, ref, watch } from 'vue'
+import type {} from '@deepseek-ai/dsh-client-ui-code-viewer-vue/client'
+import type { PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import type { DocumentPreviewProps } from '../document/contract.ts'
-import type {} from './locales.ts'
-import css from './CodeBody.module.css'
+import { TextBody } from '../text/TextBody.tsx'
 
-/** Document owner props and this renderer's localized controls. */
-export type CodeBodyProps = DocumentPreviewProps & PropsLocale<'sidebarCodePreview'>
+/** Document owner props and Factory renderer used to delegate code presentation. */
+export type CodeBodyProps = DocumentPreviewProps & PropsRenderFactories
 
-/** One stable code surface follows accumulated content and localized controls. */
-export const CodeBody = defineComponent((props: CodeBodyProps) => () => {
-  const { resourceAddress, content, wrap, scrollportRef, t } = props
-  if (content.kind !== 'text') return null
-  const file = parseFileAddress(resourceAddress)
-  if (file === undefined) throw new Error(`ui-sidebar-documentpreview: not a file address "${resourceAddress}"`)
-  return h('div', { class: css.renderer, 'data-code-preview': '', 'data-wrap': wrap }, [
-    h(CodeBlock, {
-      className: css.code, contentRef: scrollportRef, code: content.text, lang: languageForPath(file.path),
-      streaming: !content.eof, wrap, lineNumbers: true, copyLabel: t('copy'), copiedLabel: t('copied'),
-      toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') },
-    }),
-  ])
-}, { name: 'CodeBody', inheritAttrs: false, props: ['addResource','setResources','resourceAddress','content','wrap','scrollportRef','useTabInfo','useSession','sessionId','useProjection','useAccess','useConversation','useInput','inputActions','useRemoteAccess','useSessions','useSessionRetainInfo','useSessionAccess','usePanelInfo','useContextMenu','useResource','useWorkspaces','t'] })
+const CodeFile = defineComponent(
+  (
+    props: CodeBodyProps & {
+      content: Extract<CodeBodyProps['content'], { kind: 'text' }>
+      path: string
+    },
+  ) => {
+    const failed = ref(false)
+    const onLoadFailure = () => {
+      failed.value = true
+    }
+    watch(
+      () => failed.value,
+      (isFailed) => {
+        if (isFailed) props.scrollportRef(null)
+      },
+      { flush: 'post' },
+    )
+
+    return () => {
+      if (failed.value) {
+        return h(TextBody, props)
+      }
+      return props.renderFactorySlot(
+        'code.viewer',
+        {
+          code: props.content.text,
+          path: props.path,
+          wrap: props.wrap,
+          partial: !props.content.eof,
+          scrollportRef: props.scrollportRef,
+          onLoadFailure,
+        },
+        {
+          fallback: h(TextBody, props),
+        },
+      )
+    }
+  },
+  {
+    name: 'CodeFile',
+    inheritAttrs: false,
+    props: [
+      'addResource',
+      'setResources',
+      'resourceAddress',
+      'content',
+      'wrap',
+      'scrollportRef',
+      'useTabInfo',
+      'useSession',
+      'sessionId',
+      'useProjection',
+      'useAccess',
+      'useConversation',
+      'useInput',
+      'inputActions',
+      'useRemoteAccess',
+      'useSessions',
+      'useSessionRetainInfo',
+      'useSessionAccess',
+      'usePanelInfo',
+      'useContextMenu',
+      'useResource',
+      'useWorkspaces',
+      'renderFactorySlot',
+      'path',
+    ],
+  },
+)
+
+/**
+ * Render accumulated text pages through the `code.viewer` Factory, falling back to plain text on absence or failure.
+ */
+export const CodeBody = defineComponent(
+  (props: CodeBodyProps) => {
+    return () => {
+      if (props.content.kind !== 'text') return null
+      const file = parseFileAddress(props.resourceAddress)
+      if (file === undefined) {
+        throw new Error(`ui-sidebar-documentpreview: not a file address "${props.resourceAddress}"`)
+      }
+      return h(CodeFile, {
+        ...(props as unknown as Record<string, unknown>),
+        key: props.resourceAddress,
+        content: props.content,
+        path: file.path,
+      } as unknown as CodeBodyProps & { content: Extract<CodeBodyProps['content'], { kind: 'text' }>; path: string })
+    }
+  },
+  {
+    name: 'CodeBody',
+    inheritAttrs: false,
+    props: [
+      'addResource',
+      'setResources',
+      'resourceAddress',
+      'content',
+      'wrap',
+      'scrollportRef',
+      'useTabInfo',
+      'useSession',
+      'sessionId',
+      'useProjection',
+      'useAccess',
+      'useConversation',
+      'useInput',
+      'inputActions',
+      'useRemoteAccess',
+      'useSessions',
+      'useSessionRetainInfo',
+      'useSessionAccess',
+      'usePanelInfo',
+      'useContextMenu',
+      'useResource',
+      'useWorkspaces',
+      'renderFactorySlot',
+    ],
+  },
+)

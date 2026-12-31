@@ -207,6 +207,12 @@ export const ChatNodeSeat = defineComponent(
         props.groupPart === undefined || props.groupPart === 'response'
           ? current.key
           : JSON.stringify([current.key, props.groupPart])
+      const turnStatus =
+        current.location.kind === 'turn' || current.location.kind === 'step'
+          ? current.location.turn.status
+          : undefined
+      const empty = current.kind === 'turn-process' && turnStatus !== 'closed'
+      const earlierInput = (current.kind === 'user' || current.kind === 'steering') && bottom.value !== true
       return h(
         'div',
         {
@@ -218,6 +224,10 @@ export const ChatNodeSeat = defineComponent(
           'data-chat-node-key': current.key,
           'data-chat-group-part': props.groupPart,
           'data-chat-flow-kind': current.kind,
+          'data-chat-empty': empty || undefined,
+          'data-chat-steering-batch':
+            current.kind === 'steering' && current.data.batchStart === true ? 'start' : undefined,
+          'data-actions-reveal': earlierInput ? 'hover' : undefined,
           'data-chat-turn': turnOf(current),
           'data-turn-process-member': processMember.value || undefined,
           'data-turn-process-hidden': processHidden.value || undefined,

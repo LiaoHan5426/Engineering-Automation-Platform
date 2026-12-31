@@ -44,7 +44,7 @@ describe('@deepseek-ai/dsh-client-ui-action-cards-vue', () => {
     }
 
     ctx.provide('remote', { $mount, actionCards: { act } })
-    ctx.provide('remote.actionCards', { act })
+    ctx.provide('remote:actionCards', { act })
     ctx.provide('locale', { register: registerLocale, bind: () => (key: string) => key })
     ctx.provide('slots', { inject: injectSlot, register: registerSlot })
     ctx.provide('configForms', {
@@ -52,7 +52,7 @@ describe('@deepseek-ai/dsh-client-ui-action-cards-vue', () => {
       whileServed: (_ns: readonly string[], fn: () => () => void) => fn(),
     })
 
-    expect(inject).toContain('remote.actionCards')
+    expect(inject).toContain('remote:actionCards')
     expect(inject).toContain('configForms')
 
     const fiber = ctx.plugin({ inject, apply })

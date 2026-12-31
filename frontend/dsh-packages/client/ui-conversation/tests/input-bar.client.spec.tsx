@@ -142,6 +142,7 @@ interface BenchOptions {
   nextStep?: InboxState["next-step"];
   /** The hub's steer-all face (empty-draft accelerated Enter). */
   steerQueue?: () => void;
+  resumeQueue?: () => Promise<void>;
   variant?: "hero" | "composer";
   occurrence?: "main" | "embedded";
   registerFileIntake?: ComposerFileIntake;
@@ -325,6 +326,7 @@ async function bench(over?: BenchOptions) {
     toggleCommandMenu: over?.toggleCommandMenu ?? vi.fn(),
     useBusyEnter: bindSnapshotSelector(busyEnter),
     retry,
+    resumeQueue: over?.resumeQueue,
     useStopShortcut: bindSnapshotSelector(stopShortcut),
     useNotices: bindSnapshotSelector(shell.notices),
     useLexicon: bindSnapshotSelector(shell.lexicon),
@@ -424,6 +426,36 @@ async function bench(over?: BenchOptions) {
     },
   };
 }
+it("resumes an idle queue once without a prompt and follows live access", async () => {
+  const pending = Promise.withResolvers<void>();
+  const resumeQueue = vi.fn(() => pending.promise);
+  const b = await bench({ queue: [row("q-1")], resumeQueue });
+  const button = () => b.view.container.querySelector<HTMLButtonElement>('button[aria-label="继续发送队列"]');
+  await act(() => { b.access.value = (key) => key !== "session/prompt"; });
+  expect(button()?.disabled).toBe(false);
+  await act(() => { button()!.click(); button()!.click(); });
+  expect(button()?.disabled).toBe(true);
+  expect(resumeQueue).toHaveBeenCalledOnce();
+  expect(b.sink).not.toHaveBeenCalled();
+  await act(async () => { pending.resolve(); await pending.promise; });
+  expect(button()?.disabled).toBe(false);
+  await act(() => { b.access.value = (key) => key !== "session/resumeQueue"; });
+  expect(button()).toBeNull();
+  await act(() => { b.access.value = () => true; b.shell.setDraft("new"); });
+  expect(button()).toBeNull();
+  expect(b.view.getByRole("button", {name:"发送消息"})).toBeTruthy();
+});
+it("keeps the queued message retryable after a rejected resume", async () => {
+  const resumeQueue = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+  const b = await bench({ queue: [row("q-1")], resumeQueue });
+  const button = b.view.getByRole("button", { name: "继续发送队列" }) as HTMLButtonElement;
+  await act(async () => { button.click(); });
+  expect(b.view.getByText("继续发送失败，请重试")).toBeTruthy();
+  expect(button.disabled).toBe(false);
+  await act(async () => { button.click(); });
+  expect(resumeQueue).toHaveBeenCalledTimes(2);
+  expect(b.sink).not.toHaveBeenCalled();
+});
 it("offers the play action only for an empty, idle composer with an eligible failure", async () => {
   const b = await bench({ retryableFailure: 2 as SessionSeq });
   expect(b.button.disabled).toBe(false);

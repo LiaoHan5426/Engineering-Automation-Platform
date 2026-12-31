@@ -15,6 +15,7 @@ import type { SectionScroller } from "./contract/slots.ts";
 
 /** Sidebar-owned state of one hand-off. */
 export interface ScrollHandoff {
+  readonly setPointerInside: (inside: boolean) => void;
   /** Ref callback for the sidebar viewport; binds wheel hand-off and drag edge scrolling. */
   readonly bindViewportRef: (element: HTMLElement | null) => void;
   /** Hook handed to the `sidebar.workspaces` occupant through the slot's hookContext. */
@@ -164,12 +165,21 @@ export function createScrollHandoff(): ScrollHandoff {
       step(viewport, time);
     });
   };
+  let pointerInside = false;
   const sectionScroller: SectionScroller = {
     bindScrollerRef: (element) => {
+      if (scroller === element) return;
+      scroller?.removeAttribute("data-sidebar-scrollbar-quiet");
       scroller = element;
+      scroller?.toggleAttribute("data-sidebar-scrollbar-quiet", !pointerInside);
     },
   };
   return {
+    setPointerInside(inside) {
+      if (pointerInside === inside) return;
+      pointerInside = inside;
+      scroller?.toggleAttribute("data-sidebar-scrollbar-quiet", !inside);
+    },
     bindViewportRef: (element) => {
       releaseViewport?.();
       releaseViewport = undefined;

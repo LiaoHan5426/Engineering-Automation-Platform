@@ -164,6 +164,30 @@ const renderDirectoryFlowOnly: WorkspaceBrowserProps["renderSlot"] = (
   name === "sidebar.workspaces.directoryFlow" && (owner as DirectoryFlowOwnerProps).open
     ? vueH("div", { "data-testid": "directory-flow" })
     : null;
+const shown = (text: string) => (_content: string, element: Element | null): boolean =>
+  element !== null && element.textContent === text && ![...element.children].some(child => child.textContent === text);
+const contentHit = (
+  id: string,
+  snippet: string,
+  highlights: { start: number; end: number }[] = [],
+) => ({ sessionId: sid(id), field: "response" as const, snippet, highlights });
+async function* searchStream(
+  items: readonly ReturnType<typeof contentHit>[] = [],
+  hasMore = false,
+) {
+  for (const item of items) yield { type: "matches" as const, items: [item] };
+  yield { type: "done" as const, hasMore, available: true, complete: true };
+}
+function heldSearchStream() {
+  const gate = Promise.withResolvers<readonly (
+    | { type: "matches"; items: readonly ReturnType<typeof contentHit>[] }
+    | { type: "done"; hasMore: boolean; available: boolean; complete: boolean }
+  )[]>();
+  const stream = (async function* () {
+    yield* await gate.promise;
+  })();
+  return { stream, release: gate.resolve, fail: gate.reject };
+}
 // Mounted outside a sidebar, the browser binds its list area to nothing.
 const SECTION_SCROLLER = { bindScrollerRef: () => {} };
 async function mount(
@@ -523,7 +547,7 @@ describe("WorkspaceBrowser", () => {
     const current = screen.getByText("current").closest('[role="treeitem"]');
     expect(current?.getAttribute("aria-selected")).toBe("false");
     await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
-    const input = screen.getByPlaceholderText("搜索会话名称");
+    const input = screen.getByPlaceholderText("搜索会话");
     expect(document.activeElement).toBe(input);
     await fireEvent.click(screen.getByRole("button", { name: "清除搜索" }));
     const add = screen.getByRole("button", { name: "添加工作区" });
@@ -1882,8 +1906,8 @@ describe("WorkspaceBrowser", () => {
       b.store.actions.setArchivedFilter("show");
     });
     await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
-    const input = screen.getByPlaceholderText("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "gone" } });
+    const input = screen.getByPlaceholderText("搜索会话");
+    await fireEvent.input(input, { target: { value: "gone" } });
     await act(async () => {
       await Promise.resolve();
     });
@@ -1904,13 +1928,13 @@ describe("WorkspaceBrowser", () => {
     await fireEvent.click(screen.getByRole("button", { name: "视图选项" }));
     await fireEvent.click(screen.getByRole("menuitem", { name: "全部对话（显示已归档）" }));
     await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
-    await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), { target: { value: "e" } });
+    await fireEvent.input(screen.getByPlaceholderText("搜索会话"), { target: { value: "e" } });
     await act(async () => {
       await Promise.resolve();
     });
     const tree = screen.getByRole("tree", { name: "搜索结果" });
-    expect(within(tree).getByText("alive")).toBeTruthy();
-    expect(within(tree).getByText("gone")).toBeTruthy();
+    expect(within(tree).getByText(shown("alive"))).toBeTruthy();
+    expect(within(tree).getByText(shown("gone"))).toBeTruthy();
     const unarchive = within(tree).getAllByRole("button", { name: "取消归档" });
     expect(unarchive).toHaveLength(1);
     await fireEvent.click(unarchive[0]!);
@@ -2065,11 +2089,11 @@ describe("WorkspaceBrowser", () => {
     expect(screen.getAllByText("新会话")).toHaveLength(1);
     // Search excludes blank rows entirely — neither the canonical stored
     // title nor the localized display label participates in matching.
-    await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+    await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
       target: { value: "new session" },
     });
     expect(screen.queryByText("新会话")).toBeNull();
-    await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+    await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
       target: { value: "新会话" },
     });
     expect(screen.queryByText("新会话")).toBeNull();
@@ -2183,17 +2207,17 @@ describe("WorkspaceBrowser", () => {
         useWorkspaces: hook(workspaceState([workspace("alpha", ["needle-row", "other-row"])])),
       });
       await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
-      const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-      await fireEvent.change(input, { target: { value: "needle" } });
+      const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+      await fireEvent.input(input, { target: { value: "needle" } });
       const resultTree = screen.getByRole("tree", { name: "搜索结果" });
-      expect(screen.getByText("Needle row")).toBeTruthy();
+      expect(screen.getByText(shown("Needle row"))).toBeTruthy();
       expect(screen.queryByText("Other row")).toBeNull();
       const status = screen.getByRole("status");
       expect(status.getAttribute("aria-label")).toBe("正在搜索会话历史…");
       // Local matches already show, so only one skeleton row trails them.
       expect(status.childElementCount).toBe(1);
       expect(resultTree.contains(status)).toBe(false);
-      await fireEvent.change(input, { target: { value: "zzz" } });
+      await fireEvent.input(input, { target: { value: "zzz" } });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
       });
@@ -2216,12 +2240,12 @@ describe("WorkspaceBrowser", () => {
     await fireEvent.click(document.body);
     expect(search.getAttribute("aria-expanded")).toBe("false");
     await fireEvent.click(search);
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "   " } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "   " } });
     await fireEvent.click(document.body);
     expect(search.getAttribute("aria-expanded")).toBe("false");
     await fireEvent.click(search);
-    await fireEvent.change(input, { target: { value: "kept" } });
+    await fireEvent.input(input, { target: { value: "kept" } });
     await fireEvent.click(document.body);
     expect(search.getAttribute("aria-expanded")).toBe("true");
     expect(input.value).toBe("kept");
@@ -2232,10 +2256,12 @@ describe("WorkspaceBrowser", () => {
     vi.useFakeTimers();
     try {
       const open = vi.fn();
-      const searchSessions = vi.fn(async () => ({
-        items: [{ sessionId: sid("body-hit"), snippet: "…the waterfall token appears here…" }],
-        hasMore: true,
-      }));
+      const searchSessions = vi.fn(() =>
+        searchStream(
+          [contentHit("body-hit", "…the waterfall token appears here…", [{ start: 5, end: 20 }])],
+          true,
+        ),
+      );
       const b = await mount({
         useSessions: hook(
           sessionState([
@@ -2261,18 +2287,23 @@ describe("WorkspaceBrowser", () => {
         searchSessions,
       });
       await nextTick();
-      const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-      await fireEvent.change(input, { target: { value: "waterfall token" } });
+      const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+      await fireEvent.input(input, { target: { value: "waterfall token" } });
       expect(screen.getByRole("status", { name: "正在搜索会话历史…" })).toBeTruthy();
       expect(screen.queryByText("Research notes")).toBeNull();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
       });
-      expect(searchSessions).toHaveBeenCalledWith("waterfall token", expect.any(AbortSignal));
+      expect(searchSessions).toHaveBeenCalledWith(
+        { query: "waterfall token", archived: "exclude" },
+        expect.any(AbortSignal),
+      );
       expect(screen.getByText("Research notes")).toBeTruthy();
-      expect(screen.getByText("Research Workspace")).toBeTruthy();
-      expect(screen.getByText("…the waterfall token appears here…")).toBeTruthy();
-      expect(screen.getByText("仅显示前 20 条结果，请缩小搜索范围。")).toBeTruthy();
+      expect(screen.queryByText("Research Workspace")).toBeNull();
+      expect(screen.getByText("waterfall token", { selector: "mark" }).parentElement?.textContent).toBe(
+        "…the waterfall token appears here…",
+      );
+      expect(screen.getByRole("button", { name: "更多" })).toBeTruthy();
       await fireEvent.click(screen.getByRole("treeitem"));
       expect(open).toHaveBeenCalledWith(sid("body-hit"));
       expect(input.value).toBe("");
@@ -2300,8 +2331,8 @@ describe("WorkspaceBrowser", () => {
     const pending = { ...workspaceState([]), phase: "pending" as const, state: "loading" as const };
     const b = await mount({ useSessions: hook(sessions), useWorkspaces: hook(pending) });
     await nextTick();
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "needle" } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "needle" } });
     await fireEvent.click(screen.getByRole("treeitem"));
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(b.store.getSnapshot().groupExpansion).toEqual({});
@@ -2342,8 +2373,8 @@ describe("WorkspaceBrowser", () => {
     };
     const b = await mount({ useSessions: hook(sessions), useWorkspaces: hook(reconnecting) });
     await nextTick();
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "needle" } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "needle" } });
     await fireEvent.click(screen.getByRole("treeitem"));
     expect(b.store.getSnapshot().groupExpansion).toEqual({});
     expect(scrollIntoView).not.toHaveBeenCalled();
@@ -2374,8 +2405,8 @@ describe("WorkspaceBrowser", () => {
       ),
     });
     await nextTick();
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "session-11" } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "session-11" } });
     await fireEvent.click(screen.getByRole("treeitem"));
     expect(b.props.open).toHaveBeenCalledWith(sid("session-11"));
     expect(input.value).toBe("");
@@ -2406,7 +2437,7 @@ describe("WorkspaceBrowser", () => {
         ]),
       ),
     });
-    await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+    await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
       target: { value: "session-58" },
     });
     await fireEvent.click(screen.getByRole("treeitem"));
@@ -2427,8 +2458,8 @@ describe("WorkspaceBrowser", () => {
       useSessions: hook(sessions),
       useWorkspaces: hook(workspaceState([workspace("research", [...sessions.ids])])),
     });
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "needle" } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "needle" } });
     await fireEvent.click(screen.getByRole("treeitem"));
     expect(screen.getByText("Needle session")).toBeTruthy();
     expect(screen.queryByText("hidden")).toBeNull();
@@ -2440,11 +2471,11 @@ describe("WorkspaceBrowser", () => {
     const pending = { ...workspaceState([]), phase: "pending" as const, state: "loading" as const };
     const b = await mount({ useSessions: hook(sessions), useWorkspaces: hook(pending) });
     await nextTick();
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "needle" } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "needle" } });
     await fireEvent.click(screen.getByRole("treeitem"));
-    await fireEvent.change(input, { target: { value: "another query" } });
-    await fireEvent.change(input, { target: { value: "" } });
+    await fireEvent.input(input, { target: { value: "another query" } });
+    await fireEvent.input(input, { target: { value: "" } });
     await rerender(b, { useWorkspaces: hook(workspaceState([workspace("research", ["target"])])) });
     expect(b.store.getSnapshot().groupExpansion).toEqual({});
     expect(scrollIntoView).not.toHaveBeenCalled();
@@ -2464,8 +2495,8 @@ describe("WorkspaceBrowser", () => {
     await nextTick();
     await fireEvent.click(screen.getByRole("button", { name: "视图选项" }));
     await fireEvent.click(screen.getByRole("menuitem", { name: "单列表" }));
-    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
-    await fireEvent.change(input, { target: { value: "needle" } });
+    const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
+    await fireEvent.input(input, { target: { value: "needle" } });
     await fireEvent.click(screen.getByRole("treeitem"));
     expect(open).toHaveBeenCalledWith(sid("target"));
     expect(input.value).toBe("");
@@ -2479,14 +2510,14 @@ describe("WorkspaceBrowser", () => {
   it("bounds programmatic search input to a schema-valid request without splitting an astral character", async () => {
     vi.useFakeTimers();
     try {
-      const searchSessions = vi.fn(async () => ({ items: [], hasMore: false }));
+      const searchSessions = vi.fn(() => searchStream());
       await mount({ searchSessions });
-      const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
+      const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
       expect(input.maxLength).toBe(500);
-      await fireEvent.change(input, { target: { value: "y".repeat(501) } });
+      await fireEvent.input(input, { target: { value: "y".repeat(501) } });
       expect(input.value).toBe("y".repeat(500));
       const expected = `prefix${"x".repeat(493)}`;
-      await fireEvent.change(input, {
+      await fireEvent.input(input, {
         target: { value: `prefix\0${"x".repeat(493)}😀tail` },
       });
       expect(input.value).toBe(expected);
@@ -2496,7 +2527,10 @@ describe("WorkspaceBrowser", () => {
         await vi.advanceTimersByTimeAsync(250);
       });
       expect(searchSessions).toHaveBeenCalledOnce();
-      expect(searchSessions).toHaveBeenCalledWith(expected, expect.any(AbortSignal));
+      expect(searchSessions).toHaveBeenCalledWith(
+        { query: expected, archived: "exclude" },
+        expect.any(AbortSignal),
+      );
     } finally {
       vi.useRealTimers();
     }
@@ -2504,7 +2538,7 @@ describe("WorkspaceBrowser", () => {
   it("keeps local matches without a warning when Host search fails", async () => {
     vi.useFakeTimers();
     try {
-      const searchSessions = vi.fn(async () => {
+      const searchSessions = vi.fn(async function* () {
         throw new Error("index unavailable");
       });
       await mount({
@@ -2514,14 +2548,14 @@ describe("WorkspaceBrowser", () => {
         useWorkspaces: hook(workspaceState([workspace("alpha", ["local-hit"])])),
         searchSessions,
       });
-      await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+      await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
         target: { value: "needle" },
       });
-      expect(screen.getByText("Needle title")).toBeTruthy();
+      expect(screen.getByText(shown("Needle title"))).toBeTruthy();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
       });
-      expect(screen.getByText("Needle title")).toBeTruthy();
+      expect(screen.getByText(shown("Needle title"))).toBeTruthy();
       expect(screen.queryByText("内容搜索暂不可用，仅显示名称匹配。")).toBeNull();
       expect(screen.queryByText("无匹配会话")).toBeNull();
     } finally {
@@ -2564,14 +2598,14 @@ describe("WorkspaceBrowser", () => {
         ),
         searchSessions,
       });
-      const input = screen.getByPlaceholderText("搜索会话名称");
-      await fireEvent.change(input, { target: { value: "first" } });
+      const input = screen.getByPlaceholderText("搜索会话");
+      await fireEvent.input(input, { target: { value: "first" } });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
       });
       const firstSignal = searchSessions.mock.calls[0]?.[1] as AbortSignal;
       expect(firstSignal.aborted).toBe(false);
-      await fireEvent.change(input, { target: { value: "second" } });
+      await fireEvent.input(input, { target: { value: "second" } });
       expect(firstSignal.aborted).toBe(true);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
@@ -2593,22 +2627,19 @@ describe("WorkspaceBrowser", () => {
   it("ignores a rejected request after it has been superseded", async () => {
     vi.useFakeTimers();
     try {
-      let rejectFirst!: (reason: Error) => void;
-      const first = new Promise<never>((_resolve, reject) => {
-        rejectFirst = reject;
-      });
-      const searchSessions = vi.fn((query: string) =>
-        query === "first" ? first : Promise.resolve({ items: [], hasMore: false }),
+      const first = heldSearchStream();
+      const searchSessions = vi.fn(({ query }: { query: string }) =>
+        query === "first" ? first.stream : searchStream(),
       );
       await mount({ searchSessions });
-      const input = screen.getByPlaceholderText("搜索会话名称");
-      await fireEvent.change(input, { target: { value: "first" } });
+      const input = screen.getByPlaceholderText("搜索会话");
+      await fireEvent.input(input, { target: { value: "first" } });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(250);
       });
-      await fireEvent.change(input, { target: { value: "second" } });
+      await fireEvent.input(input, { target: { value: "second" } });
       await act(async () => {
-        rejectFirst(new Error("stale failure"));
+        first.fail(new Error("stale failure"));
         await Promise.resolve();
       });
       expect(screen.queryByText("内容搜索暂不可用，仅显示名称匹配。")).toBeNull();
@@ -2625,7 +2656,7 @@ describe("WorkspaceBrowser", () => {
       b.store.actions.setGroupBy("flat");
       await rerender(b, {});
       expect(screen.getByText("暂无会话")).toBeTruthy();
-      await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+      await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
         target: { value: "x" },
       });
       // No matches yet, so the empty list shows two skeleton rows.
@@ -2656,12 +2687,12 @@ describe("WorkspaceBrowser", () => {
         expect(motionEnabled()).toBe(false);
         await rerender(b, { wide: true });
         expect(motionEnabled()).toBe(false);
-        const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话名称");
+        const input = screen.getByPlaceholderText<HTMLInputElement>("搜索会话");
         if (dismissal === "clear") {
-          await fireEvent.change(input, { target: { value: "query" } });
+          await fireEvent.input(input, { target: { value: "query" } });
           await fireEvent.click(screen.getByRole("button", { name: "清除搜索" }));
         } else if (dismissal === "escape") {
-          await fireEvent.change(input, { target: { value: "query" } });
+          await fireEvent.input(input, { target: { value: "query" } });
           await fireEvent.keyDown(input, { key: "Escape" });
         } else await fireEvent.click(document.body);
         expect(motionEnabled()).toBe(true);
@@ -2678,7 +2709,7 @@ describe("WorkspaceBrowser", () => {
         await act(() => {
           vi.advanceTimersByTime(300);
         });
-        expect(document.activeElement).toBe(screen.getByPlaceholderText("搜索会话名称"));
+        expect(document.activeElement).toBe(screen.getByPlaceholderText("搜索会话"));
         expect(screen.getByRole("button", { name: "添加工作区" })).toBe(add);
       } finally {
         vi.useRealTimers();
@@ -2713,7 +2744,7 @@ describe("WorkspaceBrowser", () => {
       const Shell = defineComponent(() => {
         const wide = useLayout((state) => state.wide);
         const record = () => {
-          if (screen.queryByPlaceholderText("搜索会话名称") !== null)
+          if (screen.queryByPlaceholderText("搜索会话") !== null)
             committedSearchStates.push(
               screen.getByRole("button", { name: "搜索会话" }).getAttribute("aria-expanded") ===
                 "true",
@@ -2729,7 +2760,7 @@ describe("WorkspaceBrowser", () => {
       await nextTick();
       if (usedSearch) {
         await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
-        await fireEvent.keyDown(screen.getByPlaceholderText("搜索会话名称"), { key: "Escape" });
+        await fireEvent.keyDown(screen.getByPlaceholderText("搜索会话"), { key: "Escape" });
         await act(() => {
           layout.set({ wide: false });
         });
@@ -2747,7 +2778,7 @@ describe("WorkspaceBrowser", () => {
     const b = await mount();
     await nextTick();
     await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
-    await fireEvent.keyDown(screen.getByPlaceholderText("搜索会话名称"), { key: "Escape" });
+    await fireEvent.keyDown(screen.getByPlaceholderText("搜索会话"), { key: "Escape" });
     const controls = createWorkspaceShortcutControls();
     await rerender(b, {
       useWorkspaceShortcuts: bindSnapshotSelector(controls.state),
@@ -2779,7 +2810,7 @@ describe("WorkspaceBrowser", () => {
       await act(() => {
         vi.advanceTimersByTime(300);
       });
-      expect(document.activeElement).toBe(screen.getByPlaceholderText("搜索会话名称"));
+      expect(document.activeElement).toBe(screen.getByPlaceholderText("搜索会话"));
     } finally {
       vi.useRealTimers();
     }
@@ -2792,12 +2823,12 @@ describe("WorkspaceBrowser", () => {
       await nextTick();
       // No wide chrome in rail state.
       expect(screen.queryByText("工作区")).toBeNull();
-      expect(screen.queryByPlaceholderText("搜索会话名称")).toBeNull();
+      expect(screen.queryByPlaceholderText("搜索会话")).toBeNull();
       await fireEvent.click(screen.getByRole("button", { name: "搜索会话" }));
       expect(expandSidebar).toHaveBeenCalledTimes(1);
       // The wide flip mounts the input and focuses it after the slide.
       await rerender(b, { wide: true });
-      const input = screen.getByPlaceholderText("搜索会话名称");
+      const input = screen.getByPlaceholderText("搜索会话");
       expect(document.activeElement).not.toBe(input);
       await act(() => {
         vi.advanceTimersByTime(300);
@@ -2828,7 +2859,7 @@ describe("WorkspaceBrowser", () => {
       await act(() => {
         vi.advanceTimersByTime(300);
       });
-      expect(document.activeElement).toBe(screen.getByPlaceholderText("搜索会话名称"));
+      expect(document.activeElement).toBe(screen.getByPlaceholderText("搜索会话"));
       // The gesture has settled: outside clicks dismiss the search again.
       await fireEvent.click(document.body);
       expect(screen.getByRole("button", { name: "搜索会话" }).getAttribute("aria-expanded")).toBe(
@@ -3414,118 +3445,6 @@ describe("WorkspaceBrowser", () => {
     await fireEvent.dragEnd(one);
     expect(b.store.getSnapshot().sessionOrderByAccount.alpha).toEqual(["two", "one"]);
   });
-  it("labels an unrenamed default Workspace in the reader’s language and every other title verbatim", async () => {
-    const renameWorkspace = vi.fn(async () => {});
-    const browser = await mount({
-      useWorkspaces: hook(
-        workspaceState([
-          workspace("alpha", [], "default-workspace"),
-          workspace("beta", [], "default-workspace backup"),
-        ]),
-      ),
-      renameWorkspace,
-    });
-    await nextTick();
-    expect(screen.getByRole("button", { name: "工作区“默认工作区”的操作" })).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "工作区“default-workspace backup”的操作" }),
-    ).toBeTruthy();
-    // The dialog edits the text on screen, and the stored title — not that
-    // text — decides whether confirming saves. So confirming the untouched
-    // prefill pins the localized name and the row stops following the language.
-    await browser.openDialog(wid("alpha"), "默认工作区", "rename");
-    expect(screen.getByLabelText<HTMLInputElement>("工作区名称").value).toBe("默认工作区");
-    expect(screen.queryByRole("alert")).toBeNull();
-    const confirm = screen.getByRole<HTMLButtonElement>("button", { name: "重命名" });
-    expect(confirm.disabled).toBe(false);
-    await fireEvent.click(confirm);
-    expect(renameWorkspace).toHaveBeenCalledWith(wid("alpha"), "默认工作区");
-  });
-  it("renames a workspace through the row menu dialog", async () => {
-    let resolveRename!: () => void;
-    const renameWorkspace = vi.fn(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveRename = resolve;
-        }),
-    );
-    const browser = await mount({
-      useWorkspaces: hook(
-        workspaceState([workspace("alpha", [], "Alpha"), workspace("beta", [], "Beta")]),
-      ),
-      renameWorkspace,
-    });
-    await nextTick();
-    await browser.openDialog(wid("alpha"), "Alpha", "rename");
-    const input = screen.getByLabelText<HTMLInputElement>("工作区名称");
-    expect(input.value).toBe("Alpha");
-    // Unchanged and blank names stay blocked.
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "重命名" }).disabled).toBe(true);
-    await fireEvent.change(input, { target: { value: "   " } });
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "重命名" }).disabled).toBe(true);
-    // A duplicate of another workspace's title shows the inline conflict.
-    await fireEvent.change(input, { target: { value: " Beta " } });
-    expect(screen.getByRole("alert").textContent).toBe("已存在名为“Beta”的工作区。");
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "重命名" }).disabled).toBe(true);
-    await fireEvent.change(input, { target: { value: "Gamma" } });
-    await fireEvent.click(screen.getByRole("button", { name: "重命名" }));
-    expect(renameWorkspace).toHaveBeenCalledWith(wid("alpha"), "Gamma");
-    // While renaming: input disabled, close blocked, Enter ignored.
-    expect(input.disabled).toBe(true);
-    await fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    await act(async () => {
-      resolveRename();
-    });
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-  it("rename via Enter, failure surfaces the error, Cancel closes", async () => {
-    const renameWorkspace = vi.fn(async () => {
-      throw new Error("rename conflict");
-    });
-    const browser = await mount({
-      useWorkspaces: hook(workspaceState([workspace("alpha", [], "Alpha")])),
-      renameWorkspace,
-    });
-    await nextTick();
-    await browser.openDialog(wid("alpha"), "Alpha", "rename");
-    const input = screen.getByLabelText<HTMLInputElement>("工作区名称");
-    // Enter with a blocked draft (unchanged) does nothing.
-    await fireEvent.keyDown(input, { key: "Enter" });
-    expect(renameWorkspace).not.toHaveBeenCalled();
-    await fireEvent.change(input, { target: { value: "Renamed" } });
-    await fireEvent.keyDown(input, { key: "a" });
-    await fireEvent.compositionStart(input);
-    await fireEvent.keyDown(input, { key: "Enter" });
-    expect(renameWorkspace).not.toHaveBeenCalled();
-    await fireEvent.compositionEnd(input);
-    await fireEvent.keyDown(input, { key: "Enter" });
-    expect(renameWorkspace).toHaveBeenCalledWith(wid("alpha"), "Renamed");
-    await waitFor(() => {
-      expect(screen.getByRole("alert").textContent).toBe("rename conflict");
-    });
-    // The dialog stays for retry; typing clears the error; Cancel closes.
-    await fireEvent.change(input, { target: { value: "Renamed2" } });
-    expect(screen.queryByRole("alert")).toBeNull();
-    await fireEvent.click(screen.getByRole("button", { name: "取消" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-  it("reports non-Error rename failures as text", async () => {
-    const renameWorkspace = vi.fn(async () => {
-      throw "denied";
-    });
-    const browser = await mount({
-      useWorkspaces: hook(workspaceState([workspace("alpha", [], "Alpha")])),
-      renameWorkspace,
-    });
-    await nextTick();
-    await browser.openDialog(wid("alpha"), "Alpha", "rename");
-    await fireEvent.change(screen.getByLabelText("工作区名称"), { target: { value: "Other" } });
-    await fireEvent.click(screen.getByRole("button", { name: "重命名" }));
-    await waitFor(() => {
-      expect(screen.getByRole("alert").textContent).toBe("denied");
-    });
-  });
   it("confirms Workspace deletion, explains retention, and blocks duplicate submission", async () => {
     let resolveDelete!: () => void;
     const deleteWorkspace = vi.fn(
@@ -3544,7 +3463,7 @@ describe("WorkspaceBrowser", () => {
     expect(dialog.textContent).toContain("将把“Alpha”从工作区列表中移除");
     expect(dialog.textContent).toContain("文件夹与会话记录会保留");
     expect(dialog.textContent).toContain("其会话将显示在“未分组”下");
-    const confirm = screen.getByRole<HTMLButtonElement>("button", { name: "删除工作区" });
+    const confirm = screen.getByRole<HTMLButtonElement>("button", { name: "删除" });
     await fireEvent.click(confirm);
     await fireEvent.click(confirm);
     expect(deleteWorkspace).toHaveBeenCalledOnce();
@@ -3576,12 +3495,12 @@ describe("WorkspaceBrowser", () => {
     });
     await nextTick();
     await browser.openDialog(wid("alpha"), "Alpha", "delete");
-    await fireEvent.click(screen.getByRole("button", { name: "删除工作区" }));
+    await fireEvent.click(screen.getByRole("button", { name: "删除" }));
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).toBe("storage unavailable");
     });
     expect(screen.getByRole("dialog", { name: "删除工作区" })).toBeTruthy();
-    await fireEvent.click(screen.getByRole("button", { name: "删除工作区" }));
+    await fireEvent.click(screen.getByRole("button", { name: "删除" }));
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).toBe("denied");
     });
@@ -3613,10 +3532,10 @@ describe("WorkspaceBrowser", () => {
       useSessions: hook(sessions),
       useWorkspaces: hook(workspaceState([workspace("alpha", ["needle-a"])])),
     });
-    await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+    await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
       target: { value: "needle" },
     });
-    const row = screen.getByText("Needle A").closest('[role="treeitem"]') as HTMLElement;
+    const row = screen.getByText(shown("Needle A")).closest('[role="treeitem"]') as HTMLElement;
     expect(row.hasAttribute("draggable")).toBe(false);
   });
 });
@@ -3873,7 +3792,7 @@ describe("Workspace tree grouping", () => {
       useSessions: hook(sessionState([summary("child-session", 1)])),
     });
     await nextTick();
-    await fireEvent.change(screen.getByPlaceholderText("搜索会话名称"), {
+    await fireEvent.input(screen.getByPlaceholderText("搜索会话"), {
       target: { value: "child-session" },
     });
     await fireEvent.click(screen.getByRole("treeitem"));

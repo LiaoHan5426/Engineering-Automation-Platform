@@ -34,12 +34,14 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   installable,
+  pendingUpdateBuilds,
   updateCandidate,
   type PackageView,
   type UpdateSource,
   type UpdateState,
   type VersionCheck,
 } from './manager-store.ts'
+import { BuildApproval } from './BuildApproval.tsx'
 import { managementText, registryText, restartText, type Translate } from './presentation.ts'
 import css from './PluginManagerPage.module.css'
 /** The tone of a summary or outcome glyph. */
@@ -706,12 +708,10 @@ export const VersionSection = defineComponent(
       ),
     )
     return () => {
-      if (!listsVersions.value) return null
       return h(
-        'section',
+        'div',
         {
-          class: css.detailSection,
-          'data-plugin-versions': true,
+          class: css.versionOverview,
         },
         [
           h(
@@ -730,7 +730,7 @@ export const VersionSection = defineComponent(
               h('span', {
                 class: css.versionSpacer,
               }),
-              refused.value === undefined
+              listsVersions.value && refused.value === undefined
                 ? h(
                   Button,
                   {
@@ -750,11 +750,12 @@ export const VersionSection = defineComponent(
                 : null,
             ],
           ),
-          h(
-            'div',
-            {
-              class: css.versionPanel,
-            },
+          listsVersions.value
+            ? h(
+              'div',
+              {
+                class: css.versionPanel,
+              },
             [
               listed.value !== undefined && summary.value.newer > 0
                 ? h(
@@ -879,7 +880,8 @@ export const VersionSection = defineComponent(
                 )
                 : null,
             ],
-          ),
+          )
+          : null,
         ],
       )
     }
@@ -1045,6 +1047,7 @@ export function UpdateDialog({
   onRun,
   onClose,
   onToggleOutput,
+  onApproveBuilds,
 }: {
   readonly update: UpdateState
   /** The package's display title. */
@@ -1053,6 +1056,7 @@ export function UpdateDialog({
   readonly onRun: () => void
   readonly onClose: () => void
   readonly onToggleOutput: () => void
+  readonly onApproveBuilds: () => void
 }): VNodeChild {
   const running = update.phase === 'running'
   const steps = update.result === null ? update.steps : settledSteps(update.steps, update.result)
@@ -1063,6 +1067,9 @@ export function UpdateDialog({
       change !== undefined && failed(change.application) ? change.packageResult?.output : undefined,
     )
     .find(text => text !== undefined && text !== '')
+  const pendingBuilds = pendingUpdateBuilds(update)
+  const target = update.phase === 'done' && update.result?.step === 'install' ? update.result.result : undefined
+  const approvedBuilds = target !== undefined && !failed(target.application) ? target.approvedBuilds ?? [] : []
   return h(
     Modal,
     {
@@ -1173,6 +1180,14 @@ export function UpdateDialog({
                       ),
                     ],
                   ),
+                pendingBuilds.length > 0
+                  ? h(BuildApproval, { names: pendingBuilds, t, onApprove: onApproveBuilds })
+                  : null,
+                approvedBuilds.length > 0
+                  ? h('p', { class: css.result, role: 'status' }, [
+                      t('installDoneApproved', { names: approvedBuilds.join(', ') }),
+                    ])
+                  : null,
                 output === undefined
                   ? null
                   : h(Fragment, null, [

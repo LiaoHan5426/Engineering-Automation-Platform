@@ -425,9 +425,11 @@ describe("Host task editor on the existing manager", () => {
         await fireEvent.click(screen.getByRole("button", {
             name: dictionary["empty.action"]
         }));
-        const detail = screen.getByRole("complementary", {
-            name: dictionary["host.manualCreate"]
-        });
+        const detail = screen.getByRole("complementary", { name: dictionary["host.createTitle"] });
+        const title = within(detail).getByRole("heading", { level: 2, name: dictionary["host.createTitle"] });
+        expect(title.textContent).toBe(dictionary["host.createTitle"]);
+        expect(title.classList.contains(css.readonlyName!)).toBe(true);
+        expect(title.parentElement?.classList.contains(css.createBar!)).toBe(true);
         expect(within(detail).queryByRole("tabpanel")).toBeNull();
         for (const key of [
             "name",
@@ -445,7 +447,7 @@ describe("Host task editor on the existing manager", () => {
             expect(field.value).toBe("");
         }
         const cancel = within(detail).getByRole("button", {
-            name: dictionary["rule.cancel"]
+            name: dictionary["host.cancelCreate"]
         });
         expect(cancel.hasAttribute("disabled")).toBe(false);
         await fireEvent.click(cancel);
@@ -599,7 +601,7 @@ describe("Host task editor on the existing manager", () => {
             }
         });
         await fireEvent.click(within(editor).getByRole("button", {
-            name: en["rule.cancel"]
+            name: en["host.cancelCreate"]
         }));
         expect(screen.queryByRole("complementary")).toBeNull();
         expect(within(await openManual()).getByRole<HTMLInputElement>("textbox", {
@@ -2326,8 +2328,8 @@ describe("Host task editor on the existing manager", () => {
             });
             await pending.promise;
         });
-        expect(screen.queryByRole("dialog", {
-            name: en["host.manualCreate"]
+        expect(screen.queryByRole("complementary", {
+            name: en["host.createTitle"]
         })).toBeNull();
         expect(within(screen.getByRole("complementary")).getByRole("heading", {
             name: task.title

@@ -28,6 +28,7 @@ import { emptyFailureRecourse, failureLine } from './failure-line.ts'
 import { LoadingIndicator } from './LoadingIndicator.tsx'
 import { PreviewFrame } from './PreviewFrame.tsx'
 import { hostFileOf } from './rpc.ts'
+import type { DocumentScrollNavigation } from './document/contract.ts'
 import type { TextStore } from './store.ts'
 import type { DocumentContent } from './document/contract.ts'
 import { binaryDocumentPath, matchingDocumentPreviews } from './document/registry.ts'
@@ -89,6 +90,7 @@ export const TextPreview = defineComponent((props: TextPreviewProps) => {
   }, { immediate: true, flush: 'post' })
   const bodyRef = shallowRef<HTMLDivElement | null>(null)
   const scrollportRef = shallowRef<HTMLElement | null>(null)
+  const navigationRef = shallowRef<DocumentScrollNavigation | undefined>(undefined)
   const storedScrollTopRef = shallowRef(0)
   const menuOpen = ref(false)
   const absolutePath = computed(() => meta.value?.value?.absolutePath ?? current.value?.complete?.absolutePath)
@@ -109,10 +111,13 @@ export const TextPreview = defineComponent((props: TextPreviewProps) => {
     if (scrollportRef.value === null || scrollportRef.value === previous)
       scrollportRef.value = body
   }
-  const bindScrollport = (scrollport: HTMLElement | null): void => {
+  const bindScrollport = (scrollport: HTMLElement | null, owned?: DocumentScrollNavigation): void => {
     const next = scrollport ?? bodyRef.value
     scrollportRef.value = next
-    if (next !== null)
+    navigationRef.value = owned
+    if (owned !== undefined)
+      owned.restoreScroll(storedScrollTopRef.value)
+    else if (next !== null)
       next.scrollTop = storedScrollTopRef.value
   }
   // First mount reads the first page; a body coming back to a tab with content
@@ -135,8 +140,14 @@ export const TextPreview = defineComponent((props: TextPreviewProps) => {
       return
     if (mode.value === 'text-pages' && line.value !== undefined && current.value?.revision !== navigation.value.revision)
       return
-    body.scrollTop = Math.max(body.scrollTop, state.value.scrollTop)
-    if (mode.value === 'text-pages' && body.scrollTop + 1 < state.value.scrollTop && current.value !== undefined
+    const top = Math.max(body.scrollTop, state.value.scrollTop)
+    const owned = navigationRef.value
+    if (owned !== undefined)
+      owned.restoreScroll(top)
+    else
+      body.scrollTop = top
+    const reached = owned === undefined ? body.scrollTop : body.scrollHeight - body.clientHeight
+    if (mode.value === 'text-pages' && reached + 1 < state.value.scrollTop && current.value !== undefined
             && !current.value.eof && !current.value.loading && current.value.failure === undefined && canRead.value) {
       props.loadPage(tab.value.id, file.value, loadedThrough.value + 1, signal.value, meta.value?.value?.version)
     }
@@ -167,15 +178,21 @@ export const TextPreview = defineComponent((props: TextPreviewProps) => {
       }
       return
     }
-    const row = scrollToLine(body, line.value)
-    if (row === undefined && line.value <= loadedThrough.value)
-      return
-    if (row !== undefined)
-      markLine(body, row, line.value)
+    if (navigationRef.value !== undefined) {
+      navigationRef.value.revealLine(line.value)
+    }
+    else {
+      const row = scrollToLine(body, line.value)
+      if (row === undefined && line.value <= loadedThrough.value)
+        return
+      if (row !== undefined)
+        markLine(body, row, line.value)
+    }
     props.actions.navigated(tab.value.id, navigation.value.revision)
     // Recorded here as well as by the scroll event, so the store holds the
     // landing before any later navigation reads it.
-    props.actions.scrolled(tab.value.id, body.scrollTop)
+    if (navigationRef.value === undefined)
+      props.actions.scrolled(tab.value.id, body.scrollTop)
   }, { immediate: true, flush: 'post' })
   const rendererReload = (): void => {
     if (canRead.value && selected.value !== undefined)

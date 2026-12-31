@@ -52,90 +52,48 @@ const fireEvent = {
 };
 import { bindSnapshotSelector, makeTranslate } from "@deepseek-ai/dsh-client-test-runtime";
 import type { TabId } from "@deepseek-ai/dsh-client-ui-dockkit/client";
-import type { PdfDocument } from "../src/client/pdf/document.ts";
-import type { renderPdfPage } from "../src/client/pdf/document.ts";
 import type { openPdf } from "../src/client/pdf/runtime.ts";
-import type { PageViewport, PDFPageProxy } from "pdfjs-dist";
-const engine = vi.hoisted(() => ({
-  open: vi.fn<typeof openPdf>(),
-  render: vi.fn<typeof renderPdfPage>(),
-}));
-const overlay = vi.hoisted(() => ({ create: vi.fn(), render: vi.fn(), cancel: vi.fn() }));
-vi.mock("../src/client/pdf/text.ts", () => ({
-  pdfTextRenderer: (host: HTMLDivElement) => {
-    overlay.create(host);
-    return overlay.render;
-  },
-}));
-vi.mock("../src/client/pdf/runtime.ts", () => ({ openPdf: engine.open }));
-vi.mock("../src/client/pdf/document.ts", () => ({ renderPdfPage: engine.render }));
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
+import { mockResize, pdfDocument, PDFViewer } from './pdf-viewer-fixture.ts'
+
+const open = vi.hoisted(() => vi.fn<typeof openPdf>())
+vi.mock('../src/client/pdf/runtime.ts', () => ({ openPdf: open }))
+vi.mock('pdfjs-dist', () => import('./pdf-viewer-fixture.ts'))
+vi.mock('pdfjs-dist/web/pdf_viewer.mjs', () => import('./pdf-viewer-fixture.ts'))
 import { PdfBody } from "../src/client/pdf/pdf.tsx";
 import { createPdfStore } from "../src/client/pdf/store.ts";
-import { en } from "../src/client/pdf/locales.ts";
+import { en, zh } from "../src/client/pdf/locales.ts";
 import { LoadingIndicator } from "../src/client/LoadingIndicator.tsx";
 import { PdfWorkerFailure } from "../src/client/pdf/errors.ts";
-import { ZoomViewport, zoomSurfaceClass } from "../src/client/zoom/ZoomViewport.tsx";
-const loads: Array<{
-  deferred: ReturnType<typeof Promise.withResolvers<PdfDocument>>;
-  dispose: ReturnType<typeof vi.fn>;
-}> = [];
+import { ZoomViewport } from '../src/client/zoom/ZoomViewport.tsx'
+let resize: ReturnType<typeof mockResize>
 beforeEach(() => {
-  // Keep the 100px fixture pages at actual size inside the document gutters.
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(124);
-  const context: Pick<CanvasRenderingContext2D, "drawImage"> = { drawImage: () => {} };
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-    context as CanvasRenderingContext2D,
-  );
-  loads.length = 0;
-  engine.open.mockReset().mockImplementation(() => {
-    const deferred = Promise.withResolvers<PdfDocument>();
-    const dispose = vi.fn(async () => {});
-    loads.push({ deferred, dispose });
-    return { document: deferred.promise, dispose };
-  });
-  engine.render.mockReset().mockImplementation(async (_document, _page, canvas, _signal, ratio) => {
-    canvas.width = canvas.height = 100 * ratio;
-    return { width: 100, height: 100 };
-  });
-  overlay.create.mockReset();
-  overlay.render.mockReset();
-  overlay.cancel.mockReset();
-});
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(524)
+  resize = mockResize()
+})
+
 afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
-class IntersectionObserverStub {
-  static instances: IntersectionObserverStub[] = [];
-  readonly observed = new Set<Element>();
-  disconnected = false;
-  constructor(private readonly callback: IntersectionObserverCallback) {
-    IntersectionObserverStub.instances.push(this);
-  }
-  observe(element: Element): void {
-    if (!(element instanceof Element))
-      throw new TypeError("IntersectionObserver requires an Element");
-    this.observed.add(element);
-  }
-  unobserve(element: Element): void {
-    this.observed.delete(element);
-  }
-  disconnect(): void {
-    this.disconnected = true;
-    this.observed.clear();
-  }
-  takeRecords(): IntersectionObserverEntry[] {
-    return [];
-  }
-  intersect(element: Element, isIntersecting: boolean): void {
-    this.callback(
-      [{ target: element, isIntersecting } as IntersectionObserverEntry],
-      this as unknown as IntersectionObserver,
-    );
+  cleanup()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  PDFViewer.created.mockClear()
+  open.mockReset()
+})
+
+function nextLoad() {
+  const pending = Promise.withResolvers<PDFDocumentProxy>()
+  const dispose = vi.fn(async () => {})
+  open.mockReturnValueOnce({ document: pending.promise, dispose })
+  return {
+    ...pending, dispose,
+    async show(document = pdfDocument()) {
+      await act(async () => { pending.resolve(document) })
+      return PDFViewer.created.mock.lastCall![0]
+    },
   }
 }
+
 function unexpectedFrameworkRead(): never {
   throw new Error("preview fixture accessed an unused framework capability");
 }
@@ -168,7 +126,7 @@ function harness() {
   const useStore = bindSnapshotSelector(instance);
   const scrollportRef = vi.fn();
   const View = defineComponent(
-    (viewProps: { data?: string; kind?: "bytes" | "text" }) => {
+    (viewProps: { data?: string; kind?: "bytes" | "text"; t?: ReturnType<typeof makeTranslate> }) => {
       const bytes = computed(() => new TextEncoder().encode(viewProps.data ?? "one"));
       const tabInfo = computed(() => {
         if (!committed.value) throw new Error("tab is no longer committed");
@@ -218,549 +176,268 @@ function harness() {
           useStore,
           actions: instance.actions,
           retainTab,
-          t: makeTranslate(en),
+          t: viewProps.t ?? makeTranslate(en),
           loading: vueH(LoadingIndicator, { label: en.loading }),
           scrollportRef,
           ZoomViewport,
-          zoomSurfaceClass,
+
         } satisfies InstanceType<typeof PdfBody>["$props"]);
     },
-    { props: ["data", "kind"] },
+    { props: ["data", "kind", "t"] },
   );
   return { instance, controller, committed, tabId, scrollportRef, View };
 }
-const documentOf = (numPages = 3): PdfDocument => ({ numPages, getPage: vi.fn() });
+function expectDisposed(viewer: PDFViewer, load: ReturnType<typeof nextLoad>): void {
+  expect(viewer.setDocument).toHaveBeenLastCalledWith(null)
+  expect(load.dispose).toHaveBeenCalledOnce()
+  expect(viewer.setDocument.mock.invocationCallOrder.at(-1)).toBeLessThan(load.dispose.mock.invocationCallOrder[0]!)
+}
+
 describe("PDF body", () => {
+  it("releases a pending session on tab abort without waiting for unmount", async () => {
+    const h = harness();
+    const pending = nextLoad();
+    const view = await render(vueH(h.View, null));
+    h.controller.abort();
+    expect(pending.dispose).toHaveBeenCalledOnce();
+    await act(async () => { pending.reject(new Error('late failure')); });
+    expect(screen.queryByRole('alert')).toBeNull();
+    view.unmount();
+    expect(pending.dispose).toHaveBeenCalledOnce();
+  });
   it("disposes a PDF after its committed tab is removed and preferences publish", async () => {
     const h = harness();
-    h.instance.actions.page(h.tabId, 2);
+    h.instance.actions.position(h.tabId, { page: 2 });
+    const pending = nextLoad();
     const view = await render(vueH(h.View, null));
     await act(() => {
       h.committed.value = false;
       h.instance.actions.forget(h.tabId);
       view.unmount();
     });
-    expect(loads[0]!.dispose).toHaveBeenCalledOnce();
+    expect(pending.dispose).toHaveBeenCalledOnce();
   });
   it("reports non-byte contents without starting PDF.js", async () => {
     const h = harness();
     await render(vueH(h.View, { kind: "text" }));
     expect(screen.getByRole("alert").textContent).toBe(en.unsupported);
-    expect(engine.open).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
   });
   it("does not start a load for a tab record that has already ended", async () => {
     const h = harness();
     h.controller.abort();
     await render(vueH(h.View, null));
-    expect(engine.open).not.toHaveBeenCalled();
-  });
-  it("shows loading, adds zoom controls, and renders a continuous page sequence", async () => {
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    expect(screen.getByRole("status").getAttribute("aria-label")).toBe("Rendering document...");
-    expect(screen.getByRole("status").hasAttribute("data-document-loading")).toBe(true);
-    expect(screen.getByRole("status").querySelector('[data-state="ongoing"]')).not.toBeNull();
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf());
-    });
-    await act(async () => {});
-    expect(screen.getByRole("toolbar", { name: "Zoom controls" })).toBeTruthy();
-    expect(
-      [...view.container.querySelectorAll("[data-pdf-page]")].map((page) =>
-        page.getAttribute("data-pdf-page"),
-      ),
-    ).toEqual(["1", "2", "3"]);
-    expect(screen.getAllByRole("img").map((image) => image.getAttribute("aria-label"))).toEqual([
-      "PDF page 1",
-      "PDF page 2",
-      "PDF page 3",
-    ]);
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1, 2, 3]);
-  });
-  it("offers retained PDF zoom presets", async () => {
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    expect(h.scrollportRef).toHaveBeenLastCalledWith(
-      view.container.querySelector("[data-document-zoom-scrollport]"),
-    );
-    expect(screen.getByRole("toolbar", { name: "Zoom controls" })).toBeTruthy();
-    const menu = screen.getByRole("button", { name: "Choose zoom" });
-    expect(await fireEvent.mouseDown(menu)).toBe(false);
-    await fireEvent.click(menu);
-    await fireEvent.click(screen.getByRole("menuitem", { name: "100%" }));
-    await fireEvent.click(menu);
-    await fireEvent.click(screen.getByRole("menuitem", { name: "150%" }));
-    expect(h.instance.getSnapshot().byTab[h.tabId]).toEqual({
-      page: 1,
-      zoom: { kind: "fixed", scale: 1.5 },
-    });
-    expect(
-      (
-        view.container.querySelector("[data-document-zoom-frame]") as HTMLElement
-      ).style.getPropertyValue("--document-zoom"),
-    ).toBe("1.5");
-    const out = screen.getByRole("button", { name: "Zoom out" });
-    expect(await fireEvent.mouseDown(out)).toBe(false);
-    await fireEvent.click(out);
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: "fixed", scale: 1.25 });
-    const into = screen.getByRole("button", { name: "Zoom in" });
-    expect(await fireEvent.mouseDown(into)).toBe(false);
-    await fireEvent.click(into);
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: "fixed", scale: 1.5 });
-    await act(() => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 1.657 });
-    });
-    await fireEvent.click(out);
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: "fixed", scale: 1.5 });
-    await act(() => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 1.657 });
-    });
-    await fireEvent.click(into);
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: "fixed", scale: 1.75 });
-    await fireEvent.click(menu);
-    await fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    expect(screen.queryByRole("menu")).toBeNull();
-    await act(() => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 4 });
-    });
-    expect(screen.getByRole("button", { name: "Zoom in" }).hasAttribute("disabled")).toBe(true);
-    await act(() => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 0.25 });
-    });
-    expect(screen.getByRole("button", { name: "Zoom out" }).hasAttribute("disabled")).toBe(true);
-    await view.rerender(vueH(h.View, null));
-    expect(screen.getByRole("button", { name: "Choose zoom" }).textContent).toContain("25%");
-    await fireEvent.click(menu);
-    await fireEvent.click(screen.getByRole("menuitem", { name: "Fit width" }));
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: "fit-width" });
-  });
-  it("zooms a trackpad gesture around its pointer and leaves ordinary scrolling alone", async () => {
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    const scrollport = view.container.querySelector(
-      "[data-document-zoom-scrollport]",
-    ) as HTMLDivElement;
-    Object.defineProperties(scrollport, {
-      clientWidth: { configurable: true, value: 300 },
-      clientHeight: { configurable: true, value: 400 },
-    });
-    scrollport.getBoundingClientRect = () => ({
-      x: 10,
-      y: 20,
-      left: 10,
-      top: 20,
-      right: 310,
-      bottom: 420,
-      width: 300,
-      height: 400,
-      toJSON: () => ({}),
-    });
-    scrollport.scrollLeft = 40;
-    scrollport.scrollTop = 80;
-    await fireEvent.wheel(scrollport, { deltaY: 20, clientX: 60, clientY: 70 });
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toBeUndefined();
-    vi.useFakeTimers();
-    const event = new WheelEvent("wheel", {
-      bubbles: true,
-      cancelable: true,
-      ctrlKey: true,
-      deltaY: -10,
-      clientX: 60,
-      clientY: 70,
-    });
-    const controls = view.container.querySelector("[data-document-zoom-controls]") as HTMLElement;
-    const rendersBeforeGesture = engine.render.mock.calls.length;
-    expect(controls.hasAttribute("data-document-zoom-visible")).toBe(false);
-    expect(scrollport.dispatchEvent(event)).toBe(false);
-    await act(async () => {});
-    expect(controls.getAttribute("data-document-zoom-visible")).toBe("true");
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toBeUndefined();
-    expect(engine.render).toHaveBeenCalledTimes(rendersBeforeGesture);
-    expect(screen.getByRole("button", { name: "Choose zoom" }).textContent).toContain("111%");
-    expect(
-      (
-        view.container.querySelector("[data-document-zoom-frame]") as HTMLElement
-      ).style.getPropertyValue("--document-zoom"),
-    ).toBe(String(Math.exp(0.1)));
-    expect(scrollport.scrollLeft).toBeCloseTo((40 + 50) * Math.exp(0.1) - 50);
-    expect(scrollport.scrollTop).toBeCloseTo((80 + 50) * Math.exp(0.1) - 50);
-    await act(() => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 1.5 });
-    });
-    expect(screen.getByRole("button", { name: "Choose zoom" }).textContent).toContain("111%");
-    expect(
-      (
-        view.container.querySelector("[data-document-zoom-frame]") as HTMLElement
-      ).style.getPropertyValue("--document-zoom"),
-    ).toBe(String(Math.exp(0.1)));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(120);
-    });
-    const zoom = h.instance.getSnapshot().byTab[h.tabId]?.zoom;
-    expect(zoom?.kind).toBe("fixed");
-    if (zoom?.kind !== "fixed") throw new Error("pinch did not commit a fixed zoom");
-    expect(zoom.scale).toBeCloseTo(Math.exp(0.1));
-    const committed = zoom.scale;
-    expect(engine.render).toHaveBeenCalledTimes(rendersBeforeGesture + 1);
-    expect(engine.render.mock.calls.at(-1)![4]).toBeCloseTo(window.devicePixelRatio * committed);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(419);
-    });
-    expect(controls.getAttribute("data-document-zoom-visible")).toBe("true");
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1);
-    });
-    expect(controls.hasAttribute("data-document-zoom-visible")).toBe(false);
-    scrollport.dispatchEvent(
-      new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        ctrlKey: true,
-        deltaMode: WheelEvent.DOM_DELTA_LINE,
-        deltaY: 1,
-        clientX: 60,
-        clientY: 70,
-      }),
-    );
-    await act(async () => {});
-    expect(controls.getAttribute("data-document-zoom-visible")).toBe("true");
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({
-      kind: "fixed",
-      scale: committed,
-    });
-    view.unmount();
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({
-      kind: "fixed",
-      scale: committed,
-    });
-  });
-  it("does not restore a pending gesture after its tab closes", async () => {
-    vi.useFakeTimers();
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    const scrollport = view.container.querySelector(
-      "[data-document-zoom-scrollport]",
-    ) as HTMLDivElement;
-    scrollport.dispatchEvent(
-      new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        ctrlKey: true,
-        deltaMode: WheelEvent.DOM_DELTA_PAGE,
-        deltaY: -1,
-      }),
-    );
-    await act(() => {
-      h.controller.abort();
-    });
-    scrollport.dispatchEvent(
-      new WheelEvent("wheel", { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -1 }),
-    );
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(120);
-    });
-    expect(h.instance.getSnapshot().byTab[h.tabId]).toBeUndefined();
-    view.unmount();
-    expect(h.instance.getSnapshot().byTab[h.tabId]).toBeUndefined();
-  });
-  it("redraws only nearby pages and refreshes a retained page when it returns at the new zoom", async () => {
-    IntersectionObserverStub.instances = [];
-    vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(3));
-    });
-    const first = view.container.querySelector('[data-pdf-page="1"]') as HTMLElement;
-    const second = view.container.querySelector('[data-pdf-page="2"]') as HTMLElement;
-    const firstCanvas = first.querySelector("canvas")!;
-    const secondCanvas = second.querySelector("canvas")!;
-    const firstObserver = IntersectionObserverStub.instances.find((instance) =>
-      instance.observed.has(firstCanvas),
-    )!;
-    const placeholderObserver = IntersectionObserverStub.instances.find((instance) =>
-      instance.observed.has(second),
-    )!;
-    await act(async () => {
-      placeholderObserver.intersect(second, true);
-    });
-    const secondObserver = IntersectionObserverStub.instances.find((instance) =>
-      instance.observed.has(secondCanvas),
-    )!;
-    await act(() => {
-      secondObserver.intersect(secondCanvas, false);
-    });
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 2 });
-    });
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1, 2, 1]);
-    expect(first.querySelector("canvas")!.width).toBe(200 * window.devicePixelRatio);
-    expect(second.querySelector("canvas")!.width).toBe(100 * window.devicePixelRatio);
-    await act(async () => {
-      firstObserver.intersect(firstCanvas, false);
-      secondObserver.intersect(secondCanvas, true);
-    });
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1, 2, 1, 2]);
-    expect(second.querySelector("canvas")!.width).toBe(200 * window.devicePixelRatio);
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 1 });
-    });
-    expect(second.querySelector("canvas")!.width).toBe(100 * window.devicePixelRatio);
-  });
-  it("retains the displayed page while cancelling and joining superseded zoom renders", async () => {
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    const canvas = screen.getByRole("img") as HTMLCanvasElement;
-    const obsolete = Promise.withResolvers<{
-      width: number;
-      height: number;
-    }>();
-    const latest = Promise.withResolvers<{
-      width: number;
-      height: number;
-    }>();
-    engine.render
-      .mockImplementationOnce((_document, _page, buffer) => {
-        buffer.width = buffer.height = 200;
-        return obsolete.promise;
-      })
-      .mockImplementationOnce((_document, _page, buffer) => {
-        buffer.width = buffer.height = 300;
-        return latest.promise;
-      });
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 2 });
-    });
-    expect(canvas.width).toBe(100);
-    expect(screen.getByRole("img")).toBe(canvas);
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 3 });
-    });
-    expect(engine.render.mock.calls[1]![3].aborted).toBe(true);
-    expect(engine.render).toHaveBeenCalledTimes(2);
-    await act(async () => {
-      obsolete.resolve({ width: 100, height: 100 });
-    });
-    expect(engine.render).toHaveBeenCalledTimes(3);
-    expect(canvas.width).toBe(100);
-    await act(async () => {
-      latest.resolve({ width: 100, height: 100 });
-    });
-    expect(canvas.width).toBe(300);
-    expect(canvas.style.getPropertyValue("--pdf-page-width")).toBe("100px");
-    expect(screen.queryByRole("alert")).toBeNull();
-    view.unmount();
-  });
-  it("keeps the replacement document when the previous load settles late", async () => {
-    const h = harness();
-    const mounted = await render(vueH(h.View, { data: "old" }));
-    await mounted.rerender(vueH(h.View, { data: "new" }));
-    expect(loads[0]!.dispose).toHaveBeenCalledOnce();
-    const latest = documentOf(2);
-    await act(async () => {
-      loads[1]!.deferred.resolve(latest);
-    });
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(99));
-    });
-    expect(screen.getAllByRole("img")).toHaveLength(2);
-    expect(engine.render.mock.calls.every(([document]) => document === latest)).toBe(true);
-  });
-  it("mounts selectable text with the page and cancels it when the body unmounts", async () => {
-    const pdfPage = { pageNumber: 1 } as PDFPageProxy;
-    const viewport = { width: 100, height: 100, scale: 1 } as PageViewport;
-    overlay.render.mockReturnValue({ promise: Promise.resolve(), cancel: overlay.cancel });
-    engine.render.mockImplementation(
-      async (_document, _number, _canvas, _signal, _ratio, renderText) => {
-        await renderText?.(pdfPage, viewport).promise;
-        return { width: viewport.width, height: viewport.height };
-      },
-    );
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    expect(overlay.create).toHaveBeenCalledExactlyOnceWith(
-      view.container.querySelector("[data-pdf-text]"),
-    );
-    expect(overlay.render).toHaveBeenCalledExactlyOnceWith(pdfPage, viewport);
-    expect(screen.getByRole("img", { name: "PDF page 1" })).toBeDefined();
-    expect(overlay.cancel).not.toHaveBeenCalled();
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 2 });
-    });
-    expect(overlay.render).toHaveBeenCalledOnce();
-    expect(overlay.cancel).not.toHaveBeenCalled();
-    view.unmount();
-    expect(overlay.cancel).toHaveBeenCalledOnce();
-  });
-  it("shows localized load errors and retries without replacing the file resource", async () => {
-    const h = harness();
-    await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.reject(new Error("invalid PDF"));
-    });
-    expect(screen.getByRole("alert").textContent).toContain("Cannot display PDF: invalid PDF");
-    await fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await act(async () => {
-      loads[1]!.deferred.resolve(documentOf(1));
-    });
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getByRole("img", { name: "PDF page 1" })).toBeTruthy();
-    expect(engine.open.mock.calls.map(([data]) => new TextDecoder().decode(data))).toEqual([
-      "one",
-      "one",
-    ]);
-  });
-  it("reports password protection in the renderer locale", async () => {
-    const h = harness();
-    await render(vueH(h.View, null));
-    const password = new Error("encrypted");
-    password.name = "PasswordException";
-    await act(async () => {
-      loads[0]!.deferred.reject(password);
-    });
-    expect(screen.getByRole("alert").textContent).toContain(en.password);
-  });
-  it("renders later pages only when they approach the viewport and records the reached page", async () => {
-    IntersectionObserverStub.instances = [];
-    vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(3));
-    });
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1]);
-    const second = view.container.querySelector('[data-pdf-page="2"]') as HTMLElement;
-    const observer = IntersectionObserverStub.instances.find((instance) =>
-      instance.observed.has(second),
-    )!;
-    await act(() => {
-      observer.intersect(second, false);
-    });
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1]);
-    await act(async () => {
-      observer.intersect(second, true);
-    });
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1, 2]);
-    expect(h.instance.getSnapshot().byTab[h.tabId]?.page).toBe(2);
-    expect(screen.getByRole("img", { name: "PDF page 2" })).toBeTruthy();
-    view.unmount();
-    expect(IntersectionObserverStub.instances.every((instance) => instance.disconnected)).toBe(
-      true,
-    );
-    await act(() => {
-      observer.intersect(second, true);
-    });
-    expect(engine.render.mock.calls.map(([, page]) => page)).toEqual([1, 2]);
-  });
-  it("ignores successful and failed page renders after their body unmounts", async () => {
-    const success = Promise.withResolvers<{
-      width: number;
-      height: number;
-    }>();
-    const failure = Promise.withResolvers<{
-      width: number;
-      height: number;
-    }>();
-    engine.render.mockReturnValueOnce(success.promise).mockReturnValueOnce(failure.promise);
-    const h = harness();
-    const view = await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(2));
-    });
-    const signals = engine.render.mock.calls.map(([, , , signal]) => signal);
-    expect(signals).toHaveLength(2);
-    view.unmount();
-    expect(signals.every((signal) => signal.aborted)).toBe(true);
-    await act(async () => {
-      success.resolve({ width: 100, height: 100 });
-      failure.reject(new Error("late render failure"));
-      await Promise.allSettled([success.promise, failure.promise]);
-    });
-    expect(view.container.childElementCount).toBe(0);
-  });
-  it("renders a structured Worker failure through its own locale", async () => {
-    const h = harness();
-    await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf());
-    });
-    await act(() => {
-      engine.open.mock.calls[0]![2](new PdfWorkerFailure(new MessageEvent("messageerror")));
-    });
-    expect(screen.getByRole("alert").textContent).toContain(en.workerFailed);
-    expect(screen.getByRole("alert").textContent).not.toContain("message could not be decoded");
-  });
-  it("ignores a previous document rejection and failure callback after its content is replaced", async () => {
-    const h = harness();
-    const mounted = await render(vueH(h.View, { data: "old" }));
-    await mounted.rerender(vueH(h.View, { data: "new" }));
-    await act(async () => {
-      loads[1]!.deferred.resolve(documentOf(2));
-    });
-    await act(async () => {
-      loads[0]!.deferred.reject(new Error("late parsing error"));
-      engine.open.mock.calls[0]![2](new PdfWorkerFailure(new ErrorEvent("error")));
-    });
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getAllByRole("img")).toHaveLength(2);
-  });
-  it("shows a foreign render rejection and retries that page", async () => {
-    engine.render.mockRejectedValueOnce("foreign rendering failure");
-    const h = harness();
-    await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    expect(screen.getByRole("alert").textContent).toContain(
-      "Cannot display PDF: foreign rendering failure",
-    );
-    await fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await act(async () => {});
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getByRole("img", { name: "PDF page 1" })).toBeTruthy();
-  });
-  it("keeps the previous bitmap when canvas allocation fails and retries the zoom", async () => {
-    const h = harness();
-    await render(vueH(h.View, null));
-    await act(async () => {
-      loads[0]!.deferred.resolve(documentOf(1));
-    });
-    const canvas = screen.getByRole("img") as HTMLCanvasElement;
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValueOnce(null);
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 2 });
-    });
-    expect(canvas.width).toBe(100);
-    expect(screen.getByRole("img")).toBe(canvas);
-    expect(screen.getByRole("alert").textContent).toContain("PDF canvas has no 2D context");
-    await fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await act(async () => {});
-    expect(canvas.width).toBe(200);
-    expect(screen.queryByRole("alert")).toBeNull();
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValueOnce(null);
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 3 });
-    });
-    expect(screen.getByRole("alert")).toBeTruthy();
-    await act(async () => {
-      h.instance.actions.zoom(h.tabId, { kind: "fixed", scale: 2 });
-    });
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(canvas.width).toBe(200);
+    expect(open).not.toHaveBeenCalled();
   });
 });
+it('waits for the first page, keeps scroll ownership local, and labels all pages in the active locale', async () => {
+  const h = harness()
+  const load = nextLoad()
+  const view = await render(vueH(h.View, null))
+  expect(screen.getByRole('status', { name: en.loading })).toBeTruthy()
+  expect(screen.getByRole('status').hasAttribute('data-document-loading')).toBe(true)
+  expect(screen.getByRole('status').querySelector('[data-state="ongoing"]')).not.toBeNull()
+  const first = Promise.withResolvers<PDFPageProxy>()
+  const source = pdfDocument()
+  const page = await source.getPage(1)
+  vi.spyOn(source, 'getPage').mockReturnValueOnce(first.promise)
+  await act(async () => { load.resolve(source) })
+  expect(screen.getByRole('status', { name: en.loading })).toBeTruthy()
+  expect(PDFViewer.created).not.toHaveBeenCalled()
+  await act(async () => { first.resolve(page) })
+  const viewer = PDFViewer.created.mock.lastCall![0]
+  expect(view.container.querySelector('[data-pdf-preview]')).toBe(viewer.options.viewer)
+  expect(viewer.document?.numPages).toBe(3)
+  expect(viewer.options.viewer.parentElement).toBe(viewer.container)
+  expect(h.scrollportRef).not.toHaveBeenCalled()
+  expect(screen.getByRole('toolbar', { name: 'Zoom controls' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Choose zoom' }).textContent).toContain('50%')
+  expect(viewer.preset).not.toHaveBeenCalled()
+  viewer.initialize()
+  expect(viewer.preset).toHaveBeenCalledExactlyOnceWith(0.5)
+  expect(screen.getAllByRole('region').map(node => node.getAttribute('aria-label')))
+    .toEqual(['PDF page 1', 'PDF page 2', 'PDF page 3'])
+  await view.rerender(vueH(h.View, {t:makeTranslate(zh)}))
+  expect(screen.getByRole('region', { name: 'PDF 第 2 页' })).toBe(viewer.getPageView(1).div)
+  view.unmount()
+  expectDisposed(viewer, load)
+})
+
+it('fits on resize until a scale is chosen, commits Fit width (including sub-10% ultra-wide pages), and anchors Ctrl+wheel', async () => {
+  const h = harness()
+  const load = nextLoad()
+  await render(vueH(h.View, null))
+  const viewer = await load.show(pdfDocument(2, [750, 5250]))
+  const node = viewer.container
+  viewer.initialize()
+  await act(async () => { await viewer.loadPages() })
+  vi.useFakeTimers()
+  const menu = screen.getByRole('button', { name: 'Choose zoom' })
+  async function changeWidth(value: number) {
+    Object.defineProperty(node, 'clientWidth', { configurable: true, value })
+    await act(() => { resize(node) })
+  }
+  await changeWidth(350)
+  expect(viewer.currentScale).toBe(0.326)
+  await changeWidth(524)
+  expect(viewer.currentScale).toBe(0.5)
+
+  // Fit width locks in the fixed scale of the page crossing the pane midpoint, including <10% ultra-wide pages.
+  const secondTop = vi.spyOn(viewer.getPageView(1).div, 'offsetTop', 'get').mockReturnValue(0)
+  await fireEvent.click(menu)
+  await fireEvent.click(screen.getByRole('menuitem', { name: 'Fit width' }))
+  expect(viewer.currentScale).toBeCloseTo(500 / 7000)
+  expect(menu.textContent).toContain('7%')
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: 'fixed', scale: 500 / 7000 })
+  await changeWidth(1024)
+  expect(viewer.currentScale).toBeCloseTo(500 / 7000)
+  secondTop.mockReturnValue(5000)
+
+  // Preset selection and Ctrl+wheel offset anchoring update scale without redundant redraws.
+  await fireEvent.click(menu)
+  await fireEvent.click(screen.getByRole('menuitem', { name: '150%' }))
+  expect(viewer.currentScale).toBe(1.5)
+  viewer.preset.mockClear()
+  expect(await fireEvent.wheel(node, { deltaY: 40 })).toBe(true)
+  expect(viewer.updateScale).not.toHaveBeenCalled()
+  Object.defineProperties(node, { offsetLeft: { value: 15 }, offsetTop: { value: 8 } })
+  vi.spyOn(node, 'getBoundingClientRect').mockReturnValue(new DOMRect(210, 100, 524, 400))
+  await fireEvent.wheel(node, { ctrlKey: true, deltaY: -10, clientX: 250, clientY: 170 })
+  expect(viewer.updateScale).toHaveBeenCalledExactlyOnceWith({ scaleFactor: 1.66 / 1.5, origin: [55, 78], drawingDelay: 400 })
+  await act(() => { vi.advanceTimersByTime(120) })
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: 'fixed', scale: 1.66 })
+  expect(viewer.preset).not.toHaveBeenCalled()
+})
+
+it('keeps the chosen scale when Fit width is chosen before a hidden pane has a viewer to measure', async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(0)
+  const h = harness()
+  h.instance.actions.zoom(h.tabId, { kind: 'fixed', scale: 1.5 })
+  const load = nextLoad()
+  await render(vueH(h.View, null))
+  await act(async () => { load.resolve(pdfDocument()) })
+  expect(PDFViewer.created).not.toHaveBeenCalled()
+  await fireEvent.click(screen.getByRole('button', { name: 'Choose zoom' }))
+  await fireEvent.click(screen.getByRole('menuitem', { name: 'Fit width' }))
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.zoom).toEqual({ kind: 'fixed', scale: 1.5 })
+})
+
+it('remembers the PDF reading anchor and preloads the saved target page across remounts and reloads, including when damaged', async () => {
+  const h = harness()
+  const first = nextLoad()
+  const view = await render(vueH(h.View, null))
+  const viewer = await first.show(pdfDocument(3, [750, 1500, 750]))
+  viewer.initialize()
+  viewer.container.scrollTop = 240
+  viewer.container.scrollLeft = 90
+  await act(() => { viewer.options.eventBus.dispatch('updateviewarea', { location: { pageNumber: 2, top: 610, left: 140 } }) })
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.position).toEqual({ page: 2, top: 610, left: 140 })
+  view.unmount()
+
+  const second = nextLoad()
+  const remounted = await render(vueH(h.View, null))
+  const restored = await second.show(pdfDocument(3, [750, 1500, 750]))
+  restored.initialize()
+  expect(restored.currentPageNumber).toBe(2)
+  expect(restored.getPageView(1).pdfPage).not.toBeNull()
+
+  const reloadDoc = pdfDocument(3)
+  const realGetPage = reloadDoc.getPage.bind(reloadDoc)
+  vi.spyOn(reloadDoc, 'getPage').mockImplementation(async (page) => {
+    if (page === 2) throw new Error('corrupt reloaded page')
+    return realGetPage(page)
+  })
+  const third = nextLoad()
+  await remounted.rerender(vueH(h.View, { data: "reloaded" }))
+  const damaged = await third.show(reloadDoc)
+  damaged.initialize()
+  expect(damaged.getPageView(1).div.hasAttribute('data-pdf-page-failed')).toBe(true)
+  expect(damaged.getPageView(1).div.getAttribute('aria-label')).toBe('PDF page 2 could not be displayed')
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toEqual([2])
+})
+
+it('surfaces document-level load, first-page, password, and Worker failures with retry while isolating single-page failures', async () => {
+  const h = harness()
+  const first = nextLoad()
+  const view = await render(vueH(h.View, null))
+  await act(async () => { first.reject(new Error('invalid PDF')) })
+  expect(screen.getByRole('alert').textContent).toContain('Cannot display PDF: invalid PDF')
+
+  // First-page non-Error rejection stays document-level without mounting PDFViewer.
+  const brokenFirst = nextLoad()
+  await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  const brokenFirstDoc = pdfDocument(2)
+  vi.spyOn(brokenFirstDoc, 'getPage').mockRejectedValueOnce('first page corrupt')
+  await act(async () => { brokenFirst.resolve(brokenFirstDoc) })
+  expect(screen.getByRole('alert').textContent).toContain('Cannot display PDF: first page corrupt')
+  expect(PDFViewer.created).not.toHaveBeenCalled()
+
+  // PasswordException uses localized password copy.
+  const encrypted = nextLoad()
+  await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  const password = new Error('encrypted')
+  password.name = 'PasswordException'
+  await act(async () => { encrypted.reject(password) })
+  expect(screen.getByRole('alert').textContent).toContain(en.password)
+
+  // Healthy pages stay interactive when page 2/3 fail; fatal Worker failure and byte replacement clear failedPages.
+  const live = nextLoad()
+  await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  const viewer = await live.show(pdfDocument(3))
+  viewer.initialize()
+  await act(() => { viewer.options.eventBus.dispatch('pagerendered', { pageNumber: 2, error: 'bad stream' }) })
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toEqual([2])
+  await view.rerender(vueH(h.View, {t:makeTranslate(zh)}))
+  expect(viewer.getPageView(1).div.getAttribute('aria-label')).toBe('PDF 第 2 页无法显示')
+  await act(() => { open.mock.calls[3]![2](new PdfWorkerFailure(new MessageEvent('messageerror'))) })
+  expect(screen.getByRole('alert').textContent).toContain(zh.workerFailed)
+  expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toBeUndefined()
+  expectDisposed(viewer, live)
+
+  const recovered = nextLoad()
+  await fireEvent.click(screen.getByRole('button', { name: zh.retry }))
+  const replacement = await recovered.show()
+  replacement.initialize()
+  expect(open.mock.calls[4]![0]).toBe(open.mock.calls[0]![0])
+})
+
+it('disposes independently across tabs and ignores superseded documents, late Worker errors, and aborted scale callbacks', async () => {
+  const a = harness()
+  const b = harness()
+  const stale = nextLoad()
+  const left = await render(vueH(a.View, null))
+  const measuring = nextLoad()
+  await left.rerender(vueH(a.View, { data: "second" }))
+  const firstPage = Promise.withResolvers<PDFPageProxy>()
+  const midDoc = pdfDocument()
+  vi.spyOn(midDoc, 'getPage').mockReturnValueOnce(firstPage.promise)
+  await act(async () => { measuring.resolve(midDoc) })
+  const current = nextLoad()
+  await left.rerender(vueH(a.View, { data: "third" }))
+  const leftViewer = await current.show(pdfDocument(2))
+  leftViewer.initialize()
+  await act(async () => {
+    stale.resolve(pdfDocument(99))
+    open.mock.calls[0]![2](new PdfWorkerFailure(new ErrorEvent('error')))
+    firstPage.resolve(await midDoc.getPage(1))
+  })
+  expect(screen.queryByRole('alert')).toBeNull()
+
+  const rightLoad = nextLoad()
+  await render(vueH(b.View, null))
+  const rightViewer = await rightLoad.show()
+  rightViewer.initialize()
+  await act(() => { a.controller.abort() })
+  expectDisposed(leftViewer, current)
+  expect(stale.dispose).toHaveBeenCalledOnce()
+  expect(measuring.dispose).toHaveBeenCalledOnce()
+  leftViewer.options.eventBus.dispatch('pagerendered', { pageNumber: 2, error: 'late failure' })
+  expect(a.instance.getSnapshot().byTab[a.tabId]?.failedPages).toBeUndefined()
+  // Aborted tab ignores late zoom updates while sibling preview remains active.
+  await act(() => { a.instance.actions.zoom(a.tabId, { kind: 'fixed', scale: 2 }) })
+  rightViewer.container.scrollTop = 100
+  await act(() => { rightViewer.options.eventBus.dispatch('updateviewarea', { location: { pageNumber: 3, top: 480, left: 0 } }) })
+  expect(b.instance.getSnapshot().byTab[b.tabId]?.position).toEqual({ page: 3, top: 480 })
+  expect(rightViewer.setDocument).not.toHaveBeenCalledWith(null)
+  left.unmount()
+})
