@@ -68,6 +68,7 @@ async function standInAgent(id: SessionId, cwd: string): Promise<Omit<Agent, 'ct
     status: 'idle',
     send: () => {},
     followup: () => {},
+    wake: () => {},
     steer: () => {},
     inject: () => {},
     cancel: () => {},
@@ -102,7 +103,6 @@ function installLimit(): (() => void) | undefined {
     cwd: root,
     resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: child.session.id }),
     fs: ctx.fs,
-    tools: ctx.tools,
     forks,
     describe: describeTool,
   })
@@ -125,6 +125,20 @@ function text(result: { readonly content: readonly { readonly type: string; read
   return result.content.filter(block => block.type === 'text').map(block => block.text).join('')
 }
 
+let canCreateFileSymlink = true
+function tryFileSymlink(target: string, linkPath: string): boolean {
+  try {
+    symlinkSync(target, linkPath)
+    return true
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'EPERM') {
+      canCreateFileSymlink = false
+      return false
+    }
+    throw error
+  }
+}
+
 beforeEach(async () => {
   // The granted root is nested so its own ancestor can be replaced in one of the tests below.
   tree = mkdtempSync(join(tmpdir(), 'liveshare-child-'))
@@ -134,7 +148,7 @@ beforeEach(async () => {
   writeFileSync(join(root, 'inside.ts'), 'export const inside = 1\n')
   writeFileSync(join(outside, 'secret.txt'), 'owner-only\n')
   // A link the child can name from inside its workspace, whose target is not inside it.
-  symlinkSync(join(outside, 'secret.txt'), join(root, 'link.txt'))
+  canCreateFileSymlink = tryFileSymlink(join(outside, 'secret.txt'), join(root, 'link.txt'))
 
   ctx = new Context()
   provideWorkingDirectoryFixture(ctx, root)
@@ -185,7 +199,7 @@ describe('fork child tool execution', () => {
     const dispose = installForkEnforcement({
       childSessionId, childContext: scope.ctx, childScope: child, grantedRoot: granted, cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: child.session.id }),
-      fs: ctx.fs, tools: ctx.tools, forks, describe: describeTool, write: true,
+      fs: ctx.fs, forks, describe: describeTool, write: true,
     })
     expect(dispose).toBeDefined()
     const path = join(root, 'inside.ts')
@@ -200,7 +214,7 @@ describe('fork child tool execution', () => {
     const dispose = installForkEnforcement({
       childSessionId, childContext: scope.ctx, childScope: child, grantedRoot: granted, cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: child.session.id }),
-      fs: ctx.fs, tools: ctx.tools, forks, describe: describeTool, write: true,
+      fs: ctx.fs, forks, describe: describeTool, write: true,
       authorized: tool => tool !== 'write' || writable,
     })
     expect(dispose).toBeDefined()
@@ -256,13 +270,17 @@ describe('fork child tool execution', () => {
     expect((await call('read', { file_path: path })).isError).toBe(true)
   })
 
-  it('refuses an outside path and a symlink escape without running the tool body', async () => {
+  it('refuses an outside path and a symlink escape without running the tool body', async (tCtx) => {
     installLimit()
 
     const outsideResult = await call('read', { file_path: join(outside, 'secret.txt') })
     expect(outsideResult.isError).toBe(true)
     expect(text(outsideResult)).toMatch(/workspace it was granted/u)
     expect(text(outsideResult)).not.toContain('owner-only')
+
+    if (!canCreateFileSymlink) {
+      tCtx.skip('Host lacks symlink creation privilege (EPERM)')
+    }
 
     // The path is inside the workspace; the file it resolves to is not.
     const escaped = await call('read', { file_path: join(root, 'link.txt') })
@@ -518,12 +536,11 @@ describe('fork child tool execution', () => {
       cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: shared.session.id }),
       fs: ctx.fs,
-      tools: ctx.tools,
       describe: describeTool,
       write: { mayWrite: () => true },
       confinedExecution: () => true,
     })
-    expect(access.readConfined).toBe(true)
+    expect(access.tier).toBe('write')
     const run = (name: string, args: unknown) => executeOneTool(ctx, {
       signal: testToolSignal,
       callId: brandString<ToolCallId>(`shared-${name}`),
@@ -615,12 +632,11 @@ describe('fork child tool execution', () => {
       cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: shared.session.id }),
       fs: ctx.fs,
-      tools: ctx.tools,
       describe: describeTool,
       write: { mayWrite: () => true },
       confinedExecution: () => viewerTurn,
     })
-    expect(access.readConfined).toBe(true)
+    expect(access.tier).toBe('write')
     let calls = 0
     const run = (name: string, args: unknown) => executeOneTool(ctx, {
       signal: testToolSignal,
@@ -683,10 +699,9 @@ describe('fork child tool execution', () => {
       cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: view.session.id }),
       fs: ctx.fs,
-      tools: ctx.tools,
       describe: describeTool,
     })
-    expect(access).toMatchObject({ readConfined: true, writeConfined: false })
+    expect(access.tier).toBe('view')
     const run = (name: string, args: unknown) => executeOneTool(ctx, {
       signal: testToolSignal,
       callId: brandString<ToolCallId>(`view-${name}`),
@@ -734,7 +749,6 @@ describe('fork child tool execution', () => {
       cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: brandString<SessionId>(writer.id) }),
       fs: ctx.fs,
-      tools: ctx.tools,
       forks,
       describe: describeTool,
       write: true,
@@ -783,7 +797,6 @@ describe('fork child tool execution', () => {
       cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: brandString<SessionId>('child-editor') }),
       fs: ctx.fs,
-      tools: ctx.tools,
       forks,
       describe: describeTool,
       write: true,
@@ -854,7 +867,6 @@ describe('fork child tool execution', () => {
       cwd: root,
       resolvePolicy: () => ({ mode: 'workspace-write', workspaceRoot: root, sessionId: brandString<SessionId>(layeredChild.id) }),
       fs: ctx.fs,
-      tools: ctx.tools,
       forks,
       describe: describeTool,
     })
@@ -892,7 +904,10 @@ describe('fork child tool execution', () => {
     expect(result.isError).toBe(true)
   })
 
-  it('keeps the authorized target when a link inside the grant is repointed before dispatch', async () => {
+  it('keeps the authorized target when a link inside the grant is repointed before dispatch', async (tCtx) => {
+    if (!canCreateFileSymlink) {
+      tCtx.skip('Host lacks symlink creation privilege (EPERM)')
+    }
     installLimit()
     // A name that resolves inside the grant when the pre-execute check runs.
     const link = join(root, 'link-inside.txt')
@@ -930,7 +945,10 @@ describe('fork child tool execution', () => {
     expect(text(afterRelease)).toMatch(/limits are not installed/u)
   })
 
-  it('would read the repointed file if nothing confined what the tool opens', async () => {
+  it('would read the repointed file if nothing confined what the tool opens', async (tCtx) => {
+    if (!canCreateFileSymlink) {
+      tCtx.skip('Host lacks symlink creation privilege (EPERM)')
+    }
     // Control for the repointed-path test above: the same swap under the same guard, but with the
     // deployment's read tool still holding the name and no check inside the tool itself. The escape is
     // real, so the refusal above is the fork-scoped read's doing rather than the pipeline's.

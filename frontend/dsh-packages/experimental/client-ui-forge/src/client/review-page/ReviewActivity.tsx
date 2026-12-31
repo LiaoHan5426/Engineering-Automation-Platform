@@ -143,7 +143,7 @@ function renderCommitLine({ commit, nested, onOpen, now, t, key }: {
 }) {
   return h(
     Fragment,
-    { key },
+    key === undefined ? null : { key },
     [
       renderLine({
         glyph: CommitGlyph(),
@@ -391,7 +391,7 @@ const Composer = defineComponent({
               {
                 size: 'sm',
                 variant: 'primary',
-                className: css.activitySend,
+                className: css.activitySend ?? '',
                 disabled: busy.value || text.value.trim() === '',
                 onClick: () => { void post() },
               },

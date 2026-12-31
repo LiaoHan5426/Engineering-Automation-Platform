@@ -2,15 +2,50 @@
 import { setImmediate } from 'node:timers/promises'
 import { Context } from '@deepseek-ai/cordis'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import Subprocess from '@deepseek-ai/dsh-subprocess-local'
+import SubagentRuntime from '@deepseek-ai/dsh-subagent'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import UserQuestions, { type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
-import { expect, it, onTestFinished, vi } from 'vite-plus/test'
+function bindSubagentActivation(
+  ctx: Context,
+  child: { id: SessionId; ctx: Context },
+  root: { id: SessionId },
+  ancestors: readonly SessionId[] = [root.id],
+): void {
+  const manager = (ctx.subagents as unknown as { manager?: { resident: Map<SessionId, unknown> } }).manager
+  if (!manager) throw new Error('expected a bound subagent manager')
+  const result = Promise.withResolvers<unknown>()
+  void result.promise.catch(() => undefined)
+  const activation = {
+    kind: 'local',
+    childId: child.id,
+    runId: `fixture:${child.id}`,
+    provider: 'fixture',
+    root,
+    ancestors,
+    path: undefined,
+    releaseSlot() {},
+    handle: { agent: child, async dispose() {} },
+    output: {},
+    work: undefined,
+    outputFailure: undefined,
+    workFailure: undefined,
+    failureAt: undefined,
+    poke: Promise.withResolvers(),
+    omitClosingText: false,
+    delivery: 'caller',
+    result,
+    closing: undefined,
+    accepted: false,
+    maintenance: false,
+  }
+  manager.resident.set(child.id, activation)
+  child.ctx.effect(() => () => {
+    if (manager.resident.get(child.id) === activation) manager.resident.delete(child.id)
+  }, 'fixture: managed Activation')
+}
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { ApplicationAuthorizationResult, installCuaAccess } from '../src/access.ts'
+import { ApplicationAccess } from '../src/application-access.ts'
 import * as Cua from '../src/index.ts'
 import type { CuaApplicationGrant } from '../src/access-types.ts'
 import type { CuaAppHandle } from '../src/types.ts'
@@ -66,8 +101,9 @@ async function setup(choice = 'Allow for this session', options: {
   native.instances.length = 0
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
-  await mountAgentLoopTestDependencies(ctx)
+  await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
   await mountAgentLoopTestHarness(ctx)
+  await ctx.plugin(SubagentRuntime)
   if (options.questions !== false) await ctx.plugin(UserQuestions)
   const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-access-test') })
   const answer = vi.fn<() => Promise<AskUserQuestionAnswer>>(async () => ({ answers: [{ id: 'cua-app-access', selected: [choice] }] }))
@@ -187,7 +223,7 @@ it('refuses to promise revocation of a saved decision without persistence', asyn
 it('reads the consented application behind a selected handle', async () => {
   const f = await setup('Always allow')
   await f.access.select(f.agent, f.client, handle, identity, signal)
-  expect(f.access.selectedApplication(f.client, handle)).toMatchObject({ id: identity.id, name: 'Test application' })
+  expect(f.access.selectedApplication(f.client, handle)).toEqual(identity)
   expect(f.access.selectedApplication(f.client, 'unselected-app' as CuaAppHandle)).toBeUndefined()
 })
 
@@ -305,10 +341,16 @@ it('removes a grant whose save is already pending when another task clears it wi
 it('keeps revoked helper handles invalid after Always deny and retryApproval', async () => {
   const f = await setup()
   await f.access.select(f.agent, f.client, handle, identity, signal)
+  f.ctx.emit('cua/operation-submit', { sessionId: f.agent.id, method: 'launchApp',
+    target: { appId: identity.id, appName: identity.name }, finished: Promise.resolve({}) })
+  const panel = f.ctx.cuaAccess.sessionApps(f.agent.id, signal)[Symbol.asyncIterator]()
+  onTestFinished(async () => { await panel.return?.() })
+  expect((await panel.next()).value).toMatchObject([{ status: 'done' }])
   const other = await f.ctx.agents.create({ sessionId: brandString<SessionId>('cua-deny-then-retry') })
   f.answer.mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Always deny'] }] })
   await expect(f.access.select(other.agent, new NativeClient(f.ctx, nativeConfig, unusedConnector), handle, identity, signal))
     .rejects.toThrow('APP_ACCESS_DENIED')
+  expect((await panel.next()).value).toMatchObject([{ status: 'inactive' }])
   expect(f.client.disposed).toBe(true)
   await f.ctx.cuaAccess.retryApproval(identity.id)
   await expect(f.access.select(f.agent, f.client, handle, identity, signal)).rejects.toThrow('NATIVE_CLOSED')
@@ -597,57 +639,40 @@ it('reports preview and animation preferences as applicable only while a plugin 
   expect([preview.mock.calls.length, animations.mock.calls.length, input.mock.calls.length]).toEqual([1, 1, 1])
 })
 
-it.each(['function-body', 'repl', 'script', 'scoped-repl'] as const)('enables retention for effective %s semantics with one profile edit', async (programFormat) => {
-  const f = await setup()
-  expect(f.ctx.cuaAccess.ptcConfiguration()).toEqual({ persistent: false, writable: false })
-  await expect(f.ctx.cuaAccess.enablePersistentPtc()).rejects.toThrow('no editable profile entry')
-  const entry = { options: { id: 'ptc-runtime' } }
-  const runtime = { programFormat, retainsState: false }
-  const edit = vi.fn(async (received: object, change: (current: Record<string, unknown>) => Record<string, unknown>) => {
-    expect(received).toBe(entry)
-    // Effective mode can come from a lower profile; stale local flags must be replaced.
-    expect(change({ timeoutMs: 4200, scriptPersistence: true, replScoped: programFormat === 'script' })).toEqual({
-      timeoutMs: 4200, executionMode: programFormat === 'script' ? 'vm-script' : 'persistent-in-memory',
-      scriptPersistence: programFormat === 'script', replScoped: programFormat !== 'script',
-    })
-    runtime.retainsState = true
-  })
-  f.ctx.provide('ptcRuntime', runtime)
-  f.ctx.provide('configEditor', { entries: () => [entry], edit })
-  expect(f.ctx.cuaAccess.ptcConfiguration()).toEqual({ persistent: false, writable: true })
-  expect(edit).not.toHaveBeenCalled()
-  await f.ctx.cuaAccess.enablePersistentPtc()
-  expect(f.ctx.cuaAccess.ptcConfiguration()).toEqual({ persistent: true, writable: true })
-  await f.ctx.cuaAccess.enablePersistentPtc()
-  expect(edit).toHaveBeenCalledOnce()
+it.each([[{}, 1], [{ enabled: false }, 0], [{ enabled: true }, 1]] as const)('with config %j applies %i runtime row that injects cuaEnabled', async (config, applied) => {
+  const ctx = new Context()
+  onTestFinished(() => ctx.fiber.dispose())
+  const entry = ctx.plugin(Cua, config)
+  await entry
+  const apply = vi.fn()
+  ctx.plugin({ name: 'cua-runtime-row', inject: ['cuaEnabled'], apply })
+  await setImmediate()
+  expect(apply).toHaveBeenCalledTimes(applied)
+  // A volatile update re-evaluates the activation without reloading a row whose state did not change.
+  entry.ctx.emit('loader/volatile-update', [['enabled']])
+  await setImmediate()
+  expect(apply).toHaveBeenCalledTimes(applied)
 })
 
-it('runs scoped REPL programs after enabling persistence for a per-call PTC runtime', async () => {
+it('reports PTC persistence configuration and rejects dynamic enablement when non-persistent', async () => {
   const f = await setup()
-  await f.ctx.plugin(FsLocal)
-  await f.ctx.plugin(Subprocess)
-  await f.ctx.plugin(Sandbox)
-  await f.ctx.plugin(SandboxPolicy, { mode: 'danger-full-access' })
-  let config: Record<string, unknown> = { executionMode: 'per-call' }
-  let mounted = await f.ctx.plugin(NodeRuntime, config)
-  const entry = { options: { id: 'ptc-runtime' } }
-  // The editor applies the profile change by replacing the runtime, as a Loader reload does.
-  f.ctx.provide('configEditor', { entries: () => [entry], edit: async (_entry: object, change: (current: Record<string, unknown>) => Record<string, unknown>) => {
-    config = change(config)
-    await mounted.dispose()
-    mounted = await f.ctx.plugin(NodeRuntime, config)
-  } })
-  expect(f.ctx.get('ptcRuntime')?.programFormat).toBe('function-body')
-  await f.ctx.cuaAccess.enablePersistentPtc()
-  expect(config).toMatchObject({ executionMode: 'persistent-in-memory', replScoped: true })
-  const runtime = f.ctx.get('ptcRuntime')
-  if (runtime === undefined) throw new Error('missing persistent runtime')
-  expect(runtime.programFormat).toBe('scoped-repl')
-  const owner = {}
-  const run = (program: string) => runtime.run(runtime.resolve({ program, bindings: [], stateOwner: owner, discardCompletion: true }))
-  expect((await run('const value = 1\nglobalThis.readFirst = () => value')).error).toBeUndefined()
-  expect(await run('const value = 2\ninspect(value, readFirst())')).toMatchObject({ output: [{ type: 'text', text: '2 1\n' }] })
-  await runtime.release(owner)
+  expect(f.ctx.cuaAccess.ptcConfiguration()).toEqual({ persistent: false })
+  await expect(f.ctx.cuaAccess.enablePersistentPtc()).rejects.toMatchObject({
+    name: 'RemoteError',
+    code: 'cua/ptc-runtime-unavailable',
+  })
+  await expect(f.ctx.cuaAccess.enablePersistentPtc()).rejects.toThrow('PTC runtime is unavailable')
+  let retainsState = false
+  f.ctx.provide('ptcRuntime', { programFormat: 'scoped-repl', get retainsState() { return retainsState } })
+  expect(f.ctx.cuaAccess.ptcConfiguration()).toEqual({ persistent: false })
+  await expect(f.ctx.cuaAccess.enablePersistentPtc()).rejects.toMatchObject({
+    name: 'RemoteError',
+    code: 'cua/ptc-persistence-unsupported',
+  })
+  await expect(f.ctx.cuaAccess.enablePersistentPtc()).rejects.toThrow('does not support enabling persistence')
+  retainsState = true
+  expect(f.ctx.cuaAccess.ptcConfiguration()).toEqual({ persistent: true })
+  await expect(f.ctx.cuaAccess.enablePersistentPtc()).resolves.toBeUndefined()
 })
 
 it('rejects invalid application identities before a permission file or native handle can be touched', async () => {
@@ -734,6 +759,58 @@ it('answers no icon when the decision recorded no target or the target has no ic
   expect(await f.ctx.cuaAccess.sessionAppIcon(f.agent.id, identity.id)).toBeNull()
 })
 
+it('reads child and root icons from their latest activity without opening saved decisions', async () => {
+  const f = await setup()
+  const child = await f.ctx.agents.create({ sessionId: brandString<SessionId>('icon-child'),
+    meta: { origin: 'subagent', parentSession: f.agent.id } })
+  bindSubagentActivation(f.ctx, child.agent, f.agent)
+  // The root's saved target predates the selection used by the child.
+  await f.access.select(f.agent, f.client, handle, identity, signal)
+  const iconTarget = '/fixture/selected-icon'
+  const childClient = new NativeClient(f.ctx, nativeConfig, unusedConnector)
+  await f.access.select(child.agent, childClient, 'child-app' as CuaAppHandle, { ...identity, iconPath: iconTarget }, signal)
+  const readApplications = vi.spyOn(ApplicationAccess.prototype, 'activeApplications')
+  onTestFinished(() => { readApplications.mockRestore() })
+  f.ctx.emit('cua/operation-submit', { sessionId: child.agent.id, method: 'launchApp',
+    target: { appId: identity.id, appName: identity.name }, finished: Promise.resolve({}) })
+  expect(readApplications).toHaveBeenCalledTimes(1)
+  await f.ctx.cuaAccess.systemStatus()
+  const control = native.instances.at(-1)!
+  f.withState.mockClear()
+  for (const sessionId of [child.agent.id, f.agent.id]) {
+    control.request.mockResolvedValueOnce({ [iconTarget]: 'data:image/png;base64,aWNvbg==' })
+    expect(await f.ctx.cuaAccess.sessionAppIcon(sessionId, identity.id)).toBe('data:image/png;base64,aWNvbg==')
+    expect(control.request).toHaveBeenLastCalledWith('applicationIcons', { paths: [iconTarget] }, expect.any(AbortSignal))
+  }
+  const pathlessClient = new NativeClient(f.ctx, nativeConfig, unusedConnector)
+  await f.access.select(child.agent, pathlessClient, 'pathless-app' as CuaAppHandle,
+    ApplicationAuthorizationResult.parse({ id: identity.id, name: identity.name }), signal)
+  f.withState.mockClear()
+  f.ctx.emit('cua/operation-submit', { sessionId: child.agent.id, method: 'launchApp',
+    target: { appId: identity.id, appName: identity.name }, finished: Promise.resolve({}) })
+  const requests = control.request.mock.calls.length
+  expect(await f.ctx.cuaAccess.sessionAppIcon(f.agent.id, identity.id)).toBeNull()
+  const childPanel = f.ctx.cuaAccess.sessionApps(child.agent.id, signal)[Symbol.asyncIterator]()
+  onTestFinished(async () => { await childPanel.return?.() })
+  expect((await childPanel.next()).value).toMatchObject([{ appId: identity.id, status: 'done' }])
+  expect(control.request).toHaveBeenCalledTimes(requests)
+  expect(f.withState).not.toHaveBeenCalled()
+})
+
+it('keeps activity local to an unmanaged subagent even when its parent Session is live', async () => {
+  const f = await setup()
+  const child = await f.ctx.agents.create({ sessionId: brandString<SessionId>('unmanaged-child'),
+    meta: { origin: 'subagent', parentSession: f.agent.id } })
+  f.ctx.emit('cua/operation-submit', { sessionId: child.agent.id, method: 'launchApp',
+    target: { appId: identity.id, appName: identity.name }, finished: Promise.resolve({}) })
+  for (const [session, expected] of [[child.agent.id, [{ appId: identity.id }]], [f.agent.id, []]] as const) {
+    for await (const rows of f.ctx.cuaAccess.sessionApps(session, signal)) {
+      expect(rows).toMatchObject(expected)
+      break
+    }
+  }
+})
+
 it('streams live Session apps with running/done/inactive status across window ops, launchApp, turn restarts, handle close, subagents, disconnect, and disposal', async () => {
   const thirdApp = { ...identity, id: 'd'.repeat(64) as CuaApplicationGrant['id'], name: 'Safari' }
   const f = await setup('Allow for this session', { initial: [{ id: thirdApp.id, name: thirdApp.name, executablePath }] })
@@ -760,14 +837,13 @@ it('streams live Session apps with running/done/inactive status across window op
     sessionId: f.agent.id, method: 'listWindows', target: { appId: identity.id, appName: 'Fixture' }, finished: Promise.resolve({}),
   })
 
-  // Select handles for identity and secondApp on f.agent so hasActiveHandle reports true.
   await f.access.select(f.agent, f.client, handle, identity, signal)
   await f.access.select(f.agent, f.client, 'second-app' as CuaAppHandle, secondApp, signal)
 
   // turn/start while no apps are tracked is a no-op.
   f.agent.session.append('turn/start', { turn: 1 })
 
-  // Unwatched session events are stored without failing when no viewer is attached (no handle -> inactive).
+  // A late dispatch for an absent Agent cannot repopulate its panel.
   f.ctx.emit('cua/operation-submit', {
     sessionId: otherSession, method: 'click',
     target: { appId: identity.id, appName: 'Fixture', windowId: '99' },
@@ -895,12 +971,13 @@ it('streams live Session apps with running/done/inactive status across window op
   ])
 
   // Subagent operations roll up to the parent Session, stay running while the subagent runs,
-  // resolve their app icon on the parent via the subagent's saved decision, and become inactive
+  // retain the icon target on the parent, and become inactive
   // on the parent once the subagent forgets its handle and disposes.
   const sub = await f.ctx.agents.create({
     sessionId: brandString<SessionId>('cua-sub-session'),
     meta: { origin: 'subagent', parentSession: f.agent.id },
   })
+  bindSubagentActivation(f.ctx, sub.agent, f.agent)
   const subClient = new NativeClient(f.ctx, nativeConfig, unusedConnector)
   await f.access.select(sub.agent, subClient, 'sub-app' as CuaAppHandle, thirdApp, signal)
   sub.agent.session.append('turn/start', { turn: 1 })
@@ -926,7 +1003,14 @@ it('streams live Session apps with running/done/inactive status across window op
   expect(await f.ctx.cuaAccess.sessionAppIcon(f.agent.id, thirdApp.id)).toBe('data:image/png;base64,c3Vi')
   expect(await f.ctx.cuaAccess.sessionAppIcon(otherSession, thirdApp.id)).toBeNull()
 
-  // Disposing sub before forget prunes its recent-operation record from the parent immediately; forgetting then flips to inactive.
+  // A select-only sibling keeps Safari in done after sub disposes, then flips to inactive when the sibling disposes.
+  const holder = await f.ctx.agents.create({
+    sessionId: brandString<SessionId>('cua-holder-session'),
+    meta: { origin: 'subagent', parentSession: f.agent.id },
+  })
+  bindSubagentActivation(f.ctx, holder.agent, f.agent)
+  const holderClient = new NativeClient(f.ctx, nativeConfig, unusedConnector)
+  await f.access.select(holder.agent, holderClient, 'holder-app' as CuaAppHandle, thirdApp, signal)
   const afterSubDispose = stream.next()
   await sub.dispose()
   expect(await afterSubDispose).toEqual({
@@ -937,9 +1021,10 @@ it('streams live Session apps with running/done/inactive status across window op
       { appId: thirdApp.id, appName: 'Safari', lastUsedAt: 160_000, status: 'done' },
     ],
   })
-  const afterSubForget = stream.next()
   f.access.forget(sub.agent)
-  expect(await afterSubForget).toEqual({
+  const afterHolderDispose = stream.next()
+  await holder.dispose()
+  expect(await afterHolderDispose).toEqual({
     done: false,
     value: [
       { appId: identity.id, appName: 'Fixture', lastUsedAt: 1000, status: 'inactive' },
@@ -947,6 +1032,7 @@ it('streams live Session apps with running/done/inactive status across window op
       { appId: thirdApp.id, appName: 'Safari', lastUsedAt: 160_000, status: 'inactive' },
     ],
   })
+  f.access.forget(holder.agent)
 
   // When the native helper disconnects while the Agent is still alive (without forget), active apps flip to inactive
   // and their recent-operation records are pruned so a fresh handle starts in 'done'.

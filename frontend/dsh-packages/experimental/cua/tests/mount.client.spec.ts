@@ -10,9 +10,10 @@ import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer-vue/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { RemoteError, type RemoteResult, type RemoteStreamHandle, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import type { CuaApplicationState, CuaSessionApp, CuaSystemPermissionState } from '../src/access-types.ts'
-import { expect, it, vi } from 'vite-plus/test'
+import { expect, it, vi } from 'vitest'
 import type { PermissionFace } from '../src/client/controller.ts'
 import { mountCuaPermissions, inject } from '../src/client/mount.ts'
+import { PendingQuestion } from '@deepseek-ai/dsh-client-ui-user-questions-vue/src/client/contract/slots.ts'
 import type { ApplicationApprovalProps } from '../src/client/ApplicationApproval.tsx'
 import { appIconAddress } from '../src/client/app-icon-resource.ts'
 import { sessionAppsAddress } from '../src/client/session-apps-resource.ts'
@@ -29,6 +30,12 @@ function actionsOf(value: Record<string, unknown>): asserts value is Record<stri
   assert(typeof value.hooks === 'object' && value.hooks !== null)
 }
 
+type EnabledControl = Record<string, unknown> & { setEnabled: (enabled: boolean) => Promise<boolean> }
+
+function enabledControl(value: Record<string, unknown>): asserts value is EnabledControl {
+  assert(typeof value.setEnabled === 'function')
+}
+
 async function fixture(fail = false) {
   const ctx = new Context(), unmount = vi.fn(async () => {})
   class Remote extends Service {
@@ -41,15 +48,12 @@ async function fixture(fail = false) {
   }
   new Remote()
   const list = vi.fn<Context['remote']['pluginInventory']['list']>()
-  await ctx.plugin((scope) => { scope.provide('remote.pluginInventory', { list }) })
-  const changes = createSnapshotStore(false)
-  ctx.provide('pluginChanges', { bundle: (name) => {
-    expect(name).toBe('@deepseek-ai/dsh-cua-bundle')
-    return changes
-  } })
+  await ctx.plugin((scope) => { scope.provide('remote:pluginInventory', { list }) })
+  const preference = createSnapshotStore({ value: { enabled: true } })
   const setBlocked = vi.fn(async (_field: string, _value: boolean) => true)
-  const getForm = vi.fn(() => ({ set: setBlocked }))
+  const getForm = vi.fn(() => ({ ...preference, set: setBlocked }))
   ctx.provide('configForms', { get: getForm } as never)
+  ctx.provide('shortcuts', { runtime: 'desktop' } as never)
   const status = vi.fn<() => Promise<RemoteResult<CuaApplicationState>>>().mockResolvedValue({ ok: true, value })
   const systemStatus = vi.fn<() => Promise<RemoteResult<CuaSystemPermissionState>>>().mockResolvedValue({ ok: true, value: value.system })
   const applicationIcons = vi.fn<() => Promise<RemoteResult<Record<string, string>>>>()
@@ -68,11 +72,9 @@ async function fixture(fail = false) {
     send: vi.fn(), end: vi.fn(), dispose: vi.fn(),
   }) satisfies RemoteStreamHandle<readonly CuaSessionApp[], never>
   const sessionApps = vi.fn<Context['remote']['cuaAccess']['sessionApps']>(makeStream(async function* () { yield [] }))
-  const enablePersistentPtc = vi.fn(async () => ({ ok: true as const, value: undefined }))
-  ctx.provide('remote.cuaAccess', {
+  ctx.provide('remote:cuaAccess', {
     systemInputConfiguration: vi.fn(async () => ({ ok: true as const, value: { blocked: false, writable: true } })),
     setSystemInputBlocked: vi.fn(),
-    enablePersistentPtc,
     previewAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     animationsAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     applications: status, systemStatus, applicationIcons, sessionAppIcon, sessionApps,
@@ -81,14 +83,15 @@ async function fixture(fail = false) {
   ctx.provide('locale', new LocaleRuntime(ctx))
   await ctx.plugin(SlotRegistry)
   ctx.slots.register({ name: 'root', children: {
-    'plugins.bundle.activation': { kind: 'keyed', scope: 'root' },
-    'plugins.bundle.config': { kind: 'keyed', scope: 'root' }, 'shell.overlay': { kind: 'list', scope: 'root' },
+    'plugins.item.preview': { kind: 'keyed', scope: 'root' },
+    'plugins.item.control': { kind: 'keyed', scope: 'root' },
+    'plugins.item': { kind: 'list', scope: 'root' }, 'shell.overlay': { kind: 'list', scope: 'root' },
     'conversation.composer': { kind: 'chain', scope: 'session' },
     'conversation.session.panel.activity.icon': { kind: 'keyed', scope: 'session', inline: true },
   } } as never, () => null)
   if (fail) vi.spyOn(ctx.slots, 'inject').mockImplementationOnce(() => { throw new Error('slot unavailable') })
-  return { ctx, changes, unmount, status, systemStatus, applicationIcons, sessionAppIcon, sessionApps, list,
-    requestPermission, openSettings, revoke, retryApproval, setBlocked, getForm, enablePersistentPtc,
+  return { ctx, preference, unmount, status, systemStatus, applicationIcons, sessionAppIcon, sessionApps, list,
+    requestPermission, openSettings, revoke, retryApproval, setBlocked, getForm,
   }
 }
 
@@ -101,7 +104,7 @@ it('reads the Windows provider from the Host inventory when the helper cannot re
       { moduleName: '@deepseek-ai/dsh-cua-windows', enabled: true, fiberPhase: 'failed', entryId: brandString<PluginEntryId>('cua-windows') },
     ] } })
     await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
-    const actions = f.ctx.slots.entries('plugins.bundle.config')[0]!.inject!()
+    const actions = f.ctx.slots.entries('plugins.item')[0]!.inject!()
     actionsOf(actions)
     actions.refresh()
     await vi.waitFor(() => { expect(actions.hooks.cuaPermissions.getSnapshot().windowsProvider.error).toBe('inventory unavailable') })
@@ -113,14 +116,37 @@ it('reads the Windows provider from the Host inventory when the helper cannot re
 it('withdraws the permission Remote and all controls with the optional plugin', async () => {
   const f = await fixture()
   try {
+    const sessionId = brandString<PendingQuestion['sessionId']>('cua-approval')
+    const pending = new PendingQuestion(sessionId, [{
+      id: 'cua-app-access', question: 'Allow?', intent: { kind: 'approval', approve: 'Allow', reject: 'Deny' },
+    }])
+    const pendingInteractions = createSnapshotStore(new Map([[sessionId, pending]]))
+    const uiSession: Pick<Context['uiSession'], 'pendingInteractions'> = { pendingInteractions }
+    f.ctx.provide('uiSession', uiSession as Context['uiSession'])
     const fiber = f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
     await fiber
     const approval = f.ctx.slots.entries('conversation.composer')[0]!
     const select = approval.select as (owner: { pendingInteraction: undefined }) => unknown
     expect(select({ pendingInteraction: undefined })).toBeNull()
-    const presentation = approval.inject!() as Pick<ApplicationApprovalProps, 'resolveText'>
+    const injectCard = approval.inject as (id: typeof sessionId) => Pick<ApplicationApprovalProps, 'resolveText'> & {
+      keyedHooks: { questionCard(key: string): PendingQuestion | undefined }
+    }
+    const presentation = injectCard(sessionId)
+    expect(presentation.keyedHooks.questionCard(pending.key)).toBe(pending)
+    expect(presentation.keyedHooks.questionCard('other')).toBeUndefined()
+    pendingInteractions.set(new Map())
+    expect(presentation.keyedHooks.questionCard(pending.key)).toBeUndefined()
     expect(presentation.resolveText({ en: 'Localized', zh: 'Localized' })).toBe('Localized')
-    const entry = f.ctx.slots.entries('plugins.bundle.config')[0]!
+    const firstUse = f.ctx.slots.entries('conversation.composer')[1]!
+    const selectFirstUse = firstUse.select as (owner: { pendingInteraction: undefined }) => unknown
+    expect(selectFirstUse({ pendingInteraction: undefined })).toBeNull()
+    const notice = (firstUse.inject as (id: typeof sessionId) => {
+      openDetails: unknown
+      keyedHooks: { questionCard(key: string): PendingQuestion | undefined }
+    })(sessionId)
+    expect(typeof notice.openDetails).toBe('function')
+    expect(notice.keyedHooks.questionCard('other')).toBeUndefined()
+    const entry = f.ctx.slots.entries('plugins.item')[0]!
     const actions = entry.inject!()
     actionsOf(actions)
     actions.refresh()
@@ -155,25 +181,32 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
         expect(error).toContain('offline')
       })
     }
-    for (const name of ['plugins.bundle.activation', 'shell.overlay'] as const) {
+    for (const name of ['plugins.item.control', 'shell.overlay'] as const) {
       const other = f.ctx.slots.entries(name)[0]!
       const otherActions = other.inject!()
       actionsOf(otherActions)
       expect(otherActions.hooks.cuaPermissions).toBe(actions.hooks.cuaPermissions)
     }
-    const settings = f.ctx.slots.entries('plugins.bundle.config')[0]!.inject!()
-    assert(typeof settings.setPtcDefault === 'function')
-    const setPtcDefault = settings.setPtcDefault as () => Promise<boolean>
-    expect(f.getForm).toHaveBeenCalledWith('agent-preset-registry')
-    await expect(setPtcDefault()).resolves.toBe(true)
-    expect(f.setBlocked).toHaveBeenCalledExactlyOnceWith('selectedDefault', 'ptc')
-    assert(typeof settings.setPersistentPtc === 'function')
-    const setPersistentPtc = settings.setPersistentPtc as () => Promise<boolean>
-    await expect(setPersistentPtc()).resolves.toBe(true)
-    expect(f.enablePersistentPtc).toHaveBeenCalledOnce()
+    const settings = f.ctx.slots.entries('plugins.item')[0]!.inject!()
+    expect(settings.desktopApp).toBe(true)
+    assert(typeof settings.setSystemInputBlocked === 'function')
+    const setBlocked = settings.setSystemInputBlocked as (blocked: boolean) => Promise<boolean>
+    expect(f.getForm).toHaveBeenCalledWith('ui-cua')
+    await expect(setBlocked(true)).resolves.toBe(true)
+    expect(f.setBlocked).toHaveBeenCalledExactlyOnceWith('blockSystemInput', true)
+    f.setBlocked.mockResolvedValueOnce(false)
+    await expect(setBlocked(false)).resolves.toBe(false)
+    assert(typeof settings.setPreviewBlocked === 'function')
+    const setPreviewBlocked = settings.setPreviewBlocked as (blocked: boolean) => Promise<boolean>
+    await expect(setPreviewBlocked(true)).resolves.toBe(true)
+    expect(f.setBlocked).toHaveBeenLastCalledWith('blockPreview', true)
+    assert(typeof settings.setAnimationsBlocked === 'function')
+    const setAnimationsBlocked = settings.setAnimationsBlocked as (blocked: boolean) => Promise<boolean>
+    await expect(setAnimationsBlocked(true)).resolves.toBe(true)
+    expect(f.setBlocked).toHaveBeenLastCalledWith('blockAnimations', true)
     await fiber.dispose()
     expect(f.ctx.slots.entries('conversation.composer')).toHaveLength(0)
-    expect(f.ctx.slots.entries('plugins.bundle.config')).toHaveLength(0)
+    expect(f.ctx.slots.entries('plugins.item')).toHaveLength(0)
     expect(f.ctx.slots.entries('shell.overlay')).toHaveLength(0)
     expect(f.unmount).toHaveBeenCalledOnce()
   } finally { await f.ctx.fiber.dispose() }
@@ -195,7 +228,7 @@ it.each(['plugin', 'root'])('keeps the Remote mounted until an accepted revoke c
   let closing: Promise<void> | undefined
   try {
     const fiber = await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
-    const actions = f.ctx.slots.entries('plugins.bundle.config')[0]!.inject!()
+    const actions = f.ctx.slots.entries('plugins.item')[0]!.inject!()
     actionsOf(actions)
     actions.revoke('a'.repeat(64) as import('../src/access-types.ts').CuaApplicationId)
     await entered.promise
@@ -224,25 +257,51 @@ it('refreshes application storage on reconnect', async () => {
 })
 
 
-it('resumes queries when a management operation settles without a mounted permission page', async () => {
+it('labels the built-in item, follows the active locale, opens its page, and skips permission reads on reconnect while off', async () => {
   const f = await fixture()
   try {
-    f.changes.set(true)
-    const fiber = await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
-    const actions = f.ctx.slots.entries('plugins.bundle.config')[0]!.inject!()
-    actionsOf(actions)
-    expect(actions.hooks.cuaPermissions.getSnapshot().changing).toBe(true)
-    actions.refresh()
+    await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
+    const item = f.ctx.slots.entries('plugins.item')[0]!
+    const label = item.options.label
+    assert(typeof label === 'function')
+    expect(label()).toBe('Computer use')
+    const preview = f.ctx.slots.entries('plugins.item.preview')[0]!.inject!()
+    assert(typeof preview.chinese === 'function')
+    const chinese = preview.chinese as () => boolean
+    expect(chinese()).toBe(false)
+    const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
+    assert(typeof control.openDetails === 'function')
+    const openDetails = control.openDetails as () => void
+    // Without a plugin navigation service, opening the page does nothing.
+    openDetails()
+    const openItem = vi.fn()
+    f.ctx.provide('pluginNavigation', { openList: vi.fn(), openItem, openBundle: vi.fn() })
+    openDetails()
+    expect(openItem).toHaveBeenCalledExactlyOnceWith('ui-cua')
+    f.preference.set({ value: { enabled: false } })
     f.ctx.emit('connection/reset')
     await setImmediate()
     expect(f.status).not.toHaveBeenCalled()
-    f.changes.set(false)
-    await vi.waitFor(() => { expect(actions.hooks.cuaPermissions.getSnapshot().busy).toBe(false) })
-    expect(f.status).toHaveBeenCalledOnce()
-    f.changes.set(true)
-    await fiber.dispose()
-    f.changes.set(false)
-    expect(f.status).toHaveBeenCalledOnce()
+  } finally { await f.ctx.fiber.dispose() }
+})
+
+it('pauses permission queries while the profile switch is being saved', async () => {
+  const f = await fixture()
+  const pending = Promise.withResolvers<boolean>()
+  f.setBlocked.mockReturnValueOnce(pending.promise)
+  try {
+    await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
+    const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
+    actionsOf(control)
+    enabledControl(control)
+    const write = control.setEnabled(true)
+    expect(control.hooks.cuaPermissions.getSnapshot().changing).toBe(true)
+    control.refresh()
+    expect(f.status).not.toHaveBeenCalled()
+    pending.resolve(true)
+    await write
+    expect(f.setBlocked).toHaveBeenCalledWith('enabled', true)
+    await vi.waitFor(() => { expect(f.status).toHaveBeenCalledOnce() })
   } finally { await f.ctx.fiber.dispose() }
 })
 
@@ -326,5 +385,9 @@ it('registers the Computer use activity and serves live application and icon res
       ])
     })
     stopObserving()
+    f.preference.set({ value: { enabled: false } })
+    await vi.waitFor(() => { expect(registered).toEqual([]) })
+    f.preference.set({ value: { enabled: true } })
+    await vi.waitFor(() => { expect(registered).toHaveLength(1) })
   } finally { await f.ctx.fiber.dispose() }
 })

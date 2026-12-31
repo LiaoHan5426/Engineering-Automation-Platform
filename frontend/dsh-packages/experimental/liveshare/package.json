@@ -1,7 +1,8 @@
 {
   "name": "@deepseek-ai/dsh-experimental-liveshare",
   "description": "Opt-in LiveShare host bundle: share a Session through a separate Relay at the view or bounded-write tier, with forking and attachment uploads as independent switches (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
+  "engines": { "dsh": "0.4.0-rc.1" },
   "publishConfig": {
     "access": "public"
   },
@@ -66,10 +67,10 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-scope": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-fs": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-error": "0.3.0-rc.4"
+    "@deepseek-ai/dsh-scope": "catalog:dsh",
+    "@deepseek-ai/dsh-fs": "catalog:dsh",
+    "@deepseek-ai/dsh-tools": "catalog:dsh",
+    "@deepseek-ai/dsh-error": "catalog:dsh"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
@@ -123,7 +124,6 @@
     "@deepseek-ai/dsh-client-ui-tool-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-trajectory-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-user-questions-vue": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-workflow-run-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-workspace-vue": "workspace:*",
     "@deepseek-ai/dsh-client-web": "workspace:*",
     "@deepseek-ai/dsh-cua": "workspace:*",
@@ -144,7 +144,11 @@
     "@deepseek-ai/dsh-settings": "catalog:dsh",
     "@deepseek-ai/dsh-system-prompt": "catalog:dsh",
     "@deepseek-ai/dsh-tool-registry-native": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-registry-ptc": "catalog:dsh",
+    "@deepseek-ai/dsh-plugin-manager": "catalog:dsh",
     "@deepseek-ai/dsh-tool-fs": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-fs-search": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-web": "catalog:dsh",
     "@deepseek-ai/dsh-tools": "catalog:dsh",
     "@deepseek-ai/dsh-typert-registry": "catalog:dsh",
     "@deepseek-ai/dsh-working-directory": "catalog:dsh",

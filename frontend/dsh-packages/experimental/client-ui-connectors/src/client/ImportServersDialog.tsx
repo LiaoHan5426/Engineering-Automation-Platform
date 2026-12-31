@@ -4,7 +4,7 @@
 import { defineComponent, Fragment, h, nextTick, ref, useId, watch } from 'vue'
 import type { PropType, VNodeChild } from 'vue'
 import {
-  Button, Checkbox, Modal, RiskConfirmation, SegmentedControl, StateDot, Tag, Tooltip, focusWithoutRing, type StateDotState,
+  Button, Checkbox, Modal, RiskConfirmation, StateDot, Tag, Tooltip, focusWithoutRing, type StateDotState,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
@@ -14,6 +14,7 @@ import { credentialRef } from '../server-form.ts'
 import type { ImportBlock, ImportItem, ImportPick, ImportResult, ImportSource, ImportSourceKind } from '../types.ts'
 import shared from './CustomServers.module.css'
 import css from './ImportServers.module.css'
+import { SourceSwitch } from './SourceSwitch.ts'
 
 type T = Translate<ConnectorsLocaleKey>
 
@@ -166,7 +167,7 @@ function renderSourceList({ source, picked, clashes, importing, t, onToggle }: {
   if (source.state !== 'read') {
     return h('p', { class: css.empty }, t(source.state === 'missing' ? 'import.file.missing' : `import.file.${source.reason}`, { path: source.path }))
   }
-  if (source.servers.length === 0) return h('p', { class: css.empty }, t('import.file.empty'))
+  if (source.servers.length === 0) return h('p', { class: css.empty }, t(source.held > 0 ? 'import.file.held' : 'import.file.empty'))
   return groupsOf(source.servers).map(([project, items]) => {
     const rows = items.map(item =>
       renderRow({ item, checked: picked.has(item.id), clash: clashes.has(nameKey(item)), importing, t, onToggle }),
@@ -204,9 +205,8 @@ function renderPreviewLists({ state, view, shown, t, setChoice, setTab, onImport
     state.failure !== undefined
       ? h('p', { class: shared.notice, role: 'alert' }, t('import.refused', { message: state.failure }))
       : null,
-    h(SegmentedControl<ImportSourceKind>, {
+    h(SourceSwitch, {
       id: TABS,
-      className: css.tabs,
       label: t('import.sources'),
       value: shown,
       options: state.sources.map(({ kind }) => ({ value: kind, label: t(`import.source.${kind}`) })),
@@ -223,7 +223,7 @@ function renderPreviewLists({ state, view, shown, t, setChoice, setTab, onImport
           {
             key: source.kind,
             id: `${TABS}-${source.kind}-panel`,
-            role: 'tabpanel',
+            role: 'region',
             'aria-labelledby': `${TABS}-${source.kind}`,
             class: css.panel,
             'aria-hidden': hidden ? true : undefined,

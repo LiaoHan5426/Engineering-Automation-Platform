@@ -264,7 +264,7 @@ export const HostSettings = defineComponent({
                 }),
                 h(
                   Button,
-                  { variant: 'outline', className: css.add, disabled: disabled || text.value.trim() === '', onClick: add },
+                  { variant: 'outline', className: css.add ?? '', disabled: disabled || text.value.trim() === '', onClick: add },
                   { default: () => props.t('hosts.add') },
                 ),
               ]),

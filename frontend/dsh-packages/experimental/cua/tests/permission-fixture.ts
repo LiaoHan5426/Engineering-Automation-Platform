@@ -1,7 +1,7 @@
 /** Policy tests use the real store's in-memory composition and injectable durable-write failures. */
 import type { Context } from '@deepseek-ai/cordis'
 import { isDeepStrictEqual } from 'node:util'
-import { vi } from 'vite-plus/test'
+import { vi } from 'vitest'
 import { CuaPermissionStore, type PermissionState } from '../src/permission-store.ts'
 import type { CuaApplicationGrant } from '../src/application-types.ts'
 

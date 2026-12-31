@@ -15,6 +15,7 @@ export type ImportServersActionProps = PropsRuntime<'connectors.actions'> & Prop
  */
 export const ImportServersAction = defineComponent({
   name: 'ImportServersAction',
+  inheritAttrs: false,
   props: {
     t: { type: Function as PropType<ImportServersActionProps['t']>, required: true },
     openImport: { type: Function as PropType<ImportServersActionProps['openImport']>, required: true },

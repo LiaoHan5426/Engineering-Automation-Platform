@@ -309,7 +309,9 @@ function listen(server: Server, port: number, host: string): Promise<AddressInfo
 }
 
 function isAddressInUse(error: unknown): boolean {
-  return error instanceof Error && (error as NodeJS.ErrnoException).code === 'EADDRINUSE'
+  const code = error instanceof Error ? (error as NodeJS.ErrnoException).code : undefined
+  // Windows Hyper-V / WinNAT excluded port ranges surface as EACCES when probing port + offset.
+  return code === 'EADDRINUSE' || code === 'EACCES'
 }
 
 function rawText(data: RawData): string {

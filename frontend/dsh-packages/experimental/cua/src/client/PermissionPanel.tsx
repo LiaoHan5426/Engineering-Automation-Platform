@@ -1,916 +1,596 @@
-import { defineComponent, computed, shallowRef, watch, h, Fragment, onMounted } from 'vue'
-import {
-  Button,
-  IconSettingsOutlineRegular,
-  Modal,
-  Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+/** Native permission status, runtime preferences, and revocable application consent on the existing plugin page. */
+import { defineComponent, Fragment, h, onBeforeUnmount, onMounted, ref, useId, watchEffect, type PropType, type VNodeChild } from 'vue'
+import { Button, IconLayersOutlineRegular, IconSettingsOutlineRegular, IconWarningOutlineRegular, Modal, Switch, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { CuaApplicationGrant, CuaSystemPermissionState } from '../access-types.ts'
-import type { PermissionFace } from './controller.ts'
-import type { NS } from './locales.ts'
+import type { PermissionFace, PermissionView } from './controller.ts'
+import type { CuaPermissionLocaleKey, NS } from './locales.ts'
 import css from './PermissionPanel.module.css'
+
 /** Renderer-bound permission observation and localized controls. */
 export type PermissionProps = InjectFace<PermissionFace> & PropsLocale<typeof NS>
-/** Permission guidance only navigates to the existing bundle details. */
-export type PermissionSetupProps = PermissionProps &
-  Pick<PropsRuntime<'plugins.bundle.activation'>, 'onDismiss' | 'onOpenDetails'>
-type DefaultPresetProps = PermissionProps &
-  InjectFace<{
-    hooks: {
-      cuaDefaultPreset: ConfigForm<{
-        default: string
-        selectedDefault?: string
-      }>
-    }
-    setPtcDefault: () => Promise<boolean>
-  }>
-type PersistentPtcProps = PermissionProps & {
-  setPersistentPtc: () => Promise<boolean>
+
+/** Navigation and dismissal for the permissions required on first use. */
+export type PermissionSetupProps = PermissionProps & { onDismiss: () => void; onOpenDetails: () => void }
+
+/** Fields of the ui-cua profile entry that the permission page edits. */
+export interface CuaPreferences {
+  enabled: boolean
+  blockSystemInput: boolean
+  blockPreview: boolean
+  blockAnimations: boolean
 }
-/** The detail page owns explicit preset and execution-mode settings. */
-export type PermissionPanelProps = PermissionProps & DefaultPresetProps & PersistentPtcProps
-const DefaultPresetSetting = defineComponent(
-  (props: DefaultPresetProps) => {
-    const preset = props.useCuaDefaultPreset(value => value)
-    const changing = props.useCuaPermissions(value => value.changing)
-    return () =>
-      h(ConfigurationSetting, {
-        kind: 'default',
-        status:
-          preset.value.value !== undefined && preset.value.status === 'loading'
-            ? 'ready'
-            : preset.value.status,
-        loading: preset.value.value === undefined && preset.value.status === 'loading',
-        writable: preset.value.writable,
-        t: props.t,
-        busy: changing.value,
-        save: props.setPtcDefault,
-        configured: (preset.value.value?.selectedDefault ?? preset.value.value?.default) === 'ptc',
-      })
-  },
-  {
-    props: ['useCuaDefaultPreset', 'useCuaPermissions', 't', 'setPtcDefault'],
-    inheritAttrs: false,
-  },
-)
-const PersistentPtcSetting = defineComponent(
-  (props: PersistentPtcProps) => {
-    const runtime = props.useCuaPermissions(value => value.runtime)
-    const changing = props.useCuaPermissions(value => value.changing)
-    return () =>
-      h(ConfigurationSetting, {
-        kind: 'persistent',
-        loading: runtime.value.value === null && runtime.value.error === null,
-        status:
-          runtime.value.error !== null
-            ? 'unavailable'
-            : runtime.value.value !== null
-              ? 'ready'
-              : 'loading',
-        writable: runtime.value.value?.writable === true,
-        t: props.t,
-        busy: changing.value || runtime.value.busy,
-        save: props.setPersistentPtc,
-        configured: runtime.value.value?.persistent === true,
-      })
-  },
-  {
-    props: ['useCuaPermissions', 't', 'setPersistentPtc'],
-    inheritAttrs: false,
-  },
-)
-const ConfigurationSetting = defineComponent(
-  (
-    props: PropsLocale<typeof NS> & {
-      kind: 'default' | 'persistent'
-      busy: boolean
-      status: 'loading' | 'ready' | 'unavailable'
-      loading: boolean
-      writable: boolean
-      configured: boolean
-      save: () => Promise<boolean>
-    },
-  ) => {
-    const kind = computed(() => props.kind)
-    const status = computed(() => props.status)
-    const loading = computed(() => props.loading)
-    const writable = computed(() => props.writable)
-    const configured = computed(() => props.configured)
-    const save = computed(() => props.save)
-    const t = computed(() => props.t)
-    const busy = computed(() => props.busy)
-    const saving = shallowRef(false)
-    const setSaving = (
-      next: typeof saving.value | ((previous: typeof saving.value) => typeof saving.value),
-    ) => {
-      saving.value = typeof next === 'function' ? next(saving.value) : next
+
+/** The permission page lets the user toggle live previews, operation animations, and system input requests. */
+export type PermissionPanelProps = PermissionProps & InjectFace<{
+  hooks: { cuaInputPreference: ConfigForm<CuaPreferences> }
+  /** Whether this Client runs in the Desktop application, the only place live previews are cast. */
+  desktopApp: boolean
+  setSystemInputBlocked: (blocked: boolean) => Promise<boolean>
+  setPreviewBlocked: (blocked: boolean) => Promise<boolean>
+  setAnimationsBlocked: (blocked: boolean) => Promise<boolean>
+}>
+
+function usePreferenceWrite(write: (blocked: boolean) => Promise<boolean>, t: PermissionProps['t']) {
+  const saving = ref(false)
+  const error = ref<string | null>(null)
+  const save = async (blocked: boolean) => {
+    saving.value = true
+    error.value = null
+    try {
+      if (!await write(blocked)) error.value = t('inputNotSaved')
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : String(err)
+    } finally {
+      saving.value = false
     }
-    const error = shallowRef<string | null>(null)
-    const setError = (next: (string | null) | ((previous: string | null) => string | null)) => {
-      error.value = typeof next === 'function' ? next(error.value) : next
-    }
-    const submit = async (): Promise<void> => {
-      setSaving(true)
-      setError(null)
-      try {
-        if (!(await save.value())) setError(t.value(`${kind.value}NotSaved`))
-      } catch (failure) {
-        setError(
-          t.value(`${kind.value}Failed`, {
-            message: failure instanceof Error ? failure.message : String(failure),
+  }
+  return { saving, error, save }
+}
+
+function systemInputShown(state: PermissionView): boolean {
+  return state.systemInput.value?.blocked !== null
+}
+
+function featureShown(query: PermissionView['previewAvailable']): boolean {
+  return query.value ?? query.error === null
+}
+
+function IntroParagraph({ t }: Pick<PermissionProps, 't'>) {
+  const [before, after] = t('intro').split('{caution}')
+  return h('p', null, [before, h('strong', { class: css.introCaution }, t('introCaution')), after])
+}
+
+const TogglePreference = defineComponent({
+  name: 'TogglePreference',
+  props: {
+    t: { type: Function as PropType<PermissionPanelProps['t']>, required: true },
+    useCuaPermissions: { type: Function as PropType<PermissionPanelProps['useCuaPermissions']>, required: true },
+    useCuaInputPreference: { type: Function as PropType<PermissionPanelProps['useCuaInputPreference']>, required: true },
+    availability: { type: String as PropType<'previewAvailable' | 'animationsAvailable'>, required: true },
+    field: { type: String as PropType<'blockPreview' | 'blockAnimations'>, required: true },
+    titleKey: { type: String as PropType<CuaPermissionLocaleKey>, required: true },
+    bodyKey: { type: String as PropType<CuaPermissionLocaleKey>, required: true },
+    write: { type: Function as PropType<(blocked: boolean) => Promise<boolean>>, required: true },
+  },
+  setup(props) {
+    const state = props.useCuaPermissions(value => value)
+    const form = props.useCuaInputPreference(value => value)
+    const { saving, error, save } = usePreferenceWrite(props.write, props.t)
+    const descriptionId = useId()
+    const saveVisible = (visible: boolean) => { void save(!visible) }
+    return () => {
+      const s = state.value
+      const f = form.value
+      const query = s[props.availability]
+      return h('div', null, [
+        h('div', { class: css.permission }, [
+          h('div', null, [
+            h('strong', null, props.t(props.titleKey)),
+            h('p', { id: descriptionId }, props.t(props.bodyKey)),
+          ]),
+          h(Switch, {
+            checked: f.value?.[props.field] !== true,
+            label: props.t(props.titleKey),
+            describedBy: descriptionId,
+            class: query.value === null ? css.pendingHint : undefined,
+            disabled: f.status !== 'ready' || !f.writable || query.value === null || s.changing || saving.value,
+            onChange: saveVisible,
           }),
-        )
-      } finally {
-        setSaving(false)
-      }
+        ]),
+        error.value !== null
+          ? h('div', { class: css.notice, role: 'alert' }, [
+              h('span', { class: css.error }, props.t('settingFailed', { message: error.value })),
+            ])
+          : null,
+      ])
     }
-    return () =>
-      h(
-        'div',
-        {
-          class: css.defaultSetting,
-          role: 'group',
-          'aria-label': t.value(`${kind.value}Title`),
-        },
-        [
-          h(
-            'div',
-            {
-              class: css.permission,
-            },
-            [
-              h('div', null, [
-                h('strong', null, [t.value(`${kind.value}Title`)]),
-                h('p', null, [t.value(`${kind.value}Body`)]),
-              ]),
-              loading.value
-                ? h('span', {
-                  class: css.buttonPlaceholder,
-                  'aria-hidden': true,
-                })
-                : h(
-                  Button,
-                  {
-                    size: 'sm',
-                    className: css.permissionAction ?? '',
-                    'data-configured': configured.value || undefined,
-                    variant: configured.value ? 'outline' : 'primary',
-                    disabled:
-                        busy.value ||
-                        saving.value ||
-                        configured.value ||
-                        !writable.value ||
-                        status.value !== 'ready',
-                    onClick: () => {
-                      void submit()
-                    },
-                  },
-                  {
-                    default: () => [
-                      t.value(configured.value ? `${kind.value}Set` : `${kind.value}Confirm`),
-                    ],
-                  },
-                ),
-            ],
-          ),
-          !configured.value &&
-            (status.value === 'unavailable'
-              ? h(
-                'p',
-                {
-                  class: css.error,
-                  role: 'alert',
-                },
-                [t.value(`${kind.value}Unavailable`)],
-              )
-              : status.value === 'ready' &&
-                !writable.value &&
-                h(
-                  'p',
-                  {
-                    class: css.error,
-                    role: 'alert',
-                  },
-                  [t.value(`${kind.value}ReadOnly`)],
-                )),
-          error.value !== null &&
-            h(
-              'p',
-              {
-                class: css.error,
-                role: 'alert',
-              },
-              [error.value],
-            ),
-        ],
-      )
   },
-  {
-    props: ['kind', 'status', 'loading', 'writable', 'configured', 'save', 't', 'busy'],
-    inheritAttrs: false,
+})
+
+const SystemInputSetting = defineComponent({
+  name: 'SystemInputSetting',
+  props: {
+    t: { type: Function as PropType<PermissionPanelProps['t']>, required: true },
+    useCuaPermissions: { type: Function as PropType<PermissionPanelProps['useCuaPermissions']>, required: true },
+    useCuaInputPreference: { type: Function as PropType<PermissionPanelProps['useCuaInputPreference']>, required: true },
+    setSystemInputBlocked: { type: Function as PropType<PermissionPanelProps['setSystemInputBlocked']>, required: true },
+    refresh: { type: Function as PropType<PermissionPanelProps['refresh']>, required: true },
   },
-)
-function Applications({
-  title,
-  apps,
-  icons,
-  onAction,
-  label,
-  disabled,
-}: {
+  setup(props) {
+    const state = props.useCuaPermissions(value => value)
+    const form = props.useCuaInputPreference(value => value)
+    const { saving, error, save } = usePreferenceWrite(props.setSystemInputBlocked, props.t)
+    const saveAllowed = (allowed: boolean) => { void save(!allowed) }
+    return () => {
+      const s = state.value
+      if (!systemInputShown(s)) return null
+      const f = form.value
+      const { systemInput, changing } = s
+      const failure = systemInput.error ?? error.value
+      return h('div', null, [
+        h('div', { class: css.permission }, [
+          h('div', null, [
+            h('strong', null, props.t('allowInputTitle')),
+            h('p', null, props.t('allowInputBody')),
+          ]),
+          h(Switch, {
+            checked: systemInput.value?.blocked === false,
+            label: props.t('allowInputTitle'),
+            class: systemInput.value === null ? css.pendingHint : undefined,
+            disabled: f.status !== 'ready' || !f.writable || !systemInput.value?.writable || changing || saving.value || systemInput.busy || systemInput.error !== null,
+            onChange: saveAllowed,
+          }),
+        ]),
+        failure !== null
+          ? h('div', { class: css.notice, role: 'alert' }, [
+              h('span', { class: css.error }, props.t('settingFailed', { message: failure })),
+              systemInput.error !== null
+                ? h(Button, { size: 'sm', variant: 'outline', onClick: props.refresh }, () => props.t('retry'))
+                : null,
+            ])
+          : null,
+      ])
+    }
+  },
+})
+
+const PreferencesSection = defineComponent({
+  name: 'PreferencesSection',
+  props: {
+    t: { type: Function as PropType<PermissionPanelProps['t']>, required: true },
+    useCuaPermissions: { type: Function as PropType<PermissionPanelProps['useCuaPermissions']>, required: true },
+    useCuaInputPreference: { type: Function as PropType<PermissionPanelProps['useCuaInputPreference']>, required: true },
+    desktopApp: { type: Boolean, required: true },
+    setSystemInputBlocked: { type: Function as PropType<PermissionPanelProps['setSystemInputBlocked']>, required: true },
+    setPreviewBlocked: { type: Function as PropType<PermissionPanelProps['setPreviewBlocked']>, required: true },
+    setAnimationsBlocked: { type: Function as PropType<PermissionPanelProps['setAnimationsBlocked']>, required: true },
+    refresh: { type: Function as PropType<PermissionPanelProps['refresh']>, required: true },
+  },
+  setup(props) {
+    const state = props.useCuaPermissions(value => value)
+    return () => {
+      const s = state.value
+      const showPreview = props.desktopApp && featureShown(s.previewAvailable)
+      const showAnimations = featureShown(s.animationsAvailable)
+      if (!showPreview && !showAnimations && !systemInputShown(s)) return null
+      return h('section', { class: css.panel, 'aria-label': props.t('preferencesTitle') }, [
+        h('h3', null, props.t('preferencesTitle')),
+        h('div', { class: css.card }, [
+          showPreview
+            ? h(TogglePreference, {
+                t: props.t,
+                useCuaPermissions: props.useCuaPermissions,
+                useCuaInputPreference: props.useCuaInputPreference,
+                availability: 'previewAvailable',
+                field: 'blockPreview',
+                titleKey: 'showPreviewTitle',
+                bodyKey: 'showPreviewBody',
+                write: props.setPreviewBlocked,
+              })
+            : null,
+          showAnimations
+            ? h(TogglePreference, {
+                t: props.t,
+                useCuaPermissions: props.useCuaPermissions,
+                useCuaInputPreference: props.useCuaInputPreference,
+                availability: 'animationsAvailable',
+                field: 'blockAnimations',
+                titleKey: 'showAnimationsTitle',
+                bodyKey: 'showAnimationsBody',
+                write: props.setAnimationsBlocked,
+              })
+            : null,
+          h(SystemInputSetting, {
+            t: props.t,
+            useCuaPermissions: props.useCuaPermissions,
+            useCuaInputPreference: props.useCuaInputPreference,
+            setSystemInputBlocked: props.setSystemInputBlocked,
+            refresh: props.refresh,
+          }),
+        ]),
+      ])
+    }
+  },
+})
+
+function ApplicationIcon({ app, icons, iconsBusy, iconsFailed }: {
+  app: CuaApplicationGrant
+  icons: Record<string, string> | null
+  iconsBusy: boolean
+  iconsFailed: boolean
+}) {
+  const iconPath = app.iconPath ?? app.executablePath
+  const icon = iconPath === undefined ? undefined : icons?.[iconPath]
+  if (icon !== undefined) {
+    return h('img', { src: icon, alt: '', width: 32, height: 32, draggable: false, 'data-cua-app-icon': 'resolved' })
+  }
+  if (iconPath === undefined || iconsFailed || (icons !== null && !iconsBusy)) {
+    return h('span', { class: css.iconUnavailable, 'aria-hidden': 'true', 'data-cua-app-icon': 'unavailable' }, [
+      h(IconWarningOutlineRegular, { size: 22 }),
+    ])
+  }
+  return h('span', { class: css.iconPlaceholder, 'aria-hidden': 'true', 'data-cua-app-icon': 'placeholder' }, [
+    h(IconLayersOutlineRegular, { size: 24 }),
+  ])
+}
+
+function Applications({ title, apps, icons, iconsBusy, iconsFailed, onAction, label, disabled }: {
   title: string
   apps: readonly CuaApplicationGrant[]
   icons: Record<string, string> | null
+  iconsBusy: boolean
+  iconsFailed: boolean
   disabled: boolean
   label: string
   onAction: PermissionProps['revoke']
 }) {
-  return h(
-    'section',
-    {
-      class: css.group,
-    },
-    [
-      h('h4', null, [title]),
-      h(
-        'ul',
-        {
-          class: css.apps,
-        },
-        [
-          apps.map(app =>
-            h(
-              'li',
-              {
-                key: app.id,
-              },
-              [
-                h(
-                  'div',
-                  {
-                    class: css.application,
-                    title: app.executablePath,
-                  },
-                  [
-                    app.executablePath !== undefined && icons?.[app.executablePath] !== undefined
-                      ? h('img', {
-                        src: icons[app.executablePath],
-                        alt: '',
-                        width: 32,
-                        height: 32,
-                        draggable: false,
-                      })
-                      : h('span', {
-                        class: css.iconPlaceholder,
-                        'aria-hidden': true,
-                      }),
-                    h('strong', null, [app.name]),
-                  ],
-                ),
-                h(
-                  Button,
-                  {
-                    size: 'sm',
-                    variant: 'outline',
-                    disabled: disabled,
-                    onClick: () => {
-                      onAction(app.id)
-                    },
-                  },
-                  {
-                    default: () => [label],
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ],
-  )
+  return h('section', { class: css.group }, [
+    h('h4', null, title),
+    h('ul', { class: css.apps }, apps.map(app => h('li', { key: app.id }, [
+      h('div', { class: css.application, title: app.executablePath }, [
+        ApplicationIcon({ app, icons, iconsBusy, iconsFailed }),
+        h('strong', null, app.name),
+      ]),
+      h(Button, { size: 'sm', variant: 'outline', disabled, onClick: () => onAction(app.id) }, () => label),
+    ]))),
+  ])
 }
-function PermissionDescription({
-  application,
-  permission,
-  loading = false,
-  t,
-}: Pick<PermissionProps, 't'> & {
-  application: Extract<
-    CuaSystemPermissionState,
-    {
-      platform: 'darwin'
-    }
-  >['launchApplication']
+
+function PermissionDescription({ application, permission, loading = false, t }: Pick<PermissionProps, 't'> & {
+  application: Extract<CuaSystemPermissionState, { platform: 'darwin' }>['launchApplication']
   permission: 'accessibility' | 'screenRecording'
   loading?: boolean
 }) {
-  if (application === undefined && !loading)
-    return h('p', null, [
-      t(permission === 'accessibility' ? 'accessibilityUse' : 'screenRecordingUse'),
-    ])
-  const [before, after] = t(
-    permission === 'accessibility' ? 'accessibilityPermission' : 'screenRecordingPermission',
-  ).split('{application}')
+  if (application === undefined && !loading) {
+    return h('p', null, t(permission === 'accessibility' ? 'accessibilityUse' : 'screenRecordingUse'))
+  }
+  const [before, after] = t(permission === 'accessibility' ? 'accessibilityPermission' : 'screenRecordingPermission').split('{application}')
   return h('p', null, [
     before,
-    h(
-      'span',
-      {
-        class: css.applicationBadge,
-      },
-      [
-        application === undefined
-          ? h('span', {
-            class: css.appPlaceholder,
-          })
-          : h(Fragment, null, [
-            application.icon !== undefined &&
-                h('img', {
-                  src: application.icon,
-                  alt: '',
-                  width: 20,
-                  height: 20,
-                  draggable: false,
-                }),
-            h('span', null, [application.name]),
-          ]),
-      ],
-    ),
+    h('span', { class: css.applicationBadge }, application === undefined
+      ? [h('span', { class: css.appPlaceholder })]
+      : [
+          application.icon !== undefined ? h('img', { src: application.icon, alt: '', width: 20, height: 20, draggable: false }) : null,
+          h('span', null, application.name),
+        ]),
     after,
   ])
 }
-function PermissionAction({
-  permission,
-  granted,
-  busy,
-  request,
-  openSettings,
-  t,
-}: Pick<PermissionProps, 'request' | 'openSettings' | 't'> & {
+
+function PermissionAction({ permission, granted, busy, request, openSettings, t }: Pick<PermissionProps, 'request' | 'openSettings' | 't'> & {
   permission: 'accessibility' | 'screenRecording'
   granted: boolean | null
   busy: boolean
 }) {
-  if (granted === false)
-    return h(
-      Button,
-      {
-        size: 'sm',
-        variant: 'primary',
-        className: css.permissionAction ?? '',
-        disabled: busy,
-        onClick: () => {
-          request(permission)
-        },
-      },
-      {
-        default: () => [t('request')],
-      },
-    )
-  return h(
-    Button,
-    {
-      size: 'sm',
-      variant: 'outline',
-      className: css.permissionAction ?? '',
-      disabled: busy,
-      title: t('settings'),
-      onClick: () => {
-        openSettings(permission)
-      },
-    },
-    {
-      default: () => [
-        t(granted === true ? 'granted' : 'unknown'),
-        h(IconSettingsOutlineRegular, {
-          size: 14,
-          'aria-hidden': 'true',
-        }),
-      ],
-    },
-  )
-}
-function UnknownStatus({
-  loading,
-  t,
-}: Pick<PermissionProps, 't'> & {
-  loading: boolean
-}) {
-  return (['accessibility', 'screenRecording'] as const).map((permission) => {
-    const use = t(permission === 'accessibility' ? 'accessibilityUse' : 'screenRecordingUse')
-    return h(
-      'div',
-      {
-        class: css.permission,
-        key: permission,
-        role: 'group',
-        'aria-label': use,
-      },
-      [
-        loading
-          ? h(
-            'div',
-            {
-              class: css.skeletonCopy,
-              'aria-hidden': 'true',
-            },
-            [
-              h('strong', null, [t(permission)]),
-              h(PermissionDescription, {
-                application: undefined,
-                permission: permission,
-                loading: true,
-                t: t,
-              }),
-            ],
-          )
-          : h('div', null, [h('strong', null, [use])]),
-        loading
-          ? h('span', {
-            class: css.buttonPlaceholder,
-            'aria-hidden': true,
-          })
-          : h('span', null, [t('unknown')]),
-      ],
-    )
-  })
-}
-function WindowsStatus({
-  system,
-  uncertain,
-  t,
-}: Pick<PermissionProps, 't'> & {
-  system: Extract<
-    CuaSystemPermissionState,
-    {
-      platform: 'windows'
-    }
-  >
-  uncertain: boolean
-}) {
-  const unlocked = system.sessionLocked === false
-  return h(Fragment, null, [
-    h(
-      'div',
-      {
-        class: css.permission,
-        role: 'group',
-        'aria-label': t('windowsDesktop'),
-      },
-      [
-        h('div', null, [
-          h('strong', null, [t('windowsDesktop')]),
-          h('p', null, [t('windowsDesktopUse')]),
-        ]),
-        h('span', null, [
-          uncertain || system.sessionLocked === null
-            ? t('unknown')
-            : t(unlocked ? 'available' : 'locked'),
-        ]),
-      ],
-    ),
-    h(
-      'div',
-      {
-        class: css.permission,
-        role: 'group',
-        'aria-label': t('windowsCapture'),
-      },
-      [
-        h('div', null, [
-          h('strong', null, [t('windowsCapture')]),
-          h('p', null, [t('screenRecordingUse')]),
-        ]),
-        h('span', null, [
-          uncertain || system.sessionLocked === null
-            ? t('unknown')
-            : t(unlocked && system.captureAvailable ? 'available' : 'unavailable'),
-        ]),
-      ],
-    ),
+  if (granted === false) {
+    return h(Button, { size: 'sm', variant: 'primary', class: css.permissionAction, disabled: busy, onClick: () => request(permission) }, () => t('request'))
+  }
+  return h(Button, { size: 'sm', variant: 'outline', class: css.permissionAction, disabled: busy, title: t('settings'), onClick: () => openSettings(permission) }, () => [
+    t(granted === true ? 'granted' : 'unknown'),
+    h(IconSettingsOutlineRegular, { size: 14, 'aria-hidden': 'true' }),
   ])
 }
+
+function UnknownStatus({ loading, t }: Pick<PermissionProps, 't'> & { loading: boolean }) {
+  return (['accessibility', 'screenRecording'] as const).map((permission) => {
+    const use = t(permission === 'accessibility' ? 'accessibilityUse' : 'screenRecordingUse')
+    return h('div', { class: css.permission, key: permission, role: 'group', 'aria-label': use }, [
+      loading
+        ? h('div', { class: css.skeletonCopy, 'aria-hidden': 'true' }, [
+            h('strong', null, t(permission)),
+            PermissionDescription({ application: undefined, permission, loading: true, t }),
+          ])
+        : h('div', null, [h('strong', null, use)]),
+      loading
+        ? h('span', { class: css.buttonPlaceholder, 'aria-hidden': 'true' })
+        : h('span', null, t('unknown')),
+    ])
+  })
+}
+
+function NoticeBox({ tone, role, title, body, action }: {
+  tone: 'warn' | 'danger'
+  role: 'note' | 'alert'
+  title: string
+  body: string
+  action?: VNodeChild
+}) {
+  const danger = tone === 'danger'
+  return h('div', { class: danger ? css.dangerNotice : css.caution, role }, [
+    h('div', { class: css.noticeMain }, [
+      h('span', { class: danger ? css.dangerIcon : css.cautionIcon, 'aria-hidden': 'true' }, [
+        h(IconWarningOutlineRegular, { size: 14 }),
+      ]),
+      h('div', { class: css.cautionBody }, [
+        h('p', { class: css.cautionTitle }, title),
+        h('p', null, body),
+      ]),
+    ]),
+    action,
+  ])
+}
+
+function WindowsGuidance({ system, error, busy, refresh, t }: Pick<PermissionProps, 'refresh' | 't'> & {
+  system: Extract<CuaSystemPermissionState, { platform: 'windows' }> | null
+  error: string | null
+  busy: boolean
+}) {
+  return h('div', { class: css.guidance, 'data-cua-guidance': '' }, [
+    error !== null
+      ? NoticeBox({
+          tone: 'danger',
+          role: 'alert',
+          title: t('windowsHelperFailed', { message: error }),
+          body: t('queryFailedHint'),
+          action: h(Button, { size: 'sm', variant: 'outline', disabled: busy, onClick: refresh }, () => t('retry')),
+        })
+      : null,
+    error === null && system !== null
+      ? h(Fragment, null, [
+          system.sessionLocked === true
+            ? NoticeBox({ tone: 'danger', role: 'note', title: t('windowsLockedTitle'), body: t('windowsLockedBody') })
+            : null,
+          system.sessionLocked === null
+            ? NoticeBox({ tone: 'danger', role: 'note', title: t('windowsSessionUnknownTitle'), body: t('windowsSessionUnknown') })
+            : null,
+          system.sessionLocked === false && !system.captureAvailable
+            ? NoticeBox({ tone: 'warn', role: 'note', title: t('windowsCaptureUnavailableTitle'), body: t('windowsCaptureUnavailableNotice') })
+            : null,
+        ])
+      : null,
+    IntroParagraph({ t }),
+    h('p', null, t('windowsInstructions')),
+    error === null && system !== null && !system.elevated ? h('p', null, t('standardPrivileges')) : null,
+    h('p', null, t('ptcRecommendation')),
+  ])
+}
+
 function systemReady(system: CuaSystemPermissionState): boolean {
   switch (system.platform) {
-    case 'darwin':
-      return system.accessibility && system.screenRecording
-    case 'windows':
-      return system.sessionLocked === false && system.captureAvailable
+    case 'darwin': return system.accessibility && system.screenRecording
+    case 'windows': return system.sessionLocked === false && system.captureAvailable
     /* v8 ignore next -- Native permission responses validate the closed platform union. */
-    default:
-      return assertNever(system)
+    default: return assertNever(system)
   }
 }
+
 /** @param props Host observation and explicit user actions. @returns Permission controls without automatic system prompts. */
-export const PermissionPanel = defineComponent(
-  (props: PermissionPanelProps) => {
-    const t = computed(() => props.t)
-    const refresh = computed(() => props.refresh)
+export const PermissionPanel = defineComponent({
+  name: 'PermissionPanel',
+  props: {
+    t: { type: Function as PropType<PermissionPanelProps['t']>, required: true },
+    useCuaPermissions: { type: Function as PropType<PermissionPanelProps['useCuaPermissions']>, required: true },
+    useCuaInputPreference: { type: Function as PropType<PermissionPanelProps['useCuaInputPreference']>, required: true },
+    desktopApp: { type: Boolean, required: true },
+    refresh: { type: Function as PropType<PermissionPanelProps['refresh']>, required: true },
+    request: { type: Function as PropType<PermissionPanelProps['request']>, required: true },
+    openSettings: { type: Function as PropType<PermissionPanelProps['openSettings']>, required: true },
+    revoke: { type: Function as PropType<PermissionPanelProps['revoke']>, required: true },
+    retryApproval: { type: Function as PropType<PermissionPanelProps['retryApproval']>, required: true },
+    dismissToast: { type: Function as PropType<PermissionPanelProps['dismissToast']>, required: true },
+    setSystemInputBlocked: { type: Function as PropType<PermissionPanelProps['setSystemInputBlocked']>, required: true },
+    setPreviewBlocked: { type: Function as PropType<PermissionPanelProps['setPreviewBlocked']>, required: true },
+    setAnimationsBlocked: { type: Function as PropType<PermissionPanelProps['setAnimationsBlocked']>, required: true },
+  },
+  setup(props) {
     const state = props.useCuaPermissions(value => value)
-    const observed = computed(() => state.value.system.value)
-    const windows = computed(() => observed.value?.platform === 'windows' || (observed.value === null && state.value.windowsProvider.value === true))
-    const apps = computed(() => state.value.applications.value)
-    const transitioning = computed(() => state.value.changing)
-    const busy = computed(() => transitioning.value || state.value.system.busy)
-    const appsBusy = computed(() => transitioning.value || state.value.applications.busy)
-    const loading = computed(() => observed.value === null && state.value.system.error === null)
-    const mac = computed(() => (observed.value?.platform === 'darwin' ? observed.value : null))
-    const application = computed(() =>
-      state.value.system.error !== null ? undefined : mac.value?.launchApplication,
-    )
-    onMounted(() =>
-      watch(
-        [() => refresh.value],
-        (_value, _previous, onCleanup) => {
-          const cleanup = (() => {
-            const refreshNow = refresh.value
-            refreshNow()
-            window.addEventListener('focus', refreshNow)
-            return () => {
-              window.removeEventListener('focus', refreshNow)
-            }
-          })()
-          if (typeof cleanup === 'function') onCleanup(cleanup)
-        },
-        { immediate: true, flush: 'post' },
-      ),
-    )
-    return () =>
-      h(
-        'div',
-        {
-          class: css.panels,
-          'data-cua-settings': true,
-          'aria-busy': transitioning.value || state.value.busy || loading.value,
-        },
-        [
-          h(
-            'section',
-            {
-              class: css.panel,
-              'aria-label': t.value('title'),
-            },
-            [
-              h('div', { class: css.guidance, 'data-cua-guidance': true }, [
-                h('p', null, [t.value('previewNotice')]),
-                windows.value && h(Fragment, null, [
-                  h('p', null, [t.value('windowsHelperBuild', { directory: 'packages/experimental/cua-windows', x64: 'pnpm run build:native:x64', arm64: 'pnpm run build:native:arm64' })]),
-                  h('p', null, [t.value('windowsHelperPath', { patch: 'cordis.patch.yml', entry: 'cua-windows', config: 'config', path: 'helperPath', exe: 'dsh-cua-windows.exe' })]),
-                ]),
+    onMounted(() => {
+      props.refresh()
+      window.addEventListener('focus', props.refresh)
+    })
+    onBeforeUnmount(() => {
+      window.removeEventListener('focus', props.refresh)
+    })
+    return () => {
+      const s = state.value
+      const { t, refresh } = props
+      const observed = s.system.value
+      const windows = observed?.platform === 'windows' || (observed === null && s.windowsProvider.value === true)
+      const apps = s.applications.value
+      const transitioning = s.changing
+      const busy = transitioning || s.system.busy
+      const appsBusy = transitioning || s.applications.busy
+      const platformPending = observed === null && s.system.error !== null
+        && s.windowsProvider.value === null && s.windowsProvider.error === null
+      const loading = observed === null && (s.system.error === null || platformPending)
+      const mac = observed?.platform === 'darwin' ? observed : null
+      const win = observed?.platform === 'windows' ? observed : null
+      const application = s.system.error !== null ? undefined : mac?.launchApplication
+      const providerError = observed === null ? s.windowsProvider.error : null
+      return h('div', { class: css.panels, 'data-cua-settings': '', 'aria-busy': transitioning || s.busy || loading }, [
+        windows ? WindowsGuidance({ system: win, error: s.system.error, busy, refresh, t }) : null,
+        !windows
+          ? h(Fragment, null, [
+              h('div', { class: css.guidance, 'data-cua-guidance': '' }, [
+                IntroParagraph({ t }),
+                h('p', null, t('ptcRecommendation')),
               ]),
-              h('h3', null, [t.value('title')]),
-              h(
-                'div',
-                {
-                  class: css.card,
-                },
-                [
-                  h(DefaultPresetSetting, {
-                    ...props,
-                  }),
-                  h(PersistentPtcSetting, {
-                    ...props,
-                  }),
-                  observed.value === null && state.value.windowsProvider.error !== null &&
-                    h('p', { role: 'alert', class: css.error }, [t.value('providerLookupFailed', { message: state.value.windowsProvider.error })]),
-                  state.value.system.error !== null &&
-                    h(
-                      'div',
-                      {
-                        class: css.notice,
-                        role: 'alert',
-                      },
-                      [
-                        h(
-                          'span',
-                          {
-                            class: css.error,
-                          },
-                          [t.value('queryFailed', { message: state.value.system.error })],
-                        ),
-                        h(
-                          Button,
-                          {
-                            size: 'sm',
-                            variant: 'outline',
-                            disabled: busy.value,
-                            onClick: refresh.value,
-                          },
-                          {
-                            default: () => [t.value('retry')],
-                          },
-                        ),
-                      ],
-                    ),
-                  observed.value === null
-                    ? h(UnknownStatus, {
-                      loading: loading.value,
-                      t: t.value,
+              h('section', { class: css.panel, 'aria-label': t('title') }, [
+                h('h3', null, t('title')),
+                s.system.error !== null && !platformPending
+                  ? NoticeBox({
+                      tone: 'danger',
+                      role: 'alert',
+                      title: providerError === null
+                        ? t('queryFailed', { message: s.system.error })
+                        : t('providerLookupFailed', { message: providerError }),
+                      body: t('queryFailedHint'),
+                      action: h(Button, { size: 'sm', variant: 'outline', disabled: busy, onClick: refresh }, () => t('retry')),
                     })
-                    : observed.value.platform === 'windows'
-                      ? h(WindowsStatus, {
-                        system: observed.value,
-                        uncertain: state.value.system.error !== null,
-                        t: t.value,
+                  : null,
+                observed !== null || loading
+                  ? h('p', { class: observed === null ? css.pendingHint : undefined, 'aria-hidden': observed === null ? 'true' : undefined }, t('permissionsIntro'))
+                  : null,
+                h('div', { class: css.card }, mac === null
+                  ? UnknownStatus({ loading, t })
+                  : (['accessibility', 'screenRecording'] as const).map(permission => h('div', { class: css.permission, key: permission, role: 'group', 'aria-label': t(permission) }, [
+                      h('div', null, [
+                        h('strong', null, t(permission)),
+                        PermissionDescription({ application, permission, t }),
+                      ]),
+                      PermissionAction({
+                        permission,
+                        granted: s.system.error !== null ? null : mac[permission],
+                        busy,
+                        request: props.request,
+                        openSettings: props.openSettings,
+                        t,
+                      }),
+                    ]))),
+              ]),
+            ])
+          : null,
+        h(PreferencesSection, {
+          t: props.t,
+          useCuaPermissions: props.useCuaPermissions,
+          useCuaInputPreference: props.useCuaInputPreference,
+          desktopApp: props.desktopApp,
+          setSystemInputBlocked: props.setSystemInputBlocked,
+          setPreviewBlocked: props.setPreviewBlocked,
+          setAnimationsBlocked: props.setAnimationsBlocked,
+          refresh: props.refresh,
+        }),
+        h('section', { class: css.panel, 'aria-label': t('applicationsTitle') }, [
+          h('h3', null, t('applicationsTitle')),
+          h('div', { class: css.card }, [
+            (['applications', 'icons'] as const).map(key => s[key].error !== null
+              ? h('div', { class: css.notice, role: 'alert', key }, [
+                  h('span', { class: css.error }, t(key === 'applications' ? 'applicationsFailed' : 'iconsFailed', { message: s[key].error })),
+                  h(Button, { size: 'sm', variant: 'outline', disabled: transitioning || s[key].busy, onClick: refresh }, () => t('retry')),
+                ])
+              : null),
+            apps === null
+              ? h('p', { class: css.emptyState }, [h('span', { class: css.appsPlaceholder, 'aria-hidden': 'true' }, t('noApps'))])
+              : h(Fragment, null, [
+                  apps.allowedApps.length === 0 && apps.blockedApps.length === 0 ? h('p', { class: css.emptyState }, t('noApps')) : null,
+                  apps.allowedApps.length > 0
+                    ? Applications({
+                        title: t('allowedApps'),
+                        apps: apps.allowedApps,
+                        icons: s.icons.value,
+                        iconsBusy: s.icons.busy,
+                        iconsFailed: s.icons.error !== null,
+                        onAction: props.revoke,
+                        label: t('revoke'),
+                        disabled: appsBusy || !apps.persistentAvailable,
                       })
-                      : (['accessibility', 'screenRecording'] as const).map(permission =>
-                        h(
-                          'div',
-                          {
-                            class: css.permission,
-                            key: permission,
-                            role: 'group',
-                            'aria-label': t.value(permission),
-                          },
-                          [
-                            h('div', null, [
-                              h('strong', null, [t.value(permission)]),
-                              h(PermissionDescription, {
-                                application: application.value,
-                                permission: permission,
-                                t: t.value,
-                              }),
-                            ]),
-                            h(PermissionAction, {
-                              permission: permission,
-                              granted:
-                                  mac.value === null || state.value.system.error !== null
-                                    ? null
-                                    : mac.value[permission],
-                              busy: busy.value,
-                              request: props.request,
-                              openSettings: props.openSettings,
-                              t: t.value,
-                            }),
-                          ],
-                        ),
-                      ),
-                ],
-              ),
-              h(
-                'p',
-                {
-                  class: observed.value === null ? css.pendingHint : undefined,
-                  'aria-hidden': observed.value === null || undefined,
-                },
-                [
-                  observed.value?.platform === 'windows'
-                    ? h(Fragment, null, [
-                      t.value('windowsInstructions'),
-                      ' ',
-                      t.value(observed.value.elevated ? 'elevated' : 'standardPrivileges'),
-                    ])
-                    : t.value('permissionHint'),
-                ],
-              ),
-            ],
-          ),
-          h(
-            'section',
-            {
-              class: css.panel,
-              'aria-label': t.value('applicationsTitle'),
-            },
-            [
-              h('h3', null, [t.value('applicationsTitle')]),
-              h(
-                'div',
-                {
-                  class: css.card,
-                },
-                [
-                  (['applications', 'icons'] as const).map(
-                    key =>
-                      state.value[key].error !== null &&
-                      h(
-                        'div',
-                        {
-                          class: css.notice,
-                          role: 'alert',
-                          key: key,
-                        },
-                        [
-                          h(
-                            'span',
-                            {
-                              class: css.error,
-                            },
-                            [
-                              t.value(
-                                key === 'applications' ? 'applicationsFailed' : 'iconsFailed',
-                                { message: state.value[key].error },
-                              ),
-                            ],
-                          ),
-                          h(
-                            Button,
-                            {
-                              size: 'sm',
-                              variant: 'outline',
-                              disabled: transitioning.value || state.value[key].busy,
-                              onClick: refresh.value,
-                            },
-                            {
-                              default: () => [t.value('retry')],
-                            },
-                          ),
-                        ],
-                      ),
-                  ),
-                  apps.value === null
-                    ? h(
-                      'p',
-                      {
-                        class: css.emptyState,
-                      },
-                      [
-                        h(
-                          'span',
-                          {
-                            class: css.appsPlaceholder,
-                            'aria-hidden': true,
-                          },
-                          [t.value('noApps')],
-                        ),
-                      ],
-                    )
-                    : h(Fragment, null, [
-                      apps.value.allowedApps.length === 0 &&
-                          apps.value.blockedApps.length === 0 &&
-                          h(
-                            'p',
-                            {
-                              class: css.emptyState,
-                            },
-                            [t.value('noApps')],
-                          ),
-                      apps.value.allowedApps.length > 0 &&
-                          h(Applications, {
-                            title: t.value('allowedApps'),
-                            apps: apps.value.allowedApps,
-                            icons: state.value.icons.value,
-                            onAction: props.revoke,
-                            label: t.value('revoke'),
-                            disabled: appsBusy.value || !apps.value.persistentAvailable,
-                          }),
-                      apps.value.blockedApps.length > 0 &&
-                          h(Applications, {
-                            title: t.value('blockedApps'),
-                            apps: apps.value.blockedApps,
-                            icons: state.value.icons.value,
-                            onAction: props.retryApproval,
-                            label: t.value('retryApproval'),
-                            disabled: appsBusy.value,
-                          }),
-                    ]),
-                ],
-              ),
-            ],
-          ),
-        ],
-      )
+                    : null,
+                  apps.blockedApps.length > 0
+                    ? Applications({
+                        title: t('blockedApps'),
+                        apps: apps.blockedApps,
+                        icons: s.icons.value,
+                        iconsBusy: s.icons.busy,
+                        iconsFailed: s.icons.error !== null,
+                        onAction: props.retryApproval,
+                        label: t('retryApproval'),
+                        disabled: appsBusy,
+                      })
+                    : null,
+                ]),
+          ]),
+        ]),
+      ])
+    }
   },
-  {
-    props: [
-      't',
-      'refresh',
-      'useCuaPermissions',
-      'request',
-      'openSettings',
-      'revoke',
-      'retryApproval',
-      'useCuaDefaultPreset',
-      'setPtcDefault',
-      'setPersistentPtc',
-      'dismissToast',
-    ],
-    inheritAttrs: false,
-  },
-)
+})
+
 /**
  * @param props Permission observation and activation navigation callbacks.
  * @returns Setup guidance when system permissions need attention.
  */
-export const PermissionSetup = defineComponent(
-  (props: PermissionSetupProps) => {
-    const t = computed(() => props.t)
-    const refresh = computed(() => props.refresh)
-    const useCuaPermissions = computed(() => props.useCuaPermissions)
-    const onDismiss = computed(() => props.onDismiss)
-    const onOpenDetails = computed(() => props.onOpenDetails)
-    const state = useCuaPermissions.value(value => value.system)
-    const ready = computed(
-      () =>
-        state.value.value !== null && state.value.error === null && systemReady(state.value.value),
-    )
-    onMounted(() =>
-      watch(
-        [() => refresh.value],
-        () => {
-          refresh.value()
-        },
-        { immediate: true, flush: 'post' },
-      ),
-    )
-    onMounted(() =>
-      watch(
-        [() => ready.value, () => state.value.busy, () => onDismiss.value],
-        () => {
-          if (ready.value && !state.value.busy) onDismiss.value()
-        },
-        { immediate: true, flush: 'post' },
-      ),
-    )
-    return () =>
-      h(
-        Modal,
-        {
-          open:
-            !ready.value &&
-            (state.value.value !== null || (!state.value.busy && state.value.error !== null)),
-          title: t.value(
-            state.value.value?.platform === 'windows' ? 'windowsSetupTitle' : 'setupTitle',
-          ),
-          closeLabel: t.value('close'),
-          onClose: onDismiss.value,
-        },
-        {
-          default: () => [
-            h('p', null, [
-              t.value(
-                state.value.error !== null
-                  ? 'setupQueryFailed'
-                  : state.value.value?.platform !== 'windows'
-                    ? 'setupBody'
-                    : state.value.value.sessionLocked === null
-                      ? 'windowsSessionUnknown'
-                      : state.value.value.sessionLocked
-                        ? 'windowsSetupBody'
-                        : 'windowsCaptureUnavailable',
-              ),
-            ]),
-          ],
-          footer: () =>
-            h(Fragment, null, [
-              h(
-                Button,
-                {
-                  variant: 'ghost',
-                  onClick: onDismiss.value,
-                },
-                {
-                  default: () => [t.value('later')],
-                },
-              ),
-              h(
-                Button,
-                {
-                  variant: 'primary',
-                  'data-modal-autofocus': true,
-                  onClick: onOpenDetails.value,
-                },
-                {
-                  default: () => [t.value('openSetup')],
-                },
-              ),
-            ]),
-        },
-      )
+export const PermissionSetup = defineComponent({
+  name: 'PermissionSetup',
+  props: {
+    t: { type: Function as PropType<PermissionSetupProps['t']>, required: true },
+    refresh: { type: Function as PropType<PermissionSetupProps['refresh']>, required: true },
+    useCuaPermissions: { type: Function as PropType<PermissionSetupProps['useCuaPermissions']>, required: true },
+    request: { type: Function as PropType<PermissionSetupProps['request']>, required: true },
+    openSettings: { type: Function as PropType<PermissionSetupProps['openSettings']>, required: true },
+    revoke: { type: Function as PropType<PermissionSetupProps['revoke']>, required: true },
+    retryApproval: { type: Function as PropType<PermissionSetupProps['retryApproval']>, required: true },
+    dismissToast: { type: Function as PropType<PermissionSetupProps['dismissToast']>, required: true },
+    onDismiss: { type: Function as PropType<PermissionSetupProps['onDismiss']>, required: true },
+    onOpenDetails: { type: Function as PropType<PermissionSetupProps['onOpenDetails']>, required: true },
   },
-  {
-    props: ['t', 'refresh', 'useCuaPermissions', 'onDismiss', 'onOpenDetails'],
-    inheritAttrs: false,
+  setup(props) {
+    const state = props.useCuaPermissions(value => value.system)
+    onMounted(() => { props.refresh() })
+    watchEffect(() => {
+      const s = state.value
+      const ready = s.value !== null && s.error === null && systemReady(s.value)
+      if (ready && !s.busy) props.onDismiss()
+    })
+    return () => {
+      const s = state.value
+      const { t, onDismiss, onOpenDetails } = props
+      const ready = s.value !== null && s.error === null && systemReady(s.value)
+      return h(Modal, {
+        open: !ready && (s.value !== null || (!s.busy && s.error !== null)),
+        title: t(s.value?.platform === 'windows' ? 'windowsSetupTitle' : 'setupTitle'),
+        closeLabel: t('close'),
+        onClose: onDismiss,
+      }, {
+        default: () => h('p', null, t(s.error !== null ? 'setupQueryFailed' : s.value?.platform !== 'windows' ? 'setupBody'
+          : s.value.sessionLocked === null ? 'windowsSessionUnknown'
+            : s.value.sessionLocked ? 'windowsSetupBody' : 'windowsCaptureUnavailable')),
+        footer: () => [
+          h(Button, { variant: 'ghost', onClick: onDismiss }, () => t('later')),
+          h(Button, { variant: 'primary', 'data-modal-autofocus': '', onClick: onOpenDetails }, () => t('openSetup')),
+        ],
+      })
+    }
   },
-)
+})
+
 /** @param props Shared operation outcome, independent of page lifetime. @returns The existing global toast presentation. */
-export const PermissionToast = defineComponent(
-  (props: PermissionProps) => {
+export const PermissionToast = defineComponent({
+  name: 'PermissionToast',
+  props: {
+    t: { type: Function as PropType<PermissionProps['t']>, required: true },
+    useCuaPermissions: { type: Function as PropType<PermissionProps['useCuaPermissions']>, required: true },
+    refresh: { type: Function as PropType<PermissionProps['refresh']>, required: true },
+    request: { type: Function as PropType<PermissionProps['request']>, required: true },
+    openSettings: { type: Function as PropType<PermissionProps['openSettings']>, required: true },
+    revoke: { type: Function as PropType<PermissionProps['revoke']>, required: true },
+    retryApproval: { type: Function as PropType<PermissionProps['retryApproval']>, required: true },
+    dismissToast: { type: Function as PropType<PermissionProps['dismissToast']>, required: true },
+  },
+  setup(props) {
     const toast = props.useCuaPermissions(value => value.toast)
     return () => {
-      if (!toast.value) return null
+      const current = toast.value
+      if (!current) return null
       return h(Toast, {
-        key: toast.value.id,
-        text:
-          toast.value.kind === 'failed'
-            ? props.t('failed', { message: toast.value.message })
-            : props.t(toast.value.kind),
-        ...(toast.value.kind === 'revoked' ? { tone: 'success' as const } : {}),
+        key: current.id,
+        text: current.kind === 'failed' ? props.t('failed', { message: current.message }) : props.t(current.kind),
+        ...(current.kind === 'revoked' ? { tone: 'success' as const } : {}),
         onDone: props.dismissToast,
       })
     }
   },
-  {
-    props: ['useCuaPermissions', 't', 'dismissToast'],
-    inheritAttrs: false,
-  },
-)
-
-Applications.inheritAttrs = false
-PermissionDescription.inheritAttrs = false
-PermissionAction.inheritAttrs = false
-UnknownStatus.inheritAttrs = false
-WindowsStatus.inheritAttrs = false
+})

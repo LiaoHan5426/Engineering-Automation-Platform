@@ -85,10 +85,11 @@ export class PermissionController {
     }
   }
   /**
-   * Update query admission from the management operation's synchronous notification.
-   * @param changing Whether a bundle or row operation is pending; settlement refreshes observations.
+   * Pause permission reads during a profile switch.
+   * @param changing Whether the write is pending.
+   * @param enabled Whether the native provider should serve reads after the write.
    */
-  setChanging(changing: boolean): void {
+  setChanging(changing: boolean, enabled = true): void {
     if (this.closed || changing === this.state.getSnapshot().changing) return
     this.epoch++
     this.state.update((state) => {
@@ -97,7 +98,7 @@ export class PermissionController {
       state.windowsProvider.busy = false
       for (const key of ['systemInput', 'previewAvailable', 'animationsAvailable', 'system', 'applications', 'icons'] as const) state[key].busy = true
     })
-    if (!changing) this.enqueue()
+    if (!changing && enabled) this.enqueue()
   }
   /** Prevent publication after UI withdrawal and join the accepted Remote work. */
   async dispose(): Promise<void> { this.closed = true; await this.tail; await this.reads }

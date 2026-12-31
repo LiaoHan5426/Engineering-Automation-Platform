@@ -120,7 +120,7 @@ export const TranslationBody = defineComponent(
               : null,
             state.value.failed
               ? [
-                h('span', { class: css.failure, role: 'status' }, props.t('failed')),
+                h('span', { class: css.failure, role: 'status' }, props.t(preferences.value.provider === 'llm' ? 'modelFailed' : 'failed')),
                 h(
                   Button,
                   {

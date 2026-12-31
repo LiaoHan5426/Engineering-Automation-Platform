@@ -1,6 +1,6 @@
 /** Native artifact generation rejects unsupported declarations instead of emitting permissive admission data. */
 import type { JSONSchema } from 'zod/v4/core'
-import { afterEach, expect, it, vi } from 'vite-plus/test'
+import { afterEach, expect, it, vi } from 'vitest'
 import { nativeProtocol } from '../src/native-schema.ts'
 import { NativeOnlyOperations, Request } from '../src/protocol.ts'
 

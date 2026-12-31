@@ -1,7 +1,7 @@
 import { defineComponent, h, Fragment, computed, shallowRef } from 'vue'
 /** Inline comment records and the editing of comment drafts kept in the browser at their captured code location. */
 import { Button, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReviewActions } from './ReviewComposer.tsx'
 import {
   EMPTY_FILE_REVIEW,
@@ -111,7 +111,7 @@ export const ReviewThread = defineComponent(
                 {
                   class: css.author,
                 },
-                [props.t('review.yourComment')],
+                [props.t('review.published')],
               ),
               h(
                 'span',

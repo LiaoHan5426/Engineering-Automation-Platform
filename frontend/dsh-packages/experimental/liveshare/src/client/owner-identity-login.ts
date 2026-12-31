@@ -29,6 +29,7 @@ import type { OwnerShares } from './owner-shares.ts'
 export interface OwnerLoginAttempt {
   readonly phase: OwnerLoginPhase
   readonly failure?: OwnerLoginFailure
+  readonly link?: string
 }
 /** Inputs the share dialog supplies to its owner identity state. */
 export interface OwnerIdentityLoginOptions {
@@ -166,9 +167,13 @@ export function useOwnerIdentityLogin(options: OwnerIdentityLoginOptions): Owner
     loginAttempt.value = beginOwnerLogin({
       host: hostOwnerLogin(options.relay),
       page: window,
-      report: (phase, failure) => {
+      report: (phase, failure, link) => {
         if (!mounted.value) return
-        setLogin({ phase, ...(failure === undefined ? {} : { failure }) })
+        setLogin({
+          phase,
+          ...(failure === undefined ? {} : { failure }),
+          ...(link === undefined ? {} : { link }),
+        })
         // The host's own answer is the fact this row states, so a finished attempt reads it again.
         // The permission result belonged to the credential that attempt replaced, so it is re-asked.
         if (phase === 'verified') {
@@ -225,7 +230,6 @@ export function useOwnerIdentityLogin(options: OwnerIdentityLoginOptions): Owner
     if (failure === 'mismatch') return options.t('dialog.identity.loginMismatch')
     if (failure === 'replayed') return options.t('dialog.identity.loginReplayed')
     if (failure === 'unavailable') return options.t('dialog.identity.loginUnavailable')
-    if (failure === 'blocked') return options.t('dialog.identity.loginBlocked')
     return options.t('dialog.identity.loginFailed')
   }
   return {

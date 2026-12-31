@@ -159,23 +159,24 @@ async function boot(
   const ctx = context
   // Stands in for the agent loop: constructs, enters, and announces the Session the import hands over.
   ctx.agents.setFactory({
-    createAgent: () => Promise.reject(new Error('the import creates Agents from data only')),
-    resume: () => Promise.reject(new Error('the import creates Agents from data only')),
-    createFromData: async (ownerCtx: Context, data: SessionData, options: CreateAgentFromDataOptions): Promise<AgentHandle> => {
+    start: async (ownerCtx: Context, request) => {
+      if (request.kind !== 'data') throw new Error('the import creates Agents from data only')
+      const data = request.data
       const sessions = ctx.sessions as unknown as {
         prepare: (data: SessionData, options: { mode: unknown }) => Session;
         enter: (session: Session) => () => void;
         announce: (session: Session) => void;
       };
-      const session = sessions.prepare(data, { mode: options.mode })
+      const session = sessions.prepare(data, { mode: 'create' })
       // As the agent loop does: store the seed and markers before the Session enters the store.
       await data.flush()
       const leave = sessions.enter(session)
       sessions.announce(session)
       const agent = {} as Agent
       Object.assign(agent, { id: session.id, session, status: 'idle', ctx: ownerCtx })
-      await ctx.agents.register(agent)
-      return { agent, dispose: async () => { leave(); await data.close() } }
+      const detachAgent = ctx.agents.enter(agent)
+      await ctx.agents.announce(agent)
+      return { agent, dispose: async () => { detachAgent(); leave(); await data.close() } }
     },
   })
   const workspace = await ctx.workspaceRegistry.create(workspacePath)

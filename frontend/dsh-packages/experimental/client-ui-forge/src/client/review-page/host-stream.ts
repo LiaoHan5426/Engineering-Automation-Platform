@@ -72,7 +72,7 @@ export function useHostStream<F>(
     const k = key()
     return read.value !== null && read.value.key === k ? read.value : null
   })
-  const frame = computed(() => current.value?.frame)
+  const frame = computed(() => current.value?.frame as F | undefined)
   const stopped = computed(() => current.value?.stopped ?? null)
   return { frame, stopped, retry }
 }

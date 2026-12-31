@@ -1,6 +1,5 @@
 /**
- * Execution hosts, browser half: the New Session option that chooses the execution host and directory the
- * Session's tool calls run on, over the Host's generated `execHostOption` Remote.
+ * Remote workspace creation, workspace mark and session panel over the generated `execHostOption` Remote.
  */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import remote from '@deepseek-ai/dsh-client-ui-exec-host/remote'

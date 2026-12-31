@@ -318,7 +318,7 @@ describe("viewer session plugin", () => {
         try {
           listRows(page, { ownFork: false, shared: false });
           await vi.waitFor(() => {
-            expect(page.blocks.get(SHARED)?.reason).toBe(dictionary["viewer.writeUnavailableNote"]);
+            expect(page.blocks.get(SHARED)?.reason).toBe(dictionary["viewer.driveUnavailableNote"]);
           });
           const reason = page.blocks.get(SHARED)!.reason;
           const editor = render(
@@ -340,11 +340,11 @@ describe("viewer session plugin", () => {
           );
           expect(
             editor
-              .getByRole("textbox", { name: dictionary["viewer.writeUnavailableNote"] })
+              .getByRole("textbox", { name: dictionary["viewer.driveUnavailableNote"] })
               .getAttribute("contenteditable"),
           ).toBe("false");
           expect(editor.container.querySelector("[data-composer-placeholder]")?.textContent).toBe(
-            dictionary["viewer.writeUnavailableNote"],
+            dictionary["viewer.driveUnavailableNote"],
           );
           expect(page.openSession).toHaveBeenCalledWith(SHARED);
           expect(viewerStatus.getSnapshot()).toBe("ready");
@@ -383,7 +383,7 @@ describe("viewer session plugin", () => {
       await vi.waitFor(() => {
         expect(viewerStatus.getSnapshot()).toBe("ready");
       });
-      expect(page.blocks.get(SHARED)?.reason).toBe(zh["viewer.readonlyNote"]);
+      expect(page.blocks.get(SHARED)?.reason).toBe(zh["viewer.driveUnavailableNote"]);
       expect(document.getElementById("liveshare-viewer-status")?.style.display).toBe("none");
     } finally {
       await page.fiber.dispose();
@@ -527,7 +527,7 @@ describe("viewer session plugin", () => {
       publishViewerCapabilities({
         capabilities: { sessionMode: "view", sessionModeReason: "fork-not-implemented" },
       });
-      expect(page.blocks.get(SHARED)?.reason).toContain("仅可查看");
+      expect(page.blocks.get(SHARED)?.reason).toBe(zh["viewer.driveUnavailableNote"]);
     } finally {
       await page.fiber.dispose();
     }

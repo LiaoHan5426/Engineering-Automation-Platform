@@ -38,7 +38,7 @@ async function bench() {
   ctx.provide("remote", {
     $mount: async (contribution: unknown) => {
       mounted.push(contribution);
-      ctx.provide("remote.liveshareShares", shares as never);
+      ctx.provide("remote:liveshareShares", shares as never);
       return async () => {};
     },
     liveshareShares: shares,
@@ -119,11 +119,11 @@ describe("Liveshare browser plugin", () => {
     expect(ctx.slots.entries("conversation.chat.user.before")).toHaveLength(1);
     await dispose();
     // The returned disposer releases the carrier; the origin registration remains with the face.
-    expect(created.filter((fiber) => fiber.state === FiberState.ACTIVE)).toHaveLength(0);
+    expect(created.filter((fiber) => fiber.state === 2)).toHaveLength(0);
     expect(ctx.slots.entries("conversation.chat.user.before")).toHaveLength(1);
     declaration();
     expect(ctx.slots.entries("conversation.chat.user.before")).toHaveLength(0);
     await ctx.fiber.dispose();
-    for (const fiber of created) expect(fiber.state).toBe(FiberState.DISPOSED);
+    for (const fiber of created) expect(fiber.state).toBe(4);
   });
 });

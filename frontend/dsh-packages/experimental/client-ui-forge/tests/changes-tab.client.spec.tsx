@@ -1416,7 +1416,7 @@ describe("ChangesTab base branch", () => {
             name: "Base branch: origin/main"
         })));
         await settle();
-        expect(m.faces.diffBases).toHaveBeenCalledWith("", expect.any(AbortSignal));
+        expect(m.faces.diffBases).toHaveBeenCalledWith(null, "", expect.any(AbortSignal));
         await act(() => fireEvent.click(m.view.getByRole("menuitem", {
             name: "topic"
         })));
@@ -2184,7 +2184,9 @@ describe("ChangesTab unchanged lines", () => {
         })));
         await settle();
         expect(m.faces.report).toHaveBeenLastCalledWith("toast.expandFailed", {
-            message: "gone"
+            params: {
+                message: "gone"
+            }
         });
         const gap = within(app).getByRole("button", {
             name: "2 unchanged lines"
@@ -2763,7 +2765,9 @@ describe("line review actions", () => {
         await settle();
         expect(m.sectionQueries.queryByRole("textbox")).toBeNull();
         expect(m.faces.report).toHaveBeenCalledWith("review.published", {
-            forge: "GitHub", noun: "PR"
+            params: {
+                forge: "GitHub", noun: "PR"
+            }
         });
         expect(m.section("src/app.ts").querySelector("[data-forge-review-thread=\"published\"]")).not.toBeNull();
     });
@@ -3818,7 +3822,7 @@ describe("ChangesTab viewed marks the host keeps", () => {
             }
         });
         await settle();
-        expect(m.faces.changeRequestViewed).toHaveBeenCalledWith(URL7, HEAD, expect.any(AbortSignal));
+        expect(m.faces.changeRequestViewed).toHaveBeenCalledWith(URL7, HEAD, false, expect.any(AbortSignal));
         expect(marks(m)).toEqual([
             [
                 "docs/gone.txt",
@@ -3880,7 +3884,9 @@ describe("ChangesTab viewed marks the host keeps", () => {
             [
                 "viewed.syncFailed",
                 {
-                    forge: "GitHub", noun: "PR", message: "Resource not accessible"
+                    params: {
+                        forge: "GitHub", noun: "PR", message: "Resource not accessible"
+                    }
                 }
             ]
         ],
@@ -3890,7 +3896,9 @@ describe("ChangesTab viewed marks the host keeps", () => {
             [
                 "viewed.syncStale",
                 {
-                    forge: "GitHub", noun: "PR"
+                    params: {
+                        forge: "GitHub", noun: "PR"
+                    }
                 }
             ]
         ]
@@ -4097,7 +4105,9 @@ describe("ChangesTab viewed marks the host keeps", () => {
         expect(box(m, "src/app.ts", "app.ts").disabled).toBe(false);
         expect(box(m, "docs/gone.txt", "gone.txt").disabled).toBe(true);
         expect(m.faces.report).toHaveBeenCalledWith("viewed.syncFailed", {
-            forge: "GitHub", noun: "PR", message: "late"
+            params: {
+                forge: "GitHub", noun: "PR", message: "late"
+            }
         });
         await act(async () => {
             next.resolve(ok(undefined));
@@ -4138,7 +4148,7 @@ describe("ChangesTab viewed marks the host keeps", () => {
             });
         });
         await settle();
-        expect(m.faces.changeRequestViewed).toHaveBeenLastCalledWith(URL7, moved, expect.any(AbortSignal));
+        expect(m.faces.changeRequestViewed).toHaveBeenLastCalledWith(URL7, moved, false, expect.any(AbortSignal));
         expect(marks(m)[2]?.[1]).toBe("unviewed");
         expect(box(m, "src/app.ts", "app.ts").disabled).toBe(false);
         // A write at the new head is in flight when the earlier one settles, which leaves it and its lock alone.
@@ -4205,7 +4215,9 @@ describe("ChangesTab viewed marks the host keeps", () => {
         expect(marks(m)[2]?.[1]).toBe("viewed");
         expect(box(m, "src/app.ts", "app.ts").disabled).toBe(false);
         expect(m.faces.report).toHaveBeenCalledWith("viewed.syncUnknown", {
-            message: "Something went wrong"
+            params: {
+                message: "Something went wrong"
+            }
         });
     });
 });
@@ -4447,7 +4459,7 @@ describe("ChangesTab commits", () => {
             }
         });
         await settle();
-        expect(m.faces.localCommits).toHaveBeenCalledWith(null, expect.any(AbortSignal));
+        expect(m.faces.localCommits).toHaveBeenCalledWith(null, null, expect.any(AbortSignal));
         await act(() => fireEvent.click(m.view.getByRole("button", {
             name: "Commits shown: All commits"
         })));
@@ -5360,7 +5372,9 @@ describe("ChangesTab extensions", () => {
         expect(m.paths()).toHaveLength(6);
         expect(m.store.getSnapshot().byTab[TAB]?.filterLens).toBeNull();
         expect(m.faces.report).toHaveBeenCalledWith("filterLens.removed", {
-            lens: "Exports"
+            params: {
+                lens: "Exports"
+            }
         });
     });
     it("asks again for a lens registered at another version and for equal files of another scope", async () => {

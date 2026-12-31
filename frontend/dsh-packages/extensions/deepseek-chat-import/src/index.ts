@@ -102,7 +102,15 @@ export default class DeepseekChatImportService extends TypertRemoteService {
       stagingDirectory: config.stagingDirectory,
       claim: () => this.claim(),
       // The registry lookup validates the wire id; an unknown id answers undefined.
-      workspace: id => ctx.workspaceRegistry.get(id as WorkspaceId),
+      workspace: (id) => {
+        const record = ctx.workspaceRegistry.get(id as WorkspaceId)
+        if (record === undefined) return undefined
+        return {
+          id: record.id,
+          path: ctx.workspaceRegistry.environments.mainDirectory(record.defaultEnvironmentId),
+          attachSession: sessionId => record.attachSession(sessionId),
+        }
+      },
       import: (archiveFd, workspace, onProgress, signal) => importDeepseekChatExport({
         sessionData: ctx.sessionData,
         agents: ctx.agents,

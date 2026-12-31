@@ -1,5 +1,5 @@
 /** Keys and held modifiers are written the way the controlled computer's keyboard and system name them. */
-import { expect, it } from 'vite-plus/test'
+import { expect, it } from 'vitest'
 import { keyChord, keyName, keyPlatformOf, modifiedLabel } from '../src/client/actions/key-notation.ts'
 
 it.each([

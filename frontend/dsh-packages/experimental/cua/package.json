@@ -1,7 +1,8 @@
 {
   "name": "@deepseek-ai/dsh-cua",
   "description": "Shared Computer Use application objects, authorization, and logged tool execution (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "version": "0.4.0-rc.1",
+  "engines": { "dsh": "0.4.0-rc.1" },
   "publishConfig": {
     "access": "public"
   },
@@ -13,6 +14,7 @@
       "types": "./lib/types/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./assets/*": "./lib/assets/*",
     "./src/*": "./src/*",
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json",
@@ -99,14 +101,14 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-error": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-user-questions": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-attachment": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-scope": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-ptc-runtime-node": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tool-registry-ptc": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.4"
+    "@deepseek-ai/dsh-error": "catalog:dsh",
+    "@deepseek-ai/dsh-user-questions": "catalog:dsh",
+    "@deepseek-ai/dsh-attachment": "catalog:dsh",
+    "@deepseek-ai/dsh-scope": "catalog:dsh",
+    "@deepseek-ai/dsh-ptc-runtime-node": "catalog:dsh",
+    "@deepseek-ai/dsh-tools": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-registry-ptc": "catalog:dsh",
+    "@deepseek-ai/dsh-agent": "catalog:dsh"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
@@ -164,6 +166,7 @@
     "@deepseek-ai/dsh-client-ui-tool-vue": "workspace:*",
     "@deepseek-ai/dsh-session-data-persisted": "catalog:dsh",
     "@deepseek-ai/dsh-skill": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-skill": "catalog:dsh",
     "@deepseek-ai/dsh-subagent": "catalog:dsh",
     "@deepseek-ai/dsh-client-ui-session-panel-vue": "workspace:*",
     "@deepseek-ai/dsh-client-resources": "catalog:dsh",
@@ -185,6 +188,7 @@
     "lib/native-build.js",
     "lib/guidance.js",
     "assets",
+    "lib/assets",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",

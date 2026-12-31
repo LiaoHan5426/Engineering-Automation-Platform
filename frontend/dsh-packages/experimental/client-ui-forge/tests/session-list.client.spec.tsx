@@ -100,12 +100,18 @@ function renderHover(
   return render(h(SessionHoverForge, { ...(props as SessionHoverForgeProps) }, undefined));
 }
 describe("sessionForgeFacts", () => {
-  it("shares one empty value for every Session without a worktree or a visible change request", () => {
+  it("shares one empty value for every Session without a visible change request, whether or not it works in a worktree", () => {
     const empty = sessionForgeFacts(undefined, new Map());
-    expect(empty).toEqual({ worktree: null, changeRequests: [] });
+    expect(empty).toEqual({ changeRequests: [] });
     expect(
       sessionForgeFacts(
-        { forgeWorktree: null, forgeChangeRequests: [binding(1, true)] },
+        { sessionWorktree: created(), forgeChangeRequests: [] },
+        new Map(),
+      ),
+    ).toBe(empty);
+    expect(
+      sessionForgeFacts(
+        { forgeChangeRequests: [binding(1, true)] },
         statesOf(state(1)),
       ),
     ).toBe(empty);
@@ -113,7 +119,7 @@ describe("sessionForgeFacts", () => {
   it("orders visible change requests by urgency, keeping their binding order among equally urgent ones", () => {
     const facts = sessionForgeFacts(
       {
-        forgeWorktree: created(),
+        sessionWorktree: created(),
         forgeChangeRequests: [1, 2, 3, 4, 5, 6, 7, 8].map((number) =>
           binding(number, number === 8),
         ),
@@ -128,7 +134,6 @@ describe("sessionForgeFacts", () => {
         state(8),
       ),
     );
-    expect(facts.worktree).toEqual(created());
     expect(facts.changeRequests.map((entry) => [entry.url, entry.tone])).toEqual([
       [url(4), "blocked"],
       [url(2), "open"],
@@ -146,16 +151,12 @@ describe("SessionRowForge", () => {
   it("shows nothing for a Session without a worktree or change requests", () => {
     expect(renderRow(undefined).view.container.firstElementChild).toBeNull();
   });
-  it("shows the worktree the Session works in and the state of its most urgent change request with its checks", () => {
+  it("shows nothing for a Session without change requests, also while it works in a worktree", () => {
+    expect(renderRow({ sessionWorktree: created() }).view.container.firstElementChild).toBeNull();
     renderRow(
-      { forgeWorktree: created(), forgeChangeRequests: [binding(1), binding(2)] },
+      { sessionWorktree: created(), forgeChangeRequests: [binding(1), binding(2)] },
       statesOf(state(1, { checksRollup: "pending" }), state(2)),
     );
-    expect(
-      screen
-        .getByRole("img", { name: en["list.worktree"] })
-        .getAttribute("data-forge-row-worktree"),
-    ).toBe("");
     const change = screen.getByRole("img", { name: "Change request state: Open · Checks running" });
     expect(change.getAttribute("data-forge-row-change")).toBe("open");
     expect(change.querySelector("[data-checks]")?.getAttribute("data-checks")).toBe("pending");
@@ -168,7 +169,6 @@ describe("SessionRowForge", () => {
     const glyph = screen.getByRole("img", { name: "Change request state: Merged" });
     expect(glyph.getAttribute("data-forge-row-change")).toBe("merged");
     expect(glyph.querySelector("[data-checks]")).toBeNull();
-    expect(screen.queryByRole("img", { name: en["list.worktree"] })).toBeNull();
     merged.view.unmount();
     renderRow({ forgeChangeRequests: [binding(2)] });
     expect(
@@ -202,18 +202,10 @@ describe("SessionRowForge", () => {
   });
 });
 describe("SessionHoverForge", () => {
-  it("shows nothing for a Session without a worktree or change requests", () => {
+  it("shows nothing for a Session without change requests, also while it works in a worktree", () => {
     expect(
-      renderHover({ forgeWorktree: null, forgeChangeRequests: [] }).container.firstElementChild,
+      renderHover({ sessionWorktree: created(), forgeChangeRequests: [] }).container.firstElementChild,
     ).toBeNull();
-  });
-  it("names the worktree branch and what it started from, the requested base or else the short base commit", () => {
-    const from = renderHover({ forgeWorktree: created() });
-    screen.getByText("dsh/0a1b2c3d");
-    screen.getByText("Worktree · from main");
-    from.unmount();
-    renderHover({ forgeWorktree: created({ from: null, baseCommit: "0123456789abcdef" }) });
-    screen.getByText("Worktree · from 0123456");
   });
   it("lists the most urgent change requests with their state and checks, and counts the rest", () => {
     const bindings = [1, 2, 3, 4, 5].map((number) => binding(number));

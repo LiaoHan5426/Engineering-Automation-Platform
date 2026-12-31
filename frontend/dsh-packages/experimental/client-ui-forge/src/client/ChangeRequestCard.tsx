@@ -22,7 +22,7 @@ import type { ForgePanelKey, NS } from './locales.ts';
 
 import type { ForgeChangeRequestCardActionsProps } from './slots.ts';
 
-import { ciSummary, flagOf, numberOf, overallStatus, TONE_LABEL, toneOf, type ChangeRequestTone } from './status.ts';
+import { ciSummary, flagOf, numberOf, overallStatus, TONE_LABEL, toneOf, type ChangeRequestEntry, type ChangeRequestTone } from './status.ts';
 
 import css from './Forge.module.css';
 
@@ -40,19 +40,19 @@ export interface ChangeRequestActions extends OverviewActions {
     /** Read the status again after a failed read. */
     readonly retry: () => void;
     /** Remove the change request from its Session. */
-    readonly remove?: ((entry: ForgePanelChangeRequest) => void) | undefined;
+    readonly remove?: ((entry: ChangeRequestEntry) => void) | undefined;
     /** Mark a draft ready for review; settles once the outcome is reported. */
-    readonly markReady?: ((entry: ForgePanelChangeRequest) => Promise<void>) | undefined;
+    readonly markReady?: ((entry: ChangeRequestEntry) => Promise<void>) | undefined;
     /** Change the state of a change request; settles once the outcome is reported. */
-    readonly changeState?: ((entry: ForgePanelChangeRequest, change: ChangeRequestStateChange) => Promise<void>) | undefined;
+    readonly changeState?: ((entry: ChangeRequestEntry, change: ChangeRequestStateChange) => Promise<void>) | undefined;
     /** Merge the change request as `request` describes; settles once the outcome is reported. */
-    readonly merge?: ((entry: ForgePanelChangeRequest, request: MergeRequest) => Promise<void>) | undefined;
+    readonly merge?: ((entry: ChangeRequestEntry, request: MergeRequest) => Promise<void>) | undefined;
     /** Enable or cancel auto-merge on the change request; settles once the outcome is reported. */
-    readonly autoMerge?: ((entry: ForgePanelChangeRequest, request: AutoMergeRequest) => Promise<void>) | undefined;
+    readonly autoMerge?: ((entry: ChangeRequestEntry, request: AutoMergeRequest) => Promise<void>) | undefined;
     /** Load complete check details independently of polling; cancellation follows the open list. */
     readonly readChecks?: ((url: string, headSha: string, signal: AbortSignal) => Promise<ChangeRequestSnapshot>) | undefined;
     /** Open the changes view of the change request. */
-    readonly viewChanges?: ((entry: ForgePanelChangeRequest) => void) | undefined;
+    readonly viewChanges?: ((entry: ChangeRequestEntry) => void) | undefined;
     /** Draw the icon buttons plugins add to the card's head through `forge.change-request.card.actions`. */
     readonly renderActions?: ((owner: ForgeChangeRequestCardActionsProps) => VNodeChild) | undefined;
     /**
@@ -139,10 +139,10 @@ function DiffSize({ snapshot, locale }: {
  * serves the change request.
  */
 export const ChangesRow = defineComponent((props: {
-    readonly entry: ForgePanelChangeRequest;
+    readonly entry: ChangeRequestEntry;
     readonly snapshot: ChangeRequestSnapshot;
     readonly name: string;
-    readonly actions: ChangeRequestActions;
+    readonly actions: Pick<ChangeRequestActions, 'viewChanges'>;
     readonly locale: string;
     readonly lines?: boolean | undefined;
     readonly t: Translate;
@@ -398,7 +398,7 @@ export function reviewOutcome(snapshot: ChangeRequestSnapshot, t: Translate): { 
 }
 
 export function MergeStateRow({ entry, snapshot, updateBranch, t }: {
-    readonly entry: ForgePanelChangeRequest;
+    readonly entry: ChangeRequestEntry;
     readonly snapshot: ChangeRequestSnapshot;
     readonly updateBranch: ChangeRequestActions['updateBranch'];
     readonly t: Translate;
@@ -418,7 +418,7 @@ export function MergeStateRow({ entry, snapshot, updateBranch, t }: {
 }
 
 const Primary = defineComponent((props: {
-    readonly entry: ForgePanelChangeRequest;
+    readonly entry: ChangeRequestEntry;
     readonly snapshot: ChangeRequestSnapshot;
     readonly name: string;
     readonly actions: ChangeRequestActions;

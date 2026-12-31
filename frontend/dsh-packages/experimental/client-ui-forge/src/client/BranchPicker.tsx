@@ -111,7 +111,7 @@ export function BranchPicker<T, L>({
       portal: true,
       dense: true,
       align: 'start',
-      className: anchorClassName,
+      ...(anchorClassName === undefined ? {} : { className: anchorClassName }),
       listClassName: css.menu,
       onClose: state.close,
       search: { label: searchLabel, value: state.query.value, onChange: state.setQuery, skipAutoFocusOnTouch: true },

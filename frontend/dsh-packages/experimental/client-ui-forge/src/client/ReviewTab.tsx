@@ -28,8 +28,9 @@ export const ReviewTabBody = defineComponent({
     renderFactorySlot: { type: Function as PropType<ReviewTabBodyProps['renderFactorySlot']>, required: true },
   },
   setup(props) {
+    const tabInfo = props.useTabInfo()
     return () => {
-      const { tab } = props.useTabInfo()
+      const { tab } = tabInfo.value
       const url = parseReviewAddress(tab.contentId)
       if (url === undefined) {
         throw new Error(`forge-panel: not a review address "${tab.contentId}"`)
@@ -51,8 +52,9 @@ export const ReviewTabTitle = defineComponent({
     t: { type: Function as PropType<ReviewTabTitleProps['t']>, required: true },
   },
   setup(props) {
+    const tabInfo = props.useTabInfo()
     return () => {
-      const { tab } = props.useTabInfo()
+      const { tab } = tabInfo.value
       const url = parseReviewAddress(tab.contentId)
       return h(Fragment, null, [
         h('span', { class: css.titleIcon }, [

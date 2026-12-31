@@ -9,7 +9,7 @@ import { Context } from '@deepseek-ai/cordis'
 import Storage from '@deepseek-ai/dsh-storage'
 import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
 import * as Domains from '@deepseek-ai/dsh-storage-domain'
-import { expect, it, onTestFinished } from 'vite-plus/test'
+import { expect, it, onTestFinished } from 'vitest'
 import { CuaPermissionStore } from '../src/permission-store.ts'
 import type { CuaApplicationGrant, CuaApplicationId } from '../src/application-types.ts'
 

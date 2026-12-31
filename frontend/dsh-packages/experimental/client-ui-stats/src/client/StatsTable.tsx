@@ -9,7 +9,7 @@ import {
   Fragment,
   onMounted,
 } from 'vue'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { StatsPreferences } from './stats-preferences-contract.ts'
 import { HoverCard, ImageLightbox, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'

@@ -1,7 +1,7 @@
 /**
  * The review page's chat tab: a conversation about one change request in a blank Session of a Workspace.
  */
-import { computed, defineComponent, h, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineComponent, h, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { ComputedRef, PropType } from 'vue'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ConversationViewsProps, WorkspaceSelectedHandler, WorkspaceSessionAdopter } from '@deepseek-ai/dsh-client-ui-conversation-vue/client'
@@ -49,7 +49,7 @@ export type ReviewConversationProps = PropsRuntime<'forge.review.conversation'> 
 export const ReviewConversation = defineComponent({
   name: 'ReviewConversation',
   props: {
-    sessionId: { type: String as PropType<ReviewConversationProps['sessionId']>, required: true },
+    sessionId: { type: String as unknown as PropType<ReviewConversationProps['sessionId']>, required: true },
     useSession: { type: Function as PropType<ReviewConversationProps['useSession']>, required: true },
     useConversation: { type: Function as PropType<ReviewConversationProps['useConversation']>, required: true },
     useSessions: { type: Function as PropType<ReviewConversationProps['useSessions']>, required: true },
@@ -104,7 +104,7 @@ export function useReviewConversation(
   chat: ReviewChatFace,
 ): ReviewConversation {
   const failed = ref(false)
-  const reference = ref<{ readonly sessionId: SessionId; readonly reference: SessionReference } | null>(null)
+  const reference = shallowRef<{ readonly sessionId: SessionId; readonly reference: SessionReference } | null>(null)
   let held: Held | null = null
   const filled = new Map<SessionId, Promise<void>>()
   let connecting: Promise<SessionId | undefined> | null = null
@@ -259,7 +259,7 @@ export const ReviewChat = defineComponent({
   name: 'ReviewChat',
   props: {
     frame: { type: Object as PropType<ForgeReviewChangeRequest>, required: true },
-    sessionId: { type: String as PropType<SessionId | undefined>, default: undefined },
+    sessionId: { type: String as unknown as PropType<SessionId | undefined>, default: undefined },
     conversation: { type: Object as PropType<ReviewConversation>, required: true },
     onConversation: { type: Function as PropType<(sessionId: SessionId | null) => void>, required: true },
     chat: { type: Object as PropType<ReviewChatFace>, required: true },

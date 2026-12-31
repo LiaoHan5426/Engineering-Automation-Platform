@@ -1,5 +1,5 @@
 /** The custom servers section: the MCP server rows in a list, and one server's page with its form. */
-import { defineComponent, Fragment, h, onMounted, ref } from 'vue'
+import { defineComponent, Fragment, h, onMounted, ref, shallowRef, watch } from 'vue'
 import type { PropType, VNodeChild } from 'vue'
 import { Button, IconSettingsOutlineRegular, PluginArtworkDefault, RiskConfirmation, Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -98,25 +98,27 @@ export const CustomServersSection = defineComponent({
   },
   setup(props) {
     const state = props.useCustomServers(snapshot => snapshot)
-    const enabling = ref<CustomServer | null>(null)
+    const enabling = shallowRef<{ server: CustomServer; revision: string } | null>(null)
     const acknowledged = ref(false)
     onMounted(() => { props.ensure() })
 
     const switchServer = (server: CustomServer, next: boolean): void => {
+      if (state.value.status !== 'ready' || !state.value.servers.includes(server)) return
       if (next && server.raw?.transport === 'stdio') {
         acknowledged.value = false
-        enabling.value = server
+        enabling.value = { server, revision: state.value.revision }
         return
       }
       props.setEnabled(server.id, next)
     }
 
-    const cancelEnabling = (): void => { enabling.value = null }
+    const cancelEnabling = (): void => { enabling.value = null; acknowledged.value = false }
+    watch([() => state.value.revision, () => state.value.status], cancelEnabling, { flush: 'sync' })
     const confirmEnabling = (): void => {
-      if (enabling.value === null) return
-      const id = enabling.value.id
-      enabling.value = null
-      props.setEnabled(id, true)
+      const pending = enabling.value
+      if (!pending || !acknowledged.value || state.value.status !== 'ready' || pending.revision !== state.value.revision) return
+      cancelEnabling()
+      props.setEnabled(pending.server.id, true)
     }
 
     return () => {
@@ -151,6 +153,7 @@ export const CustomServersSection = defineComponent({
         }
         const running = open?.state === 'on' ? open : undefined
         const onSave = (draft: ServerDraft): void => {
+          if (state.value.status !== 'ready' || state.value.revision !== current.revision || state.value.saving) return
           void props.save(draft, open?.id).then((saved) => { if (saved) props.setView({ kind: 'list' }) })
         }
         const probeOpen = (): void => {
@@ -165,6 +168,7 @@ export const CustomServersSection = defineComponent({
           notices,
           h(ServerDetail, {
             key: open?.id ?? '',
+            revision: current.revision,
             initial: open === undefined || raw === undefined ? emptyDraft() : draftFromEntry(open.name, raw),
             status: open,
             entry: raw,
@@ -207,7 +211,7 @@ export const CustomServersSection = defineComponent({
           ? h(RiskConfirmation, {
             open: true,
             title: props.t('stdio.title'),
-            description: props.t('stdio.enableBody', { command: summary(enabling.value, props.t) }),
+            description: props.t('stdio.enableBody', { command: summary(enabling.value.server, props.t) }),
             acknowledgeLabel: props.t('stdio.acknowledge'),
             cancelLabel: props.t('form.cancel'),
             closeLabel: props.t('close'),

@@ -1,17 +1,18 @@
 /** A native CUA provider registers the packaged computer-use skill in a mounted skill registry while `offerSkill` is on. */
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { Context, type FiberState } from '@deepseek-ai/cordis'
+import { Context } from '@deepseek-ai/cordis'
+const FIBER_STATE_ACTIVE = 2
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
 import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import Subprocess from '@deepseek-ai/dsh-subprocess'
-import { expect, it, onTestFinished } from 'vite-plus/test'
+import { expect, it, onTestFinished } from 'vitest'
 import * as Cua from '../src/index.ts'
 
 const SUMMARY = {
   name: 'computer-use',
-  description: 'Rules for acting on or reading the user’s apps (mail, calendar, chat, browser, file manager, system settings) and accounts, by cua, shell, scripts or app APIs, and for deleting or replacing files the user already had: not disturbing the user, when to ask, what only the user may do, what needs confirmation, privacy, checking and reporting. Load before the first such step, even a read-only one; not needed for work on a code project. Load again after your context has been summarized.',
+  description: 'MUST read and follow this entire skill before any cua tool call, including capability queries, accessibility reads, screenshots, app/window operations, and input actions. Defines rules for minimizing disruption, handling failures, obtaining user approval, and protecting privacy. If this skill cannot be read, stop before using cua.',
   invocation: { modelInvocable: true, userInvocable: true },
   provider: 'dsh-cua',
   source: 'runtime',
@@ -45,22 +46,22 @@ async function host(): Promise<Context> {
   return ctx
 }
 
-it('registers no skill by default', async () => {
+it('registers no skill when offerSkill is false', async () => {
   const ctx = await host()
   await ctx.plugin(SkillRegistry)
-  const entry = await ctx.plugin(provider, {})
+  const entry = await ctx.plugin(provider, { offerSkill: false })
 
-  expect(entry.state).toBe(2 as FiberState)
+  expect(entry.state).toBe(FIBER_STATE_ACTIVE)
   expect(await ctx.skills.list()).toEqual([])
   expect(await ctx.skills.get('computer-use')).toBeUndefined()
 })
 
-it('lists the skill while offerSkill is on, loads the packaged rules, and withdraws both with the provider', async () => {
+it('lists the skill by default, loads the packaged rules, and withdraws both with the provider', async () => {
   const ctx = await host()
   await ctx.plugin(SkillRegistry)
-  const entry = await ctx.plugin(provider, { offerSkill: true })
+  const entry = await ctx.plugin(provider, {})
 
-  await expect.poll(() => ctx.skills.list()).toEqual([SUMMARY])
+  expect(await ctx.skills.list()).toEqual([SUMMARY])
   const packaged = await readFile(new URL('../assets/computer-use.md', import.meta.url), 'utf8')
   expect(await ctx.skills.get('computer-use')).toEqual({ ...SUMMARY, content: packaged.trimEnd() })
 

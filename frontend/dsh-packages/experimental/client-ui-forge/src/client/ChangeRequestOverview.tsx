@@ -39,7 +39,7 @@ import type { ForgePanelChangeRequest } from '../types.ts'
 import { formatDuration } from './format.ts'
 import { CheckGlyph } from './glyphs.tsx'
 import type { ForgePanelKey, NS } from './locales.ts'
-import { checkCounts, checkDuration } from './status.ts'
+import { checkCounts, checkDuration, type ChangeRequestEntry } from './status.ts'
 import { searchFieldKeyDown } from './menu-search.ts'
 import css from './Forge.module.css'
 import overview from './ChangeRequestOverview.module.css'
@@ -50,7 +50,7 @@ const SEARCH_DELAY_MS = 150
 const AVATARS = 3
 /** Requests reviews of a change request from more reviewers; settles once the outcome is reported. */
 type RequestReviews = (
-  entry: ForgePanelChangeRequest,
+  entry: ChangeRequestEntry,
   reviewers: readonly Pick<ChangeRequestReviewer, 'kind' | 'login'>[],
 ) => Promise<void>
 /** Lists the accounts a review of the change request at `url` can be requested from. */
@@ -63,7 +63,7 @@ type ListCandidates = (
 export interface OverviewActions {
   /** Rerun the failed checks; settles once the outcome is reported. */
   readonly rerunChecks?:
-    | ((entry: ForgePanelChangeRequest, request: ForgeRerunRequest) => Promise<void>)
+    | ((entry: ChangeRequestEntry, request: ForgeRerunRequest) => Promise<void>)
     | undefined
   /** Request reviews from more reviewers; settles once the outcome is reported. */
   readonly requestReviews?: RequestReviews | undefined
@@ -71,7 +71,7 @@ export interface OverviewActions {
   readonly reviewerCandidates?: ListCandidates | undefined
   /** Bring the base branch's new commits into the head branch; settles once the outcome is reported. */
   readonly updateBranch?:
-    | ((entry: ForgePanelChangeRequest, request: BranchUpdateRequest) => Promise<void>)
+    | ((entry: ChangeRequestEntry, request: BranchUpdateRequest) => Promise<void>)
     | undefined
 }
 /** One action at a time per control: it stays disabled until the previous action settles. */
@@ -329,7 +329,7 @@ export function ReviewRequestItems({ again, separated, onRequest, onSearch, t }:
 }
 
 export interface ChecksRowProps {
-  readonly entry: ForgePanelChangeRequest
+  readonly entry: ChangeRequestEntry
   readonly snapshot: ChangeRequestSnapshot
   readonly openLink: (url: string) => void
   /** Load complete check details independently of polling; cancellation follows the open menu. */
@@ -751,7 +751,7 @@ const Avatar = defineComponent(
 )
 /** Props of the review row. */
 export interface ReviewRowProps {
-  readonly entry: ForgePanelChangeRequest
+  readonly entry: ChangeRequestEntry
   readonly snapshot: ChangeRequestSnapshot
   /** The aggregate review outcome. */
   readonly value: string
@@ -1342,7 +1342,7 @@ export const ReviewerSearch = defineComponent(
 )
 /** Props of the merge row. */
 export interface MergeRowProps {
-  readonly entry: ForgePanelChangeRequest
+  readonly entry: ChangeRequestEntry
   readonly snapshot: ChangeRequestSnapshot
   /** Glyph of the row. */
   readonly icon: VNodeChild

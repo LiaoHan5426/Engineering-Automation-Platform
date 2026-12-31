@@ -4,11 +4,9 @@
  * requests, most urgent first.
  */
 import { defineComponent, h } from 'vue'
-import { IconBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls the ui-workspace SlotMap merge (the Session row seats).
 import type {} from '@deepseek-ai/dsh-client-ui-workspace-vue/client'
-import { branchLabel } from '../branch-name.ts'
 import { ChangeRequestGlyph } from './glyphs.tsx'
 import type { NS } from './locales.ts'
 import { useSessionForgeFacts, type SessionListInjected } from './session-list.ts'
@@ -31,25 +29,10 @@ export const SessionHoverForge = defineComponent(
     const facts = useSessionForgeFacts(props.useSessions, props.useStates, () => props.sessionId)
     return () => {
       const { t } = props
-      if (facts.value.worktree === null && facts.value.changeRequests.length === 0) return null
+      if (facts.value.changeRequests.length === 0) return null
       const shown = facts.value.changeRequests.slice(0, HOVER_CHANGE_REQUEST_LIMIT)
       const omitted = facts.value.changeRequests.length - shown.length
-      const worktree = facts.value.worktree
       return h('div', { class: css.hover, 'data-forge-session-hover': '' }, [
-        worktree !== null &&
-          h('div', { class: css.hoverItem }, [
-            h('span', { class: css.hoverIcon, 'aria-hidden': 'true' }, [
-              h(IconBranchOutlineRegular, { size: 12 }, undefined),
-            ]),
-            h('span', { class: css.hoverBody }, [
-              h('span', { class: css.hoverBranch }, [worktree.branch]),
-              h('span', { class: css.hoverNote }, [
-                t('checkout.worktreeFrom', {
-                  base: worktree.from === null ? worktree.baseCommit.slice(0, 7) : branchLabel(worktree.from),
-                }),
-              ]),
-            ]),
-          ]),
         shown.map((entry) => {
           const checks = rowChecks(entry)
           return h(

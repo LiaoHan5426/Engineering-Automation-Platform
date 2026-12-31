@@ -1246,7 +1246,7 @@ export const OutdatedThreads = defineComponent(
               h(ThreadCard, {
                 key: thread.id,
                 thread: thread,
-                place: { kind: 'outdated' },
+                place: { kind: 'outdated', lost: false },
                 actions: props.actions,
                 t: props.t,
               }),

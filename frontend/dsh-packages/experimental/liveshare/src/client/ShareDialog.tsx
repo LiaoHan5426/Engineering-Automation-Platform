@@ -73,6 +73,7 @@ export const LiveshareShareDialog = defineComponent(
     ): void => {
       copiedRef.value = typeof value === 'function' ? value(copiedRef.value) : value
     }
+    const copiedLoginLinkRef = shallowRef<string>()
     const snapshot3Ref = useShareRelayAddress({
       get shares() {
         return componentProps.shares
@@ -177,6 +178,16 @@ export const LiveshareShareDialog = defineComponent(
     const copy = async (): Promise<void> => {
       const ok = await writeClipboard(linkRef.value)
       setCopied(ok)
+      setError(ok ? '' : componentProps.t('dialog.copyFailed'))
+    }
+    const manualLoginRef = computed(() =>
+      snapshot4Ref.login?.phase === 'waiting' ? snapshot4Ref.login.link : undefined,
+    )
+    const copyManualLogin = async (): Promise<void> => {
+      const url = manualLoginRef.value
+      if (url === undefined) return
+      const ok = await writeClipboard(url)
+      copiedLoginLinkRef.value = ok ? url : undefined
       setError(ok ? '' : componentProps.t('dialog.copyFailed'))
     }
     const requestClose = (): void => {
@@ -466,6 +477,42 @@ export const LiveshareShareDialog = defineComponent(
                   h('span', { class: statusClass(), role: statusAlerts() ? 'alert' : 'status' }, [
                     statusLine(),
                   ]),
+                  manualLoginRef.value === undefined
+                    ? null
+                    : h('div', { class: css.field }, [
+                      h('span', { class: css.label }, [componentProps.t('dialog.identity.loginLink')]),
+                      h('div', { class: css.linkRow }, [
+                        h(Input, {
+                          className: normalizeClass(css.relayInput),
+                          value: manualLoginRef.value,
+                          readOnly: true,
+                          'aria-label': componentProps.t('dialog.identity.loginLink'),
+                          onFocus: (event: FocusEvent) => {
+                            if (event.target instanceof HTMLInputElement) event.target.select()
+                          },
+                        }),
+                        h(
+                          Button,
+                          {
+                            variant: 'outline',
+                            onClick: () => {
+                              void copyManualLogin()
+                            },
+                          },
+                          {
+                            default: () =>
+                              componentProps.t(
+                                copiedLoginLinkRef.value === manualLoginRef.value
+                                  ? 'dialog.copied'
+                                  : 'dialog.copy',
+                              ),
+                          },
+                        ),
+                      ]),
+                      h('span', { class: css.hint }, [
+                        componentProps.t('dialog.identity.loginManual'),
+                      ]),
+                    ]),
                   linkRef.value === ''
                     ? h(ShareCreateForm, {
                       form: createFormRef,

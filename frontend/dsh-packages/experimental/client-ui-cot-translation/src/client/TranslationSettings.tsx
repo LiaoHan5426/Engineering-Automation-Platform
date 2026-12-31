@@ -34,10 +34,8 @@ function providerLabel(provider: string, t: TranslationSettingsProps['t']): stri
       return t('bing')
     case 'google':
       return t('google')
-    case 'deepseek-account':
-      return t('deepseekAccount')
-    case 'deepseek-official':
-      return t('deepseekOfficial')
+    case 'llm':
+      return t('selectedModel')
     default:
       return provider
   }
@@ -59,11 +57,8 @@ export const TranslationSettings = defineComponent(
         state.value.provider.text !== '' &&
         !availableProviders.value.some(provider => provider === state.value.provider.text),
     )
-    const paid = computed(
-      () =>
-        state.value.provider.text === 'deepseek-account' ||
-        state.value.provider.text === 'deepseek-official',
-    )
+    const modelHintId = `${providerId}-message`
+    const showModelHint = computed(() => state.value.savedProvider !== 'llm' && availableProviders.value.includes('llm'))
     const disabled = computed(() => !state.value.writable || state.value.saving)
     onMounted(() =>
       watch(
@@ -97,7 +92,7 @@ export const TranslationSettings = defineComponent(
               {
                 class: css.notice,
               },
-              [t.value(paid.value ? 'paidNotice' : 'anonymousNotice')],
+              [t.value(state.value.provider.text === 'llm' ? 'modelNotice' : 'anonymousNotice')],
             ),
             h(
               'div',
@@ -149,6 +144,7 @@ export const TranslationSettings = defineComponent(
                   'select',
                   {
                     id: providerId,
+                    'aria-describedby': showModelHint.value ? modelHintId : undefined,
                     value: state.value.provider.text,
                     disabled: disabled.value,
                     'aria-invalid': state.value.provider.invalid || undefined,
@@ -183,6 +179,8 @@ export const TranslationSettings = defineComponent(
                     ),
                   ],
                 ),
+                showModelHint.value && h('p', { id: modelHintId, class: css.notice },
+                  t.value('modelHint', { selectedModel: t.value('selectedModel') })),
                 state.value.provider.invalid &&
                   h(
                     'p',

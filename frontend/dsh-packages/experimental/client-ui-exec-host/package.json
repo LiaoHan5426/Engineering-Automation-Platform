@@ -1,7 +1,8 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-exec-host",
-  "description": "New Session option that chooses the execution host and directory the Session's tool calls run on (Vue 3)",
-  "version": "0.3.0-rc.4",
+  "description": "Remote workspace creation and execution host indicators for the sidebar and session panel (Vue 3)",
+  "version": "0.4.0-rc.1",
+  "engines": { "dsh": "0.4.0-rc.1" },
   "publishConfig": {
     "access": "public"
   },
@@ -50,24 +51,43 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@deepseek-ai/dsh-atomic-write": "catalog:dsh",
+    "@deepseek-ai/schemastery": "catalog:dsh",
     "@deepseek-ai/dsh-exec-host": "catalog:dsh",
     "@deepseek-ai/dsh-exec-host-ssh": "catalog:dsh",
     "@deepseek-ai/dsh-exec-host-ssh-config": "catalog:dsh",
     "@deepseek-ai/dsh-fs-exec-host": "catalog:dsh",
-    "@deepseek-ai/dsh-tool-exec-host": "catalog:dsh",
+    "@deepseek-ai/dsh-exec-host-policy": "catalog:dsh",
     "@deepseek-ai/dsh-typert-protocol": "catalog:dsh",
     "zod": "4.6.6"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-error": "0.3.0-rc.4"
+    "@deepseek-ai/dsh-error": "catalog:dsh"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "catalog:dsh",
+    "@deepseek-ai/cordis-plugin-include": "catalog:dsh",
+    "@deepseek-ai/cordis-plugin-loader": "catalog:dsh",
+    "@deepseek-ai/dsh-exec-host-local": "catalog:dsh",
+    "@deepseek-ai/dsh-llm": "catalog:dsh",
+    "@deepseek-ai/dsh-sandbox-local": "catalog:dsh",
+    "@deepseek-ai/dsh-sandbox-policy": "catalog:dsh",
+    "@deepseek-ai/dsh-subprocess-local": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-fs": "catalog:dsh",
+    "@deepseek-ai/dsh-tool-registry-native": "catalog:dsh",
+    "@deepseek-ai/dsh-api-gateway": "catalog:dsh",
     "@deepseek-ai/dsh-api-remotes": "catalog:dsh",
     "@deepseek-ai/dsh-agent-loop-testkit": "catalog:dsh",
+    "@deepseek-ai/dsh-agent": "catalog:dsh",
+    "@deepseek-ai/dsh-brand": "catalog:dsh",
+    "@deepseek-ai/dsh-session-store": "catalog:dsh",
+    "@deepseek-ai/dsh-session-projection": "catalog:dsh",
+    "@deepseek-ai/dsh-system-prompt": "catalog:dsh",
+    "@deepseek-ai/dsh-tools": "catalog:dsh",
     "@deepseek-ai/dsh-client-locale": "workspace:*",
     "@deepseek-ai/dsh-client-store": "catalog:dsh",
+    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-conversation-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-directory-picker-browse-vue": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",

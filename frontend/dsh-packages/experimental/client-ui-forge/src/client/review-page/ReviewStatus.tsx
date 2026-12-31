@@ -225,8 +225,8 @@ const Reviewers = defineComponent({
                 portal: true,
                 dense: true,
                 align: 'start',
-                className: css.statusAnchor,
-                listClassName: overview.menu,
+                className: css.statusAnchor ?? '',
+                listClassName: overview.menu ?? '',
                 anchor: h('button', {
                   type: 'button',
                   class: clsx(css.statusLine, css.statusLineButton, css.statusAction),

@@ -3,7 +3,7 @@ import { setImmediate } from 'node:timers/promises'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-cua/remote'
 import { RemoteError, type RemoteStreamHandle } from '@deepseek-ai/dsh-typert-protocol'
-import { expect, it, onTestFinished, vi } from 'vite-plus/test'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import type { CuaApplicationId, CuaApplicationState, CuaSessionApp, CuaSystemPermissionState } from '../src/access-types.ts'
 import { PermissionController } from '../src/client/controller.ts'
 
@@ -17,7 +17,7 @@ function fixture() {
     setSystemInputBlocked: vi.fn(async () => ({ ok: true as const, value: undefined })),
     previewAvailable: vi.fn<CuaRemote['previewAvailable']>(async () => ({ ok: true, value: true })),
     animationsAvailable: vi.fn<CuaRemote['animationsAvailable']>(async () => ({ ok: true, value: true })),
-    ptcConfiguration: vi.fn<CuaRemote['ptcConfiguration']>(async () => ({ ok: true, value: { persistent: false, writable: true } })),
+    ptcConfiguration: vi.fn<CuaRemote['ptcConfiguration']>(async () => ({ ok: true, value: { persistent: false } })),
     systemStatus: vi.fn<CuaRemote['systemStatus']>(async () => ({ ok: true, value })),
     applications: vi.fn<CuaRemote['applications']>(async () => ({ ok: true, value: applications })),
     applicationIcons: vi.fn<CuaRemote['applicationIcons']>(async () => ({ ok: true, value: {} })),

@@ -86,6 +86,7 @@ import type { ReviewSelection, ReviewSource } from './review.ts'
 import { BaseMenu } from './BaseMenu.tsx'
 import { parseChangesAddress, type ChangesSource } from './changes-address.ts'
 import type { ChangesLens, createChangesStore } from './changes-store.ts'
+import type { BoundStatusActions } from './ChangeStatus.tsx'
 import { CommitMenu } from './CommitMenu.tsx'
 import {
   HideTestsSwitch,
@@ -118,7 +119,7 @@ import { inFileOrder, type ThreadFilter } from './review-threads.ts'
 import { usePlacedThreads, useThreadRead, type PlacedThread } from './thread-state.ts'
 import { ThreadList } from './ThreadList.tsx'
 import type { HostStream, PanelSnapshot, StreamSnapshot } from './source.ts'
-import { numberOf, openChangeRequestOf, TONE_LABEL, toneOf } from './status.ts'
+import { numberOf, openChangeRequestOf, TONE_LABEL, toneOf, type ChangesPanelState } from './status.ts'
 import css from './ChangesTab.module.css'
 type Translate = PropsLocale<typeof NS>['t']
 /** Kind of a local scope. */
@@ -134,7 +135,7 @@ interface Wanted {
 /** Business face of the changes tab body. */
 export interface ChangesTabInjected {
   /** Append a frozen comment to the main input without submitting it. */
-  readonly addReviewToInput: (selection: ReviewSelection) => boolean
+  readonly addReviewToInput: (selection: ReviewSelection) => boolean | Promise<boolean>
   /** Records retained across Session switches and cleared when this tab occurrence closes. */
   readonly reviewQueue: (tab: Pick<SidebarRightTabInfo['tab'], 'id' | 'signal'>) => ReviewQueue
   /** Publish one comment or a completed review; never retries mutations. */
@@ -154,7 +155,9 @@ export interface ChangesTabInjected {
   readonly hooks: {
     readonly lenses: HostObservable<readonly ForgeLensDescription[]>
     readonly extensions: HostObservable<StreamSnapshot<ForgeExtensionState | null>>
+    readonly locale?: HostObservable<string> | undefined
   }
+  readonly changeActions?: BoundStatusActions | undefined
   /** Classify the shown files with a Host lens; `signal` aborts the stream. */
   readonly changesLens: (
     request: ForgeLensRequest,
@@ -233,7 +236,7 @@ export interface ChangesTabInjected {
     thread: ForgeReviewThread,
     url: string,
     range: string | null,
-  ) => boolean
+  ) => boolean | Promise<boolean>
   /** Open a URL outside the app. */
   readonly openLink: (url: string) => void
   /** Copy a path to the clipboard and report the outcome. */
@@ -408,7 +411,7 @@ async function readChanges(
   const [result, marks] = await Promise.all([
     reads.changeRequestDiff(source.url, commits, signal),
     commits === null && head !== null && head !== ''
-      ? reads.changeRequestViewed(source.url, head, signal)
+      ? reads.changeRequestViewed(source.url, head, false, signal)
       : Promise.resolve(null),
   ])
   if (!result.ok) return result
@@ -712,7 +715,7 @@ const LocalHeader = defineComponent(
                     props.base?.name ?? props.state?.local?.base ?? props.t('diff.base.automatic'),
                 missing: props.missing,
                 visible: props.visible,
-                list: props.diffBases,
+                list: (query, signal) => props.diffBases(null, query, signal),
                 choose: props.choose,
                 t: props.t,
               }),
@@ -915,11 +918,11 @@ const OrphanReviews = defineComponent(
 export const ChangesView = defineComponent(
   (props: Omit<ChangesTabProps, 'useTabInfo' | 'sessionId' | 'usePanel' | 'useAnnotations'> & {
     readonly tab: ChangesViewTab
-    readonly source: ForgeDiffSource
-    readonly target: unknown
+    readonly source: ChangesSource
+    readonly target: ChangesTarget | null
     readonly toolbarRefresh?: boolean | undefined
     readonly snapshot: StreamSnapshot<ChangesPanelState> | undefined
-    readonly annotations: readonly DiffAnnotation[] | undefined
+    readonly annotations: ViewAnnotations | undefined
     readonly openFile?: ((path: string) => void) | undefined
     readonly quoteCopy?: unknown
     readonly reviewQueueId?: string | undefined
@@ -929,7 +932,7 @@ export const ChangesView = defineComponent(
     const bound2 = computed(() => tab.value)
     const navigation = computed(() => bound2.value.navigation)
     const signal = computed(() => bound2.value.signal)
-    const target = computed(() => props.target as ReturnType<typeof parseChangesAddress>)
+    const target = computed(() => props.target)
     const source = computed(() => props.source)
     const queue = props.reviewQueue(props.reviewQueueId === undefined ? tab.value : { id: props.reviewQueueId, signal: tab.value.signal })
     const queueStatus = useObservableSelector(
@@ -986,7 +989,7 @@ export const ChangesView = defineComponent(
         }
         if (!complete(result.url)) return t('review.unknown')
         if (request.kind === 'review') props.report('review.submitted')
-        else props.report('review.published', copy.value.host)
+        else props.report('review.published', { params: copy.value.host })
         if (request.kind === 'review') reviewOpen.value = false
         return undefined
       } catch (_error) {
@@ -1130,21 +1133,24 @@ export const ChangesView = defineComponent(
     const scope = computed(() => choices.value?.scope ?? 'branch')
     const base = computed(() => choices.value?.base ?? null)
     const chosenCommits = computed(() => choices.value?.commits ?? null)
+    const commitRange = computed((): ForgeCommitRange | null =>
+      chosenCommits.value !== null && 'from' in chosenCommits.value ? chosenCommits.value : null,
+    )
     const lens = computed(() => choices.value?.lens ?? 'all')
     const hideTests = computed(() => choices.value?.hideTests ?? false)
     const localScope = computed((): ForgeLocalScope =>
       scope.value === 'branch'
-        ? { kind: 'branch', base: base.value?.ref ?? null, commits: chosenCommits.value }
+        ? { kind: 'branch', base: base.value?.ref ?? null, commits: commitRange.value }
         : { kind: scope.value },
     )
     const changeCommits = computed(() =>
-      source.value.kind === 'change' ? chosenCommits.value : null,
+      source.value.kind === 'change' ? commitRange.value : null,
     )
     const changeUrlOf = computed(() => (source.value.kind === 'change' ? source.value.url : ''))
     const listChangeCommits = (signal: AbortSignal) =>
       props.changeRequestCommits(changeUrlOf.value, signal)
     const baseRef = computed(() => base.value?.ref ?? null)
-    const listLocalCommits = (signal: AbortSignal) => props.localCommits(baseRef.value, signal)
+    const listLocalCommits = (signal: AbortSignal) => props.localCommits(null, baseRef.value, signal)
     const split = computed(() => choices.value?.split ?? true)
     const wrap = computed(() => choices.value?.wrap ?? true)
     const entry = computed(() => {
@@ -1439,7 +1445,7 @@ export const ChangesView = defineComponent(
           const generation3 = props.report
           if (generation0 === null) return
           generation1.filtered(generation2, null)
-          generation3('filterLens.removed', { lens: live.value.lensTitle(generation0) })
+          generation3('filterLens.removed', { params: { lens: live.value.lensTitle(generation0) } })
         },
         { immediate: true, flush: 'post' },
       )
@@ -1508,10 +1514,10 @@ export const ChangesView = defineComponent(
       () => hostOwner.value,
       () => props.setFileViewed,
       () => (failure) => {
-        if (failure.kind === 'stale') props.report('viewed.syncStale', copy.value.host)
+        if (failure.kind === 'stale') props.report('viewed.syncStale', { params: copy.value.host })
         else if (failure.kind === 'unknown')
-          props.report('viewed.syncUnknown', { message: failure.message })
-        else props.report('viewed.syncFailed', { ...copy.value.host, message: failure.message })
+          props.report('viewed.syncUnknown', { params: { message: failure.message } })
+        else props.report('viewed.syncFailed', { params: { ...copy.value.host, message: failure.message } })
       },
     )
     const marks = computed(() => host.value?.marks ?? localMarks.value)
@@ -1738,7 +1744,7 @@ export const ChangesView = defineComponent(
           return
         }
         if (result.ok) props.report('toast.expandStale')
-        else props.report('toast.expandFailed', { message: result.error.message })
+        else props.report('toast.expandFailed', { params: { message: result.error.message } })
         update((value) => {
           const { [path]: _text, ...texts } = value.texts
           const { [path]: _open, ...open } = value.open

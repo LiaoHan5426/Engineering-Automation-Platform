@@ -1,7 +1,7 @@
 /**
  * The review page: the signed-in user's change requests beside the one the reader shows in full.
  */
-import { computed, defineComponent, h, ref, watch } from 'vue'
+import { computed, defineComponent, h, isRef, ref, watch, type MaybeRef } from 'vue'
 import clsx from 'clsx'
 import type {
   GlobalStandardProps, HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsStore,
@@ -50,7 +50,8 @@ export const ReviewPage = defineComponent({
   setup(_props, { attrs }) {
     const props = attrs as unknown as ReviewPageProps
     const locale = props.useLocale(value => value)
-    const coarsePointer = props.useMediaQuery('(pointer: coarse)')
+    const rawCoarsePointer = props.useMediaQuery('(pointer: coarse)') as unknown as MaybeRef<boolean>
+    const coarsePointer = isRef(rawCoarsePointer) ? rawCoarsePointer : ref(rawCoarsePointer)
     const now = useMinuteClock()
     const selected = props.useStore(state => state.selected)
     const tab = props.useStore(state => state.tab)

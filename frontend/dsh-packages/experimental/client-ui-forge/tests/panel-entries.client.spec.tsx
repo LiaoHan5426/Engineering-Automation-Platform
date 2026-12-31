@@ -908,7 +908,7 @@ describe("CheckoutRow", () => {
         expect(b.restore).toHaveBeenCalledOnce();
     });
     it("turns the restore button into a disabled spinner while a restoration runs", () => {
-        const b = row(removed(true, false, {
+        const b = row(removed(true, {
             restoration: {
                 phase: "prepare"
             }

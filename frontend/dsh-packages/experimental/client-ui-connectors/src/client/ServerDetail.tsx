@@ -1,7 +1,7 @@
 /**
  * A custom MCP server's page: why it did not start, its account, form, connection test, and removal.
  */
-import { defineComponent, Fragment, h, ref } from 'vue'
+import { defineComponent, Fragment, h, ref, watch } from 'vue'
 import type { PropType, VNodeChild } from 'vue'
 import {
   Button, Checkbox, IconPlusOutlineRegular, IconTrashOutlineRegular, Input, Modal, RiskConfirmation, SegmentedControl, Tooltip,
@@ -163,6 +163,7 @@ export const ServerDetail = defineComponent({
   name: 'ServerDetail',
   props: {
     initial: { type: Object as PropType<ServerDraft>, required: true },
+    revision: { type: String, required: true },
     status: { type: Object as PropType<CustomServerStatus | undefined>, default: undefined },
     entry: { type: Object as PropType<Readonly<Record<string, JsonValue>> | undefined>, default: undefined },
     taken: { type: Array as PropType<readonly string[]>, required: true },
@@ -181,7 +182,14 @@ export const ServerDetail = defineComponent({
     const acknowledged = ref(false)
     const removing = ref(false)
 
+    const cancelSave = (): void => {
+      confirming.value = false
+      acknowledged.value = false
+    }
+    watch([() => props.revision, () => props.saving, () => props.status?.state], cancelSave, { flush: 'sync' })
+
     const set = (change: Partial<ServerDraft>): void => {
+      cancelSave()
       draft.value = { ...draft.value, ...change }
     }
 
@@ -194,7 +202,7 @@ export const ServerDetail = defineComponent({
 
       const submit = (): void => {
         submitted.value = true
-        if (problems.length > 0) return
+        if (props.saving || current !== draft.value || problems.length > 0) return
         if (current.transport === 'stdio' && props.status?.state !== 'off') {
           acknowledged.value = false
           confirming.value = true
@@ -203,7 +211,8 @@ export const ServerDetail = defineComponent({
         props.onSave(current)
       }
       const confirmSave = (): void => {
-        confirming.value = false
+        if (!confirming.value || !acknowledged.value || props.saving || current !== draft.value || problems.length > 0) return
+        cancelSave()
         props.onSave(current)
       }
       const confirmRemoval = (): void => {
@@ -357,7 +366,7 @@ export const ServerDetail = defineComponent({
           confirmLabel: props.t('stdio.confirm'),
           acknowledged: acknowledged.value,
           onAcknowledgedChange: (val: boolean) => { acknowledged.value = val },
-          onCancel: () => { confirming.value = false },
+          onCancel: cancelSave,
           onConfirm: confirmSave,
         }),
         props.onDelete !== undefined && removing.value

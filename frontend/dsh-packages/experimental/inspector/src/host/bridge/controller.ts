@@ -2,6 +2,7 @@
 
 import { randomBytes, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import { MessageChannel, Worker, type MessagePort, type WorkerOptions } from 'node:worker_threads'
 import type {
   InspectorClientBootstrap,
@@ -417,7 +418,7 @@ function spawnWorker(boot: InspectorWorkerBoot<MessagePort>): Worker {
   const tsxEsmApiEntry = import.meta.resolve('tsx/esm/api')
   const bootstrap = [
     `import { register } from ${JSON.stringify(tsxEsmApiEntry)}`,
-    'register()',
+    'register({ tsconfig: false })',
     `await import(${JSON.stringify(workerEntry.href)})`,
   ].join('\n')
   return new Worker(new URL(`data:text/javascript,${encodeURIComponent(bootstrap)}`), {

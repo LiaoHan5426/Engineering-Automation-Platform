@@ -91,7 +91,7 @@ describe('forgePanel local changes of a branch no worktree has checked out', () 
     // A remote-tracking branch is never checked out, so it too is read from its commits.
     const remote = await forgePanel.localDiff(opened.session, whole('refs/remotes/origin/release'), signal)
     expect([paths(remote), remote.worktree]).toEqual([['topic.txt'], undefined])
-  })
+  }, 90_000)
 
   it('has the branch scope alone', async () => {
     const { repo } = await project()

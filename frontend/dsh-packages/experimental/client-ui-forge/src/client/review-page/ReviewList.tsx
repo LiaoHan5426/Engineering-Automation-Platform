@@ -317,7 +317,7 @@ const CompactItem = defineComponent({
                 },
                 [
                   h('span', { class: css.compactGlyph }, [h(ChangeRequestGlyph, { tone: summaryTone(summary), checks, size: 16 })]),
-                  h(MarqueeText, { ref: title, className: css.compactTitle }, { default: () => summary.title }),
+                  h(MarqueeText, { ref: title, className: css.compactTitle ?? '' }, { default: () => summary.title }),
                   time !== undefined ? h('span', { class: css.compactTime }, time) : null,
                 ],
               ),

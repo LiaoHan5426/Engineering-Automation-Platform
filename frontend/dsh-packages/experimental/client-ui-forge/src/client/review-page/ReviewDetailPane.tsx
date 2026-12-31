@@ -1,10 +1,9 @@
 /**
  * The review page's change request detail: its conversation, its summary, changes, and chat tabs, and the changes view.
  */
-import { computed, defineComponent, h, ref, watch } from 'vue'
+import { computed, defineComponent, h, isRef, ref, watch, type MaybeRef } from 'vue'
 import type { PropType } from 'vue'
-import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-store'
-import type { FactoryComponentPropsOf, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { FactoryComponentPropsOf, HostObservable, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { ForgeReviewThread } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -25,7 +24,7 @@ import type { ReviewChangesFace, ReviewPageProps } from './ReviewPage.tsx'
 const CHAT_QUOTE_COPY: QuoteCopy = { add: 'reviewPage.addToChat', added: 'reviewPage.addedToChat', failed: 'reviewPage.addToChatFailed' }
 
 function fixedHook<T>(value: T): SnapshotSelectorHook<T> {
-  return selector => ref(selector(value))
+  return ((selector: (snapshot: T) => unknown) => ref(selector(value))) as unknown as SnapshotSelectorHook<T>
 }
 
 const NO_LENSES = fixedHook<readonly ForgeLensDescription[]>([])
@@ -162,7 +161,7 @@ const ReviewDetailView = defineComponent({
     now: { type: Number, required: true },
     locale: { type: String, required: true },
     cardActions: { type: Object as PropType<ChangeRequestActions>, required: true },
-    conversationId: { type: String as PropType<SessionId | undefined>, default: undefined },
+    conversationId: { type: String as unknown as PropType<SessionId | undefined>, default: undefined },
     onConversation: { type: Function as PropType<(sessionId: SessionId | null) => void>, required: true },
     unseenQuotes: { type: Number, required: true },
     coarsePointer: { type: Boolean, required: true },
@@ -267,7 +266,8 @@ const ReviewTabDetail = defineComponent({
     watch(() => p.url, (url) => { p.actions.select(url) }, { immediate: true })
     const read = useHostStream(p.openChangeRequest, () => p.url, p.subscribeReset)
     const locale = p.useLocale(value => value)
-    const coarsePointer = p.useMediaQuery('(pointer: coarse)')
+    const rawCoarsePointer = p.useMediaQuery('(pointer: coarse)') as unknown as MaybeRef<boolean>
+    const coarsePointer = isRef(rawCoarsePointer) ? rawCoarsePointer : ref(rawCoarsePointer)
     const now = useMinuteClock()
     const onConversation = (sessionId: SessionId | null): void => { p.actions.conversed(p.url, sessionId) }
     const showChanges = (): void => { p.actions.tabbed('changes') }
@@ -331,7 +331,6 @@ export const ReviewDetailPane = defineComponent({
         renderSlot: p.renderSlot,
         SessionProvider: p.SessionProvider,
         hostVisible: true,
-        queueId: undefined,
       })
     }
   },

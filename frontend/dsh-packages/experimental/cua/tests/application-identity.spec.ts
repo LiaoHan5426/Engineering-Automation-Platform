@@ -1,5 +1,5 @@
 /** Attribute matching preserves namespaces and closes chains of existing permission records. */
-import { expect, it } from 'vite-plus/test'
+import { expect, it } from 'vitest'
 import { applicationAttributes, matchingApplications } from '../src/application-identity.ts'
 import type { CuaApplicationId } from '../src/application-types.ts'
 

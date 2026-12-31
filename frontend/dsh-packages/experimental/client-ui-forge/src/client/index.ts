@@ -31,8 +31,6 @@ export type {
   ChangeRequestsActionsInjected, ChangeRequestsActionsProps, ChangeRequestsSectionInjected, ChangeRequestsSectionProps,
 } from './ChangeRequestsSection.tsx'
 export type { CheckoutRowInjected, CheckoutRowProps, LocalChangesRowInjected, LocalChangesRowProps } from './EnvironmentRows.tsx'
-export type { WorktreeProgressInjected, WorktreeProgressProps } from './WorktreeProgress.tsx'
-export type { WorktreeToggleInjected, WorktreeToggleProps } from './WorktreeToggle.tsx'
 export type { ActionNotice, NoticeOptions, PanelSnapshot } from './source.ts'
 
 /**

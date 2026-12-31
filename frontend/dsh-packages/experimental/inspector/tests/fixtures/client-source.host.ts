@@ -53,7 +53,7 @@ export class InspectorClientFixture {
     const ready = Promise.withResolvers<number>()
     const entry = new URL('./client-source.client.ts', import.meta.url)
     const tsxApi = import.meta.resolve('tsx/esm/api')
-    const source = `import { register } from ${JSON.stringify(tsxApi)}\nregister()\nawait import(${JSON.stringify(entry.href)})`
+    const source = `import { register } from ${JSON.stringify(tsxApi)}\nregister({ tsconfig: false })\nawait import(${JSON.stringify(entry.href)})`
     const worker = new Worker(new URL(`data:text/javascript,${encodeURIComponent(source)}`), {
       execArgv: [],
       workerData: {

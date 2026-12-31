@@ -6,7 +6,6 @@
  * their state color.
  */
 import { defineComponent, h, Fragment, type DefineSetupFnComponent } from 'vue'
-import { IconBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls the ui-workspace SlotMap merge (the Session row seats).
 import type {} from '@deepseek-ai/dsh-client-ui-workspace-vue/client'
@@ -68,17 +67,6 @@ export const SessionRowForge: DefineSetupFnComponent<SessionRowForgeProps> = def
       const top = facts.value.changeRequests[0]
       const checks = top === undefined ? 'none' : rowChecks(top)
       return h(Fragment, undefined, [
-        facts.value.worktree !== null &&
-          h(
-            'span',
-            {
-              class: css.icon,
-              role: 'img',
-              'aria-label': t('list.worktree'),
-              'data-forge-row-worktree': '',
-            },
-            [h(IconBranchOutlineRegular, { size: 13 }, undefined)],
-          ),
         top !== undefined &&
           h(
             'span',

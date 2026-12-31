@@ -1,7 +1,7 @@
 /**
  * The review page's detail of one change request.
  */
-import { computed, defineComponent, Fragment, h, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, defineComponent, Fragment, h, onBeforeUnmount, ref, useId, watch } from 'vue'
 import type { PropType, Ref, VNodeChild } from 'vue'
 import clsx from 'clsx'
 import {
@@ -363,7 +363,7 @@ const ReadyButton = defineComponent({
     return () =>
       h(
         Button,
-        { size: 'sm', variant: 'outline', className: css.readyAction, disabled: busy.value, onClick: submit },
+        { size: 'sm', variant: 'outline', className: css.readyAction ?? '', disabled: busy.value, onClick: submit },
         { default: () => props.t('change.markReady') },
       )
   },
@@ -727,7 +727,7 @@ export const ReviewDetail = defineComponent({
                 ? (props.actions.markReady !== undefined
                   ? h('div', { class: css.primary }, [h(ReadyButton, { frame, markReady: props.actions.markReady, t: props.t })])
                   : null)
-                : h(ChangeRequestPrimary, { entry: frame, snapshot, name, actions: props.actions, className: css.primary, blocked: true, t: props.t }),
+                : h(ChangeRequestPrimary, { entry: frame, snapshot, name, actions: props.actions, className: css.primary ?? '', blocked: true, t: props.t }),
               h(LinkActions, { url: snapshot.url, forge, actions: props.actions, onRefresh: props.actions.retry, t: props.t }),
               h(Tooltip, { label: foldLabel, side: 'bottom', align: 'end' }, {
                 default: () =>

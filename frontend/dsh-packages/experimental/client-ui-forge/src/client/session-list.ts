@@ -6,7 +6,7 @@ import type { UseSessions } from '@deepseek-ai/dsh-client-ui-session-vue/client'
 import type {} from '@deepseek-ai/dsh-experimental-forge-session/types'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionProjectionSummaryValues } from '@deepseek-ai/dsh-session-projection/types'
-import type { ForgeChangeRequestListState, ForgeSessionWorktree } from '../types.ts'
+import type { ForgeChangeRequestListState } from '../types.ts'
 import type { StreamSnapshot } from './source.ts'
 import { toneOf, type ChangeRequestTone } from './status.ts'
 
@@ -30,8 +30,6 @@ export interface SessionListChangeRequest {
 
 /** What a Session row and its hover card show. */
 export interface SessionForgeFacts {
-  /** The worktree the panel created for the Session, while the Session works in it. */
-  readonly worktree: ForgeSessionWorktree | null
   /** Visible change requests, most urgent first; equally urgent ones keep their binding order. */
   readonly changeRequests: readonly SessionListChangeRequest[]
 }
@@ -45,19 +43,18 @@ const URGENCY: Record<ChangeRequestTone, number> = {
   closed: 5,
 }
 
-const NO_FACTS: SessionForgeFacts = { worktree: null, changeRequests: [] }
+const NO_FACTS: SessionForgeFacts = { changeRequests: [] }
 
 /**
  * Derive a Session's facts from its listed projection values.
  * @param values - the Session's projection values in the Session list, undefined before it is listed.
  * @param states - change request states by URL.
- * @returns the facts; a Session without a worktree or change requests shares one empty value.
+ * @returns the facts; every Session without a visible change request shares one empty value.
  */
 export function sessionForgeFacts(
   values: Readonly<Partial<SessionProjectionSummaryValues>> | undefined,
   states: ReadonlyMap<string, ForgeChangeRequestListState>,
 ): SessionForgeFacts {
-  const worktree = values?.forgeWorktree ?? null
   const changeRequests = (values?.forgeChangeRequests ?? [])
     .filter(binding => !binding.dismissed)
     .map((binding): SessionListChangeRequest => {
@@ -65,7 +62,7 @@ export function sessionForgeFacts(
       return { url: binding.url, state, tone: toneOf(state ?? null) }
     })
     .sort((left, right) => URGENCY[left.tone] - URGENCY[right.tone])
-  return worktree === null && changeRequests.length === 0 ? NO_FACTS : { worktree, changeRequests }
+  return changeRequests.length === 0 ? NO_FACTS : { changeRequests }
 }
 
 /**

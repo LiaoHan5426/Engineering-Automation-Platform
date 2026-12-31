@@ -1,5 +1,5 @@
 /** Retained app objects use fresh execution bindings while tool results own image admission. */
-import { expect, it, vi } from 'vite-plus/test'
+import { expect, it, vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { connectCua } from '../src/bridge.ts'

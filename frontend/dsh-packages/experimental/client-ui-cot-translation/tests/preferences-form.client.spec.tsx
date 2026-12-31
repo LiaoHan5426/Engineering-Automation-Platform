@@ -189,7 +189,7 @@ it("reports provider overrides, rejects an invalid draft, and resets to the inhe
     form.dispose();
   }
 });
-it("offers both version-free paid routes only when eligible and keeps selection staged until Save", async () => {
+it("keeps model selection staged and dismisses the hint only after Host acceptance", async () => {
   const scope = stubConfigForm<CotTranslationPreferences>();
   scope.publish({
     status: "ready",
@@ -204,8 +204,7 @@ it("offers both version-free paid routes only when eligible and keeps selection 
   const availability = createSnapshotStore<readonly TranslationProvider[]>([
     "bing",
     "google",
-    "deepseek-account",
-    "deepseek-official",
+    "llm",
   ]);
   const refreshProviders = vi.fn(),
     t: TranslationSettingsProps["t"] = makeTranslate(en);
@@ -225,37 +224,41 @@ it("offers both version-free paid routes only when eligible and keeps selection 
   try {
     expect(refreshProviders).toHaveBeenCalledOnce();
     expect(view.getByLabelText(en.provider)).toHaveProperty("value", "bing");
-    expect(view.getByRole("option", { name: en.deepseekAccount })).toBeTruthy();
-    expect(view.getByRole("option", { name: en.deepseekOfficial })).toBeTruthy();
-    expect(en.deepseekAccount).not.toMatch(/v?4\.1/);
+    expect(view.getByRole("option", { name: en.selectedModel })).toBeTruthy();
+    const hint = view.getByLabelText(en.provider).getAttribute("aria-describedby");
+    expect(document.getElementById(hint ?? "")?.textContent).toContain(en.selectedModel);
     expect(view.getByText(en.anonymousNotice)).toBeTruthy();
-    expect(view.queryByText(en.paidNotice)).toBeNull();
+    expect(view.queryByText(en.modelNotice)).toBeNull();
     await act(() =>
       fireEvent.change(view.getByLabelText(en.provider), {
-        target: { value: "deepseek-account" },
+        target: { value: "llm" },
       }),
     );
-    expect(view.getByText(en.paidNotice)).toBeTruthy();
-    expect(en.paidNotice).toContain("Each uncached fragment sends a separate paid");
-    expect(en.paidNotice).toContain("Reopening reasoning reuses saved results");
-    expect(zh.paidNotice).toContain("每个未缓存片段");
-    expect(zh.paidNotice).toContain("重新展开会复用已保存的译文");
+    expect(view.getByText(en.modelNotice)).toBeTruthy();
+    expect(en.modelNotice).toContain("Each uncached fragment is sent in a separate request to the translation model you choose on this page");
+    expect(en.modelNotice).toContain("The model provider may charge for these requests");
+    expect(zh.modelNotice).toContain("模型提供商可能会收费");
+    expect(en.modelNotice).toContain("Reopening reasoning reuses saved results");
+    expect(zh.modelNotice).toContain("每个未缓存片段");
+    expect(zh.modelNotice).toContain("重新展开会复用已保存的译文");
     expect(view.queryByText(en.anonymousNotice)).toBeNull();
     expect(scope.mutate).not.toHaveBeenCalled();
     await act(() => fireEvent.click(view.getByRole("button", { name: en.save })));
     await vi.waitFor(() => {
       expect(scope.mutate).toHaveBeenCalledWith(
-        [{ op: "set", path: ["provider"], value: "deepseek-account" }],
+        [{ op: "set", path: ["provider"], value: "llm" }],
         4,
       );
     });
-    await act(() =>
-      fireEvent.change(view.getByLabelText(en.provider), {
-        target: { value: "deepseek-official" },
-      }),
-    );
+    expect(view.getByLabelText(en.provider).getAttribute("aria-describedby")).toBe(hint);
+    await act(() => scope.publish({
+      status: "ready", revision: 5, writable: true,
+      value: { provider: "llm", targetLanguage: "auto" },
+      base: { provider: "bing", targetLanguage: "auto" }, user: { provider: "llm" },
+    }));
+    expect(view.getByLabelText(en.provider).hasAttribute("aria-describedby")).toBe(false);
     expect(hooks.translationForm.getSnapshot().invalid).toBe(false);
-    expect(view.getByText(en.paidNotice)).toBeTruthy();
+    expect(view.getByText(en.modelNotice)).toBeTruthy();
   } finally {
     view.unmount();
     form.dispose();
@@ -265,9 +268,9 @@ it("keeps an unavailable paid choice disabled and offers repair or an explicit r
   const scope = stubConfigForm<CotTranslationPreferences>();
   scope.publish({
     status: "ready",
-    value: { provider: "deepseek-official", targetLanguage: "auto" },
+    value: { provider: "llm", targetLanguage: "auto" },
     base: { provider: "bing", targetLanguage: "auto" },
-    user: { provider: "deepseek-official" },
+    user: { provider: "llm" },
     writable: true,
     revision: 6,
   });
@@ -289,18 +292,18 @@ it("keeps an unavailable paid choice disabled and offers repair or an explicit r
     }),
   );
   try {
-    expect(view.getByLabelText(en.provider)).toHaveProperty("value", "deepseek-official");
-    const selected = view.getByRole("option", { name: `${en.deepseekOfficial} — unavailable` });
+    expect(view.getByLabelText(en.provider)).toHaveProperty("value", "llm");
+    const selected = view.getByRole("option", { name: `${en.selectedModel} — unavailable` });
     expect(selected).toHaveProperty("disabled", true);
-    expect(view.queryByRole("option", { name: en.deepseekAccount })).toBeNull();
+    expect(view.queryByRole("option", { name: en.selectedModel })).toBeNull();
     expect(view.getByText(en.providerUnavailable)).toBeTruthy();
-    expect(view.getByText(en.paidNotice)).toBeTruthy();
+    expect(view.getByText(en.modelNotice)).toBeTruthy();
     expect(scope.mutate).not.toHaveBeenCalled();
     await act(() => {
-      availability.set(["bing", "google", "deepseek-official"]);
+      availability.set(["bing", "google", "llm"]);
     });
-    expect(view.getByLabelText(en.provider)).toHaveProperty("value", "deepseek-official");
-    expect(view.getByRole("option", { name: en.deepseekOfficial })).toHaveProperty(
+    expect(view.getByLabelText(en.provider)).toHaveProperty("value", "llm");
+    expect(view.getByRole("option", { name: en.selectedModel })).toHaveProperty(
       "disabled",
       false,
     );

@@ -15,7 +15,8 @@
 
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { ShareableEndpointOffer, ShareablePluginCatalog } from './viewer-capability-types.ts'
 
 /**
@@ -88,6 +89,21 @@ export function packageRoot(
       // A candidate whose manifest cannot be read is not this package; keep searching.
     }
     if (name === packageName) return directory
+  }
+  if (searchPaths.length > 0) {
+    const workspaceSibling = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
+    for (const group of ['experimental', 'client', 'host', 'vue-ui']) {
+      const candidate = join(workspaceSibling, group, packageName.replace(/^@deepseek-ai\/dsh-(?:experimental-|client-)?/u, ''))
+      const manifestPath = join(candidate, 'package.json')
+      if (!existsSync(manifestPath)) continue
+      try {
+        if ((JSON.parse(readFileSync(manifestPath, 'utf8')) as { name?: unknown }).name === packageName) {
+          return candidate
+        }
+      } catch (_unreadableManifest) {
+        // ignore
+      }
+    }
   }
   return undefined
 }

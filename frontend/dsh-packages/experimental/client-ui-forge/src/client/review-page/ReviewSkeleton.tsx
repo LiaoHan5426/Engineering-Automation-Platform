@@ -28,10 +28,10 @@ function Lines({ widths }: { readonly widths: readonly number[] }) {
 }
 
 function Row({ width, timed = false, key }: { readonly width: number; readonly timed?: boolean; readonly key?: number }) {
-  return h('div', { key, class: css.skeletonRow }, [
-    Fill({ className: css.skeletonGlyph }),
-    Fill({ className: css.skeletonBar, width: `${width}%` }),
-    timed ? Fill({ className: css.skeletonTime }) : null,
+  return h('div', { ...(key === undefined ? {} : { key }), class: css.skeletonRow }, [
+    Fill({ className: css.skeletonGlyph ?? '' }),
+    Fill({ className: css.skeletonBar ?? '', width: `${width}%` }),
+    timed ? Fill({ className: css.skeletonTime ?? '' }) : null,
   ])
 }
 
