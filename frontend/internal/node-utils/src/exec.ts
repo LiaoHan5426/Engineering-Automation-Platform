@@ -17,7 +17,8 @@ export function runCommand(
   const result = spawnSync(cmd, args, {
     cwd: options.cwd,
     stdio: "inherit",
-    shell: process.platform === "win32",
+    // Native Node executables accept argv directly, including CLI paths containing spaces.
+    shell: process.platform === "win32" && cmd !== process.execPath,
     env: {
       ...process.env,
       CI: "true",

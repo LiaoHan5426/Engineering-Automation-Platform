@@ -1,5 +1,30 @@
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import type { UserConfig } from "vite-plus";
+
+/** Reviewed upstream diagnostics stay visible; any local change restores normal severity. */
+export function mirrorWarnings(
+  entries: readonly { file: string; sha256: string; rules: string[] }[],
+  packages: readonly string[],
+  read: (file: string) => string | undefined,
+) {
+  return entries.flatMap(({ file, sha256, rules }) => {
+    if (
+      !file.split("/").every((part) => /^[\w-][\w.-]*$/.test(part)) ||
+      !packages.some((pkg) => file.startsWith(`${pkg}/`))
+    )
+      return [];
+    const source = read(file);
+    if (
+      source === undefined ||
+      createHash("sha256").update(source.replaceAll("\r\n", "\n")).digest("hex") !== sha256
+    )
+      return [];
+    return [
+      { files: [file], rules: Object.fromEntries(rules.map((rule) => [rule, "warn" as const])) },
+    ];
+  });
+}
 
 const INTERNAL_PACKAGE_GROUPS = [
   {

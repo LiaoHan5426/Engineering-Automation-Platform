@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 
 function prefixStream(
   stream: NodeJS.ReadableStream | null,
@@ -27,9 +27,7 @@ export async function runParallel(rawArgs: readonly string[] = []): Promise<void
     throw new Error('usage: dsh-overrides run-parallel "<cmd1>" "<cmd2>" ...');
   }
 
-  const children: ChildProcess[] = [];
-  let failed = false;
-
+  // Independent checks must finish: killing a sibling can mask the actual failure.
   const results = await Promise.all(
     commands.map(
       (cmd, index) =>
@@ -40,30 +38,16 @@ export async function runParallel(rawArgs: readonly string[] = []): Promise<void
             stdio: ["ignore", "pipe", "pipe"],
             env: { ...process.env, FORCE_COLOR: "0" },
           });
-          children.push(child);
           prefixStream(child.stdout, label, (s) => process.stdout.write(s));
           prefixStream(child.stderr, label, (s) => process.stderr.write(s));
-          child.on("exit", (code) => {
-            const exitCode = code ?? 1;
-            if (exitCode !== 0 && !failed) {
-              failed = true;
-              for (const other of children) {
-                if (other !== child && !other.killed) {
-                  try {
-                    other.kill("SIGTERM");
-                  } catch {}
-                }
-              }
-            }
-            resolve({ cmd, exitCode });
-          });
+          child.once("error", (error) => process.stderr.write(`[${label}] ${error.message}\n`));
+          child.once("close", (code) => resolve({ cmd, exitCode: code ?? 1 }));
         }),
     ),
   );
 
-  const firstFailure = results.find((r) => r.exitCode !== 0);
-  if (firstFailure) {
-    console.error(`run-parallel: failed (${firstFailure.exitCode}): ${firstFailure.cmd}`);
-    process.exitCode = firstFailure.exitCode;
-  }
+  const failures = results.filter((r) => r.exitCode !== 0);
+  for (const failure of failures)
+    console.error(`run-parallel: failed (${failure.exitCode}): ${failure.cmd}`);
+  if (failures[0]) process.exitCode = failures[0].exitCode;
 }

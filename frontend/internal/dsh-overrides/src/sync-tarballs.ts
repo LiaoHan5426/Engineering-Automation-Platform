@@ -1,5 +1,7 @@
 import {
   copyFileSync,
+  cpSync,
+  renameSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -8,24 +10,15 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { removePath } from "@eap/node-utils";
+import { dirname, join } from "node:path";
+import { dshPackageGroups, removePath } from "@eap/node-utils";
 import * as tar from "tar";
+import { assertArchiveSet, tarballPolicy } from "./policy.ts";
 import { FRONTEND_ROOT, HARNESS_DIST_NPM, TARBALLS_DIR, WORKSPACE_YAML } from "./paths.ts";
-
-const DSH_PACKAGES_CATEGORIES = [
-  "bundle",
-  "client",
-  "vue-ui",
-  "extensions",
-  "experimental",
-  "host",
-  "test-support",
-] as const;
 
 function discoverWorkspaceOverrides(): string[] {
   const names = new Set<string>(["@deepseek-ai/dsh-web-frontend"]);
-  for (const category of DSH_PACKAGES_CATEGORIES) {
+  for (const category of dshPackageGroups(FRONTEND_ROOT)) {
     const baseDir = join(FRONTEND_ROOT, "dsh-packages", category);
     if (!existsSync(baseDir)) continue;
     for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
@@ -44,17 +37,9 @@ function discoverWorkspaceOverrides(): string[] {
 }
 
 /** Minimal runtime packages from `deepseek-harness/dist/npm/` needed to align with S2/S3. */
-const RUNTIME_ALIGNMENT_PACKAGES = [
-  "@deepseek-ai/dsh-api-gateway",
-  "@deepseek-ai/dsh-api-remotes",
-  "@deepseek-ai/dsh-client-locale",
-  "@deepseek-ai/dsh-client-modules",
-  "@deepseek-ai/dsh-client-store",
-  "@deepseek-ai/dsh-package-manifest",
-  "@deepseek-ai/dsh-typert-registry",
-];
-
-const VENDOR_TARBALLS: Record<string, string> = {};
+function alignmentPackages() {
+  return tarballPolicy().filter((item) => item.mode !== "hybrid");
+}
 
 function readFrontendVersion(): string {
   return (
@@ -68,9 +53,6 @@ function tarballFilename(pkgName: string, version: string): string {
 }
 
 function packageNameFromTarball(filename: string, version: string): string {
-  for (const [pkgName, vendorFile] of Object.entries(VENDOR_TARBALLS)) {
-    if (filename === vendorFile) return pkgName;
-  }
   const suffix = `-${version}.tgz`;
   if (!filename.startsWith("deepseek-ai-") || !filename.endsWith(suffix)) {
     throw new Error(`sync-tarballs: unexpected tarball filename ${JSON.stringify(filename)}`);
@@ -156,62 +138,44 @@ function splitWorkspaceYaml(text: string): { head: string; overridesBody: string
   };
 }
 
-const PURE_UPSTREAM_RUNTIME_PACKAGES = new Set([
-  "@deepseek-ai/dsh-api-gateway",
-  "@deepseek-ai/dsh-api-remotes",
-  "@deepseek-ai/dsh-client-store",
-  "@deepseek-ai/dsh-package-manifest",
-  "@deepseek-ai/dsh-typert-registry",
-]);
-
-async function syncRuntimeTarball(
-  pkg: string,
+/** Use upstream bytes unless policy explicitly retains a local client. Publish on the destination volume. */
+export async function publishArchive(
   src: string,
   dest: string,
-  forceRuntime: boolean,
-): Promise<void> {
-  if (forceRuntime || PURE_UPSTREAM_RUNTIME_PACKAGES.has(pkg) || !existsSync(dest)) {
-    copyFileSync(src, dest);
-    return;
-  }
-  const stage = mkdtempSync(join(tmpdir(), "dsh-sync-rt-"));
+  previous: string,
+  mode: ReturnType<typeof tarballPolicy>[number]["mode"],
+) {
+  const publish = mkdtempSync(join(dirname(dest), ".publish-"));
+  const staged = join(publish, "archive.tgz");
   try {
-    const destDir = join(stage, "dest");
-    const srcDir = join(stage, "src");
-    mkdirSync(destDir, { recursive: true });
-    mkdirSync(srcDir, { recursive: true });
-    await tar.x({ file: dest, cwd: destDir, strict: true });
-    await tar.x({ file: src, cwd: srcDir, strict: true });
+    if (mode === "static" || mode === "runtime" || !existsSync(previous)) {
+      copyFileSync(src, staged);
+    } else {
+      const stage = mkdtempSync(join(tmpdir(), "dsh-up-tgz-"));
+      const oldDir = join(stage, "old");
+      const newDir = join(stage, "new");
+      mkdirSync(oldDir, { recursive: true });
+      mkdirSync(newDir, { recursive: true });
 
-    const destClientJs = join(destDir, "package/lib/client.js");
-    const destClientMap = join(destDir, "package/lib/client.js.map");
-    const destIndexJs = join(destDir, "package/lib/index.js");
-    const hasStaticLinked =
-      existsSync(destIndexJs) &&
-      readFileSync(destIndexJs, "utf8").includes("__$dsh_client_module_manifest");
+      try {
+        await tar.x({ file: previous, cwd: oldDir, strict: true });
 
-    if (pkg === "@deepseek-ai/dsh-client-modules" || hasStaticLinked) {
-      copyFileSync(join(srcDir, "package/package.json"), join(destDir, "package/package.json"));
-      await tar.c({ gzip: true, file: dest, cwd: destDir, portable: true }, ["package"]);
-      return;
-    }
-
-    const hadClientJs = existsSync(destClientJs);
-    const savedClientJs = hadClientJs ? readFileSync(destClientJs) : undefined;
-    const savedClientMap = existsSync(destClientMap) ? readFileSync(destClientMap) : undefined;
-    copyFileSync(src, dest);
-    if (savedClientJs !== undefined) {
-      const reStage = join(stage, "re");
-      mkdirSync(reStage, { recursive: true });
-      await tar.x({ file: dest, cwd: reStage, strict: true });
-      writeFileSync(join(reStage, "package/lib/client.js"), savedClientJs);
-      if (savedClientMap !== undefined) {
-        writeFileSync(join(reStage, "package/lib/client.js.map"), savedClientMap);
+        await tar.x({ file: src, cwd: newDir, strict: true });
+        const oldClientJs = join(oldDir, "package/lib/client.js");
+        const oldClientMap = join(oldDir, "package/lib/client.js.map");
+        if (existsSync(oldClientJs)) {
+          cpSync(oldClientJs, join(newDir, "package/lib/client.js"));
+          if (existsSync(oldClientMap))
+            cpSync(oldClientMap, join(newDir, "package/lib/client.js.map"));
+        }
+        await tar.c({ gzip: true, file: staged, cwd: newDir, portable: true }, ["package"]);
+      } finally {
+        removePath(stage);
       }
-      await tar.c({ gzip: true, file: dest, cwd: reStage, portable: true }, ["package"]);
     }
+    renameSync(staged, dest);
   } finally {
-    removePath(stage);
+    removePath(publish);
   }
 }
 
@@ -222,14 +186,14 @@ async function runWrite(forceRuntime: boolean): Promise<void> {
       `sync-tarballs: missing ${HARNESS_DIST_NPM}; run "vp run upstream:prepare" first`,
     );
   }
-  for (const pkg of RUNTIME_ALIGNMENT_PACKAGES) {
+  for (const { name: pkg, mode } of alignmentPackages()) {
     const file = tarballFilename(pkg, version);
     const src = join(HARNESS_DIST_NPM, file);
     if (!existsSync(src)) {
       throw new Error(`sync-tarballs: missing ${file} in ${HARNESS_DIST_NPM}`);
     }
     const dest = join(TARBALLS_DIR, file);
-    await syncRuntimeTarball(pkg, src, dest, forceRuntime);
+    await publishArchive(src, dest, dest, forceRuntime ? "runtime" : mode);
   }
 
   const tarballs = readdirSync(TARBALLS_DIR)
@@ -277,17 +241,7 @@ async function runCheck(): Promise<void> {
     .toSorted();
   const errors: string[] = [];
 
-  for (const pkg of RUNTIME_ALIGNMENT_PACKAGES) {
-    const file = tarballFilename(pkg, version);
-    if (!tarballs.includes(file)) {
-      errors.push(`missing required runtime alignment tarball: ${file}`);
-    }
-  }
-  for (const [pkg, file] of Object.entries(VENDOR_TARBALLS)) {
-    if (!tarballs.includes(file)) {
-      errors.push(`missing required vendor tarball for ${pkg}: ${file}`);
-    }
-  }
+  assertArchiveSet(tarballs, version);
 
   for (const file of tarballs) {
     const tgzPath = join(TARBALLS_DIR, file);

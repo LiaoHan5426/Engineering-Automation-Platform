@@ -5,6 +5,7 @@ export * from "./monorepo.ts";
 export { default as chalk } from "chalk";
 export { consola } from "consola";
 export { default as dayjs } from "dayjs";
+export { execa } from "execa";
 export { default as ora } from "ora";
 export { readPackageJSON, writePackageJSON, type PackageJson } from "pkg-types";
 export { rimraf, rimrafSync } from "rimraf";

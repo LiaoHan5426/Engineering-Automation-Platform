@@ -1,24 +1,7 @@
 import { execGit, readJSON, runCommand } from "@eap/node-utils";
 import { HARNESS_DIR, UPSTREAM_LOCK } from "./paths.ts";
-
-const CLIENT_PACKAGE_ROOTS = [
-  "packages/client",
-  "packages/extensions",
-  "packages/experimental",
-  "packages/account",
-] as const;
-
-const TARBALL_PACKAGE_DIRS = [
-  "packages/api/gateway",
-  "packages/api/remotes",
-  "packages/client/locale",
-  "packages/client/modules",
-  "packages/client/store",
-  "packages/client/ui-session-status",
-  "packages/client/ui-settings",
-  "packages/core/package-manifest",
-  "packages/typert/registry",
-] as const;
+import { reviewBase, tarballPolicy } from "./policy.ts";
+import { syncCatalog } from "./catalog-delta.ts";
 
 function hasCommit(ref: string): boolean {
   try {
@@ -46,6 +29,34 @@ function splitLines(text: string): string[] {
     .filter(Boolean);
 }
 
+export function classifyPackageChanges(lines: readonly string[]) {
+  const lifecycle: string[] = [];
+  const transfers: string[] = [];
+  const tests: string[] = [];
+  const manifest = /^packages\/[^/]+\/[^/]+\/package\.json$/;
+  const testPath = /\/(?:tests?|__tests__)\/|\.(?:spec|test)\.[cm]?[jt]sx?$/;
+  for (const line of lines) {
+    const [status, path, target] = line.split("\t");
+    if (!path || !status) continue;
+    if (testPath.test(path) || (target && testPath.test(target))) tests.push(line);
+    if (status.startsWith("R") && target) {
+      // Git similarity is not package identity. Only source moves suggest a split.
+      if (manifest.test(path)) lifecycle.push(`D\t${path}`);
+      if (manifest.test(target)) lifecycle.push(`A\t${target}`);
+      if (
+        !manifest.test(path) &&
+        !manifest.test(target) &&
+        path.split("/", 3).join("/") !== target.split("/", 3).join("/")
+      ) {
+        transfers.push(line);
+      }
+    } else if ((status === "A" || status === "D") && manifest.test(path)) {
+      lifecycle.push(line);
+    }
+  }
+  return { lifecycle, transfers, tests };
+}
+
 export function printBaselineDiff(fromCommit: string, toCommit: string): void {
   if (fromCommit === toCommit) {
     process.stdout.write(
@@ -60,13 +71,7 @@ export function printBaselineDiff(fromCommit: string, toCommit: string): void {
   );
 
   const clientFiles = splitLines(
-    execGit(HARNESS_DIR, [
-      "diff",
-      "--name-only",
-      `${fromCommit}..${toCommit}`,
-      "--",
-      ...CLIENT_PACKAGE_ROOTS,
-    ]),
+    execGit(HARNESS_DIR, ["diff", "--name-only", `${fromCommit}..${toCommit}`, "--", "packages/"]),
   ).filter((f) => f.includes("/src/client/"));
   process.stdout.write(`  src/client/ changes (${clientFiles.length}):\n`);
   for (const file of clientFiles) {
@@ -79,7 +84,7 @@ export function printBaselineDiff(fromCommit: string, toCommit: string): void {
       "--name-only",
       `${fromCommit}..${toCommit}`,
       "--",
-      ...TARBALL_PACKAGE_DIRS,
+      ...tarballPolicy().map((item) => item.dir),
     ]),
   ).filter((f) => !f.endsWith("/package.json"));
   process.stdout.write(`  tarball package source changes (${tarballFiles.length}):\n`);
@@ -101,6 +106,43 @@ export function printBaselineDiff(fromCommit: string, toCommit: string): void {
       ]),
     ).length > 0;
   process.stdout.write(`  upstream pnpm-lock.yaml changed: ${lockChanged ? "yes" : "no"}\n`);
+
+  const changes = classifyPackageChanges(
+    splitLines(
+      execGit(HARNESS_DIR, [
+        "diff",
+        "--name-status",
+        "-M",
+        `${fromCommit}..${toCommit}`,
+        "--",
+        "packages/",
+      ]),
+    ),
+  );
+  for (const [label, entries] of [
+    ["upstream package additions/removals", changes.lifecycle],
+    ["cross-package moves (review possible splits)", changes.transfers],
+    ["upstream test changes", changes.tests],
+  ] as const) {
+    process.stdout.write(`  ${label} (${entries.length}):\n`);
+    for (const line of entries) process.stdout.write(`    - ${line}\n`);
+  }
+
+  const vendorChanges = splitLines(
+    execGit(HARNESS_DIR, [
+      "diff",
+      "--name-only",
+      `${fromCommit}..${toCommit}`,
+      "--",
+      "vendor/*/package.json",
+    ]),
+  );
+  if (vendorChanges.length > 0) {
+    process.stdout.write(`  upstream vendor package.json changes (${vendorChanges.length}):\n`);
+    for (const file of vendorChanges) {
+      process.stdout.write(`    - ${file}\n`);
+    }
+  }
 }
 
 export function runDiffBaseline(rawArgs: readonly string[] = []): void {
@@ -117,10 +159,11 @@ export function runDiffBaseline(rawArgs: readonly string[] = []): void {
     else if (arg === "--fetch") forceFetch = true;
   }
 
-  const lock = readJSON<{ importedCommit: string }>(UPSTREAM_LOCK);
-  const fromCommit = fromRef ? ensureHarnessRef(fromRef, false) : lock.importedCommit;
+  const lock = readJSON<{ importedCommit: string; acceptedCommit?: string }>(UPSTREAM_LOCK);
+  const fromCommit = fromRef ? ensureHarnessRef(fromRef, false) : reviewBase(lock);
   const toCommit = tag
     ? ensureHarnessRef(tag, forceFetch)
     : execGit(HARNESS_DIR, ["rev-parse", "HEAD"]);
   printBaselineDiff(fromCommit, toCommit);
+  syncCatalog(fromCommit, toCommit);
 }

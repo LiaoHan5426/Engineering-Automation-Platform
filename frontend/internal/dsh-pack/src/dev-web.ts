@@ -4,7 +4,14 @@
  * waits for it to listen, then launches `vp dev` in `apps/web` with `DSH_WEB_DEV_HOST`.
  */
 import { loadFrontendEnv, resolveFrontendPaths } from "@eap/node-utils";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  realpathSync,
+  symlinkSync,
+} from "node:fs";
 import { createConnection, createServer as createNetServer } from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,19 +27,28 @@ const DSH_BIN = resolve(
 );
 const PATCH_PATH = resolve(PACKAGE_ROOT, "dev-web-host.patch.yml");
 
-const REQUIRED_WEB_ARTIFACTS = [
-  "dsh-packages/client/web/lib/index.js",
-  "dsh-packages/client/ui-theme/lib/styles/brand-font.css",
-  "dsh-packages/client/ui-plugin-manager/lib/typert.host.js",
-  "dsh-packages/client/remote-connection/lib/typert.host.js",
-] as const;
+/** A dev profile outside the workspace cannot resolve Vue rows through Node's ancestor search. */
+function linkVueRows(profile: string) {
+  const root = JSON.parse(readFileSync(resolve(FRONTEND_ROOT, "package.json"), "utf8")) as {
+    devDependencies: Record<string, string>;
+  };
+  for (const [name, version] of Object.entries(root.devDependencies)) {
+    if (
+      !name.startsWith("@deepseek-ai/") ||
+      !name.endsWith("-vue") ||
+      !version.startsWith("workspace:")
+    )
+      continue;
+    const dest = resolve(profile, "node_modules", name);
+    if (existsSync(dest)) continue;
+    const src = realpathSync(resolve(FRONTEND_ROOT, "node_modules", name));
+    mkdirSync(dirname(dest), { recursive: true });
+    symlinkSync(src, dest, process.platform === "win32" ? "junction" : "dir");
+  }
+}
 
-async function ensureWebArtifactsReady(): Promise<void> {
-  const missing = REQUIRED_WEB_ARTIFACTS.filter((rel) => !existsSync(resolve(FRONTEND_ROOT, rel)));
-  if (missing.length === 0) return;
-  process.stdout.write(
-    `dev-web: missing workspace artifacts (${missing.join(", ")}), running \`vp run -r stub\`...\n`,
-  );
+/** Host loads compiled plugins, not Vite sources. Let vp validate each cached task's inputs. */
+export async function ensureWebArtifactsReady(): Promise<void> {
   await execa("vp", ["run", "-r", "stub"], {
     cwd: FRONTEND_ROOT,
     stdio: "inherit",
@@ -86,10 +102,18 @@ export async function runDevWeb(
 ): Promise<void> {
   loadFrontendEnv(FRONTEND_ROOT, "dev");
   await ensureWebArtifactsReady();
-  if (process.env.DSH_HOME) {
+  if (process.env.DSH_HOME && !process.env.DSH_WEB_DEV_HOST?.trim()) {
     process.stdout.write(`dev-web: DSH_HOME=${process.env.DSH_HOME}\n`);
     const webProfilePkg = resolve(process.env.DSH_HOME, "profiles/web/package.json");
+    if (!existsSync(webProfilePkg)) {
+      await execa(DSH_BIN, ["--profile", "web", "--dump-default-config"], {
+        cwd: FRONTEND_ROOT,
+        shell: process.platform === "win32",
+        stdout: "ignore",
+      });
+    }
     if (existsSync(webProfilePkg)) {
+      linkVueRows(dirname(webProfilePkg));
       const pkg = JSON.parse(readFileSync(webProfilePkg, "utf8")) as {
         dsh?: { profile?: { bundles?: string[] } };
       };

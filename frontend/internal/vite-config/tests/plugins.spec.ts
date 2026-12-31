@@ -49,14 +49,15 @@ describe("vite-config plugins", () => {
     const hook = plugin.transformIndexHtml as (
       html: string,
       ctx: { filename: string; path: string },
-    ) => string;
+    ) => string | { html: string };
 
-    const mainHtml = hook('<body><div id="app"></div></body>', {
+    const mainResult = hook('<body><div id="app"></div></body>', {
       filename: "index.html",
       path: "/index.html",
     });
+    const mainHtml = typeof mainResult === "string" ? mainResult : mainResult.html;
     expect(mainHtml).toContain("EAP Loading");
-    expect(mainHtml).toContain("eap-boot-spinner");
+    expect(mainHtml).toContain("eap-boot-loading");
 
     const loginHtml = hook('<body><div id="app"></div></body>', {
       filename: "src/login/index.html",

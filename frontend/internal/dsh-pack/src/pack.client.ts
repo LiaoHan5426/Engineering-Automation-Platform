@@ -52,6 +52,7 @@ import {
   packageAssetRevisionedPath,
 } from "./assets.ts";
 import { optionalStringArray } from "./manifest.ts";
+import { typertInputs } from "./typert.ts";
 import {
   PLATFORM_MODULES,
   PRELOADED_CLIENT_EXTERNALS,
@@ -132,7 +133,7 @@ function compiledClientStyle(
  * (external) or a leak the purity gate rejects.
  */
 export const INLINE_SAFE =
-  /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|client-ui-vue|util-code-language|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-manager\/(?:grammar|registry)$|@deepseek-ai\/dsh-session-reference\/grammar$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-api-session-controller\/client\/directories$|@deepseek-ai\/dsh-spill-policy\/notice$)/;
+  /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|client-ui-vue|util-code-language|util-crypto|util-text-search|util-text-secrets|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-manager\/(?:catalog|grammar|registry)$|@deepseek-ai\/dsh-session-reference\/grammar$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-api-session-controller\/client\/directories$|@deepseek-ai\/dsh-spill-policy\/notice$)/;
 
 /**
  * Vendored framework libraries: rescoped into @deepseek-ai, so the gate below
@@ -361,7 +362,7 @@ function standardDecoratorPlugin() {
         compilerOptions: {
           target: ts.ScriptTarget.ES2024,
           module: ts.ModuleKind.ESNext,
-          jsx: file.endsWith("x") ? ts.JsxEmit.ReactJSX : undefined,
+          ...(file.endsWith("x") ? { jsx: ts.JsxEmit.ReactJSX } : {}),
           sourceMap: true,
         },
       });
@@ -769,7 +770,6 @@ interface PackageManifest {
   readonly optionalDependencies?: Record<string, string>;
   /** Package exports; the browser face emits assets only while `./assets/*` publishes `lib/assets`. */
   readonly exports?: Readonly<Record<string, unknown>>;
-  readonly repository?: { readonly directory?: string };
   readonly dsh?: { readonly client?: { readonly external?: unknown } };
 }
 
@@ -781,32 +781,6 @@ const TYPERT_ARTIFACT_FILES = [
   "typert.remote-client.d.ts.map",
 ] as const;
 
-function findHarnessLibDir(packageDir: string, manifest: PackageManifest): string | undefined {
-  const harnessPackages = resolvePath(REPOSITORY_ROOT, "../deepseek-harness/packages");
-  if (manifest.repository?.directory !== undefined) {
-    const candidate = resolvePath(
-      REPOSITORY_ROOT,
-      "../deepseek-harness",
-      manifest.repository.directory,
-      "lib",
-    );
-    if (existsSync(candidate)) return candidate;
-  }
-  const dshRel = relative(resolvePath(REPOSITORY_ROOT, "dsh-packages"), packageDir)
-    .split(sep)
-    .join("/");
-  if (!dshRel.startsWith("..")) {
-    const direct = resolvePath(harnessPackages, dshRel, "lib");
-    if (existsSync(direct)) return direct;
-    const dirName = basename(packageDir);
-    for (const sub of ["account", "client", "extensions", "experimental", "host"]) {
-      const candidate = resolvePath(harnessPackages, sub, dirName, "lib");
-      if (existsSync(candidate)) return candidate;
-    }
-  }
-  return undefined;
-}
-
 function syncHarnessTypertArtifacts(packageDir: string, manifest: PackageManifest): void {
   if (
     manifest.exports?.["./typert"] === undefined &&
@@ -814,18 +788,16 @@ function syncHarnessTypertArtifacts(packageDir: string, manifest: PackageManifes
   ) {
     return;
   }
-  const harnessLibDir = findHarnessLibDir(packageDir, manifest);
-  if (harnessLibDir === undefined) return;
+  const harnessLibDir = typertInputs(
+    resolvePath(REPOSITORY_ROOT, "../deepseek-harness/packages"),
+    manifest.name,
+    TYPERT_ARTIFACT_FILES,
+  );
   const targetLibDir = resolvePath(packageDir, "lib");
   const baseName = manifest.name.endsWith("-vue") ? manifest.name.slice(0, -4) : undefined;
-  let ensured = false;
+  mkdirSync(targetLibDir, { recursive: true });
   for (const file of TYPERT_ARTIFACT_FILES) {
     const src = resolvePath(harnessLibDir, file);
-    if (!existsSync(src)) continue;
-    if (!ensured) {
-      mkdirSync(targetLibDir, { recursive: true });
-      ensured = true;
-    }
     const dest = resolvePath(targetLibDir, file);
     if (file === "typert.host.js" && baseName !== undefined) {
       const content = readFileSync(src, "utf8").replaceAll(
@@ -929,12 +901,13 @@ function matchesSpecifier(patterns: readonly RegExp[], specifier: string): boole
 function asyncChunkRequirePlugin(): TsdownPlugin {
   return {
     name: "dsh-client-async-chunk-require",
-    renderChunk(code, chunk, outputOptions) {
+    renderChunk(code, chunk, outputOptions, meta) {
       if (outputOptions.format !== "cjs") return null;
       const transformed = new Rolldown.RolldownMagicString(code);
+      const localChunk = /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/u;
       for (const dynamicImport of chunk.dynamicImports) {
         const fileName = dynamicImport.startsWith("./") ? dynamicImport.slice(2) : dynamicImport;
-        if (!/^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/.test(fileName)) continue;
+        if (!localChunk.test(fileName)) continue;
         const specifier = `./${fileName}`;
         const call = new RegExp(
           `Promise\\.resolve\\(\\)\\.then\\(\\(\\)\\s*=>\\s*require\\((['"])${escapeSpecifier(specifier)}\\1\\)\\)`,
@@ -946,11 +919,25 @@ function asyncChunkRequirePlugin(): TsdownPlugin {
             `client bundle compiler: dynamic chunk ${JSON.stringify(specifier)} has no generated import expression`,
           );
         }
+        // Prefetch only emitted synchronous dependencies, in dependency-first order.
+        const deps: string[] = [];
+        const seen = new Set([fileName]);
+        const visit = (file: string) => {
+          for (const request of meta.chunks[file]?.imports ?? []) {
+            const dep = request.replace(/^\.\//u, "");
+            if (!localChunk.test(dep) || !meta.chunks[dep] || seen.has(dep)) continue;
+            seen.add(dep);
+            visit(dep);
+            deps.push(`./${dep}`);
+          }
+        };
+        visit(fileName);
+        const hint = deps.length ? `, { deps: ${JSON.stringify(deps)} }` : "";
         for (const match of matches) {
           transformed.overwrite(
             match.index,
             match.index + match[0].length,
-            `require.async(${JSON.stringify(specifier)})`,
+            `require.async(${JSON.stringify(specifier)}${hint})`,
           );
         }
       }

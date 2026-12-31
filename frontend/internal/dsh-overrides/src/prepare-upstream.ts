@@ -1,20 +1,11 @@
-import { ensureDir, readJSON, readPackageJson, runCommand } from "@eap/node-utils";
+import { ensureDir, readPackageJson, runCommand } from "@eap/node-utils";
 import { spawnSync } from "node:child_process";
 import { existsSync, renameSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { FRONTEND_ROOT, HARNESS_DIR, HARNESS_DIST_NPM, OVERRIDES_MANIFEST } from "./paths.ts";
+import { FRONTEND_ROOT, HARNESS_DIR, HARNESS_DIST_NPM } from "./paths.ts";
+import { tarballPolicy } from "./policy.ts";
 import { runSyncTarballs } from "./sync-tarballs.ts";
 import { runVerifyOverrides } from "./verify-overrides.ts";
-
-const RUNTIME_ALIGNMENT_PACKAGES = [
-  "@deepseek-ai/dsh-api-gateway",
-  "@deepseek-ai/dsh-api-remotes",
-  "@deepseek-ai/dsh-client-locale",
-  "@deepseek-ai/dsh-client-modules",
-  "@deepseek-ai/dsh-client-store",
-  "@deepseek-ai/dsh-package-manifest",
-  "@deepseek-ai/dsh-typert-registry",
-];
 
 function listHarnessWorkspacePackages(): Set<string> | undefined {
   const res = spawnSync("pnpm", ["ls", "-r", "--depth", "-1", "--json"], {
@@ -33,14 +24,13 @@ function listHarnessWorkspacePackages(): Set<string> | undefined {
 
 function resolveTargetPackages(explicitPackages: readonly string[] | undefined): string[] {
   if (explicitPackages !== undefined) return [...explicitPackages];
-  const manifest = existsSync(OVERRIDES_MANIFEST)
-    ? readJSON<Record<string, unknown>>(OVERRIDES_MANIFEST)
-    : {};
-  const candidates = [
-    ...new Set([...RUNTIME_ALIGNMENT_PACKAGES, ...Object.keys(manifest)]),
-  ].toSorted();
+  const candidates = tarballPolicy()
+    .map((item) => item.name)
+    .toSorted();
   const available = listHarnessWorkspacePackages();
-  return available === undefined ? candidates : candidates.filter((pkg) => available.has(pkg));
+  const missing = available && candidates.filter((pkg) => !available.has(pkg));
+  if (missing?.length) throw new Error(`Review removed or renamed packages: ${missing.join(", ")}`);
+  return candidates;
 }
 
 export async function runPrepareUpstream(rawArgs: readonly string[] = []): Promise<void> {
@@ -110,7 +100,7 @@ export async function runPrepareUpstream(rawArgs: readonly string[] = []): Promi
       cwd: HARNESS_DIR,
     });
 
-    const { version } = readPackageJson<{ version: string }>(FRONTEND_ROOT);
+    const { version } = await readPackageJson(FRONTEND_ROOT);
     // pnpm pack writes `@scope+pkg@ver.tgz` or `scope-pkg-ver.tgz`; normalize `@` if present
     for (const pkg of targets) {
       const unscoped = pkg.slice("@deepseek-ai/".length);

@@ -1,8 +1,20 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { getPackages, getPackagesSync } from "@manypkg/get-packages";
 
 export { getPackages, getPackagesSync };
+
+/** Discover direct workspace groups without traversing dependency links or hidden caches. */
+export function dshPackageGroups(frontendRoot: string): string[] {
+  const root = resolve(frontendRoot, "dsh-packages");
+  return readdirSync(root, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules",
+    )
+    .map((entry) => entry.name)
+    .toSorted();
+}
 
 /** Walk upwards from `startDir` to locate the workspace root containing `pnpm-workspace.yaml`. */
 export function findMonorepoRoot(startDir: string = process.cwd()): string {
@@ -27,7 +39,6 @@ export interface FrontendWorkspacePaths {
   tarballsDir: string;
   workspaceYaml: string;
   upstreamLock: string;
-  overridesManifest: string;
 }
 
 /** Resolve standard DSH frontend & harness paths from any module inside `frontend/`. */
@@ -43,6 +54,5 @@ export function resolveFrontendPaths(startDir?: string): FrontendWorkspacePaths 
     tarballsDir: resolve(frontendRoot, "build-overrides/tarballs"),
     workspaceYaml: resolve(frontendRoot, "pnpm-workspace.yaml"),
     upstreamLock: resolve(frontendRoot, "upstream-lock.json"),
-    overridesManifest: resolve(frontendRoot, "build-overrides/overrides-manifest.json"),
   };
 }

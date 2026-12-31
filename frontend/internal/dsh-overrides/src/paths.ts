@@ -12,5 +12,4 @@ export const {
   tarballsDir: TARBALLS_DIR,
   workspaceYaml: WORKSPACE_YAML,
   upstreamLock: UPSTREAM_LOCK,
-  overridesManifest: OVERRIDES_MANIFEST,
 } = resolveFrontendPaths(HERE);

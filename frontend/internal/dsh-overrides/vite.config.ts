@@ -13,7 +13,7 @@ export default defineConfig({
     clean: true,
     outDir: "dist",
     deps: {
-      neverBundle: ["tar"],
+      alwaysBundle: ["@eap/node-utils", "tar", "yaml"],
     },
   },
   run: {

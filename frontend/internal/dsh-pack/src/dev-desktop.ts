@@ -4,12 +4,14 @@
  * and S2 hybrid tarballs (`build-overrides/tarballs/`).
  *
  * Usage:
- *   pnpm --dir frontend run dev:desktop [-- --skip-build] [-- --prepare-only] [-- --headless-smoke]
+ *   vp run dev:desktop [--skip-build] [--prepare-only] [--headless-smoke]
  */
 import {
   ensureDir,
+  execGit,
   linkDir,
   loadFrontendEnv,
+  dshPackageGroups,
   readJSON,
   removePath,
   resolveFrontendPaths,
@@ -40,21 +42,11 @@ const DEV_BUILD_ROOT = join(FRONTEND_ROOT, "apps/desktop/.desktop-build/developm
 const PROJECT_DIR = join(DEV_BUILD_ROOT, "project");
 const DESKTOP_APP_DIR = join(DEV_BUILD_ROOT, "desktop-app");
 
-const DSH_PACKAGES_CATEGORIES = [
-  "bundle",
-  "client",
-  "vue-ui",
-  "extensions",
-  "experimental",
-  "host",
-  "test-support",
-] as const;
-
 function discoverS3WorkspacePackages(): Record<string, string> {
   const map: Record<string, string> = {
     "@deepseek-ai/dsh-web-frontend": join(FRONTEND_ROOT, "apps/web"),
   };
-  for (const category of DSH_PACKAGES_CATEGORIES) {
+  for (const category of dshPackageGroups(FRONTEND_ROOT)) {
     const baseDir = join(FRONTEND_ROOT, "dsh-packages", category);
     if (!existsSync(baseDir)) continue;
     for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
@@ -345,6 +337,15 @@ export async function runDevDesktop(
 
   if (!existsSync(join(HARNESS_DESKTOP, "package.json"))) {
     throw new Error(`dev-desktop: missing deepseek-harness desktop app at ${HARNESS_DESKTOP}`);
+  }
+
+  const { importedCommit } = readJSON<{ importedCommit: string }>(
+    join(FRONTEND_ROOT, "upstream-lock.json"),
+  );
+  if (execGit(HARNESS_ROOT, ["rev-parse", "HEAD"]) !== importedCommit) {
+    throw new Error(
+      "dev-desktop: checkout differs from importedCommit; review local changes and run `vp run desktop:sync-harness` first.",
+    );
   }
 
   if (!skipBuild) {
