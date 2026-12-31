@@ -18,7 +18,11 @@
 | 外层门户与自有模块（L1/L2） | `frontend/portals/`（MF Host 基座）、`frontend/modules/`（`website`/`admin`/`console`/`workspace` 等 MF Remote 模块）、`frontend/packages/*`、`frontend/internal/vite-config/` | 同栈模块通过 `@module-federation/vite` + `@module-federation/runtime` 动态加载并支持 Admin 热升级；DSH 工作台通过 `iframe` 零改动隔离接入，**MF 绝不进入 `dsh-packages/` 与 `apps/web`**；不镜像 DSH Session/Workspace 状态，详见[门户与动态模块基座方案](frontend-portal-mpa.md) |
 | 工程工具 | `frontend/internal/`、各包 `vite.config.ts` | 保留 Vite+ CLI（`vp`）、`dsh-pack`、`dsh-overrides` 校验与 `@eap/vite-config`（仅服务自有应用/包，不用于 `apps/web` 与 DSH 客户端插件） |
 
-## 分层覆盖规范（dsh-v0.3.0-rc.1）
+## 门户运行时边界
+
+`@eap/portal-runtime` 管理路由守卫、MF 加载与 iframe 生命周期，不持有 DSH 业务状态。`portals/portal/src/shell/registry.ts` 创建唯一门户注册表，供 Shell、路由与发布管理共同使用。控制面清单只更新已配置的 Remote，不改变 DSH 挂载方式。发布事件只是通知；基座重新读取清单并确认版本、入口和来源，再激活模块。加载失败恢复当前浏览器的旧配置与路由，**不代表控制面发布已撤销**。
+
+## 分层覆盖规范（当前基线见 `frontend/upstream-lock.json`）
 
 基于 `dsh-v0.3.0-rc.1`（`bb6cdc38`），Vue 3 迁移的覆盖清单分为四类（`staticLinked` 仅保留 `client-store`；`ui-slots`、`ui-primitives`、`ui-dockkit` 均为 `immediately: true` 的动态客户端插件）：
 

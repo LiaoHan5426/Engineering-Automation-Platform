@@ -1,6 +1,6 @@
 # 自有工具前端门户与动态模块基座方案（MF Vite + 异构应用 iframe）
 
-> 状态：**方案已定稿；P1、前置纯 TS 包及 P2 基座与 4 个 MF 模块基础界面已落地，待接入 MSW、鉴权守卫与真实 Host/E2E 闭环**（2026-12-21 初版，2026-12-23 演进定稿，2026-12-24 基础界面落地更新）。本文不改变 [架构](architecture.md) 中“DSH 工作台唯一生产路径”的约束，只在其外层补一层自有门户基座。
+> 状态：**P2 收口、P3 预集成**。已接入 MSW、路由守卫、发布确认和本地失败恢复，已移除旧占位应用。正式认证、真实 Host 长时保活、MF HMR 与端到端发布验收未完成。本文不改变 [架构](architecture.md) 中“DSH 工作台唯一生产路径”的约束。
 > 依据：当前 `frontend/` 源码（main 工作区，基线 `dsh-v0.3.0-rc.4`）、参考工程 `I:\yinhai\demo1.5.2`、[vue-vben-admin `internal/vite-config`](https://github.com/vbenjs/vue-vben-admin/tree/main/internal/vite-config)（main 分支）、[《探索微前端架构》读书笔记](https://justin3go.com/notes/%E5%BE%AE%E5%89%8D%E7%AB%AF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0/04%E6%8E%A2%E7%B4%A2%E5%BE%AE%E5%89%8D%E7%AB%AF%E6%9E%B6%E6%9E%84)。
 
 ---
@@ -480,7 +480,7 @@ export default defineLibraryConfig(() => ({
   - `modules/{website,admin,console,workspace}` 四个 MF Remote 基础页面全部就位（含 `ConsoleUsers.vue`、`AdminModules.vue`、`WorkspaceChat.vue`、`PrototypeStudio.vue`、`WebsiteHome.vue`）；
   - 根 `package.json` 新增 `dev:portal` 与 `build:portal`；
   - 本轮实测：`vp run build:portal`（5/5 构建成功）、`portals/portal` 单测（`remote-loader.spec.ts` 3/3）、`packages/access` 单测（`access.spec.ts` 34/34）、`verify:overrides` / `check:code`（956 文件格式化、513 文件 0 error）/ `typecheck` passed；`tarballs:check` 失败（`pnpm-workspace.yaml` overrides 需执行 `vp run tarballs:sync` 同步）。
-  - 待完成（P2 余项）：接入 MSW（`/api/eap/portal/modules`）与 `admin` 模块版本热切换联调、`/app/*` 未登录重定向 `/login.html` 守卫、移除 `apps/{console,prototype}` 占位、以及 Playwright E2E（含 `@eap/ui` MF dev HMR 实测）。
+  - 后续整改：`IframeHost`、路由守卫和加载器归属 `packages/portal-runtime`；门户负责唯一注册表、清单读取与发布确认。模拟登录仅供 `dev:ui`，不代表后端授权。切换业务标签、离线或 Remote 报错时保留已挂载的工作台 iframe，隐藏由宿主内部控制。剩余验收见页首。
 
 完成后同步更新 `AGENTS.md`（“范围与唯一生产路径”增加门户层）、[architecture.md](architecture.md)（三层职责表新增门户与 `@eap/vite-config`）、[development.md](development.md)（新命令）和 [target-architecture.md](target-architecture.md) §3.1 目录树与 §8.4。另外 `.cursor/rules/frontend-ui-placement.mdc` 引用的 `docs/decisions/frontend-ui-shared-module-boundaries.md` 在仓库中不存在，需要补写或改掉引用。
 

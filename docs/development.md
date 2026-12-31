@@ -8,26 +8,32 @@
 
 ## 已验证的工程入口
 
-以下命令已在 main 的新 frontend 实际执行。完整构建 11/11 通过；具体范围与未验证项见[验收记录](acceptance.md)。
+以下为当前入口。历史构建与未验证项见[验收记录](acceptance.md)。
 
 ```bash
 cd frontend
 vp install --frozen-lockfile
 vp run build
-vp run start:web
+vp run dev
 ```
 
 开发热更新使用 `vp run dev`（或 `pnpm --dir frontend run dev`），它先启动受管 DSH Web Host（`internal/dsh-pack/dev-web.ts`），再启动 `apps/web` 的 Vite+ dev server。不要同时运行两个会写入相同 `lib/` 或 `apps/web/dist/` 的构建任务。
 
 自有门户与同栈业务模块（`portals/portal` + `modules/{website,admin,console,workspace}`）使用 `vp run dev:portal` 并行启动开发服务，使用 `vp run build:portal` 进行独立构建。
 
-桌面端开发联调使用 `vp run dev:desktop`（或 `vpr dev:desktop`）。若 `deepseek-harness` 检出版本与 `frontend/upstream-lock.json` 不一致，先执行 `vp run desktop:sync-harness` 将 `deepseek-harness` 对齐到 `acceptedCommit` 并重建 `@deepseek-ai/dsh-desktop` 与 `@deepseek-ai/dsh-desktop-host`。
+`vp run dev:ui` 用于本地模拟登录与 MSW 联调；普通模式不读取模拟身份，不将用户名作为 Bearer Token。正式身份服务尚未接入，受保护页面默认拒绝访问。两种模式都请求 `/api/eap/portal/modules`，不可用时使用本地配置。模块版本切换必须由控制面确认，入口限定为门户或该模块配置的源。测试新版本时使用可区分的版本 URL。
+
+`vp run typecheck` 聚合 `typecheck:dsh` 与 `typecheck:eap` 两个独立工程图。新增门户或模块要同步更新 `tsconfig.eap.json`。定向回归：`vp test run --config vitest.config.ts packages/access/tests packages/portal-runtime/tests portals/portal/tests modules/admin/tests`。
+
+桌面端开发联调使用 `vp run dev:desktop`。启动前检查子模块 HEAD，即使版本号相同也须匹配 `frontend/upstream-lock.json` 的 `importedCommit`。若不一致，先检查本地修改，再显式执行 `vp run desktop:sync-harness` 对齐检出并重建桌面和 Host 产物。待验收期间 `acceptedCommit` 仅作差异审查起点，不能用于回退桌面运行时。
+
+`internal/dsh-pack` 提供客户端构建 API、测试环境和开发启动器；`internal/dsh-overrides` 负责固定提交同步、升级和覆盖校验。两者保留为工作区包，分别由根命令调用，不在 `scripts/` 下再复制一套启动脚本。共享路径和包发现放在 `internal/node-utils`。
 
 S2 混合 tarball 维护（不进入 workspace，通过 `pnpm-workspace.yaml` `overrides` 注入）：
 - `vp run tarballs:refresh` / `vp run tarballs:pack-only`：基于 `deepseek-harness/` 按需选择性构建（或跳过重编直接打包）覆盖包并同步 `pnpm-workspace.yaml`，自动保留 Vue `lib/client.js` 与 `staticLinked` manifest。
-- `vp run baseline:upgrade -- --tag dsh-vX.Y.Z`：一键检出上游 tag、提示 `src/client/` 差异、并发迁移 86 个 tarball、更新 `upstream-lock.json` 并执行 `pnpm install` 与 `check:fast`。
-- `vp run check:fast`：并行执行 `tarballs:check`、`verify:overrides`、`check:code` 与 `typecheck`（当前基线为 `dsh-v0.3.0-rc.1` / `bb6cdc38`，工具链 `vite-plus@1.10.0`）。
-- `vp run clean` / `vp run reinstall`：清理 `node_modules` 与构建/测试产物（`reinstall` 等价于 `node build-overrides/scripts/clean.mjs --del-lock && vp install`，用于清除 `.pnpm` 虚拟存储与锁文件缓存并重新安装）。
+- `vp run upgrade X.Y.Z`：默认预演；确认后追加 `--apply` 才检出上游、迁移 tarball、安装依赖、执行 `check:fast` 并记录待审查基线。高级入口 `vp run baseline:upgrade --tag dsh-vX.Y.Z` 同样默认预演。
+- `vp run check:fast`：并行执行 `tarballs:check`、`verify:overrides`、`check:code` 与 `typecheck`。实际基线以 `frontend/upstream-lock.json` 为准。
+- `vp run clean` / `vp run reinstall`：清理 `node_modules` 与构建/测试产物。`reinstall` 调用 `node scripts/clean.mjs --del-lock --install`，会删除锁文件并重新安装；需要保持锁定版本时使用 `vp install --frozen-lockfile`。
 
 包命名与依赖管理：`frontend/packages/*`（含 `@eap/layout`、`@eap/preferences`、`@eap/stores`、`@eap/theme`、`@eap/ui`、`@eap/utils`、`@eap/api-client`、`@eap/transport`）、`frontend/portals/*`、`frontend/modules/*`（含过渡期占位 `frontend/apps/{console,prototype}`）与 `frontend/internal/*` 使用 `@eap/*`（Vue SFC 包继承 `@eap/tsconfig/vue-app.json`）；`frontend/dsh-packages/*` 与 `frontend/apps/web` 作为 S3 最小替代内核保留 `@deepseek-ai/dsh-*` 同名覆盖。公共前端/工具链依赖统一收口到 [pnpm-workspace.yaml](file:///J:/Code/Engineering-Automation-Platform/frontend/pnpm-workspace.yaml) 的默认 `catalog:`，DSH 上游包统一收口到 `catalogs.dsh:`（`catalog:dsh`）。
 
